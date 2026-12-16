@@ -106,7 +106,7 @@
 官方来源：[Global MiM 项目与活动入口](https://www.ceibs.edu/mim/events)。
 
 - 核心：Global Master in Management。
-- 方向/双学位：CEIBS（Switzerland）—ESCP Double Degree。
+- 同一项目的双学位安排为 CEIBS（Switzerland）—ESCP，不单列。[2027 申请条件和轮次](https://event-mp.ceibs.edu/h5/MiM/index.html)。
 - 排除：MBA、EMBA 和高管课程。
 
 ## 二、中国香港
