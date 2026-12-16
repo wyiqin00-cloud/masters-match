@@ -1,0 +1,37 @@
+id,region,original_label,locator,next_check
+S01,大陆,清华大学,docs/scope-asia-oceania.md#L20,确认招生单位与当年项目目录
+S02,大陆,北京大学,docs/scope-asia-oceania.md#L29,补同院学硕与专硕当年简章
+S03,大陆,复旦大学,docs/scope-asia-oceania.md#L40,确认招生单位与当年项目目录
+S04,大陆,上海交通大学,docs/scope-asia-oceania.md#L53,确认招生单位与当年项目目录
+S05,大陆,中国人民大学,docs/scope-asia-oceania.md#L63,确认招生单位与当年项目目录
+S06,大陆,浙江大学,docs/scope-asia-oceania.md#L72,确认招生单位与当年项目目录
+S07,大陆,南京大学,docs/scope-asia-oceania.md#L82,确认招生单位与当年项目目录
+S08,大陆,香港中文大学（深圳）,docs/scope-asia-oceania.md#L90,确认招生单位与当年项目目录
+S09,大陆,上海纽约大学—NYU Stern,docs/scope-asia-oceania.md#L97,确认招生单位与当年项目目录
+S10,大陆,中欧国际工商学院 CEIBS,docs/scope-asia-oceania.md#L104,确认招生单位与当年项目目录
+S11,香港,香港大学 HKU Business School,docs/scope-asia-oceania.md#L114,核港大金融当年项目页
+S12,香港,香港中文大学 CUHK Business School,docs/scope-asia-oceania.md#L121,确认招生单位与当年项目目录
+S13,香港,香港科技大学 HKUST Business School,docs/scope-asia-oceania.md#L130,查新学年及两种模式轮次
+S14,新加坡,新加坡国立大学 NUS,docs/scope-asia-oceania.md#L139,核对入学批次及语言豁免
+S15,新加坡,南洋理工大学 NTU Nanyang Business School,docs/scope-asia-oceania.md#L147,确认招生单位与当年项目目录
+S16,新加坡,新加坡管理大学 SMU,docs/scope-asia-oceania.md#L154,确认招生单位与当年项目目录
+S17,澳洲,The University of New South Wales（UNSW Sydney）,docs/scope-asia-oceania.md#L168,确认招生单位与当年项目目录
+S18,澳洲,The University of Melbourne,docs/scope-asia-oceania.md#L176,查墨大当年手册及先修课
+S19,澳洲,The University of Sydney,docs/scope-asia-oceania.md#L185,确认招生单位与当年项目目录
+S20,澳洲,Australian National University（ANU）,docs/scope-asia-oceania.md#L193,确认招生单位与当年项目目录
+S21,澳洲,Monash University,docs/scope-asia-oceania.md#L203,确认招生单位与当年项目目录
+S22,澳洲,The University of Queensland（UQ）,docs/scope-asia-oceania.md#L211,确认国际生截止与学历等效
+S23,大陆,中国科学技术大学,docs/mainland-scope-expansion.md#L15,确认招生单位与当年项目目录
+S24,大陆,哈尔滨工业大学,docs/mainland-scope-expansion.md#L16,确认招生单位与当年项目目录
+S25,大陆,西安交通大学,docs/mainland-scope-expansion.md#L17,确认招生单位与当年项目目录
+S26,大陆,中央财经大学,docs/mainland-scope-expansion.md#L25,确认招生单位与当年项目目录
+S27,大陆,上海财经大学,docs/mainland-scope-expansion.md#L26,确认招生单位与当年项目目录
+S28,大陆,对外经济贸易大学,docs/mainland-scope-expansion.md#L27,确认招生单位与当年项目目录
+S29,大陆,西南财经大学,docs/mainland-scope-expansion.md#L28,确认招生单位与当年项目目录
+S30,大陆,中南财经政法大学,docs/mainland-scope-expansion.md#L29,确认招生单位与当年项目目录
+S31,大陆,厦门大学,docs/mainland-scope-expansion.md#L35,确认招生单位与当年项目目录
+S32,大陆,南开大学,docs/mainland-scope-expansion.md#L36,确认招生单位与当年项目目录
+S33,大陆,武汉大学,docs/mainland-scope-expansion.md#L37,确认招生单位与当年项目目录
+S34,大陆,中山大学,docs/mainland-scope-expansion.md#L38,确认招生单位与当年项目目录
+S35,大陆,同济大学,docs/mainland-scope-expansion.md#L39,确认招生单位与当年项目目录
+S36,大陆,中国科学院大学,docs/mainland-scope-expansion.md#L45,确认招生单位与当年项目目录
