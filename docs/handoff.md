@@ -2,6 +2,8 @@
 
 更新日期：2026-12-17。
 
+> 第三阶段在 data/restore-school-coverage 分支继续。先看[项目树](entry.md)和[逐院缺口](../data/entry/coverage.csv)。已改为展示所有已识别单位，分别核对入学年度、方向和本科资格。运行 `python3 scripts/check_entry.py` 和 `python3 scripts/check_pilot.py`。详情采集尚未完成。
+
 适用对象：项目组员、后续接手的数据或开发同学、下一位 AI 助手。
 
 > 12 月 17 日后续更新：本地 data/asia-au-pilot 从范围分支 b4c5729 分出，已有[样例与检查](pilot.md)。下文保留分支建立前快照。范围分支合并前不要直接把试点整支合入 main，合并后从最新 main 新建分支并仅移入试点提交。
