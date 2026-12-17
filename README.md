@@ -8,6 +8,8 @@
 
 ## 文档入口
 
+- [岭院本科应届项目路径](docs/entry.md) · [范围与覆盖检查](data/entry/README.md)
+
 - [项目交接文档](docs/handoff.md)
 - [学校与项目数据模型](docs/data-model.md)
 - [申请途径与背景要求规则](docs/admissions-and-requirements.md)
