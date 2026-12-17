@@ -2,7 +2,9 @@
 
 更新日期：2026-12-18。
 
-> 当前分支 data/program-profiles。先看[逐校手册](profiles/README.md)、[简称反查](profiles/aliases.md)和[待核路径](profiles/pending.md)。28个范围条目均有详情页。101个入口中92个有主表路径，另有3个合作或培养入口、6个仅有待核项。未完成所有专业的年度核验。维护方式见[字段说明](../data/entry/README.md)。下方为旧分支快照。
+> 当前分支 data/application-details。第四阶段先看[申请详情](details/README.md)与[字段进度](../data/details/coverage.csv)。首批10个范围条目92条路径有部分证据，未逐条完成。2027央财金融学院025100现按推免、统考拆分，主表合计363条。检查命令见[说明](../data/details/README.md)。未核的时区、适用范围和例外不用于提醒或筛选。
+
+> 前一分支 data/program-profiles。先看[逐校手册](profiles/README.md)、[简称反查](profiles/aliases.md)和[待核路径](profiles/pending.md)。28个范围条目均有详情页。101个入口中92个有主表路径，另有3个合作或培养入口、6个仅有待核项。未完成所有专业的年度核验。维护方式见[字段说明](../data/entry/README.md)。下方为旧分支快照。
 
 > 第三阶段在 data/restore-school-coverage 分支继续。先看[项目树](entry.md)和[逐院缺口](../data/entry/coverage.csv)。已改为展示所有已识别单位，分别核对入学年度、方向和本科资格。运行 `python3 scripts/check_entry.py` 和 `python3 scripts/check_pilot.py`。详情采集尚未完成。
 

@@ -1,0 +1,3794 @@
+[
+  {
+    "key": [
+      "S02",
+      "深圳研究生院",
+      "西方经济学",
+      "本科直博"
+    ],
+    "cycle": "2027",
+    "scope": "直博",
+    "source": "https://www.phbs.pku.edu.cn/info/1801/180531.htm",
+    "section": "基本条件5、申请材料3–6、申请流程（一）",
+    "checked": "2026-12-18",
+    "fields": {
+      "材料": "报名表、中英文个人陈述、三封专家信、论文代表作、成绩排名、英语及其他证明。原则前六学期，特殊情况可前五学期",
+      "语言": "任选其一。六级550、专四或专八合格、PETS5合格、英文SSCI一作均不限时。GRE 320需2022年9月1日后考。托福100且各项22或雅思A类6.5且各项6，需2025年9月1日后考",
+      "入口": "https://admission.pku.edu.cn 与 https://maapply.phbs.pku.edu.cn 均须提交，纸质材料按签收时间"
+    },
+    "events": [
+      {
+        "label": "双系统电子提交截止",
+        "date": "2026-09-08",
+        "time": "10:00",
+        "zone": "Asia/Shanghai"
+      },
+      {
+        "label": "纸件签收截止",
+        "date": "2026-09-10",
+        "time": "17:00",
+        "zone": "Asia/Shanghai"
+      }
+    ]
+  },
+  {
+    "key": [
+      "S26",
+      "金融学院",
+      "金融学",
+      "学硕推免"
+    ],
+    "cycle": "2027",
+    "scope": "推免含直博",
+    "source": "https://gs.cufe.edu.cn/info/1028/7101.htm",
+    "section": "标题延长通知及报名材料第1至7项",
+    "checked": "2026-12-18",
+    "fields": {
+      "限报": "全校选一个学院的一个专业或项目",
+      "材料": "报名表、学籍验证、前三年盖章成绩、英语证明、科研及获奖材料、诚信承诺，另核学院补件",
+      "入口": "https://yzgl.cufe.edu.cn:30369/cufeXs/index",
+      "版本": "标题延至9月6日，正文原8月31日不再采用"
+    },
+    "events": [
+      {
+        "label": "延长后校级预报名截止",
+        "date": "2026-09-06",
+        "time": "12:00",
+        "zone": "Asia/Shanghai"
+      }
+    ]
+  },
+  {
+    "key": [
+      "S26",
+      "金融学院",
+      "金融工程",
+      "学硕推免"
+    ],
+    "cycle": "2027",
+    "scope": "推免含直博",
+    "source": "https://gs.cufe.edu.cn/info/1028/7101.htm",
+    "section": "标题延长通知及报名材料第1至7项",
+    "checked": "2026-12-18",
+    "fields": {
+      "限报": "全校选一个学院的一个专业或项目",
+      "材料": "报名表、学籍验证、前三年盖章成绩、英语证明、科研及获奖材料、诚信承诺，另核学院补件",
+      "入口": "https://yzgl.cufe.edu.cn:30369/cufeXs/index",
+      "版本": "标题延至9月6日，正文原8月31日不再采用"
+    },
+    "events": [
+      {
+        "label": "延长后校级预报名截止",
+        "date": "2026-09-06",
+        "time": "12:00",
+        "zone": "Asia/Shanghai"
+      }
+    ]
+  },
+  {
+    "key": [
+      "S26",
+      "金融学院",
+      "金融科技",
+      "学硕推免"
+    ],
+    "cycle": "2027",
+    "scope": "推免含直博",
+    "source": "https://gs.cufe.edu.cn/info/1028/7101.htm",
+    "section": "标题延长通知及报名材料第1至7项",
+    "checked": "2026-12-18",
+    "fields": {
+      "限报": "全校选一个学院的一个专业或项目",
+      "材料": "报名表、学籍验证、前三年盖章成绩、英语证明、科研及获奖材料、诚信承诺，另核学院补件",
+      "入口": "https://yzgl.cufe.edu.cn:30369/cufeXs/index",
+      "版本": "标题延至9月6日，正文原8月31日不再采用"
+    },
+    "events": [
+      {
+        "label": "延长后校级预报名截止",
+        "date": "2026-09-06",
+        "time": "12:00",
+        "zone": "Asia/Shanghai"
+      }
+    ]
+  },
+  {
+    "key": [
+      "S26",
+      "金融学院",
+      "智能与计算金融",
+      "学硕推免"
+    ],
+    "cycle": "2027",
+    "scope": "推免含直博",
+    "source": "https://gs.cufe.edu.cn/info/1028/7101.htm",
+    "section": "标题延长通知及报名材料第1至7项",
+    "checked": "2026-12-18",
+    "fields": {
+      "限报": "全校选一个学院的一个专业或项目",
+      "材料": "报名表、学籍验证、前三年盖章成绩、英语证明、科研及获奖材料、诚信承诺，另核学院补件",
+      "入口": "https://yzgl.cufe.edu.cn:30369/cufeXs/index",
+      "版本": "标题延至9月6日，正文原8月31日不再采用"
+    },
+    "events": [
+      {
+        "label": "延长后校级预报名截止",
+        "date": "2026-09-06",
+        "time": "12:00",
+        "zone": "Asia/Shanghai"
+      }
+    ]
+  },
+  {
+    "key": [
+      "S26",
+      "金融学院",
+      "金融学大类 020290",
+      "本科直博"
+    ],
+    "cycle": "2027",
+    "scope": "推免含直博",
+    "source": "https://gs.cufe.edu.cn/info/1028/7101.htm",
+    "section": "标题延长通知及报名材料第1至7项",
+    "checked": "2026-12-18",
+    "fields": {
+      "限报": "全校选一个学院的一个专业或项目",
+      "材料": "报名表、学籍验证、前三年盖章成绩、英语证明、科研及获奖材料、诚信承诺，另核学院补件",
+      "入口": "https://yzgl.cufe.edu.cn:30369/cufeXs/index",
+      "版本": "标题延至9月6日，正文原8月31日不再采用"
+    },
+    "events": [
+      {
+        "label": "延长后校级预报名截止",
+        "date": "2026-09-06",
+        "time": "12:00",
+        "zone": "Asia/Shanghai"
+      }
+    ]
+  },
+  {
+    "key": [
+      "S09",
+      "NYU Shanghai〔项目入口〕",
+      "MS in Quantitative Finance",
+      "网申"
+    ],
+    "cycle": "2027",
+    "scope": "四项目统一轮次",
+    "source": "https://stern.shanghai.nyu.edu/admissions",
+    "section": "Application Deadlines / Application Instructions",
+    "checked": "2026-12-18",
+    "fields": {
+      "入学季": "2027夏",
+      "学历": "学士或以上，需说明已修先修课或完成计划，核毕业证最迟提交日",
+      "入口": "https://stern.shanghai.nyu.edu/admissions"
+    },
+    "events": [
+      {
+        "label": "R1",
+        "date": "2026-10-31",
+        "time": "",
+        "zone": "未核"
+      },
+      {
+        "label": "R2",
+        "date": "2027-01-15",
+        "time": "",
+        "zone": "未核"
+      },
+      {
+        "label": "R3",
+        "date": "2027-04-05",
+        "time": "",
+        "zone": "未核"
+      }
+    ]
+  },
+  {
+    "key": [
+      "S09",
+      "NYU Shanghai〔项目入口〕",
+      "MS in Quantitative Finance",
+      "网申"
+    ],
+    "cycle": "2027",
+    "scope": "网申",
+    "source": "https://stern.shanghai.nyu.edu/admissions/ms-quantitative-finance/application-checklist",
+    "section": "Application Checklist",
+    "checked": "2026-12-18",
+    "fields": {
+      "材料": "先修、标化、学位与成绩、职业信息、文书、推荐信、适用的国际生补件及申请费",
+      "开课": "每年7月，仅夏季入学"
+    },
+    "events": []
+  },
+  {
+    "key": [
+      "S10",
+      "CEIBS Switzerland〔合作方〕",
+      "Global MiM",
+      "网申"
+    ],
+    "cycle": "2027",
+    "scope": "中国入口",
+    "source": "https://cn.ceibs.edu/mim/application-process",
+    "section": "中国入口申请轮次、第一步",
+    "checked": "2026-12-18",
+    "fields": {
+      "材料": "网申表及个人自述、身份证明、标化和语言成绩、学位学历与官方成绩单、英文简历、推荐信及补充证明",
+      "考试": "GMAT或GRE官方送分，或参加中欧入学考试",
+      "入口": "https://cn.ceibs.edu/mim/application-process"
+    },
+    "events": [
+      {
+        "label": "R1",
+        "date": "2026-10-28",
+        "time": "",
+        "zone": "未核"
+      },
+      {
+        "label": "R2",
+        "date": "2027-01-13",
+        "time": "",
+        "zone": "未核"
+      },
+      {
+        "label": "R3",
+        "date": "2027-03-17",
+        "time": "",
+        "zone": "未核"
+      },
+      {
+        "label": "R4",
+        "date": "2027-05-12",
+        "time": "",
+        "zone": "未核"
+      }
+    ]
+  },
+  {
+    "key": [
+      "S10",
+      "CEIBS Switzerland〔合作方〕",
+      "Global MiM",
+      "网申"
+    ],
+    "cycle": "2027",
+    "scope": "网申",
+    "source": "https://cn.ceibs.edu/mim/fee",
+    "section": "学费",
+    "checked": "2026-12-18",
+    "fields": {
+      "学费": "EUR 59,000/项目，可分三期，具体按录取通知"
+    },
+    "events": []
+  },
+  {
+    "key": [
+      "S10",
+      "CEIBS Switzerland〔合作方〕",
+      "Global MiM",
+      "网申"
+    ],
+    "cycle": "通用",
+    "scope": "网申",
+    "source": "https://cn.ceibs.edu/sites/default/files/Global-MiM-Brochure.pdf#page=8",
+    "section": "Admission Requirements",
+    "checked": "2026-12-18",
+    "fields": {
+      "经验": "3–12个月工作或实习，零实习且无工作不默认通过",
+      "语言": "雅思或托福，英语母语或至少三年英语授课学位者可申请豁免"
+    },
+    "events": []
+  },
+  {
+    "key": [
+      "S10",
+      "CEIBS Switzerland〔合作方〕",
+      "Global MiM",
+      "网申"
+    ],
+    "cycle": "通用",
+    "scope": "网申",
+    "source": "https://www.ceibs.edu/mim/faq",
+    "section": "About the CEIBS Global MiM Programme",
+    "checked": "2026-12-18",
+    "fields": {
+      "学制": "两年",
+      "修读": "全日制",
+      "校区": "上海、巴黎、伦敦、苏黎世",
+      "授课语言": "英语",
+      "联合培养": "中欧与ESCP双学位"
+    },
+    "events": []
+  },
+  {
+    "key": [
+      "S11",
+      "HKU Business School",
+      "Master of Finance",
+      "网申"
+    ],
+    "cycle": "2027",
+    "scope": "网申",
+    "source": "https://masters.hkubs.hku.hk/admissions/",
+    "section": "Admission Requirements、Application Fee、Referees、Supporting Documents、Composition Fee 对应项目行",
+    "checked": "2026-12-18",
+    "fields": {
+      "学费": "HKD 508,000/项目，拟定待批",
+      "留位费": "HKD 169,000，计入学费，勿重复累加",
+      "申请费": "HKD 780/次，不退",
+      "材料": "简历、正式成绩与学籍学历证明、适用的实习或工作证明、语言报告等。非英文材料附认证英译。",
+      "推荐": "至少一位来自本科院校的学术推荐人，推荐表在本轮截止前提交",
+      "补件": "文件上传最晚为该轮截止后两个工作日，不延长网申或推荐表截止",
+      "语言": "非英语授课背景按入学年9月1日前两年内考试核查，不接受托福家考或雅思单项重考。雅思≥6且各项≥5.5，或托福iBT在2026年1月21日前考≥80、当日及之后考≥4.5",
+      "入口": "https://masters.hkubs.hku.hk/admissions/"
+    },
+    "events": []
+  },
+  {
+    "key": [
+      "S11",
+      "HKU Business School",
+      "Master of Finance",
+      "网申"
+    ],
+    "cycle": "2027",
+    "scope": "学院下一轮公示",
+    "source": "https://masters.hkubs.hku.hk/",
+    "section": "Upcoming Round – 2027 Intake",
+    "checked": "2026-12-18",
+    "fields": {
+      "范围": "学院首页滚动更新，未逐项目确认剩余名额，不是最终轮"
+    },
+    "events": [
+      {
+        "label": "下一轮截止",
+        "date": "2027-02-26",
+        "time": "12:00",
+        "zone": "未核"
+      }
+    ]
+  },
+  {
+    "key": [
+      "S11",
+      "HKU Business School",
+      "Master of Finance in Financial Technology",
+      "网申"
+    ],
+    "cycle": "2027",
+    "scope": "网申",
+    "source": "https://masters.hkubs.hku.hk/admissions/",
+    "section": "Admission Requirements、Application Fee、Referees、Supporting Documents、Composition Fee 对应项目行",
+    "checked": "2026-12-18",
+    "fields": {
+      "学费": "HKD 508,000/项目，拟定待批",
+      "留位费": "HKD 169,000，计入学费，勿重复累加",
+      "申请费": "HKD 780/次，不退",
+      "材料": "简历、正式成绩与学籍学历证明、适用的实习或工作证明、语言报告等。非英文材料附认证英译。",
+      "推荐": "至少一位来自本科院校的学术推荐人，推荐表在本轮截止前提交",
+      "补件": "文件上传最晚为该轮截止后两个工作日，不延长网申或推荐表截止",
+      "语言": "非英语授课背景按入学年9月1日前两年内考试核查，不接受托福家考或雅思单项重考。雅思≥6且各项≥5.5，或托福iBT在2026年1月21日前考≥80、当日及之后考≥4.5",
+      "入口": "https://masters.hkubs.hku.hk/admissions/"
+    },
+    "events": []
+  },
+  {
+    "key": [
+      "S11",
+      "HKU Business School",
+      "Master of Finance in Financial Technology",
+      "网申"
+    ],
+    "cycle": "2027",
+    "scope": "学院下一轮公示",
+    "source": "https://masters.hkubs.hku.hk/",
+    "section": "Upcoming Round – 2027 Intake",
+    "checked": "2026-12-18",
+    "fields": {
+      "范围": "学院首页滚动更新，未逐项目确认剩余名额，不是最终轮"
+    },
+    "events": [
+      {
+        "label": "下一轮截止",
+        "date": "2027-02-26",
+        "time": "12:00",
+        "zone": "未核"
+      }
+    ]
+  },
+  {
+    "key": [
+      "S14",
+      "NUS Business School",
+      "MSc in Finance",
+      "网申"
+    ],
+    "cycle": "2027",
+    "scope": "2027年8月",
+    "source": "https://mscfin.nus.edu.sg/admissions/application-process/",
+    "section": "August 2027 Intake 及脚注、材料清单",
+    "checked": "2026-12-18",
+    "fields": {
+      "材料": "简历、现有或完整本科成绩和学位材料、资金证明、适用英语成绩，GMAT/GRE可选",
+      "条件补件": "仅限已完成本科毕业要求但未获正式最终成绩单者，须提供学校完成证明和非正式最终成绩单，不能满足者无法入读",
+      "入口": "https://mscfin.nus.edu.sg/admissions/application-process/"
+    },
+    "events": [
+      {
+        "label": "第一轮",
+        "date": "2026-11-15",
+        "time": "",
+        "zone": "未核"
+      },
+      {
+        "label": "全部申请截止",
+        "date": "2027-02-15",
+        "time": "",
+        "zone": "未核"
+      },
+      {
+        "label": "有条件补件，非申请截止",
+        "date": "2027-07-22",
+        "time": "",
+        "zone": "未核"
+      }
+    ]
+  },
+  {
+    "key": [
+      "S14",
+      "NUS Business School",
+      "MSc in Finance",
+      "网申"
+    ],
+    "cycle": "2027",
+    "scope": "网申",
+    "source": "https://mscfin.nus.edu.sg/fees-finances/programme-fees/",
+    "section": "August 2027 Intake，单学位",
+    "checked": "2026-12-18",
+    "fields": {
+      "学费": "SGD 77,608/项目，含9% GST，学期杂费另计",
+      "申请费": "SGD 100",
+      "留位费": "SGD 10,900，余下两期各33,354，留位费不重复加总"
+    },
+    "events": []
+  },
+  {
+    "key": [
+      "S14",
+      "NUS Business School",
+      "MSc in Finance",
+      "网申"
+    ],
+    "cycle": "通用",
+    "scope": "网申",
+    "source": "https://mscfin.nus.edu.sg/admissions/admission-requirements/",
+    "section": "Educational Background / English / Work Experience / GMAT",
+    "checked": "2026-12-18",
+    "fields": {
+      "学历": "本科专业不限，接受即将毕业者",
+      "经验": "不强制",
+      "语言": "须提交者雅思总分≥7或托福iBT≥5.0，旧分制转换及有效期另核",
+      "考试": "GMAT/GRE可选，限单学位"
+    },
+    "events": []
+  },
+  {
+    "key": [
+      "S22",
+      "Faculty of Business, Economics and Law",
+      "Master of Commerce 5584",
+      "网申"
+    ],
+    "cycle": "2027",
+    "scope": "国际申请人",
+    "source": "https://study.uq.edu.au/study-options/programs/master-commerce-5584?studentType=international&year=2027",
+    "section": "Entry requirements / English / Fees / How to apply",
+    "checked": "2026-12-18",
+    "fields": {
+      "学制": "两年入口，短学制另核",
+      "学历": "不限学科本科，GPA 4.5/7或等效，按学校折算",
+      "语言": "雅思总分6.5且各单项6，其他认可考试另核",
+      "学费": "AUD 60,952/年，按16 units估算，每年可调整",
+      "截止冲突": "页面同时出现前一年11月30日与当年1月31日、当年5月31日与6月30日。未核国际身份对应区块前不生成截止事件"
+    },
+    "events": []
+  },
+  {
+    "key": [
+      "S11",
+      "HKU Business School",
+      "Master of Accounting",
+      "网申"
+    ],
+    "cycle": "2027",
+    "scope": "网申",
+    "source": "https://masters.hkubs.hku.hk/admissions/",
+    "section": "Admission Requirements、Application Fee、Referees、Supporting Documents、Composition Fee 对应项目行",
+    "checked": "2026-12-18",
+    "fields": {
+      "学费": "HKD 468,000/项目，拟定待批",
+      "留位费": "HKD 156,000，计入学费，勿重复累加",
+      "申请费": "HKD 780/次，不退",
+      "材料": "简历、正式成绩与学籍学历证明、适用的实习或工作证明、语言报告等。非英文材料附认证英译。",
+      "推荐": "至少一位来自本科院校的学术推荐人，推荐表在本轮截止前提交",
+      "补件": "文件上传最晚为该轮截止后两个工作日，不延长网申或推荐表截止",
+      "语言": "非英语授课背景按入学年9月1日前两年内考试核查，不接受托福家考或雅思单项重考。雅思≥6且各项≥5.5，或托福iBT在2026年1月21日前考≥80、当日及之后考≥4.5",
+      "入口": "https://masters.hkubs.hku.hk/admissions/"
+    },
+    "events": []
+  },
+  {
+    "key": [
+      "S11",
+      "HKU Business School",
+      "Master of Accounting",
+      "网申"
+    ],
+    "cycle": "2027",
+    "scope": "学院下一轮公示",
+    "source": "https://masters.hkubs.hku.hk/",
+    "section": "Upcoming Round – 2027 Intake",
+    "checked": "2026-12-18",
+    "fields": {
+      "范围": "学院首页滚动更新，未逐项目确认剩余名额，不是最终轮"
+    },
+    "events": [
+      {
+        "label": "下一轮截止",
+        "date": "2027-02-26",
+        "time": "12:00",
+        "zone": "未核"
+      }
+    ]
+  },
+  {
+    "key": [
+      "S11",
+      "HKU Business School",
+      "Master of Accounting Analytics",
+      "网申"
+    ],
+    "cycle": "2027",
+    "scope": "网申",
+    "source": "https://masters.hkubs.hku.hk/admissions/",
+    "section": "Admission Requirements、Application Fee、Referees、Supporting Documents、Composition Fee 对应项目行",
+    "checked": "2026-12-18",
+    "fields": {
+      "学费": "HKD 468,000/项目，拟定待批",
+      "留位费": "HKD 156,000，计入学费，勿重复累加",
+      "申请费": "HKD 780/次，不退",
+      "材料": "简历、正式成绩与学籍学历证明、适用的实习或工作证明、语言报告等。非英文材料附认证英译。",
+      "推荐": "至少一位来自本科院校的学术推荐人，推荐表在本轮截止前提交",
+      "补件": "文件上传最晚为该轮截止后两个工作日，不延长网申或推荐表截止",
+      "语言": "非英语授课背景按入学年9月1日前两年内考试核查，不接受托福家考或雅思单项重考。雅思≥6且各项≥5.5，或托福iBT在2026年1月21日前考≥80、当日及之后考≥4.5",
+      "入口": "https://masters.hkubs.hku.hk/admissions/"
+    },
+    "events": []
+  },
+  {
+    "key": [
+      "S11",
+      "HKU Business School",
+      "Master of Accounting Analytics",
+      "网申"
+    ],
+    "cycle": "2027",
+    "scope": "学院下一轮公示",
+    "source": "https://masters.hkubs.hku.hk/",
+    "section": "Upcoming Round – 2027 Intake",
+    "checked": "2026-12-18",
+    "fields": {
+      "范围": "学院首页滚动更新，未逐项目确认剩余名额，不是最终轮"
+    },
+    "events": [
+      {
+        "label": "下一轮截止",
+        "date": "2027-02-26",
+        "time": "12:00",
+        "zone": "未核"
+      }
+    ]
+  },
+  {
+    "key": [
+      "S11",
+      "HKU Business School",
+      "Master of Artificial Intelligence in Business",
+      "网申"
+    ],
+    "cycle": "2027",
+    "scope": "网申",
+    "source": "https://masters.hkubs.hku.hk/admissions/",
+    "section": "Admission Requirements、Application Fee、Referees、Supporting Documents、Composition Fee 对应项目行",
+    "checked": "2026-12-18",
+    "fields": {
+      "学费": "HKD 508,000/项目，拟定待批",
+      "留位费": "HKD 169,000，计入学费，勿重复累加",
+      "申请费": "HKD 780/次，不退",
+      "材料": "简历、正式成绩与学籍学历证明、适用的实习或工作证明、语言报告等。非英文材料附认证英译。",
+      "推荐": "至少一位来自本科院校的学术推荐人，推荐表在本轮截止前提交",
+      "补件": "文件上传最晚为该轮截止后两个工作日，不延长网申或推荐表截止",
+      "语言": "非英语授课背景按入学年9月1日前两年内考试核查，不接受托福家考或雅思单项重考。雅思≥6且各项≥5.5，或托福iBT在2026年1月21日前考≥80、当日及之后考≥4.5",
+      "入口": "https://masters.hkubs.hku.hk/admissions/"
+    },
+    "events": []
+  },
+  {
+    "key": [
+      "S11",
+      "HKU Business School",
+      "Master of Artificial Intelligence in Business",
+      "网申"
+    ],
+    "cycle": "2027",
+    "scope": "学院下一轮公示",
+    "source": "https://masters.hkubs.hku.hk/",
+    "section": "Upcoming Round – 2027 Intake",
+    "checked": "2026-12-18",
+    "fields": {
+      "范围": "学院首页滚动更新，未逐项目确认剩余名额，不是最终轮"
+    },
+    "events": [
+      {
+        "label": "下一轮截止",
+        "date": "2027-02-26",
+        "time": "12:00",
+        "zone": "未核"
+      }
+    ]
+  },
+  {
+    "key": [
+      "S11",
+      "HKU Business School",
+      "Master of Economics",
+      "网申"
+    ],
+    "cycle": "2027",
+    "scope": "网申",
+    "source": "https://masters.hkubs.hku.hk/admissions/",
+    "section": "Admission Requirements、Application Fee、Referees、Supporting Documents、Composition Fee 对应项目行",
+    "checked": "2026-12-18",
+    "fields": {
+      "学费": "HKD 438,000/项目，拟定待批",
+      "留位费": "HKD 146,000，计入学费，勿重复累加",
+      "申请费": "HKD 780/次，不退",
+      "材料": "简历、正式成绩与学籍学历证明、适用的实习或工作证明、语言报告等。非英文材料附认证英译。高阶研究方向另交两页研究陈述。",
+      "推荐": "至少一位来自本科院校的学术推荐人，推荐表在本轮截止前提交",
+      "补件": "文件上传最晚为该轮截止后两个工作日，不延长网申或推荐表截止",
+      "语言": "非英语授课背景按入学年9月1日前两年内考试核查，不接受托福家考或雅思单项重考。雅思≥6且各项≥5.5，或托福iBT在2026年1月21日前考≥80、当日及之后考≥4.5",
+      "入口": "https://masters.hkubs.hku.hk/admissions/"
+    },
+    "events": []
+  },
+  {
+    "key": [
+      "S11",
+      "HKU Business School",
+      "Master of Economics",
+      "网申"
+    ],
+    "cycle": "2027",
+    "scope": "学院下一轮公示",
+    "source": "https://masters.hkubs.hku.hk/",
+    "section": "Upcoming Round – 2027 Intake",
+    "checked": "2026-12-18",
+    "fields": {
+      "范围": "学院首页滚动更新，未逐项目确认剩余名额，不是最终轮"
+    },
+    "events": [
+      {
+        "label": "下一轮截止",
+        "date": "2027-02-26",
+        "time": "12:00",
+        "zone": "未核"
+      }
+    ]
+  },
+  {
+    "key": [
+      "S11",
+      "HKU Business School",
+      "Master of Family Wealth Management",
+      "网申"
+    ],
+    "cycle": "2027",
+    "scope": "网申",
+    "source": "https://masters.hkubs.hku.hk/admissions/",
+    "section": "Admission Requirements、Application Fee、Referees、Supporting Documents、Composition Fee 对应项目行",
+    "checked": "2026-12-18",
+    "fields": {
+      "学费": "HKD 508,000/项目，拟定待批",
+      "留位费": "HKD 169,000，计入学费，勿重复累加",
+      "申请费": "HKD 780/次，不退",
+      "材料": "简历、正式成绩与学籍学历证明、适用的实习或工作证明、语言报告等。非英文材料附认证英译。",
+      "推荐": "至少一位来自本科院校的学术推荐人，推荐表在本轮截止前提交",
+      "补件": "文件上传最晚为该轮截止后两个工作日，不延长网申或推荐表截止",
+      "语言": "非英语授课背景按入学年9月1日前两年内考试核查，不接受托福家考或雅思单项重考。雅思≥6且各项≥5.5，或托福iBT在2026年1月21日前考≥80、当日及之后考≥4.5",
+      "入口": "https://masters.hkubs.hku.hk/admissions/"
+    },
+    "events": []
+  },
+  {
+    "key": [
+      "S11",
+      "HKU Business School",
+      "Master of Family Wealth Management",
+      "网申"
+    ],
+    "cycle": "2027",
+    "scope": "学院下一轮公示",
+    "source": "https://masters.hkubs.hku.hk/",
+    "section": "Upcoming Round – 2027 Intake",
+    "checked": "2026-12-18",
+    "fields": {
+      "范围": "学院首页滚动更新，未逐项目确认剩余名额，不是最终轮"
+    },
+    "events": [
+      {
+        "label": "下一轮截止",
+        "date": "2027-02-26",
+        "time": "12:00",
+        "zone": "未核"
+      }
+    ]
+  },
+  {
+    "key": [
+      "S11",
+      "HKU Business School",
+      "Master of Global Management",
+      "网申"
+    ],
+    "cycle": "2027",
+    "scope": "网申",
+    "source": "https://masters.hkubs.hku.hk/admissions/",
+    "section": "Admission Requirements、Application Fee、Referees、Supporting Documents、Composition Fee 对应项目行",
+    "checked": "2026-12-18",
+    "fields": {
+      "学费": "HKD 468,000/项目，拟定待批",
+      "留位费": "HKD 156,000，计入学费，勿重复累加",
+      "申请费": "HKD 780/次，不退",
+      "材料": "简历、正式成绩与学籍学历证明、适用的实习或工作证明、语言报告等。非英文材料附认证英译。",
+      "推荐": "至少一位来自本科院校的学术推荐人，推荐表在本轮截止前提交",
+      "补件": "文件上传最晚为该轮截止后两个工作日，不延长网申或推荐表截止",
+      "语言": "非英语授课背景按入学年9月1日前两年内考试核查，不接受托福家考或雅思单项重考。雅思≥6且各项≥5.5，或托福iBT在2026年1月21日前考≥80、当日及之后考≥4.5",
+      "入口": "https://masters.hkubs.hku.hk/admissions/"
+    },
+    "events": []
+  },
+  {
+    "key": [
+      "S11",
+      "HKU Business School",
+      "Master of Global Management",
+      "网申"
+    ],
+    "cycle": "2027",
+    "scope": "学院下一轮公示",
+    "source": "https://masters.hkubs.hku.hk/",
+    "section": "Upcoming Round – 2027 Intake",
+    "checked": "2026-12-18",
+    "fields": {
+      "范围": "学院首页滚动更新，未逐项目确认剩余名额，不是最终轮"
+    },
+    "events": [
+      {
+        "label": "下一轮截止",
+        "date": "2027-02-26",
+        "time": "12:00",
+        "zone": "未核"
+      }
+    ]
+  },
+  {
+    "key": [
+      "S11",
+      "HKU Business School",
+      "Master of Science in Business Analytics",
+      "网申"
+    ],
+    "cycle": "2027",
+    "scope": "网申",
+    "source": "https://masters.hkubs.hku.hk/admissions/",
+    "section": "Admission Requirements、Application Fee、Referees、Supporting Documents、Composition Fee 对应项目行",
+    "checked": "2026-12-18",
+    "fields": {
+      "学费": "HKD 468,000/项目，拟定待批",
+      "留位费": "HKD 156,000，计入学费，勿重复累加",
+      "申请费": "HKD 780/次，不退",
+      "材料": "简历、正式成绩与学籍学历证明、适用的实习或工作证明、语言报告等。非英文材料附认证英译。",
+      "推荐": "至少一位来自本科院校的学术推荐人，推荐表在本轮截止前提交",
+      "补件": "文件上传最晚为该轮截止后两个工作日，不延长网申或推荐表截止",
+      "语言": "非英语授课背景按入学年9月1日前两年内考试核查，不接受托福家考或雅思单项重考。雅思≥6且各项≥5.5，或托福iBT在2026年1月21日前考≥80、当日及之后考≥4.5",
+      "入口": "https://masters.hkubs.hku.hk/admissions/"
+    },
+    "events": []
+  },
+  {
+    "key": [
+      "S11",
+      "HKU Business School",
+      "Master of Science in Business Analytics",
+      "网申"
+    ],
+    "cycle": "2027",
+    "scope": "学院下一轮公示",
+    "source": "https://masters.hkubs.hku.hk/",
+    "section": "Upcoming Round – 2027 Intake",
+    "checked": "2026-12-18",
+    "fields": {
+      "范围": "学院首页滚动更新，未逐项目确认剩余名额，不是最终轮"
+    },
+    "events": [
+      {
+        "label": "下一轮截止",
+        "date": "2027-02-26",
+        "time": "12:00",
+        "zone": "未核"
+      }
+    ]
+  },
+  {
+    "key": [
+      "S11",
+      "HKU Business School",
+      "Master of Science in Marketing",
+      "网申"
+    ],
+    "cycle": "2027",
+    "scope": "网申",
+    "source": "https://masters.hkubs.hku.hk/admissions/",
+    "section": "Admission Requirements、Application Fee、Referees、Supporting Documents、Composition Fee 对应项目行",
+    "checked": "2026-12-18",
+    "fields": {
+      "学费": "HKD 438,000/项目，拟定待批",
+      "留位费": "HKD 146,000，计入学费，勿重复累加",
+      "申请费": "HKD 780/次，不退",
+      "材料": "简历、正式成绩与学籍学历证明、适用的实习或工作证明、语言报告等。非英文材料附认证英译。",
+      "推荐": "至少一位来自本科院校的学术推荐人，推荐表在本轮截止前提交",
+      "补件": "文件上传最晚为该轮截止后两个工作日，不延长网申或推荐表截止",
+      "语言": "非英语授课背景按入学年9月1日前两年内考试核查，不接受托福家考或雅思单项重考。雅思≥6且各项≥5.5，或托福iBT在2026年1月21日前考≥80、当日及之后考≥4.5",
+      "入口": "https://masters.hkubs.hku.hk/admissions/"
+    },
+    "events": []
+  },
+  {
+    "key": [
+      "S11",
+      "HKU Business School",
+      "Master of Science in Marketing",
+      "网申"
+    ],
+    "cycle": "2027",
+    "scope": "学院下一轮公示",
+    "source": "https://masters.hkubs.hku.hk/",
+    "section": "Upcoming Round – 2027 Intake",
+    "checked": "2026-12-18",
+    "fields": {
+      "范围": "学院首页滚动更新，未逐项目确认剩余名额，不是最终轮"
+    },
+    "events": [
+      {
+        "label": "下一轮截止",
+        "date": "2027-02-26",
+        "time": "12:00",
+        "zone": "未核"
+      }
+    ]
+  },
+  {
+    "key": [
+      "S11",
+      "HKU Business School",
+      "Master of Sustainable Accounting and Finance",
+      "网申"
+    ],
+    "cycle": "2027",
+    "scope": "网申",
+    "source": "https://masters.hkubs.hku.hk/admissions/",
+    "section": "Admission Requirements、Application Fee、Referees、Supporting Documents、Composition Fee 对应项目行",
+    "checked": "2026-12-18",
+    "fields": {
+      "学费": "HKD 508,000/项目，拟定待批",
+      "留位费": "HKD 169,000，计入学费，勿重复累加",
+      "申请费": "HKD 780/次，不退",
+      "材料": "简历、正式成绩与学籍学历证明、适用的实习或工作证明、语言报告等。非英文材料附认证英译。",
+      "推荐": "至少一位来自本科院校的学术推荐人，推荐表在本轮截止前提交",
+      "补件": "文件上传最晚为该轮截止后两个工作日，不延长网申或推荐表截止",
+      "语言": "非英语授课背景按入学年9月1日前两年内考试核查，不接受托福家考或雅思单项重考。雅思≥6且各项≥5.5，或托福iBT在2026年1月21日前考≥80、当日及之后考≥4.5",
+      "入口": "https://masters.hkubs.hku.hk/admissions/"
+    },
+    "events": []
+  },
+  {
+    "key": [
+      "S11",
+      "HKU Business School",
+      "Master of Sustainable Accounting and Finance",
+      "网申"
+    ],
+    "cycle": "2027",
+    "scope": "学院下一轮公示",
+    "source": "https://masters.hkubs.hku.hk/",
+    "section": "Upcoming Round – 2027 Intake",
+    "checked": "2026-12-18",
+    "fields": {
+      "范围": "学院首页滚动更新，未逐项目确认剩余名额，不是最终轮"
+    },
+    "events": [
+      {
+        "label": "下一轮截止",
+        "date": "2027-02-26",
+        "time": "12:00",
+        "zone": "未核"
+      }
+    ]
+  },
+  {
+    "key": [
+      "S11",
+      "HKU Business School",
+      "Master of Wealth Management",
+      "网申"
+    ],
+    "cycle": "2027",
+    "scope": "网申",
+    "source": "https://masters.hkubs.hku.hk/admissions/",
+    "section": "Admission Requirements、Application Fee、Referees、Supporting Documents、Composition Fee 对应项目行",
+    "checked": "2026-12-18",
+    "fields": {
+      "学费": "HKD 508,000/项目，拟定待批",
+      "留位费": "HKD 169,000，计入学费，勿重复累加",
+      "申请费": "HKD 780/次，不退",
+      "材料": "简历、正式成绩与学籍学历证明、适用的实习或工作证明、语言报告等。非英文材料附认证英译。",
+      "推荐": "至少一位来自本科院校的学术推荐人，推荐表在本轮截止前提交",
+      "补件": "文件上传最晚为该轮截止后两个工作日，不延长网申或推荐表截止",
+      "语言": "非英语授课背景按入学年9月1日前两年内考试核查，不接受托福家考或雅思单项重考。雅思≥6且各项≥5.5，或托福iBT在2026年1月21日前考≥80、当日及之后考≥4.5",
+      "入口": "https://masters.hkubs.hku.hk/admissions/"
+    },
+    "events": []
+  },
+  {
+    "key": [
+      "S11",
+      "HKU Business School",
+      "Master of Wealth Management",
+      "网申"
+    ],
+    "cycle": "2027",
+    "scope": "学院下一轮公示",
+    "source": "https://masters.hkubs.hku.hk/",
+    "section": "Upcoming Round – 2027 Intake",
+    "checked": "2026-12-18",
+    "fields": {
+      "范围": "学院首页滚动更新，未逐项目确认剩余名额，不是最终轮"
+    },
+    "events": [
+      {
+        "label": "下一轮截止",
+        "date": "2027-02-26",
+        "time": "12:00",
+        "zone": "未核"
+      }
+    ]
+  },
+  {
+    "key": [
+      "S26",
+      "保险学院",
+      "保险学",
+      "硕士推免"
+    ],
+    "cycle": "2027",
+    "scope": "推免含直博",
+    "source": "https://gs.cufe.edu.cn/info/1028/7101.htm",
+    "section": "标题延长通知及报名材料第1至7项",
+    "checked": "2026-12-18",
+    "fields": {
+      "限报": "全校选一个学院的一个专业或项目",
+      "材料": "报名表、学籍验证、前三年盖章成绩、英语证明、科研及获奖材料、诚信承诺，另核学院补件",
+      "入口": "https://yzgl.cufe.edu.cn:30369/cufeXs/index",
+      "版本": "标题延至9月6日，正文原8月31日不再采用"
+    },
+    "events": [
+      {
+        "label": "延长后校级预报名截止",
+        "date": "2026-09-06",
+        "time": "12:00",
+        "zone": "Asia/Shanghai"
+      }
+    ]
+  },
+  {
+    "key": [
+      "S26",
+      "保险学院",
+      "精算学",
+      "硕士推免"
+    ],
+    "cycle": "2027",
+    "scope": "推免含直博",
+    "source": "https://gs.cufe.edu.cn/info/1028/7101.htm",
+    "section": "标题延长通知及报名材料第1至7项",
+    "checked": "2026-12-18",
+    "fields": {
+      "限报": "全校选一个学院的一个专业或项目",
+      "材料": "报名表、学籍验证、前三年盖章成绩、英语证明、科研及获奖材料、诚信承诺，另核学院补件",
+      "入口": "https://yzgl.cufe.edu.cn:30369/cufeXs/index",
+      "版本": "标题延至9月6日，正文原8月31日不再采用"
+    },
+    "events": [
+      {
+        "label": "延长后校级预报名截止",
+        "date": "2026-09-06",
+        "time": "12:00",
+        "zone": "Asia/Shanghai"
+      }
+    ]
+  },
+  {
+    "key": [
+      "S26",
+      "保险学院",
+      "社会保障",
+      "硕士推免"
+    ],
+    "cycle": "2027",
+    "scope": "推免含直博",
+    "source": "https://gs.cufe.edu.cn/info/1028/7101.htm",
+    "section": "标题延长通知及报名材料第1至7项",
+    "checked": "2026-12-18",
+    "fields": {
+      "限报": "全校选一个学院的一个专业或项目",
+      "材料": "报名表、学籍验证、前三年盖章成绩、英语证明、科研及获奖材料、诚信承诺，另核学院补件",
+      "入口": "https://yzgl.cufe.edu.cn:30369/cufeXs/index",
+      "版本": "标题延至9月6日，正文原8月31日不再采用"
+    },
+    "events": [
+      {
+        "label": "延长后校级预报名截止",
+        "date": "2026-09-06",
+        "time": "12:00",
+        "zone": "Asia/Shanghai"
+      }
+    ]
+  },
+  {
+    "key": [
+      "S26",
+      "保险学院",
+      "保险",
+      "专硕推免"
+    ],
+    "cycle": "2027",
+    "scope": "推免含直博",
+    "source": "https://gs.cufe.edu.cn/info/1028/7101.htm",
+    "section": "标题延长通知及报名材料第1至7项",
+    "checked": "2026-12-18",
+    "fields": {
+      "限报": "全校选一个学院的一个专业或项目",
+      "材料": "报名表、学籍验证、前三年盖章成绩、英语证明、科研及获奖材料、诚信承诺，另核学院补件",
+      "入口": "https://yzgl.cufe.edu.cn:30369/cufeXs/index",
+      "版本": "标题延至9月6日，正文原8月31日不再采用"
+    },
+    "events": [
+      {
+        "label": "延长后校级预报名截止",
+        "date": "2026-09-06",
+        "time": "12:00",
+        "zone": "Asia/Shanghai"
+      }
+    ]
+  },
+  {
+    "key": [
+      "S26",
+      "保险学院",
+      "保险学",
+      "本科直博"
+    ],
+    "cycle": "2027",
+    "scope": "推免含直博",
+    "source": "https://gs.cufe.edu.cn/info/1028/7101.htm",
+    "section": "标题延长通知及报名材料第1至7项",
+    "checked": "2026-12-18",
+    "fields": {
+      "限报": "全校选一个学院的一个专业或项目",
+      "材料": "报名表、学籍验证、前三年盖章成绩、英语证明、科研及获奖材料、诚信承诺，另核学院补件",
+      "入口": "https://yzgl.cufe.edu.cn:30369/cufeXs/index",
+      "版本": "标题延至9月6日，正文原8月31日不再采用"
+    },
+    "events": [
+      {
+        "label": "延长后校级预报名截止",
+        "date": "2026-09-06",
+        "time": "12:00",
+        "zone": "Asia/Shanghai"
+      }
+    ]
+  },
+  {
+    "key": [
+      "S26",
+      "会计学院",
+      "会计学",
+      "本科直博"
+    ],
+    "cycle": "2027",
+    "scope": "推免含直博",
+    "source": "https://gs.cufe.edu.cn/info/1028/7101.htm",
+    "section": "标题延长通知及报名材料第1至7项",
+    "checked": "2026-12-18",
+    "fields": {
+      "限报": "全校选一个学院的一个专业或项目",
+      "材料": "报名表、学籍验证、前三年盖章成绩、英语证明、科研及获奖材料、诚信承诺，另核学院补件",
+      "入口": "https://yzgl.cufe.edu.cn:30369/cufeXs/index",
+      "版本": "标题延至9月6日，正文原8月31日不再采用"
+    },
+    "events": [
+      {
+        "label": "延长后校级预报名截止",
+        "date": "2026-09-06",
+        "time": "12:00",
+        "zone": "Asia/Shanghai"
+      }
+    ]
+  },
+  {
+    "key": [
+      "S26",
+      "会计学院",
+      "会计学",
+      "硕博连读推免"
+    ],
+    "cycle": "2027",
+    "scope": "推免含直博",
+    "source": "https://gs.cufe.edu.cn/info/1028/7101.htm",
+    "section": "标题延长通知及报名材料第1至7项",
+    "checked": "2026-12-18",
+    "fields": {
+      "限报": "全校选一个学院的一个专业或项目",
+      "材料": "报名表、学籍验证、前三年盖章成绩、英语证明、科研及获奖材料、诚信承诺，另核学院补件",
+      "入口": "https://yzgl.cufe.edu.cn:30369/cufeXs/index",
+      "版本": "标题延至9月6日，正文原8月31日不再采用"
+    },
+    "events": [
+      {
+        "label": "延长后校级预报名截止",
+        "date": "2026-09-06",
+        "time": "12:00",
+        "zone": "Asia/Shanghai"
+      }
+    ]
+  },
+  {
+    "key": [
+      "S26",
+      "会计学院",
+      "会计 MPAcc",
+      "专硕推免"
+    ],
+    "cycle": "2027",
+    "scope": "推免含直博",
+    "source": "https://gs.cufe.edu.cn/info/1028/7101.htm",
+    "section": "标题延长通知及报名材料第1至7项",
+    "checked": "2026-12-18",
+    "fields": {
+      "限报": "全校选一个学院的一个专业或项目",
+      "材料": "报名表、学籍验证、前三年盖章成绩、英语证明、科研及获奖材料、诚信承诺，另核学院补件",
+      "入口": "https://yzgl.cufe.edu.cn:30369/cufeXs/index",
+      "版本": "标题延至9月6日，正文原8月31日不再采用"
+    },
+    "events": [
+      {
+        "label": "延长后校级预报名截止",
+        "date": "2026-09-06",
+        "time": "12:00",
+        "zone": "Asia/Shanghai"
+      }
+    ]
+  },
+  {
+    "key": [
+      "S26",
+      "国际经济与贸易学院",
+      "国际贸易学",
+      "学硕推免"
+    ],
+    "cycle": "2027",
+    "scope": "推免含直博",
+    "source": "https://gs.cufe.edu.cn/info/1028/7101.htm",
+    "section": "标题延长通知及报名材料第1至7项",
+    "checked": "2026-12-18",
+    "fields": {
+      "限报": "全校选一个学院的一个专业或项目",
+      "材料": "报名表、学籍验证、前三年盖章成绩、英语证明、科研及获奖材料、诚信承诺，另核学院补件",
+      "入口": "https://yzgl.cufe.edu.cn:30369/cufeXs/index",
+      "版本": "标题延至9月6日，正文原8月31日不再采用"
+    },
+    "events": [
+      {
+        "label": "延长后校级预报名截止",
+        "date": "2026-09-06",
+        "time": "12:00",
+        "zone": "Asia/Shanghai"
+      }
+    ]
+  },
+  {
+    "key": [
+      "S26",
+      "国际经济与贸易学院",
+      "国际商务",
+      "专硕推免"
+    ],
+    "cycle": "2027",
+    "scope": "推免含直博",
+    "source": "https://gs.cufe.edu.cn/info/1028/7101.htm",
+    "section": "标题延长通知及报名材料第1至7项",
+    "checked": "2026-12-18",
+    "fields": {
+      "限报": "全校选一个学院的一个专业或项目",
+      "材料": "报名表、学籍验证、前三年盖章成绩、英语证明、科研及获奖材料、诚信承诺，另核学院补件",
+      "入口": "https://yzgl.cufe.edu.cn:30369/cufeXs/index",
+      "版本": "标题延至9月6日，正文原8月31日不再采用"
+    },
+    "events": [
+      {
+        "label": "延长后校级预报名截止",
+        "date": "2026-09-06",
+        "time": "12:00",
+        "zone": "Asia/Shanghai"
+      }
+    ]
+  },
+  {
+    "key": [
+      "S26",
+      "商学院、科技商学院",
+      "管理学大类",
+      "硕士推免"
+    ],
+    "cycle": "2027",
+    "scope": "推免含直博",
+    "source": "https://gs.cufe.edu.cn/info/1028/7101.htm",
+    "section": "标题延长通知及报名材料第1至7项",
+    "checked": "2026-12-18",
+    "fields": {
+      "限报": "全校选一个学院的一个专业或项目",
+      "材料": "报名表、学籍验证、前三年盖章成绩、英语证明、科研及获奖材料、诚信承诺，另核学院补件",
+      "入口": "https://yzgl.cufe.edu.cn:30369/cufeXs/index",
+      "版本": "标题延至9月6日，正文原8月31日不再采用"
+    },
+    "events": [
+      {
+        "label": "延长后校级预报名截止",
+        "date": "2026-09-06",
+        "time": "12:00",
+        "zone": "Asia/Shanghai"
+      }
+    ]
+  },
+  {
+    "key": [
+      "S26",
+      "国家财经战略研究院",
+      "区域经济学",
+      "硕士推免"
+    ],
+    "cycle": "2027",
+    "scope": "推免含直博",
+    "source": "https://gs.cufe.edu.cn/info/1028/7101.htm",
+    "section": "标题延长通知及报名材料第1至7项",
+    "checked": "2026-12-18",
+    "fields": {
+      "限报": "全校选一个学院的一个专业或项目",
+      "材料": "报名表、学籍验证、前三年盖章成绩、英语证明、科研及获奖材料、诚信承诺，另核学院补件",
+      "入口": "https://yzgl.cufe.edu.cn:30369/cufeXs/index",
+      "版本": "标题延至9月6日，正文原8月31日不再采用"
+    },
+    "events": [
+      {
+        "label": "延长后校级预报名截止",
+        "date": "2026-09-06",
+        "time": "12:00",
+        "zone": "Asia/Shanghai"
+      }
+    ]
+  },
+  {
+    "key": [
+      "S26",
+      "国家财经战略研究院",
+      "国防经济",
+      "硕士推免"
+    ],
+    "cycle": "2027",
+    "scope": "推免含直博",
+    "source": "https://gs.cufe.edu.cn/info/1028/7101.htm",
+    "section": "标题延长通知及报名材料第1至7项",
+    "checked": "2026-12-18",
+    "fields": {
+      "限报": "全校选一个学院的一个专业或项目",
+      "材料": "报名表、学籍验证、前三年盖章成绩、英语证明、科研及获奖材料、诚信承诺，另核学院补件",
+      "入口": "https://yzgl.cufe.edu.cn:30369/cufeXs/index",
+      "版本": "标题延至9月6日，正文原8月31日不再采用"
+    },
+    "events": [
+      {
+        "label": "延长后校级预报名截止",
+        "date": "2026-09-06",
+        "time": "12:00",
+        "zone": "Asia/Shanghai"
+      }
+    ]
+  },
+  {
+    "key": [
+      "S26",
+      "国家财经战略研究院",
+      "区域与国别经济学",
+      "硕士推免"
+    ],
+    "cycle": "2027",
+    "scope": "推免含直博",
+    "source": "https://gs.cufe.edu.cn/info/1028/7101.htm",
+    "section": "标题延长通知及报名材料第1至7项",
+    "checked": "2026-12-18",
+    "fields": {
+      "限报": "全校选一个学院的一个专业或项目",
+      "材料": "报名表、学籍验证、前三年盖章成绩、英语证明、科研及获奖材料、诚信承诺，另核学院补件",
+      "入口": "https://yzgl.cufe.edu.cn:30369/cufeXs/index",
+      "版本": "标题延至9月6日，正文原8月31日不再采用"
+    },
+    "events": [
+      {
+        "label": "延长后校级预报名截止",
+        "date": "2026-09-06",
+        "time": "12:00",
+        "zone": "Asia/Shanghai"
+      }
+    ]
+  },
+  {
+    "key": [
+      "S26",
+      "国家财经战略研究院",
+      "数字经济学",
+      "硕士推免"
+    ],
+    "cycle": "2027",
+    "scope": "推免含直博",
+    "source": "https://gs.cufe.edu.cn/info/1028/7101.htm",
+    "section": "标题延长通知及报名材料第1至7项",
+    "checked": "2026-12-18",
+    "fields": {
+      "限报": "全校选一个学院的一个专业或项目",
+      "材料": "报名表、学籍验证、前三年盖章成绩、英语证明、科研及获奖材料、诚信承诺，另核学院补件",
+      "入口": "https://yzgl.cufe.edu.cn:30369/cufeXs/index",
+      "版本": "标题延至9月6日，正文原8月31日不再采用"
+    },
+    "events": [
+      {
+        "label": "延长后校级预报名截止",
+        "date": "2026-09-06",
+        "time": "12:00",
+        "zone": "Asia/Shanghai"
+      }
+    ]
+  },
+  {
+    "key": [
+      "S26",
+      "国家财经战略研究院",
+      "数智绿色金融",
+      "硕士推免"
+    ],
+    "cycle": "2027",
+    "scope": "推免含直博",
+    "source": "https://gs.cufe.edu.cn/info/1028/7101.htm",
+    "section": "标题延长通知及报名材料第1至7项",
+    "checked": "2026-12-18",
+    "fields": {
+      "限报": "全校选一个学院的一个专业或项目",
+      "材料": "报名表、学籍验证、前三年盖章成绩、英语证明、科研及获奖材料、诚信承诺，另核学院补件",
+      "入口": "https://yzgl.cufe.edu.cn:30369/cufeXs/index",
+      "版本": "标题延至9月6日，正文原8月31日不再采用"
+    },
+    "events": [
+      {
+        "label": "延长后校级预报名截止",
+        "date": "2026-09-06",
+        "time": "12:00",
+        "zone": "Asia/Shanghai"
+      }
+    ]
+  },
+  {
+    "key": [
+      "S26",
+      "国家财经战略研究院",
+      "区域与国别经济学",
+      "本科直博"
+    ],
+    "cycle": "2027",
+    "scope": "推免含直博",
+    "source": "https://gs.cufe.edu.cn/info/1028/7101.htm",
+    "section": "标题延长通知及报名材料第1至7项",
+    "checked": "2026-12-18",
+    "fields": {
+      "限报": "全校选一个学院的一个专业或项目",
+      "材料": "报名表、学籍验证、前三年盖章成绩、英语证明、科研及获奖材料、诚信承诺，另核学院补件",
+      "入口": "https://yzgl.cufe.edu.cn:30369/cufeXs/index",
+      "版本": "标题延至9月6日，正文原8月31日不再采用"
+    },
+    "events": [
+      {
+        "label": "延长后校级预报名截止",
+        "date": "2026-09-06",
+        "time": "12:00",
+        "zone": "Asia/Shanghai"
+      }
+    ]
+  },
+  {
+    "key": [
+      "S26",
+      "中国财政发展协同创新中心",
+      "财政学",
+      "学硕推免"
+    ],
+    "cycle": "2027",
+    "scope": "推免含直博",
+    "source": "https://gs.cufe.edu.cn/info/1028/7101.htm",
+    "section": "标题延长通知及报名材料第1至7项",
+    "checked": "2026-12-18",
+    "fields": {
+      "限报": "全校选一个学院的一个专业或项目",
+      "材料": "报名表、学籍验证、前三年盖章成绩、英语证明、科研及获奖材料、诚信承诺，另核学院补件",
+      "入口": "https://yzgl.cufe.edu.cn:30369/cufeXs/index",
+      "版本": "标题延至9月6日，正文原8月31日不再采用"
+    },
+    "events": [
+      {
+        "label": "延长后校级预报名截止",
+        "date": "2026-09-06",
+        "time": "12:00",
+        "zone": "Asia/Shanghai"
+      }
+    ]
+  },
+  {
+    "key": [
+      "S26",
+      "中国财政发展协同创新中心",
+      "财政学",
+      "本科直博"
+    ],
+    "cycle": "2027",
+    "scope": "推免含直博",
+    "source": "https://gs.cufe.edu.cn/info/1028/7101.htm",
+    "section": "标题延长通知及报名材料第1至7项",
+    "checked": "2026-12-18",
+    "fields": {
+      "限报": "全校选一个学院的一个专业或项目",
+      "材料": "报名表、学籍验证、前三年盖章成绩、英语证明、科研及获奖材料、诚信承诺，另核学院补件",
+      "入口": "https://yzgl.cufe.edu.cn:30369/cufeXs/index",
+      "版本": "标题延至9月6日，正文原8月31日不再采用"
+    },
+    "events": [
+      {
+        "label": "延长后校级预报名截止",
+        "date": "2026-09-06",
+        "time": "12:00",
+        "zone": "Asia/Shanghai"
+      }
+    ]
+  },
+  {
+    "key": [
+      "S26",
+      "国家金融安全与技术高级学院",
+      "金融科技",
+      "本科直博"
+    ],
+    "cycle": "2027",
+    "scope": "推免含直博",
+    "source": "https://gs.cufe.edu.cn/info/1028/7101.htm",
+    "section": "标题延长通知及报名材料第1至7项",
+    "checked": "2026-12-18",
+    "fields": {
+      "限报": "全校选一个学院的一个专业或项目",
+      "材料": "报名表、学籍验证、前三年盖章成绩、英语证明、科研及获奖材料、诚信承诺，另核学院补件",
+      "入口": "https://yzgl.cufe.edu.cn:30369/cufeXs/index",
+      "版本": "标题延至9月6日，正文原8月31日不再采用"
+    },
+    "events": [
+      {
+        "label": "延长后校级预报名截止",
+        "date": "2026-09-06",
+        "time": "12:00",
+        "zone": "Asia/Shanghai"
+      }
+    ]
+  },
+  {
+    "key": [
+      "S03",
+      "数学科学学院",
+      "金融 025100",
+      "仅推免"
+    ],
+    "cycle": "2027",
+    "scope": "01 金融工程与管理",
+    "source": "https://gsas.fudan.edu.cn/sszsml2027/index.html",
+    "section": "018 金融 025100 方向01、专业备注及考试科目",
+    "checked": "2026-12-18",
+    "fields": {
+      "学位类型": "专业硕士",
+      "学制": "2年",
+      "校区": "邯郸校区",
+      "修读": "全日制",
+      "复试": "①018001数学科学学院专业知识面试②018002数学科学学院英语口试"
+    },
+    "events": []
+  },
+  {
+    "key": [
+      "S03",
+      "数学科学学院",
+      "金融 025100",
+      "仅推免"
+    ],
+    "cycle": "2027",
+    "scope": "02 风险管理与保险精算",
+    "source": "https://gsas.fudan.edu.cn/sszsml2027/index.html",
+    "section": "018 金融 025100 方向02、专业备注及考试科目",
+    "checked": "2026-12-18",
+    "fields": {
+      "学位类型": "专业硕士",
+      "学制": "2年",
+      "校区": "邯郸校区",
+      "修读": "全日制",
+      "复试": "①018001数学科学学院专业知识面试②018002数学科学学院英语口试"
+    },
+    "events": []
+  },
+  {
+    "key": [
+      "S03",
+      "数学科学学院",
+      "金融 025100",
+      "仅推免"
+    ],
+    "cycle": "2027",
+    "scope": "03 随机金融与风险分析",
+    "source": "https://gsas.fudan.edu.cn/sszsml2027/index.html",
+    "section": "018 金融 025100 方向03、专业备注及考试科目",
+    "checked": "2026-12-18",
+    "fields": {
+      "学位类型": "专业硕士",
+      "学制": "2年",
+      "校区": "邯郸校区",
+      "修读": "全日制",
+      "复试": "①018001数学科学学院专业知识面试②018002数学科学学院英语口试"
+    },
+    "events": []
+  },
+  {
+    "key": [
+      "S03",
+      "数学科学学院",
+      "金融 025100",
+      "仅推免"
+    ],
+    "cycle": "2027",
+    "scope": "04 金融衍生品的定价与计算",
+    "source": "https://gsas.fudan.edu.cn/sszsml2027/index.html",
+    "section": "018 金融 025100 方向04、专业备注及考试科目",
+    "checked": "2026-12-18",
+    "fields": {
+      "学位类型": "专业硕士",
+      "学制": "2年",
+      "校区": "邯郸校区",
+      "修读": "全日制",
+      "复试": "①018001数学科学学院专业知识面试②018002数学科学学院英语口试"
+    },
+    "events": []
+  },
+  {
+    "key": [
+      "S03",
+      "数学科学学院",
+      "应用统计 025200",
+      "推免及统考"
+    ],
+    "cycle": "2027",
+    "scope": "01 高维数据分析",
+    "source": "https://gsas.fudan.edu.cn/sszsml2027/index.html",
+    "section": "018 应用统计 025200 方向01、专业备注及考试科目",
+    "checked": "2026-12-18",
+    "fields": {
+      "学位类型": "专业硕士",
+      "学制": "2年",
+      "校区": "邯郸校区",
+      "修读": "全日制",
+      "复试": "①018001数学科学学院专业知识面试②018002数学科学学院英语口试",
+      "统考初试": "①101思想政治理论②204英语（二）③303数学（三）④432统计学"
+    },
+    "events": []
+  },
+  {
+    "key": [
+      "S03",
+      "数学科学学院",
+      "应用统计 025200",
+      "推免及统考"
+    ],
+    "cycle": "2027",
+    "scope": "02 散乱数据拟合",
+    "source": "https://gsas.fudan.edu.cn/sszsml2027/index.html",
+    "section": "018 应用统计 025200 方向02、专业备注及考试科目",
+    "checked": "2026-12-18",
+    "fields": {
+      "学位类型": "专业硕士",
+      "学制": "2年",
+      "校区": "邯郸校区",
+      "修读": "全日制",
+      "复试": "①018001数学科学学院专业知识面试②018002数学科学学院英语口试",
+      "统考初试": "①101思想政治理论②204英语（二）③303数学（三）④432统计学"
+    },
+    "events": []
+  },
+  {
+    "key": [
+      "S03",
+      "数学科学学院",
+      "应用统计 025200",
+      "推免及统考"
+    ],
+    "cycle": "2027",
+    "scope": "03 统计计算方法",
+    "source": "https://gsas.fudan.edu.cn/sszsml2027/index.html",
+    "section": "018 应用统计 025200 方向03、专业备注及考试科目",
+    "checked": "2026-12-18",
+    "fields": {
+      "学位类型": "专业硕士",
+      "学制": "2年",
+      "校区": "邯郸校区",
+      "修读": "全日制",
+      "复试": "①018001数学科学学院专业知识面试②018002数学科学学院英语口试",
+      "统考初试": "①101思想政治理论②204英语（二）③303数学（三）④432统计学"
+    },
+    "events": []
+  },
+  {
+    "key": [
+      "S03",
+      "旅游学系",
+      "工商管理学 120200",
+      "仅推免"
+    ],
+    "cycle": "2027",
+    "scope": "01 旅游管理",
+    "source": "https://gsas.fudan.edu.cn/sszsml2027/index.html",
+    "section": "050 工商管理学 120200 方向01、专业备注及考试科目",
+    "checked": "2026-12-18",
+    "fields": {
+      "学位类型": "学术硕士",
+      "学制": "3年",
+      "校区": "邯郸校区",
+      "修读": "全日制",
+      "复试": "①050001旅游学综合知识②050002旅游学专业外语"
+    },
+    "events": []
+  },
+  {
+    "key": [
+      "S03",
+      "国际金融学院",
+      "金融 025100",
+      "仅推免"
+    ],
+    "cycle": "2027",
+    "scope": "01 精英金融专业硕士",
+    "source": "https://gsas.fudan.edu.cn/sszsml2027/index.html",
+    "section": "066 金融 025100 方向01、专业备注及考试科目",
+    "checked": "2026-12-18",
+    "fields": {
+      "学位类型": "专业硕士",
+      "学制": "2年",
+      "校区": "邯郸校区",
+      "修读": "全日制",
+      "复试": "①066001专业及综合素质和能力",
+      "授课语言": "全英文"
+    },
+    "events": []
+  },
+  {
+    "key": [
+      "S03",
+      "经济学院",
+      "金融 025100",
+      "推免及统考"
+    ],
+    "cycle": "2027",
+    "scope": "01 基金管理",
+    "source": "https://gsas.fudan.edu.cn/sszsml2027/index.html",
+    "section": "068 金融 025100 方向01、专业备注及考试科目",
+    "checked": "2026-12-18",
+    "fields": {
+      "学位类型": "专业硕士",
+      "学制": "2年",
+      "校区": "邯郸校区",
+      "修读": "全日制",
+      "复试": "①068001外语②068002专业知识",
+      "统考初试": "①101思想政治理论②204英语（二）③303数学（三）④431金融学综合"
+    },
+    "events": []
+  },
+  {
+    "key": [
+      "S03",
+      "经济学院",
+      "金融 025100",
+      "推免及统考"
+    ],
+    "cycle": "2027",
+    "scope": "02 量化投资",
+    "source": "https://gsas.fudan.edu.cn/sszsml2027/index.html",
+    "section": "068 金融 025100 方向02、专业备注及考试科目",
+    "checked": "2026-12-18",
+    "fields": {
+      "学位类型": "专业硕士",
+      "学制": "2年",
+      "校区": "邯郸校区",
+      "修读": "全日制",
+      "复试": "①068001外语②068002专业知识",
+      "统考初试": "①101思想政治理论②204英语（二）③303数学（三）④431金融学综合"
+    },
+    "events": []
+  },
+  {
+    "key": [
+      "S03",
+      "经济学院",
+      "金融 025100",
+      "推免及统考"
+    ],
+    "cycle": "2027",
+    "scope": "03 投资银行",
+    "source": "https://gsas.fudan.edu.cn/sszsml2027/index.html",
+    "section": "068 金融 025100 方向03、专业备注及考试科目",
+    "checked": "2026-12-18",
+    "fields": {
+      "学位类型": "专业硕士",
+      "学制": "2年",
+      "校区": "邯郸校区",
+      "修读": "全日制",
+      "复试": "①068001外语②068002专业知识",
+      "统考初试": "①101思想政治理论②204英语（二）③303数学（三）④431金融学综合"
+    },
+    "events": []
+  },
+  {
+    "key": [
+      "S03",
+      "经济学院",
+      "金融 025100",
+      "推免及统考"
+    ],
+    "cycle": "2027",
+    "scope": "04 资产管理",
+    "source": "https://gsas.fudan.edu.cn/sszsml2027/index.html",
+    "section": "068 金融 025100 方向04、专业备注及考试科目",
+    "checked": "2026-12-18",
+    "fields": {
+      "学位类型": "专业硕士",
+      "学制": "2年",
+      "校区": "邯郸校区",
+      "修读": "全日制",
+      "复试": "①068001外语②068002专业知识",
+      "统考初试": "①101思想政治理论②204英语（二）③303数学（三）④431金融学综合"
+    },
+    "events": []
+  },
+  {
+    "key": [
+      "S03",
+      "经济学院",
+      "金融 025100",
+      "推免及统考"
+    ],
+    "cycle": "2027",
+    "scope": "05 金融科技",
+    "source": "https://gsas.fudan.edu.cn/sszsml2027/index.html",
+    "section": "068 金融 025100 方向05、专业备注及考试科目",
+    "checked": "2026-12-18",
+    "fields": {
+      "学位类型": "专业硕士",
+      "学制": "2年",
+      "校区": "邯郸校区",
+      "修读": "全日制",
+      "复试": "①068001外语②068002专业知识",
+      "统考初试": "①101思想政治理论②204英语（二）③303数学（三）④431金融学综合"
+    },
+    "events": []
+  },
+  {
+    "key": [
+      "S03",
+      "经济学院",
+      "金融 025100",
+      "推免及统考"
+    ],
+    "cycle": "2027",
+    "scope": "06 定量金融",
+    "source": "https://gsas.fudan.edu.cn/sszsml2027/index.html",
+    "section": "068 金融 025100 方向06、专业备注及考试科目",
+    "checked": "2026-12-18",
+    "fields": {
+      "学位类型": "专业硕士",
+      "学制": "2年",
+      "校区": "邯郸校区",
+      "修读": "全日制",
+      "复试": "①068001外语②068002专业知识",
+      "统考初试": "①101思想政治理论②204英语（二）③303数学（三）④431金融学综合"
+    },
+    "events": []
+  },
+  {
+    "key": [
+      "S03",
+      "经济学院",
+      "金融 025100",
+      "推免及统考"
+    ],
+    "cycle": "2027",
+    "scope": "07 国际金融",
+    "source": "https://gsas.fudan.edu.cn/sszsml2027/index.html",
+    "section": "068 金融 025100 方向07、专业备注及考试科目",
+    "checked": "2026-12-18",
+    "fields": {
+      "学位类型": "专业硕士",
+      "学制": "2年",
+      "校区": "邯郸校区",
+      "修读": "全日制",
+      "复试": "①068001外语②068002专业知识",
+      "联合培养": "1+1双学位，首年在法国昂热高等商学院，次年回复旦",
+      "统考初试": "①101思想政治理论②204英语（二）③303数学（三）④431金融学综合"
+    },
+    "events": []
+  },
+  {
+    "key": [
+      "S03",
+      "经济学院",
+      "金融 025100",
+      "推免及统考"
+    ],
+    "cycle": "2027",
+    "scope": "仅推免",
+    "source": "https://econ.fudan.edu.cn/info/1519/45967.htm",
+    "section": "一至四节",
+    "checked": "2026-12-18",
+    "fields": {
+      "学历": "经管类及相关专业应届，理工跨申须有经济课程",
+      "成绩": "原则上专业前20%，科研、竞赛或创业特别突出者有例外，禁止直接按排名剔除",
+      "语言": "英语良好，公告未指定分数",
+      "材料": "按报考系统内的报名须知上传，完整清单待核",
+      "入口": "https://gsao.fudan.edu.cn/"
+    },
+    "events": [
+      {
+        "label": "院系报名截止",
+        "date": "2026-08-10",
+        "time": "17:00",
+        "zone": "Asia/Shanghai"
+      }
+    ]
+  },
+  {
+    "key": [
+      "S03",
+      "经济学院",
+      "税务 025300",
+      "推免及统考"
+    ],
+    "cycle": "2027",
+    "scope": "01 企业税务合规计划与风险管理",
+    "source": "https://gsas.fudan.edu.cn/sszsml2027/index.html",
+    "section": "068 税务 025300 方向01、专业备注及考试科目",
+    "checked": "2026-12-18",
+    "fields": {
+      "学位类型": "专业硕士",
+      "学制": "2年",
+      "校区": "邯郸校区",
+      "修读": "全日制",
+      "复试": "①068001外语②068002专业知识",
+      "统考初试": "①101思想政治理论②204英语（二）③303数学（三）④433税务专业基础"
+    },
+    "events": []
+  },
+  {
+    "key": [
+      "S03",
+      "经济学院",
+      "税务 025300",
+      "推免及统考"
+    ],
+    "cycle": "2027",
+    "scope": "02 国际税收",
+    "source": "https://gsas.fudan.edu.cn/sszsml2027/index.html",
+    "section": "068 税务 025300 方向02、专业备注及考试科目",
+    "checked": "2026-12-18",
+    "fields": {
+      "学位类型": "专业硕士",
+      "学制": "2年",
+      "校区": "邯郸校区",
+      "修读": "全日制",
+      "复试": "①068001外语②068002专业知识",
+      "统考初试": "①101思想政治理论②204英语（二）③303数学（三）④433税务专业基础"
+    },
+    "events": []
+  },
+  {
+    "key": [
+      "S03",
+      "经济学院",
+      "税务 025300",
+      "推免及统考"
+    ],
+    "cycle": "2027",
+    "scope": "仅推免",
+    "source": "https://econ.fudan.edu.cn/info/1519/45967.htm",
+    "section": "一至四节",
+    "checked": "2026-12-18",
+    "fields": {
+      "学历": "经管类及相关专业应届，理工跨申须有经济课程",
+      "成绩": "原则上专业前20%，科研、竞赛或创业特别突出者有例外，禁止直接按排名剔除",
+      "语言": "英语良好，公告未指定分数",
+      "材料": "按报考系统内的报名须知上传，完整清单待核",
+      "入口": "https://gsao.fudan.edu.cn/"
+    },
+    "events": [
+      {
+        "label": "院系报名截止",
+        "date": "2026-08-10",
+        "time": "17:00",
+        "zone": "Asia/Shanghai"
+      }
+    ]
+  },
+  {
+    "key": [
+      "S03",
+      "经济学院",
+      "国际商务 025400",
+      "推免及统考"
+    ],
+    "cycle": "2027",
+    "scope": "01 全球商务与战略",
+    "source": "https://gsas.fudan.edu.cn/sszsml2027/index.html",
+    "section": "068 国际商务 025400 方向01、专业备注及考试科目",
+    "checked": "2026-12-18",
+    "fields": {
+      "学位类型": "专业硕士",
+      "学制": "2年",
+      "校区": "邯郸校区",
+      "修读": "全日制",
+      "复试": "①068001外语②068002专业知识",
+      "联合培养": "1+1双学位，首年在法国昂热高等商学院，次年回复旦",
+      "统考初试": "①101思想政治理论②204英语（二）③303数学（三）④434国际商务专业基础"
+    },
+    "events": []
+  },
+  {
+    "key": [
+      "S03",
+      "经济学院",
+      "国际商务 025400",
+      "推免及统考"
+    ],
+    "cycle": "2027",
+    "scope": "02 国际经营与管理",
+    "source": "https://gsas.fudan.edu.cn/sszsml2027/index.html",
+    "section": "068 国际商务 025400 方向02、专业备注及考试科目",
+    "checked": "2026-12-18",
+    "fields": {
+      "学位类型": "专业硕士",
+      "学制": "2年",
+      "校区": "邯郸校区",
+      "修读": "全日制",
+      "复试": "①068001外语②068002专业知识",
+      "统考初试": "①101思想政治理论②204英语（二）③303数学（三）④434国际商务专业基础"
+    },
+    "events": []
+  },
+  {
+    "key": [
+      "S03",
+      "经济学院",
+      "国际商务 025400",
+      "推免及统考"
+    ],
+    "cycle": "2027",
+    "scope": "03 国际金融与投资",
+    "source": "https://gsas.fudan.edu.cn/sszsml2027/index.html",
+    "section": "068 国际商务 025400 方向03、专业备注及考试科目",
+    "checked": "2026-12-18",
+    "fields": {
+      "学位类型": "专业硕士",
+      "学制": "2年",
+      "校区": "邯郸校区",
+      "修读": "全日制",
+      "复试": "①068001外语②068002专业知识",
+      "统考初试": "①101思想政治理论②204英语（二）③303数学（三）④434国际商务专业基础"
+    },
+    "events": []
+  },
+  {
+    "key": [
+      "S03",
+      "经济学院",
+      "国际商务 025400",
+      "推免及统考"
+    ],
+    "cycle": "2027",
+    "scope": "仅推免",
+    "source": "https://econ.fudan.edu.cn/info/1519/45967.htm",
+    "section": "一至四节",
+    "checked": "2026-12-18",
+    "fields": {
+      "学历": "经管类及相关专业应届，理工跨申须有经济课程",
+      "成绩": "原则上专业前20%，科研、竞赛或创业特别突出者有例外，禁止直接按排名剔除",
+      "语言": "英语良好，公告未指定分数",
+      "材料": "按报考系统内的报名须知上传，完整清单待核",
+      "入口": "https://gsao.fudan.edu.cn/"
+    },
+    "events": [
+      {
+        "label": "院系报名截止",
+        "date": "2026-08-10",
+        "time": "17:00",
+        "zone": "Asia/Shanghai"
+      }
+    ]
+  },
+  {
+    "key": [
+      "S03",
+      "经济学院",
+      "保险 025500",
+      "推免及统考"
+    ],
+    "cycle": "2027",
+    "scope": "01 保险学",
+    "source": "https://gsas.fudan.edu.cn/sszsml2027/index.html",
+    "section": "068 保险 025500 方向01、专业备注及考试科目",
+    "checked": "2026-12-18",
+    "fields": {
+      "学位类型": "专业硕士",
+      "学制": "2年",
+      "校区": "邯郸校区",
+      "修读": "全日制",
+      "复试": "①068001外语②068002专业知识",
+      "统考初试": "①101思想政治理论②204英语（二）③303数学（三）④435保险专业基础"
+    },
+    "events": []
+  },
+  {
+    "key": [
+      "S03",
+      "经济学院",
+      "保险 025500",
+      "推免及统考"
+    ],
+    "cycle": "2027",
+    "scope": "02 精算与数据科学",
+    "source": "https://gsas.fudan.edu.cn/sszsml2027/index.html",
+    "section": "068 保险 025500 方向02、专业备注及考试科目",
+    "checked": "2026-12-18",
+    "fields": {
+      "学位类型": "专业硕士",
+      "学制": "2年",
+      "校区": "邯郸校区",
+      "修读": "全日制",
+      "复试": "①068001外语②068002专业知识",
+      "联合培养": "1+1双学位，首年在德国乌尔姆大学，次年回复旦",
+      "统考初试": "①101思想政治理论②204英语（二）③303数学（三）④435保险专业基础"
+    },
+    "events": []
+  },
+  {
+    "key": [
+      "S03",
+      "经济学院",
+      "保险 025500",
+      "推免及统考"
+    ],
+    "cycle": "2027",
+    "scope": "03 保险科技",
+    "source": "https://gsas.fudan.edu.cn/sszsml2027/index.html",
+    "section": "068 保险 025500 方向03、专业备注及考试科目",
+    "checked": "2026-12-18",
+    "fields": {
+      "学位类型": "专业硕士",
+      "学制": "2年",
+      "校区": "邯郸校区",
+      "修读": "全日制",
+      "复试": "①068001外语②068002专业知识",
+      "统考初试": "①101思想政治理论②204英语（二）③303数学（三）④435保险专业基础"
+    },
+    "events": []
+  },
+  {
+    "key": [
+      "S03",
+      "经济学院",
+      "保险 025500",
+      "推免及统考"
+    ],
+    "cycle": "2027",
+    "scope": "仅推免",
+    "source": "https://econ.fudan.edu.cn/info/1519/45967.htm",
+    "section": "一至四节",
+    "checked": "2026-12-18",
+    "fields": {
+      "学历": "经管类及相关专业应届，理工跨申须有经济课程",
+      "成绩": "原则上专业前20%，科研、竞赛或创业特别突出者有例外，禁止直接按排名剔除",
+      "语言": "英语良好，公告未指定分数",
+      "材料": "按报考系统内的报名须知上传，完整清单待核",
+      "入口": "https://gsao.fudan.edu.cn/"
+    },
+    "events": [
+      {
+        "label": "院系报名截止",
+        "date": "2026-08-10",
+        "time": "17:00",
+        "zone": "Asia/Shanghai"
+      }
+    ]
+  },
+  {
+    "key": [
+      "S03",
+      "经济学院",
+      "资产评估 025600",
+      "推免及统考"
+    ],
+    "cycle": "2027",
+    "scope": "01 资产评估",
+    "source": "https://gsas.fudan.edu.cn/sszsml2027/index.html",
+    "section": "068 资产评估 025600 方向01、专业备注及考试科目",
+    "checked": "2026-12-18",
+    "fields": {
+      "学位类型": "专业硕士",
+      "学制": "2年",
+      "校区": "邯郸校区",
+      "修读": "全日制",
+      "复试": "①068001外语②068002专业知识",
+      "统考初试": "①101思想政治理论②204英语（二）③303数学（三）④436资产评估专业基础"
+    },
+    "events": []
+  },
+  {
+    "key": [
+      "S03",
+      "经济学院",
+      "资产评估 025600",
+      "推免及统考"
+    ],
+    "cycle": "2027",
+    "scope": "02 新兴资产评估",
+    "source": "https://gsas.fudan.edu.cn/sszsml2027/index.html",
+    "section": "068 资产评估 025600 方向02、专业备注及考试科目",
+    "checked": "2026-12-18",
+    "fields": {
+      "学位类型": "专业硕士",
+      "学制": "2年",
+      "校区": "邯郸校区",
+      "修读": "全日制",
+      "复试": "①068001外语②068002专业知识",
+      "联合培养": "1+1双学位，首年在法国昂热高等商学院，次年回复旦",
+      "统考初试": "①101思想政治理论②204英语（二）③303数学（三）④436资产评估专业基础"
+    },
+    "events": []
+  },
+  {
+    "key": [
+      "S03",
+      "经济学院",
+      "资产评估 025600",
+      "推免及统考"
+    ],
+    "cycle": "2027",
+    "scope": "仅推免",
+    "source": "https://econ.fudan.edu.cn/info/1519/45967.htm",
+    "section": "一至四节",
+    "checked": "2026-12-18",
+    "fields": {
+      "学历": "经管类及相关专业应届，理工跨申须有经济课程",
+      "成绩": "原则上专业前20%，科研、竞赛或创业特别突出者有例外，禁止直接按排名剔除",
+      "语言": "英语良好，公告未指定分数",
+      "材料": "按报考系统内的报名须知上传，完整清单待核",
+      "入口": "https://gsao.fudan.edu.cn/"
+    },
+    "events": [
+      {
+        "label": "院系报名截止",
+        "date": "2026-08-10",
+        "time": "17:00",
+        "zone": "Asia/Shanghai"
+      }
+    ]
+  },
+  {
+    "key": [
+      "S03",
+      "经济学院",
+      "数字经济 025800",
+      "推免"
+    ],
+    "cycle": "2027",
+    "scope": "01 数字治理",
+    "source": "https://gsas.fudan.edu.cn/sszsml2027/index.html",
+    "section": "068 数字经济 025800 方向01、专业备注及考试科目",
+    "checked": "2026-12-18",
+    "fields": {
+      "学位类型": "专业硕士",
+      "学制": "2年",
+      "校区": "邯郸校区",
+      "修读": "全日制",
+      "复试": "①068001外语②068002专业知识"
+    },
+    "events": []
+  },
+  {
+    "key": [
+      "S03",
+      "经济学院",
+      "数字经济 025800",
+      "推免"
+    ],
+    "cycle": "2027",
+    "scope": "02 平台经济",
+    "source": "https://gsas.fudan.edu.cn/sszsml2027/index.html",
+    "section": "068 数字经济 025800 方向02、专业备注及考试科目",
+    "checked": "2026-12-18",
+    "fields": {
+      "学位类型": "专业硕士",
+      "学制": "2年",
+      "校区": "邯郸校区",
+      "修读": "全日制",
+      "复试": "①068001外语②068002专业知识"
+    },
+    "events": []
+  },
+  {
+    "key": [
+      "S03",
+      "经济学院",
+      "数字经济 025800",
+      "推免"
+    ],
+    "cycle": "2027",
+    "scope": "仅推免",
+    "source": "https://econ.fudan.edu.cn/info/1519/45967.htm",
+    "section": "一至四节",
+    "checked": "2026-12-18",
+    "fields": {
+      "学历": "经管类及相关专业应届，理工跨申须有经济课程",
+      "成绩": "原则上专业前20%，科研、竞赛或创业特别突出者有例外，禁止直接按排名剔除",
+      "语言": "英语良好，公告未指定分数",
+      "材料": "按报考系统内的报名须知上传，完整清单待核",
+      "入口": "https://gsao.fudan.edu.cn/"
+    },
+    "events": [
+      {
+        "label": "院系报名截止",
+        "date": "2026-08-10",
+        "time": "17:00",
+        "zone": "Asia/Shanghai"
+      }
+    ]
+  },
+  {
+    "key": [
+      "S03",
+      "管理学院",
+      "应用经济学 020200",
+      "推免及统考（硕博连读6年）"
+    ],
+    "cycle": "2027",
+    "scope": "01 产业经济学",
+    "source": "https://gsas.fudan.edu.cn/sszsml2027/index.html",
+    "section": "069 应用经济学 020200 方向01、专业备注及考试科目",
+    "checked": "2026-12-18",
+    "fields": {
+      "学位类型": "学术硕士",
+      "学制": "硕博连读共6年",
+      "校区": "邯郸校区",
+      "修读": "全日制",
+      "复试": "①069001应用经济学",
+      "统考初试": "①101思想政治理论②201英语（一）③301数学（一）④860微观经济学"
+    },
+    "events": []
+  },
+  {
+    "key": [
+      "S03",
+      "管理学院",
+      "金融 025100",
+      "仅推免"
+    ],
+    "cycle": "2027",
+    "scope": "01 国际金融",
+    "source": "https://gsas.fudan.edu.cn/sszsml2027/index.html",
+    "section": "069 金融 025100 方向01、专业备注及考试科目",
+    "checked": "2026-12-18",
+    "fields": {
+      "学位类型": "专业硕士",
+      "学制": "2年",
+      "校区": "邯郸校区",
+      "修读": "全日制",
+      "复试": "①069007金融"
+    },
+    "events": []
+  },
+  {
+    "key": [
+      "S03",
+      "管理学院",
+      "金融 025100",
+      "仅推免"
+    ],
+    "cycle": "2027",
+    "scope": "02 量化金融与金融工程",
+    "source": "https://gsas.fudan.edu.cn/sszsml2027/index.html",
+    "section": "069 金融 025100 方向02、专业备注及考试科目",
+    "checked": "2026-12-18",
+    "fields": {
+      "学位类型": "专业硕士",
+      "学制": "2年",
+      "校区": "邯郸校区",
+      "修读": "全日制",
+      "复试": "①069007金融"
+    },
+    "events": []
+  },
+  {
+    "key": [
+      "S03",
+      "管理学院",
+      "金融 025100",
+      "仅推免"
+    ],
+    "cycle": "2027",
+    "scope": "03 全球化金融管理",
+    "source": "https://gsas.fudan.edu.cn/sszsml2027/index.html",
+    "section": "069 金融 025100 方向03、专业备注及考试科目",
+    "checked": "2026-12-18",
+    "fields": {
+      "学位类型": "专业硕士",
+      "学制": "2年",
+      "校区": "邯郸校区",
+      "修读": "全日制",
+      "复试": "①069007金融",
+      "授课语言": "全英文",
+      "联合培养": "伦敦商学院双硕士"
+    },
+    "events": []
+  },
+  {
+    "key": [
+      "S03",
+      "管理学院",
+      "应用统计 025200",
+      "仅推免"
+    ],
+    "cycle": "2027",
+    "scope": "01 数据科学与商务分析",
+    "source": "https://gsas.fudan.edu.cn/sszsml2027/index.html",
+    "section": "069 应用统计 025200 方向01、专业备注及考试科目",
+    "checked": "2026-12-18",
+    "fields": {
+      "学位类型": "专业硕士",
+      "学制": "2年",
+      "校区": "邯郸校区",
+      "修读": "全日制",
+      "复试": "①069008应用统计"
+    },
+    "events": []
+  },
+  {
+    "key": [
+      "S03",
+      "管理学院",
+      "国际商务 025400",
+      "仅推免"
+    ],
+    "cycle": "2027",
+    "scope": "01 国际管理",
+    "source": "https://gsas.fudan.edu.cn/sszsml2027/index.html",
+    "section": "069 国际商务 025400 方向01、专业备注及考试科目",
+    "checked": "2026-12-18",
+    "fields": {
+      "学位类型": "专业硕士",
+      "学制": "2年",
+      "校区": "邯郸校区",
+      "修读": "全日制",
+      "复试": "①069009国际商务",
+      "授课语言": "全英文",
+      "联合培养": "中意双硕士"
+    },
+    "events": []
+  },
+  {
+    "key": [
+      "S03",
+      "管理学院",
+      "国际商务 025400",
+      "仅推免"
+    ],
+    "cycle": "2027",
+    "scope": "02 全球化经营与管理",
+    "source": "https://gsas.fudan.edu.cn/sszsml2027/index.html",
+    "section": "069 国际商务 025400 方向02、专业备注及考试科目",
+    "checked": "2026-12-18",
+    "fields": {
+      "学位类型": "专业硕士",
+      "学制": "2年",
+      "校区": "邯郸校区",
+      "修读": "全日制",
+      "复试": "①069009国际商务",
+      "授课语言": "全英文",
+      "联合培养": "伦敦商学院双硕士"
+    },
+    "events": []
+  },
+  {
+    "key": [
+      "S03",
+      "管理学院",
+      "统计学 027000",
+      "仅推免（硕博连读6年）"
+    ],
+    "cycle": "2027",
+    "scope": "01 商务统计",
+    "source": "https://gsas.fudan.edu.cn/sszsml2027/index.html",
+    "section": "069 统计学 027000 方向01、专业备注及考试科目",
+    "checked": "2026-12-18",
+    "fields": {
+      "学位类型": "学术硕士",
+      "学制": "硕博连读共6年",
+      "校区": "邯郸校区",
+      "修读": "全日制",
+      "复试": "①069002统计学"
+    },
+    "events": []
+  },
+  {
+    "key": [
+      "S03",
+      "管理学院",
+      "统计学 027000",
+      "仅推免（硕博连读6年）"
+    ],
+    "cycle": "2027",
+    "scope": "02 应用统计",
+    "source": "https://gsas.fudan.edu.cn/sszsml2027/index.html",
+    "section": "069 统计学 027000 方向02、专业备注及考试科目",
+    "checked": "2026-12-18",
+    "fields": {
+      "学位类型": "学术硕士",
+      "学制": "硕博连读共6年",
+      "校区": "邯郸校区",
+      "修读": "全日制",
+      "复试": "①069002统计学"
+    },
+    "events": []
+  },
+  {
+    "key": [
+      "S03",
+      "管理学院",
+      "统计学 027000",
+      "仅推免（硕博连读6年）"
+    ],
+    "cycle": "2027",
+    "scope": "03 数理统计",
+    "source": "https://gsas.fudan.edu.cn/sszsml2027/index.html",
+    "section": "069 统计学 027000 方向03、专业备注及考试科目",
+    "checked": "2026-12-18",
+    "fields": {
+      "学位类型": "学术硕士",
+      "学制": "硕博连读共6年",
+      "校区": "邯郸校区",
+      "修读": "全日制",
+      "复试": "①069002统计学"
+    },
+    "events": []
+  },
+  {
+    "key": [
+      "S03",
+      "管理学院",
+      "管理科学与工程 120100",
+      "推免及统考（硕博连读6年）"
+    ],
+    "cycle": "2027",
+    "scope": "01 管理科学",
+    "source": "https://gsas.fudan.edu.cn/sszsml2027/index.html",
+    "section": "069 管理科学与工程 120100 方向01、专业备注及考试科目",
+    "checked": "2026-12-18",
+    "fields": {
+      "学位类型": "学术硕士",
+      "学制": "硕博连读共6年",
+      "校区": "邯郸校区",
+      "修读": "全日制",
+      "复试": "①069004管理科学与工程",
+      "统考初试": "①101思想政治理论②201英语（一）③301数学（一）④860微观经济学"
+    },
+    "events": []
+  },
+  {
+    "key": [
+      "S03",
+      "管理学院",
+      "管理科学与工程 120100",
+      "推免及统考（硕博连读6年）"
+    ],
+    "cycle": "2027",
+    "scope": "02 物流与运营管理",
+    "source": "https://gsas.fudan.edu.cn/sszsml2027/index.html",
+    "section": "069 管理科学与工程 120100 方向02、专业备注及考试科目",
+    "checked": "2026-12-18",
+    "fields": {
+      "学位类型": "学术硕士",
+      "学制": "硕博连读共6年",
+      "校区": "邯郸校区",
+      "修读": "全日制",
+      "复试": "①069004管理科学与工程",
+      "统考初试": "①101思想政治理论②201英语（一）③301数学（一）④860微观经济学"
+    },
+    "events": []
+  },
+  {
+    "key": [
+      "S03",
+      "管理学院",
+      "管理科学与工程 120100",
+      "推免及统考（硕博连读6年）"
+    ],
+    "cycle": "2027",
+    "scope": "03 信息管理与信息系统",
+    "source": "https://gsas.fudan.edu.cn/sszsml2027/index.html",
+    "section": "069 管理科学与工程 120100 方向03、专业备注及考试科目",
+    "checked": "2026-12-18",
+    "fields": {
+      "学位类型": "学术硕士",
+      "学制": "硕博连读共6年",
+      "校区": "邯郸校区",
+      "修读": "全日制",
+      "复试": "①069004管理科学与工程",
+      "统考初试": "①101思想政治理论②201英语（一）③301数学（一）④860微观经济学"
+    },
+    "events": []
+  },
+  {
+    "key": [
+      "S03",
+      "管理学院",
+      "管理科学与工程 120100",
+      "推免及统考（硕博连读6年）"
+    ],
+    "cycle": "2027",
+    "scope": "04 商务人工智能",
+    "source": "https://gsas.fudan.edu.cn/sszsml2027/index.html",
+    "section": "069 管理科学与工程 120100 方向04、专业备注及考试科目",
+    "checked": "2026-12-18",
+    "fields": {
+      "学位类型": "学术硕士",
+      "学制": "硕博连读共6年",
+      "校区": "邯郸校区",
+      "修读": "全日制",
+      "复试": "①069004管理科学与工程",
+      "统考初试": "①101思想政治理论②201英语（一）③301数学（一）④860微观经济学"
+    },
+    "events": []
+  },
+  {
+    "key": [
+      "S03",
+      "管理学院",
+      "工商管理学 120200",
+      "推免及统考（硕博连读6年）"
+    ],
+    "cycle": "2027",
+    "scope": "01 财务学",
+    "source": "https://gsas.fudan.edu.cn/sszsml2027/index.html",
+    "section": "069 工商管理学 120200 方向01、专业备注及考试科目",
+    "checked": "2026-12-18",
+    "fields": {
+      "学位类型": "学术硕士",
+      "学制": "硕博连读共6年",
+      "校区": "邯郸校区",
+      "修读": "全日制",
+      "复试": "①069005工商管理",
+      "统考初试": "①101思想政治理论②201英语（一）③301数学（一）④860微观经济学"
+    },
+    "events": []
+  },
+  {
+    "key": [
+      "S03",
+      "管理学院",
+      "工商管理学 120200",
+      "推免及统考（硕博连读6年）"
+    ],
+    "cycle": "2027",
+    "scope": "02 会计学",
+    "source": "https://gsas.fudan.edu.cn/sszsml2027/index.html",
+    "section": "069 工商管理学 120200 方向02、专业备注及考试科目",
+    "checked": "2026-12-18",
+    "fields": {
+      "学位类型": "学术硕士",
+      "学制": "硕博连读共6年",
+      "校区": "邯郸校区",
+      "修读": "全日制",
+      "复试": "①069005工商管理",
+      "统考初试": "①101思想政治理论②201英语（一）③301数学（一）④860微观经济学"
+    },
+    "events": []
+  },
+  {
+    "key": [
+      "S03",
+      "管理学院",
+      "工商管理学 120200",
+      "推免及统考（硕博连读6年）"
+    ],
+    "cycle": "2027",
+    "scope": "03 市场营销",
+    "source": "https://gsas.fudan.edu.cn/sszsml2027/index.html",
+    "section": "069 工商管理学 120200 方向03、专业备注及考试科目",
+    "checked": "2026-12-18",
+    "fields": {
+      "学位类型": "学术硕士",
+      "学制": "硕博连读共6年",
+      "校区": "邯郸校区",
+      "修读": "全日制",
+      "复试": "①069005工商管理",
+      "统考初试": "①101思想政治理论②201英语（一）③301数学（一）④860微观经济学"
+    },
+    "events": []
+  },
+  {
+    "key": [
+      "S03",
+      "管理学院",
+      "工商管理学 120200",
+      "推免及统考（硕博连读6年）"
+    ],
+    "cycle": "2027",
+    "scope": "04 企业管理",
+    "source": "https://gsas.fudan.edu.cn/sszsml2027/index.html",
+    "section": "069 工商管理学 120200 方向04、专业备注及考试科目",
+    "checked": "2026-12-18",
+    "fields": {
+      "学位类型": "学术硕士",
+      "学制": "硕博连读共6年",
+      "校区": "邯郸校区",
+      "修读": "全日制",
+      "复试": "①069005工商管理",
+      "统考初试": "①101思想政治理论②201英语（一）③301数学（一）④860微观经济学"
+    },
+    "events": []
+  },
+  {
+    "key": [
+      "S03",
+      "管理学院",
+      "工商管理学 120200",
+      "推免及统考（硕博连读6年）"
+    ],
+    "cycle": "2027",
+    "scope": "05 东方管理与企业文化",
+    "source": "https://gsas.fudan.edu.cn/sszsml2027/index.html",
+    "section": "069 工商管理学 120200 方向05、专业备注及考试科目",
+    "checked": "2026-12-18",
+    "fields": {
+      "学位类型": "学术硕士",
+      "学制": "硕博连读共6年",
+      "校区": "邯郸校区",
+      "修读": "全日制",
+      "复试": "①069005工商管理",
+      "统考初试": "①101思想政治理论②201英语（一）③301数学（一）④860微观经济学"
+    },
+    "events": []
+  },
+  {
+    "key": [
+      "S03",
+      "管理学院",
+      "工商管理学 120200",
+      "推免及统考（硕博连读6年）"
+    ],
+    "cycle": "2027",
+    "scope": "06 技术经济及管理",
+    "source": "https://gsas.fudan.edu.cn/sszsml2027/index.html",
+    "section": "069 工商管理学 120200 方向06、专业备注及考试科目",
+    "checked": "2026-12-18",
+    "fields": {
+      "学位类型": "学术硕士",
+      "学制": "硕博连读共6年",
+      "校区": "邯郸校区",
+      "修读": "全日制",
+      "复试": "①069005工商管理",
+      "统考初试": "①101思想政治理论②201英语（一）③301数学（一）④860微观经济学"
+    },
+    "events": []
+  },
+  {
+    "key": [
+      "S03",
+      "管理学院",
+      "会计 125300",
+      "统考"
+    ],
+    "cycle": "2027",
+    "scope": "01 人工智能会计",
+    "source": "https://gsas.fudan.edu.cn/sszsml2027/index.html",
+    "section": "069 会计 125300 方向01、专业备注及考试科目",
+    "checked": "2026-12-18",
+    "fields": {
+      "学位类型": "专业硕士",
+      "学制": "2年",
+      "校区": "邯郸校区",
+      "修读": "全日制",
+      "复试": "①069010会计硕士",
+      "学历": "01接受应届本科，排除02非全日制",
+      "统考初试": "①199管理类综合能力②204英语（二）"
+    },
+    "events": []
+  },
+  {
+    "key": [
+      "S03",
+      "社会发展与公共政策学院",
+      "理论经济学 020100",
+      "推免及统考"
+    ],
+    "cycle": "2027",
+    "scope": "01 人口、资源与环境经济学",
+    "source": "https://gsas.fudan.edu.cn/sszsml2027/index.html",
+    "section": "073 理论经济学 020100 方向01、专业备注及考试科目",
+    "checked": "2026-12-18",
+    "fields": {
+      "学位类型": "学术硕士",
+      "学制": "3年",
+      "校区": "邯郸校区",
+      "修读": "全日制",
+      "复试": "①073001人口资源与环境经济学专业综合知识②073009英语口试",
+      "统考初试": "①101思想政治理论②201英语（一）③303数学（三）④860微观经济学"
+    },
+    "events": []
+  },
+  {
+    "key": [
+      "S03",
+      "上海数学中心",
+      "应用统计 025200",
+      "推免及统考"
+    ],
+    "cycle": "2027",
+    "scope": "01 统计建模与推断",
+    "source": "https://gsas.fudan.edu.cn/sszsml2027/index.html",
+    "section": "084 应用统计 025200 方向01、专业备注及考试科目",
+    "checked": "2026-12-18",
+    "fields": {
+      "学位类型": "专业硕士",
+      "学制": "2年",
+      "校区": "邯郸校区",
+      "修读": "全日制",
+      "复试": "①084001专业面试②084002英语口语",
+      "统考初试": "①101思想政治理论②204英语（二）③303数学（三）④432统计学"
+    },
+    "events": []
+  },
+  {
+    "key": [
+      "S03",
+      "上海数学中心",
+      "应用统计 025200",
+      "推免及统考"
+    ],
+    "cycle": "2027",
+    "scope": "02 统计机器学习",
+    "source": "https://gsas.fudan.edu.cn/sszsml2027/index.html",
+    "section": "084 应用统计 025200 方向02、专业备注及考试科目",
+    "checked": "2026-12-18",
+    "fields": {
+      "学位类型": "专业硕士",
+      "学制": "2年",
+      "校区": "邯郸校区",
+      "修读": "全日制",
+      "复试": "①084001专业面试②084002英语口语",
+      "统考初试": "①101思想政治理论②204英语（二）③303数学（三）④432统计学"
+    },
+    "events": []
+  },
+  {
+    "key": [
+      "S03",
+      "上海数学中心",
+      "应用统计 025200",
+      "推免及统考"
+    ],
+    "cycle": "2027",
+    "scope": "03 统计建模、推断(智复实验室)",
+    "source": "https://gsas.fudan.edu.cn/sszsml2027/index.html",
+    "section": "084 应用统计 025200 方向03、专业备注及考试科目",
+    "checked": "2026-12-18",
+    "fields": {
+      "学位类型": "专业硕士",
+      "学制": "2年",
+      "校区": "邯郸校区",
+      "修读": "全日制",
+      "复试": "①084001专业面试②084002英语口语",
+      "统考初试": "①101思想政治理论②204英语（二）③303数学（三）④432统计学"
+    },
+    "events": []
+  },
+  {
+    "key": [
+      "S03",
+      "大数据学院",
+      "金融 025100",
+      "仅推免"
+    ],
+    "cycle": "2027",
+    "scope": "01 金融科技",
+    "source": "https://gsas.fudan.edu.cn/sszsml2027/index.html",
+    "section": "098 金融 025100 方向01、专业备注及考试科目",
+    "checked": "2026-12-18",
+    "fields": {
+      "学位类型": "专业硕士",
+      "学制": "2年",
+      "校区": "邯郸校区",
+      "修读": "全日制",
+      "复试": "①098001大数据学院专业知识面试②098002大数据学院英语口试"
+    },
+    "events": []
+  },
+  {
+    "key": [
+      "S03",
+      "大数据学院",
+      "应用统计 025200",
+      "推免及统考"
+    ],
+    "cycle": "2027",
+    "scope": "01 大数据统计",
+    "source": "https://gsas.fudan.edu.cn/sszsml2027/index.html",
+    "section": "098 应用统计 025200 方向01、专业备注及考试科目",
+    "checked": "2026-12-18",
+    "fields": {
+      "学位类型": "专业硕士",
+      "学制": "2年",
+      "校区": "邯郸校区",
+      "修读": "全日制",
+      "复试": "①098001大数据学院专业知识面试②098002大数据学院英语口试",
+      "统考初试": "①101思想政治理论②204英语（二）③303数学（三）④432统计学"
+    },
+    "events": []
+  },
+  {
+    "key": [
+      "S03",
+      "大数据学院",
+      "应用统计 025200",
+      "推免及统考"
+    ],
+    "cycle": "2027",
+    "scope": "02 人工智能",
+    "source": "https://gsas.fudan.edu.cn/sszsml2027/index.html",
+    "section": "098 应用统计 025200 方向02、专业备注及考试科目",
+    "checked": "2026-12-18",
+    "fields": {
+      "学位类型": "专业硕士",
+      "学制": "3年",
+      "校区": "邯郸校区",
+      "修读": "全日制",
+      "复试": "①098001大数据学院专业知识面试②098002大数据学院英语口试",
+      "统考初试": "①101思想政治理论②204英语（二）③303数学（三）④432统计学"
+    },
+    "events": []
+  },
+  {
+    "key": [
+      "S03",
+      "大数据学院",
+      "应用统计 025200",
+      "推免及统考"
+    ],
+    "cycle": "2027",
+    "scope": "03 人工智能（类脑研究院）",
+    "source": "https://gsas.fudan.edu.cn/sszsml2027/index.html",
+    "section": "098 应用统计 025200 方向03、专业备注及考试科目",
+    "checked": "2026-12-18",
+    "fields": {
+      "学位类型": "专业硕士",
+      "学制": "3年",
+      "校区": "邯郸校区",
+      "修读": "全日制",
+      "复试": "①098001大数据学院专业知识面试②098002大数据学院英语口试",
+      "统考初试": "①101思想政治理论②204英语（二）③303数学（三）④432统计学"
+    },
+    "events": []
+  },
+  {
+    "key": [
+      "S03",
+      "上海数学与交叉学科研究院",
+      "应用统计 025200",
+      "推免及统考"
+    ],
+    "cycle": "2027",
+    "scope": "01 人工智能方向",
+    "source": "https://gsas.fudan.edu.cn/sszsml2027/index.html",
+    "section": "402 应用统计 025200 方向01、专业备注及考试科目",
+    "checked": "2026-12-18",
+    "fields": {
+      "学位类型": "专业硕士",
+      "学制": "2年",
+      "校区": "邯郸校区",
+      "修读": "全日制",
+      "复试": "①402001专业知识考核②402002外国语听力与口语",
+      "统考初试": "①101思想政治理论②204英语（二）③303数学（三）④432统计学"
+    },
+    "events": []
+  },
+  {
+    "key": [
+      "S03",
+      "上海数学与交叉学科研究院",
+      "应用统计 025200",
+      "推免及统考"
+    ],
+    "cycle": "2027",
+    "scope": "02 大数据分析方向",
+    "source": "https://gsas.fudan.edu.cn/sszsml2027/index.html",
+    "section": "402 应用统计 025200 方向02、专业备注及考试科目",
+    "checked": "2026-12-18",
+    "fields": {
+      "学位类型": "专业硕士",
+      "学制": "2年",
+      "校区": "邯郸校区",
+      "修读": "全日制",
+      "复试": "①402001专业知识考核②402002外国语听力与口语",
+      "统考初试": "①101思想政治理论②204英语（二）③303数学（三）④432统计学"
+    },
+    "events": []
+  },
+  {
+    "key": [
+      "S26",
+      "财政税务学院",
+      "财政学 020203",
+      "学硕统考"
+    ],
+    "cycle": "2027",
+    "scope": "学硕统考",
+    "source": "https://gs.cufe.edu.cn/info/1033/7173.htm",
+    "section": "附件1，财政税务学院 财政学 020203",
+    "checked": "2026-12-18",
+    "fields": {
+      "学制": "3年",
+      "修读": "全日制",
+      "学费": "CNY 8,000/年"
+    },
+    "events": []
+  },
+  {
+    "key": [
+      "S26",
+      "财政税务学院",
+      "税收学 0202Z9",
+      "学硕统考"
+    ],
+    "cycle": "2027",
+    "scope": "学硕统考",
+    "source": "https://gs.cufe.edu.cn/info/1033/7173.htm",
+    "section": "附件1，财政税务学院 税收学 0202Z9",
+    "checked": "2026-12-18",
+    "fields": {
+      "学制": "3年",
+      "修读": "全日制",
+      "学费": "CNY 8,000/年"
+    },
+    "events": []
+  },
+  {
+    "key": [
+      "S26",
+      "财政税务学院",
+      "税务 025300",
+      "专硕统考"
+    ],
+    "cycle": "2027",
+    "scope": "专硕统考",
+    "source": "https://gs.cufe.edu.cn/info/1033/7173.htm",
+    "section": "附件1，财政税务学院 税务 025300",
+    "checked": "2026-12-18",
+    "fields": {
+      "学制": "2年",
+      "修读": "全日制",
+      "学费": "CNY 25,000/年"
+    },
+    "events": []
+  },
+  {
+    "key": [
+      "S26",
+      "财政税务学院",
+      "资产评估 025600",
+      "专硕统考"
+    ],
+    "cycle": "2027",
+    "scope": "专硕统考",
+    "source": "https://gs.cufe.edu.cn/info/1033/7173.htm",
+    "section": "附件1，财政税务学院 资产评估 025600",
+    "checked": "2026-12-18",
+    "fields": {
+      "学制": "2年",
+      "修读": "全日制",
+      "学费": "CNY 25,000/年"
+    },
+    "events": []
+  },
+  {
+    "key": [
+      "S26",
+      "经济学院",
+      "理论经济学 020100",
+      "学硕统考"
+    ],
+    "cycle": "2027",
+    "scope": "学硕统考",
+    "source": "https://gs.cufe.edu.cn/info/1033/7173.htm",
+    "section": "附件1，经济学院 理论经济学 020100",
+    "checked": "2026-12-18",
+    "fields": {
+      "学制": "3年",
+      "修读": "全日制",
+      "学费": "CNY 8,000/年"
+    },
+    "events": []
+  },
+  {
+    "key": [
+      "S26",
+      "经济学院",
+      "应用经济学 020200",
+      "学硕统考"
+    ],
+    "cycle": "2027",
+    "scope": "学硕统考",
+    "source": "https://gs.cufe.edu.cn/info/1033/7173.htm",
+    "section": "附件1，经济学院 应用经济学 020200",
+    "checked": "2026-12-18",
+    "fields": {
+      "学制": "3年",
+      "修读": "全日制",
+      "学费": "CNY 8,000/年"
+    },
+    "events": []
+  },
+  {
+    "key": [
+      "S26",
+      "经济学院",
+      "数字经济 025800",
+      "专硕统考"
+    ],
+    "cycle": "2027",
+    "scope": "专硕统考",
+    "source": "https://gs.cufe.edu.cn/info/1033/7173.htm",
+    "section": "附件1，经济学院 数字经济 025800",
+    "checked": "2026-12-18",
+    "fields": {
+      "学制": "2年",
+      "修读": "全日制",
+      "学费": "CNY 48,000/年"
+    },
+    "events": []
+  },
+  {
+    "key": [
+      "S26",
+      "管理科学与工程学院",
+      "投资学 1201J2",
+      "学硕统考"
+    ],
+    "cycle": "2027",
+    "scope": "学硕统考",
+    "source": "https://gs.cufe.edu.cn/info/1033/7173.htm",
+    "section": "附件1，管理科学与工程学院 投资学 1201J2",
+    "checked": "2026-12-18",
+    "fields": {
+      "学制": "2年",
+      "修读": "全日制",
+      "学费": "CNY 8,000/年"
+    },
+    "events": []
+  },
+  {
+    "key": [
+      "S26",
+      "统计与数学学院",
+      "数量经济学 020209",
+      "学硕统考"
+    ],
+    "cycle": "2027",
+    "scope": "学硕统考",
+    "source": "https://gs.cufe.edu.cn/info/1033/7173.htm",
+    "section": "附件1，统计与数学学院 数量经济学 020209",
+    "checked": "2026-12-18",
+    "fields": {
+      "学制": "3年",
+      "修读": "全日制",
+      "学费": "CNY 8,000/年"
+    },
+    "events": []
+  },
+  {
+    "key": [
+      "S26",
+      "统计与数学学院",
+      "应用统计 025200",
+      "专硕统考"
+    ],
+    "cycle": "2027",
+    "scope": "专硕统考",
+    "source": "https://gs.cufe.edu.cn/info/1033/7173.htm",
+    "section": "附件1，统计与数学学院 应用统计 025200",
+    "checked": "2026-12-18",
+    "fields": {
+      "学制": "2年",
+      "修读": "全日制",
+      "学费": "CNY 25,000/年"
+    },
+    "events": []
+  },
+  {
+    "key": [
+      "S26",
+      "创新发展学院",
+      "金融 025100",
+      "专硕统考"
+    ],
+    "cycle": "2027",
+    "scope": "专硕统考",
+    "source": "https://gs.cufe.edu.cn/info/1033/7173.htm",
+    "section": "附件1，创新发展学院 金融 025100",
+    "checked": "2026-12-18",
+    "fields": {
+      "学制": "2年",
+      "修读": "全日制",
+      "学费": "CNY 48,000/年"
+    },
+    "events": []
+  },
+  {
+    "key": [
+      "S26",
+      "国家金融安全与技术高级学院",
+      "金融 025100",
+      "专硕统考"
+    ],
+    "cycle": "2027",
+    "scope": "专硕统考",
+    "source": "https://gs.cufe.edu.cn/info/1033/7173.htm",
+    "section": "附件1，国家金融安全与技术高级学院 金融 025100",
+    "checked": "2026-12-18",
+    "fields": {
+      "学制": "2年",
+      "修读": "全日制",
+      "学费": "CNY 48,000/年"
+    },
+    "events": []
+  },
+  {
+    "key": [
+      "S26",
+      "国家数据工程与安全学院（国家金融安全教育部工程研究中心）",
+      "金融 025100",
+      "专硕统考"
+    ],
+    "cycle": "2027",
+    "scope": "专硕统考",
+    "source": "https://gs.cufe.edu.cn/info/1033/7173.htm",
+    "section": "附件1，国家数据工程与安全学院（国家金融安全教育部工程研究中心） 金融 025100",
+    "checked": "2026-12-18",
+    "fields": {
+      "学制": "2年",
+      "修读": "全日制",
+      "学费": "CNY 48,000/年"
+    },
+    "events": []
+  },
+  {
+    "key": [
+      "S09",
+      "NYU Shanghai〔项目入口〕",
+      "MS in Data Analytics and Business Computing",
+      "网申"
+    ],
+    "cycle": "2027",
+    "scope": "四项目统一轮次",
+    "source": "https://stern.shanghai.nyu.edu/admissions",
+    "section": "Application Deadlines / Application Instructions",
+    "checked": "2026-12-18",
+    "fields": {
+      "入学季": "2027夏",
+      "学历": "学士或以上，需说明已修先修课或完成计划，核毕业证最迟提交日",
+      "入口": "https://stern.shanghai.nyu.edu/admissions"
+    },
+    "events": [
+      {
+        "label": "R1",
+        "date": "2026-10-31",
+        "time": "",
+        "zone": "未核"
+      },
+      {
+        "label": "R2",
+        "date": "2027-01-15",
+        "time": "",
+        "zone": "未核"
+      },
+      {
+        "label": "R3",
+        "date": "2027-04-05",
+        "time": "",
+        "zone": "未核"
+      }
+    ]
+  },
+  {
+    "key": [
+      "S09",
+      "NYU Shanghai〔项目入口〕",
+      "MS in Marketing and Retail Science",
+      "网申"
+    ],
+    "cycle": "2027",
+    "scope": "四项目统一轮次",
+    "source": "https://stern.shanghai.nyu.edu/admissions",
+    "section": "Application Deadlines / Application Instructions",
+    "checked": "2026-12-18",
+    "fields": {
+      "入学季": "2027夏",
+      "学历": "学士或以上，需说明已修先修课或完成计划，核毕业证最迟提交日",
+      "入口": "https://stern.shanghai.nyu.edu/admissions"
+    },
+    "events": [
+      {
+        "label": "R1",
+        "date": "2026-10-31",
+        "time": "",
+        "zone": "未核"
+      },
+      {
+        "label": "R2",
+        "date": "2027-01-15",
+        "time": "",
+        "zone": "未核"
+      },
+      {
+        "label": "R3",
+        "date": "2027-04-05",
+        "time": "",
+        "zone": "未核"
+      }
+    ]
+  },
+  {
+    "key": [
+      "S09",
+      "NYU Shanghai〔项目入口〕",
+      "MS in Organizational Management and Strategy",
+      "网申"
+    ],
+    "cycle": "2027",
+    "scope": "四项目统一轮次",
+    "source": "https://stern.shanghai.nyu.edu/admissions",
+    "section": "Application Deadlines / Application Instructions",
+    "checked": "2026-12-18",
+    "fields": {
+      "入学季": "2027夏",
+      "学历": "学士或以上，需说明已修先修课或完成计划，核毕业证最迟提交日",
+      "入口": "https://stern.shanghai.nyu.edu/admissions"
+    },
+    "events": [
+      {
+        "label": "R1",
+        "date": "2026-10-31",
+        "time": "",
+        "zone": "未核"
+      },
+      {
+        "label": "R2",
+        "date": "2027-01-15",
+        "time": "",
+        "zone": "未核"
+      },
+      {
+        "label": "R3",
+        "date": "2027-04-05",
+        "time": "",
+        "zone": "未核"
+      }
+    ]
+  },
+  {
+    "key": [
+      "S03",
+      "管理学院",
+      "智能管理 1260S1",
+      "仅统考"
+    ],
+    "cycle": "2027",
+    "scope": "01 人工智能与商业创新方向",
+    "source": "https://gsas.fudan.edu.cn/sszsml2027/index.html",
+    "section": "069 智能管理 1260S1 方向01、专业备注及考试科目",
+    "checked": "2026-12-18",
+    "fields": {
+      "学位类型": "专业硕士",
+      "学制": "2年",
+      "校区": "邯郸校区",
+      "修读": "全日制",
+      "复试": "①069011智能管理",
+      "统考初试": "①101思想政治理论②204英语（二）③303数学（三）④861人工智能技术与管理学基础"
+    },
+    "events": []
+  },
+  {
+    "key": [
+      "S03",
+      "管理学院",
+      "智能管理 1260S1",
+      "仅统考"
+    ],
+    "cycle": "2027",
+    "scope": "02 人工智能营销方向",
+    "source": "https://gsas.fudan.edu.cn/sszsml2027/index.html",
+    "section": "069 智能管理 1260S1 方向02、专业备注及考试科目",
+    "checked": "2026-12-18",
+    "fields": {
+      "学位类型": "专业硕士",
+      "学制": "2年",
+      "校区": "邯郸校区",
+      "修读": "全日制",
+      "复试": "①069011智能管理",
+      "统考初试": "①101思想政治理论②204英语（二）③303数学（三）④861人工智能技术与管理学基础"
+    },
+    "events": []
+  },
+  {
+    "key": [
+      "S26",
+      "金融学院",
+      "金融 025100",
+      "专硕统考"
+    ],
+    "cycle": "2027",
+    "scope": "01–04统考",
+    "source": "https://sf.cufe.edu.cn/info/1104/16109.htm",
+    "section": "培养方向、招收人数、修业年限和学费、其他说明",
+    "checked": "2026-12-18",
+    "fields": {
+      "修读": "全日制",
+      "学制": "两年",
+      "学费": "CNY 48,000/年，待最终审批",
+      "方向规则": "限01至04任选一项，录取环节不区分，均为两年",
+      "后续选拔": "硕博连读入学后另选，不能按本科直博显示"
+    },
+    "events": []
+  },
+  {
+    "key": [
+      "S26",
+      "金融学院",
+      "金融 025100",
+      "专硕推免"
+    ],
+    "cycle": "2027",
+    "scope": "01–06推免",
+    "source": "https://sf.cufe.edu.cn/info/1104/16109.htm",
+    "section": "培养方向、招收人数、修业年限和学费、其他说明",
+    "checked": "2026-12-18",
+    "fields": {
+      "修读": "全日制",
+      "学制": "01–05两年，06三年",
+      "学费": "CNY 48,000/年，待最终审批",
+      "方向规则": "01至05两年，06三年。05和06仅推免。06主要面向理工或金融工程，普通金融学另核",
+      "后续选拔": "硕博连读入学后另选，不能按本科直博显示"
+    },
+    "events": []
+  },
+  {
+    "key": [
+      "S26",
+      "金融学院",
+      "金融 025100",
+      "专硕推免"
+    ],
+    "cycle": "2027",
+    "scope": "推免，区分06",
+    "source": "https://sf.cufe.edu.cn/info/1104/16032.htm",
+    "section": "专业学位项目及特别说明",
+    "checked": "2026-12-18",
+    "fields": {
+      "背景": "06主要招收理工、金融工程本科，普通金融学资格待核",
+      "考核": "含专业基础、潜质及英语面试。06入学前有先修，入学后基础测试关系到开题"
+    },
+    "events": []
+  },
+  {
+    "key": [
+      "S26",
+      "金融学院",
+      "金融 025100",
+      "专硕推免"
+    ],
+    "cycle": "2027",
+    "scope": "推免含直博",
+    "source": "https://gs.cufe.edu.cn/info/1028/7101.htm",
+    "section": "标题延长通知及报名材料第1至7项",
+    "checked": "2026-12-18",
+    "fields": {
+      "限报": "全校选一个学院的一个专业或项目",
+      "材料": "报名表、学籍验证、前三年盖章成绩、英语证明、科研及获奖材料、诚信承诺，另核学院补件",
+      "入口": "https://yzgl.cufe.edu.cn:30369/cufeXs/index",
+      "版本": "标题延至9月6日，正文原8月31日不再采用"
+    },
+    "events": [
+      {
+        "label": "延长后校级预报名截止",
+        "date": "2026-09-06",
+        "time": "12:00",
+        "zone": "Asia/Shanghai"
+      }
+    ]
+  },
+  {
+    "key": [
+      "S34",
+      "岭南学院",
+      "理论经济学 0201",
+      "学硕推免"
+    ],
+    "cycle": "2027",
+    "scope": "学硕推免",
+    "source": "https://lingnan.sysu.edu.cn/node/3734",
+    "section": "03–05 时间安排、报名流程和申请条件",
+    "checked": "2026-12-18",
+    "fields": {
+      "成绩": "本院须有或预计获得推免资格。外校及本校非岭院的前20%要求不套给本院",
+      "语言": "英语良好，提供证明",
+      "材料": "申请表、成绩单、排名与英语证明",
+      "入口": "校研究生招生平台预报名，后续在教育部系统正式填报确认"
+    },
+    "events": [
+      {
+        "label": "院系预报名截止",
+        "date": "2026-08-24",
+        "time": "",
+        "zone": "未核"
+      }
+    ]
+  },
+  {
+    "key": [
+      "S34",
+      "岭南学院",
+      "应用经济学 0202",
+      "学硕推免"
+    ],
+    "cycle": "2027",
+    "scope": "学硕推免",
+    "source": "https://lingnan.sysu.edu.cn/node/3734",
+    "section": "03–05 时间安排、报名流程和申请条件",
+    "checked": "2026-12-18",
+    "fields": {
+      "成绩": "本院须有或预计获得推免资格。外校及本校非岭院的前20%要求不套给本院",
+      "语言": "英语良好，提供证明",
+      "材料": "申请表、成绩单、排名与英语证明",
+      "入口": "校研究生招生平台预报名，后续在教育部系统正式填报确认"
+    },
+    "events": [
+      {
+        "label": "院系预报名截止",
+        "date": "2026-08-24",
+        "time": "",
+        "zone": "未核"
+      }
+    ]
+  },
+  {
+    "key": [
+      "S34",
+      "岭南学院",
+      "理论经济学 0201",
+      "本科直博"
+    ],
+    "cycle": "2027",
+    "scope": "本科直博",
+    "source": "https://lingnan.sysu.edu.cn/node/3734",
+    "section": "03–05 时间安排、报名流程和申请条件",
+    "checked": "2026-12-18",
+    "fields": {
+      "成绩": "本院须有或预计获得推免资格。外校及本校非岭院的前30%要求不套给本院",
+      "语言": "六级以上，提供证明",
+      "材料": "申请表、成绩单、排名与英语证明，另交代表作及研究计划各一份，工作论文也可",
+      "入口": "校研究生招生平台预报名，后续在教育部系统正式填报确认"
+    },
+    "events": [
+      {
+        "label": "院系预报名截止",
+        "date": "2026-08-24",
+        "time": "",
+        "zone": "未核"
+      }
+    ]
+  },
+  {
+    "key": [
+      "S34",
+      "岭南学院",
+      "应用经济学 0202",
+      "本科直博"
+    ],
+    "cycle": "2027",
+    "scope": "本科直博",
+    "source": "https://lingnan.sysu.edu.cn/node/3734",
+    "section": "03–05 时间安排、报名流程和申请条件",
+    "checked": "2026-12-18",
+    "fields": {
+      "成绩": "本院须有或预计获得推免资格。外校及本校非岭院的前30%要求不套给本院",
+      "语言": "六级以上，提供证明",
+      "材料": "申请表、成绩单、排名与英语证明，另交代表作及研究计划各一份，工作论文也可",
+      "入口": "校研究生招生平台预报名，后续在教育部系统正式填报确认"
+    },
+    "events": [
+      {
+        "label": "院系预报名截止",
+        "date": "2026-08-24",
+        "time": "",
+        "zone": "未核"
+      }
+    ]
+  },
+  {
+    "key": [
+      "S34",
+      "岭南学院",
+      "金融 0251",
+      "专硕推免"
+    ],
+    "cycle": "2027",
+    "scope": "专硕推免",
+    "source": "https://lingnan.sysu.edu.cn/node/3734",
+    "section": "03–05 时间安排、报名流程和申请条件",
+    "checked": "2026-12-18",
+    "fields": {
+      "成绩": "本院须有或预计获得推免资格。外校及本校非岭院的前20%要求不套给本院",
+      "语言": "英语良好，提供证明",
+      "材料": "申请表、成绩单、排名与英语证明",
+      "入口": "校研究生招生平台预报名，后续在教育部系统正式填报确认"
+    },
+    "events": [
+      {
+        "label": "院系预报名截止",
+        "date": "2026-08-24",
+        "time": "",
+        "zone": "未核"
+      }
+    ]
+  },
+  {
+    "key": [
+      "S08",
+      "数据科学学院",
+      "金融工程理学硕士",
+      "网申"
+    ],
+    "cycle": "2027",
+    "scope": "网申",
+    "source": "https://sds.cuhk.edu.cn/article/2467",
+    "section": "各项目介绍、04申请指南及申请小贴士",
+    "checked": "2026-12-18",
+    "fields": {
+      "学制": "两年",
+      "修读": "全日制",
+      "学位类型": "香港中文大学理学硕士",
+      "学分": "30专业学分",
+      "学费": "CNY 288,000/项目",
+      "申请费": "CNY 600，不退",
+      "限报": "数据科学学院最多选两个项目",
+      "学历": "专业不限，通常二等荣誉或B，3.0/4.0及80/100仅参考。对金融工程有兴趣",
+      "语言": "可按英语授课学位等路径核。考试任选托福79/120或4.5/6、学术雅思6.5、GMAT语文21或Focus语文78。托福雅思两年，GMAT五年。不收拼分或雅思单项重考",
+      "材料": "学籍或学位、成绩及评分说明、语言和身份证明、两封签名推荐。简历与陈述中英文均可，不限字数",
+      "入口": "https://pgapply.cuhk.edu.cn/"
+    },
+    "events": [
+      {
+        "label": "R1",
+        "date": "2026-10-31",
+        "time": "",
+        "zone": "未核"
+      },
+      {
+        "label": "R2",
+        "date": "2026-12-31",
+        "time": "",
+        "zone": "未核"
+      },
+      {
+        "label": "R3",
+        "date": "2027-02-28",
+        "time": "",
+        "zone": "未核"
+      },
+      {
+        "label": "R4",
+        "date": "2027-04-30",
+        "time": "",
+        "zone": "未核"
+      },
+      {
+        "label": "R5",
+        "date": "2027-05-31",
+        "time": "",
+        "zone": "未核"
+      }
+    ]
+  },
+  {
+    "key": [
+      "S08",
+      "数据科学学院",
+      "数据科学理学硕士",
+      "网申"
+    ],
+    "cycle": "2027",
+    "scope": "网申",
+    "source": "https://sds.cuhk.edu.cn/article/2467",
+    "section": "各项目介绍、04申请指南及申请小贴士",
+    "checked": "2026-12-18",
+    "fields": {
+      "学制": "两年",
+      "修读": "全日制",
+      "学位类型": "香港中文大学理学硕士",
+      "学分": "36专业学分",
+      "学费": "CNY 318,000/项目",
+      "申请费": "CNY 600，不退",
+      "限报": "数据科学学院最多选两个项目",
+      "学历": "专业不限，通常二等荣誉或B，3.0/4.0及80/100仅参考。须有数理与编程基础",
+      "语言": "可按英语授课学位等路径核。考试任选托福79/120或4.5/6、学术雅思6.5、GMAT语文21或Focus语文78。托福雅思两年，GMAT五年。不收拼分或雅思单项重考",
+      "材料": "学籍或学位、成绩及评分说明、语言和身份证明、两封签名推荐。英文简历和约600字英文陈述，至少一封学术导师推荐",
+      "入口": "https://pgapply.cuhk.edu.cn/"
+    },
+    "events": [
+      {
+        "label": "R1",
+        "date": "2026-11-30",
+        "time": "",
+        "zone": "未核"
+      },
+      {
+        "label": "R2",
+        "date": "2027-02-28",
+        "time": "",
+        "zone": "未核"
+      },
+      {
+        "label": "R3",
+        "date": "2027-04-30",
+        "time": "",
+        "zone": "未核"
+      }
+    ]
+  },
+  {
+    "key": [
+      "S08",
+      "数据科学学院",
+      "统计学理学硕士",
+      "网申"
+    ],
+    "cycle": "2027",
+    "scope": "网申",
+    "source": "https://sds.cuhk.edu.cn/article/2467",
+    "section": "各项目介绍、04申请指南及申请小贴士",
+    "checked": "2026-12-18",
+    "fields": {
+      "学制": "两年",
+      "修读": "全日制",
+      "学位类型": "香港中文大学理学硕士",
+      "学分": "36专业学分",
+      "学费": "CNY 288,000/项目",
+      "申请费": "CNY 600，不退",
+      "限报": "数据科学学院最多选两个项目",
+      "学历": "专业不限，通常二等荣誉或B，3.0/4.0及80/100仅参考。需数学及统计基础",
+      "语言": "可按英语授课学位等路径核。考试任选托福79/120或4.5/6、学术雅思6.5、GMAT语文21或Focus语文78。托福雅思两年，GMAT五年。不收拼分或雅思单项重考",
+      "材料": "学籍或学位、成绩及评分说明、语言和身份证明、两封签名推荐。英文简历和约600字英文陈述",
+      "入口": "https://pgapply.cuhk.edu.cn/"
+    },
+    "events": [
+      {
+        "label": "R1",
+        "date": "2026-11-30",
+        "time": "",
+        "zone": "未核"
+      },
+      {
+        "label": "R2",
+        "date": "2027-02-28",
+        "time": "",
+        "zone": "未核"
+      },
+      {
+        "label": "R3",
+        "date": "2027-04-30",
+        "time": "",
+        "zone": "未核"
+      }
+    ]
+  },
+  {
+    "key": [
+      "S03",
+      "管理学院",
+      "国际商务 025400",
+      "仅推免"
+    ],
+    "cycle": "通用",
+    "scope": "DDIM 中意双硕士",
+    "source": "https://www.fdsm.fudan.edu.cn/upec/DDIM/",
+    "section": "DDIM项目简介、欢迎申请人",
+    "checked": "2026-12-18",
+    "fields": {
+      "背景": "项目介绍欢迎不同本科专业。内地招生仍须满足当年推免条件",
+      "费用边界": "介绍提及博科尼或路易斯大学学费奖学金，不代表复旦学费免除。本人适用条件、复旦费用及生活支出另核"
+    },
+    "events": []
+  }
+]

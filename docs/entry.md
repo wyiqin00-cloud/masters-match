@@ -319,7 +319,8 @@
 - **金融科技** · 学硕推免 · 2027。金融学与金融工程笔试金融学基础，另两项考数学，需科研论文或实践成果。[依据1](https://sf.cufe.edu.cn/info/1104/16032.htm)
 - **智能与计算金融** · 学硕推免 · 2027。金融学与金融工程笔试金融学基础，另两项考数学，需科研论文或实践成果。[依据1](https://sf.cufe.edu.cn/info/1104/16032.htm)
 - **金融学大类 020290** · 本科直博 · 2027。大类统一考核，金融学、金融工程、金融科技、智能与计算金融，另需两封专家推荐信。[依据1](https://sf.cufe.edu.cn/info/1104/16032.htm)
-- **金融 025100** · 专硕统考及推免 · 2027。统考接受应届本科。01–05两年，06智能与计算金融三年，06主要面向理工和金融工程，普通金融学须核适配。[依据1](https://sf.cufe.edu.cn/info/1104/16109.htm) [依据2](https://sf.cufe.edu.cn/info/1104/16032.htm)
+- **金融 025100** · 专硕统考 · 2027。限01至04任选一项，录取环节不区分，均为两年。[依据1](https://sf.cufe.edu.cn/info/1104/16109.htm) [依据2](https://sf.cufe.edu.cn/info/1104/16032.htm)
+- **金融 025100** · 专硕推免 · 2027。01至05两年，06三年。05和06仅推免。06主要面向理工或金融工程，普通金融学另核。[依据1](https://sf.cufe.edu.cn/info/1104/16109.htm) [依据2](https://sf.cufe.edu.cn/info/1104/16032.htm)
 
 ### 会计学院
 
@@ -493,18 +494,18 @@
 
 ### HKU Business School
 
-- **Master of Finance** · 网申 · 通用页。学院明确欢迎应届。金融科技偏好理工背景，非专业硬限制。可单方向或双方向。[依据1](https://masters.hkubs.hku.hk/faqs/) [依据2](https://masters.hkubs.hku.hk/our-programmes/master-of-finance/) [依据3](https://masters.hkubs.hku.hk/our-programmes/master-of-finance/)
-- **Master of Finance in Financial Technology** · 网申 · 通用页。学院明确欢迎应届。金融科技偏好理工背景，非专业硬限制。[依据1](https://masters.hkubs.hku.hk/faqs/) [依据2](https://masters.hkubs.hku.hk/our-programmes/master-of-finance/)
-- **Master of Accounting** · 网申 · 通用页。学院FAQ欢迎应届，另核各项目当届先修。[依据1](https://masters.hkubs.hku.hk/) [依据2](https://masters.hkubs.hku.hk/faqs/)
-- **Master of Accounting Analytics** · 网申 · 通用页。学院FAQ欢迎应届，另核各项目当届先修。[依据1](https://masters.hkubs.hku.hk/) [依据2](https://masters.hkubs.hku.hk/faqs/)
-- **Master of Artificial Intelligence in Business** · 网申 · 通用页。学院FAQ欢迎应届，另核各项目当届先修。[依据1](https://masters.hkubs.hku.hk/) [依据2](https://masters.hkubs.hku.hk/faqs/)
-- **Master of Economics** · 网申 · 通用页。学院FAQ欢迎应届，另核各项目当届先修。非经济背景须核暑期预备课程及考核。[依据1](https://masters.hkubs.hku.hk/) [依据2](https://masters.hkubs.hku.hk/faqs/) [依据3](https://masters.hkubs.hku.hk/our-programmes/master-of-economics/)
-- **Master of Family Wealth Management** · 网申 · 通用页。学院FAQ欢迎应届，另核各项目当届先修。[依据1](https://masters.hkubs.hku.hk/) [依据2](https://masters.hkubs.hku.hk/faqs/)
-- **Master of Global Management** · 网申 · 通用页。学院FAQ欢迎应届，另核各项目当届先修。[依据1](https://masters.hkubs.hku.hk/) [依据2](https://masters.hkubs.hku.hk/faqs/)
-- **Master of Science in Business Analytics** · 网申 · 通用页。学院FAQ欢迎应届，另核各项目当届先修。[依据1](https://masters.hkubs.hku.hk/) [依据2](https://masters.hkubs.hku.hk/faqs/)
-- **Master of Science in Marketing** · 网申 · 通用页。学院FAQ欢迎应届，另核各项目当届先修。[依据1](https://masters.hkubs.hku.hk/) [依据2](https://masters.hkubs.hku.hk/faqs/)
-- **Master of Sustainable Accounting and Finance** · 网申 · 通用页。学院FAQ欢迎应届，另核各项目当届先修。[依据1](https://masters.hkubs.hku.hk/) [依据2](https://masters.hkubs.hku.hk/faqs/)
-- **Master of Wealth Management** · 网申 · 通用页。学院FAQ欢迎应届，另核各项目当届先修。[依据1](https://masters.hkubs.hku.hk/) [依据2](https://masters.hkubs.hku.hk/faqs/)
+- **Master of Finance** · 网申 · 2027。学院欢迎应届。可单方向或双方向，另核先修要求。[依据1](https://masters.hkubs.hku.hk/faqs/) [依据2](https://masters.hkubs.hku.hk/our-programmes/master-of-finance/) [依据3](https://masters.hkubs.hku.hk/admissions/)
+- **Master of Finance in Financial Technology** · 网申 · 2027。学院明确欢迎应届。金融科技偏好理工背景，非专业硬限制。[依据1](https://masters.hkubs.hku.hk/faqs/) [依据2](https://masters.hkubs.hku.hk/our-programmes/master-of-finance/) [依据3](https://masters.hkubs.hku.hk/admissions/)
+- **Master of Accounting** · 网申 · 2027。学院FAQ欢迎应届，另核各项目当届先修。[依据1](https://masters.hkubs.hku.hk/) [依据2](https://masters.hkubs.hku.hk/faqs/) [依据3](https://masters.hkubs.hku.hk/admissions/)
+- **Master of Accounting Analytics** · 网申 · 2027。学院FAQ欢迎应届，另核各项目当届先修。[依据1](https://masters.hkubs.hku.hk/) [依据2](https://masters.hkubs.hku.hk/faqs/) [依据3](https://masters.hkubs.hku.hk/admissions/)
+- **Master of Artificial Intelligence in Business** · 网申 · 2027。学院FAQ欢迎应届，另核各项目当届先修。[依据1](https://masters.hkubs.hku.hk/) [依据2](https://masters.hkubs.hku.hk/faqs/) [依据3](https://masters.hkubs.hku.hk/admissions/)
+- **Master of Economics** · 网申 · 2027。学院FAQ欢迎应届，另核各项目当届先修。非经济背景须核暑期预备课程及考核。[依据1](https://masters.hkubs.hku.hk/) [依据2](https://masters.hkubs.hku.hk/faqs/) [依据3](https://masters.hkubs.hku.hk/our-programmes/master-of-economics/) [依据4](https://masters.hkubs.hku.hk/admissions/)
+- **Master of Family Wealth Management** · 网申 · 2027。学院FAQ欢迎应届，另核各项目当届先修。[依据1](https://masters.hkubs.hku.hk/) [依据2](https://masters.hkubs.hku.hk/faqs/) [依据3](https://masters.hkubs.hku.hk/admissions/)
+- **Master of Global Management** · 网申 · 2027。学院FAQ欢迎应届，另核各项目当届先修。[依据1](https://masters.hkubs.hku.hk/) [依据2](https://masters.hkubs.hku.hk/faqs/) [依据3](https://masters.hkubs.hku.hk/admissions/)
+- **Master of Science in Business Analytics** · 网申 · 2027。学院FAQ欢迎应届，另核各项目当届先修。[依据1](https://masters.hkubs.hku.hk/) [依据2](https://masters.hkubs.hku.hk/faqs/) [依据3](https://masters.hkubs.hku.hk/admissions/)
+- **Master of Science in Marketing** · 网申 · 2027。学院FAQ欢迎应届，另核各项目当届先修。[依据1](https://masters.hkubs.hku.hk/) [依据2](https://masters.hkubs.hku.hk/faqs/) [依据3](https://masters.hkubs.hku.hk/admissions/)
+- **Master of Sustainable Accounting and Finance** · 网申 · 2027。学院FAQ欢迎应届，另核各项目当届先修。[依据1](https://masters.hkubs.hku.hk/) [依据2](https://masters.hkubs.hku.hk/faqs/) [依据3](https://masters.hkubs.hku.hk/admissions/)
+- **Master of Wealth Management** · 网申 · 2027。学院FAQ欢迎应届，另核各项目当届先修。[依据1](https://masters.hkubs.hku.hk/) [依据2](https://masters.hkubs.hku.hk/faqs/) [依据3](https://masters.hkubs.hku.hk/admissions/)
 
 ## S12 香港中文大学
 
@@ -592,7 +593,7 @@
 
 ### NUS Business School
 
-- **MSc in Finance** · 网申 · 通用页。本科专业不限，接受在读，无工龄要求。[依据1](https://mscfin.nus.edu.sg/admissions/admission-requirements/)
+- **MSc in Finance** · 网申 · 2027。本科专业不限，接受在读，无工龄要求。[依据1](https://mscfin.nus.edu.sg/admissions/admission-requirements/) [依据2](https://mscfin.nus.edu.sg/admissions/application-process/)
 - **MSc in Management** · 网申 · 通用页。不限本科专业，接受即将毕业者，无工龄要求。[依据1](https://mim.nus.edu.sg/admissions/admission-requirements/)
 - **MSc in Accounting and Financial Analytics** · 网申 · 通用页。接受本科在读或即将毕业，不限学科。[依据1](https://mscacc.nus.edu.sg/admissions/admission-requirements/)
 - **MSc in Sustainable and Green Finance** · 网申 · 通用页。本科不限学科，可在毕业前申请。[依据1](https://msgfin.nus.edu.sg/admissions/admission-requirements/)
@@ -796,10 +797,10 @@
 
 ### NYU Shanghai〔项目入口〕
 
-- **MS in Quantitative Finance** · 网申 · 通用页。近期本科毕业可申，四年学士或等效，不要求全职工作。[依据1](https://stern.shanghai.nyu.edu/admissions/ms-quantitative-finance/faqs) [依据2](https://stern.shanghai.nyu.edu/admissions) [依据3](https://stern.shanghai.nyu.edu/community/news/cultivating-connections-summer-2026-orientation)
-- **MS in Data Analytics and Business Computing** · 网申 · 通用页。联合项目通用门槛为四年本科学位或等效，逐项目核数理先修和开班批次。[依据1](https://stern.shanghai.nyu.edu/admissions/ms-quantitative-finance/faqs) [依据2](https://stern.shanghai.nyu.edu/community/news/cultivating-connections-summer-2026-orientation)
-- **MS in Marketing and Retail Science** · 网申 · 通用页。联合项目通用门槛为四年本科学位或等效，逐项目核数理先修和开班批次。[依据1](https://stern.shanghai.nyu.edu/admissions/ms-quantitative-finance/faqs) [依据2](https://stern.shanghai.nyu.edu/community/news/cultivating-connections-summer-2026-orientation)
-- **MS in Organizational Management and Strategy** · 网申 · 通用页。联合项目通用门槛为四年本科学位或等效，逐项目核数理先修和开班批次。[依据1](https://stern.shanghai.nyu.edu/admissions/ms-quantitative-finance/faqs) [依据2](https://stern.shanghai.nyu.edu/community/news/cultivating-connections-summer-2026-orientation)
+- **MS in Quantitative Finance** · 网申 · 2027。以学士学位为基础，须说明先修课完成情况或计划。应届学位最迟提交日期另核。[依据1](https://stern.shanghai.nyu.edu/admissions) [依据2](https://stern.shanghai.nyu.edu/admissions/ms-quantitative-finance/faqs)
+- **MS in Data Analytics and Business Computing** · 网申 · 2027。以学士学位为基础，须说明先修课完成情况或计划。应届学位最迟提交日期另核。[依据1](https://stern.shanghai.nyu.edu/admissions) [依据2](https://stern.shanghai.nyu.edu/community/news/cultivating-connections-summer-2026-orientation)
+- **MS in Marketing and Retail Science** · 网申 · 2027。以学士学位为基础，须说明先修课完成情况或计划。应届学位最迟提交日期另核。[依据1](https://stern.shanghai.nyu.edu/admissions) [依据2](https://stern.shanghai.nyu.edu/community/news/cultivating-connections-summer-2026-orientation)
+- **MS in Organizational Management and Strategy** · 网申 · 2027。以学士学位为基础，须说明先修课完成情况或计划。应届学位最迟提交日期另核。[依据1](https://stern.shanghai.nyu.edu/admissions) [依据2](https://stern.shanghai.nyu.edu/community/news/cultivating-connections-summer-2026-orientation)
 
 ## S10 中欧国际工商学院 CEIBS
 
