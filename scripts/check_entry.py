@@ -54,6 +54,8 @@ for unit in units:
     pending=sum(r['ID']==k and r['招生单位或入口']==u for r in held)
     action='复核目录遗漏及当届条件' if count else '补招生入口或确认不独立招生'
     if pending: action+='，复查隔离项'
+    if not count and not pending:
+        action='合作或培养入口，见学校详表，避免重复计数'
     writer.writerow([k,schools[k],u,count,pending,action,unit['学校来源']])
 coverage=root/'data/entry/coverage.csv'
 if '--write' in sys.argv:
@@ -65,11 +67,11 @@ for unit, title in [('数学科学学院','金融'),('经济学院','数字经�
     require(any(r['项目或专业'].startswith(title) for r in groups['S02'].get(unit,[])), unit)
 require(len(groups['S03']) >= 9, '复旦招生单位缺失')
 out=['# 本科升学项目树｜按学校与招生入口查阅','',
-     '2026-12-17 · [申请路径明细](../data/entry/programs.csv) · [待核及排除](../data/entry/hold.csv) · [逐单位进度](../data/entry/coverage.csv) · [判定方法](../data/entry/README.md)','',
+     '2026-12-18 · [逐校详表](profiles/README.md) · [英文和简称索引](profiles/aliases.md) · [申请路径明细](../data/entry/programs.csv) · [待核及排除](../data/entry/hold.csv) · [逐单位进度](../data/entry/coverage.csv) · [判定方法](../data/entry/README.md)','',
      '每个已识别单位都在树中。待核项仅供查漏，不用于推荐。推免须具备资格；通用页不证明当届开放。即使列入当年目录，报名也可能已经截止。学院与合作入口可能共享项目。','']
 rendered=set()
 for k,name in schools.items():
-    out += [f'## {k} {name}','']
+    out += [f'## {k} {name}','',f'[查看院系、项目、英文名与方向](profiles/{k}.md)','']
     if k=='S02':
         out+=['[北大院系、项目与方向详表](pku-profile.md) · 深圳研究生院下列商科项目由汇丰商学院培养。','']
     for unit in units:
@@ -91,7 +93,7 @@ for k,name in schools.items():
             out.append(f"- **待核，暂不推荐** · {'、'.join(titles)}（{year}，{route}）。{note}。{refs}")
         if not items and not notes:
             link=unit['学校来源'].split()[0]
-            out.append(f'尚无已核申请路径。需核对是否独立招生或与其他入口重复。[学校线索]({link})')
+            out.append(f'[合作或培养关系见学校详表](profiles/{k}.md)，不重复计数。[学校线索]({link})')
         out.append('')
 require(rendered==valid, '项目树漏院系')
 md='\n'.join(out).rstrip()+'\n'

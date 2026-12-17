@@ -1,6 +1,6 @@
 # 亚洲与澳洲｜相关单位树（第二阶段）
 
-2026-12-17 · 28 个范围条目 · [逐单位清单](../data/discovery/units.csv) · [北大详细样例](pku-profile.md)
+2026-12-18 · [逐校项目和方向](profiles/README.md) · 28 个范围条目 · [逐单位清单](../data/discovery/units.csv) · [北大详细样例](pku-profile.md)
 
 本表用于反查当年项目目录。一级列学校相关单位或注明的合作入口，二级列系、学术组或统筹单位，省略的中间层不表示直属。来源按学校汇集，含官网检索摘要及上轮入口。未逐一验证当年招生资格，不能据此排除未列项目。每校末尾列下一轮核查事项。
 
@@ -313,8 +313,12 @@
 ├─ NUS Business School
 │  ├─ Finance
 │  └─ Analytics and Operations
-└─ Faculty of Arts and Social Sciences
-   └─ Economics
+├─ Faculty of Arts and Social Sciences
+│  └─ Economics
+├─ Business Analytics Centre
+├─ Risk Management Institute
+├─ Faculty of Science → Department of Mathematics
+└─ NUS Enterprise
 
 ```
 

@@ -1,10 +1,12 @@
 # 本科升学项目树｜按学校与招生入口查阅
 
-2026-12-17 · [申请路径明细](../data/entry/programs.csv) · [待核及排除](../data/entry/hold.csv) · [逐单位进度](../data/entry/coverage.csv) · [判定方法](../data/entry/README.md)
+2026-12-18 · [逐校详表](profiles/README.md) · [英文和简称索引](profiles/aliases.md) · [申请路径明细](../data/entry/programs.csv) · [待核及排除](../data/entry/hold.csv) · [逐单位进度](../data/entry/coverage.csv) · [判定方法](../data/entry/README.md)
 
 每个已识别单位都在树中。待核项仅供查漏，不用于推荐。推免须具备资格；通用页不证明当届开放。即使列入当年目录，报名也可能已经截止。学院与合作入口可能共享项目。
 
 ## S34 中山大学
+
+[查看院系、项目、英文名与方向](profiles/S34.md)
 
 ### 岭南学院
 
@@ -41,9 +43,11 @@
 
 ### 旅游学院
 
-尚无已核申请路径。需核对是否独立招生或与其他入口重复。[学校线索](https://www.sysu.edu.cn/info/5452/36502.htm)
+- **旅游管理 120203** · 学硕统考 · 2027。全日制学术型，见2027初试调整公告。另有第一批预推免拟录取或候补者的直博遴选，不能直接报名该轮直博。[依据1](https://stm.sysu.edu.cn/admission/graduate)
 
 ## S02 北京大学
+
+[查看院系、项目、英文名与方向](profiles/S02.md)
 
 [北大院系、项目与方向详表](pku-profile.md) · 深圳研究生院下列商科项目由汇丰商学院培养。
 
@@ -79,13 +83,15 @@
 
 ### 国家发展研究院
 
-- **待核，暂不推荐** · 经济史、西方经济学、世界经济、理论经济学（国家发展）、金融学、企业管理（2027，待核）。博士目录。与新结构经济学研究院、全球健康发展研究院统一招生，院级拟推免37人，专业级本科直博开放情况待查。[来源1](https://admission.pku.edu.cn/zsxx/bszs/bszyml/2027/yx/zsml_bs_yx_00062.pdf)
+- **待核，暂不推荐** · 经济史、西方经济学、世界经济、理论经济学（国家发展）、金融学、企业管理（2027，待核）。博士目录。与新结构经济学研究院、全球健康发展研究院统一招生，院级拟推免37人，专业级本科直博开放情况待查。[来源1](https://admission.pku.edu.cn/zsxx/bszs/bszyml/2027/yx/zsml_bs_yx_00062.pdf) [来源2](https://nsd.pku.edu.cn/jxxm/yjs/zszl/tzgg2/bf5c8c5f998b41e39ced81b47d9fcc41.htm) [来源3](https://admission.pku.edu.cn/docs/20261020091929804706.pdf?CSRFT=X71R-HYSL-PKV5-WTCH-7NKV-BZSV-EG8C-UI40#page=1)
 
 ### 软件与微电子学院
 
 - **待核，暂不推荐** · 电子信息 085400（2027，待核）。04金融科技，待核经济金融本科背景是否符合要求。[来源1](https://admission.pku.edu.cn/zsxx/sszs/tjms/2027/yx/zsml_ss_tm_00017.pdf)
 
 ## S01 清华大学
+
+[查看院系、项目、英文名与方向](profiles/S01.md)
 
 ### 经济管理学院
 
@@ -99,13 +105,15 @@
 
 ### 公共管理学院
 
-尚无已核申请路径。需核对是否独立招生或与其他入口重复。[学校线索](https://www.tsinghua.edu.cn/yxsz.htm)
+- **公共管理学 120400** · 学硕推免及统考 · 2027。公共政策及可持续发展公共政策，后者与日内瓦大学联合培养，复核双学位要求。[依据1](https://www.sppm.tsinghua.edu.cn/info/1166/9315.htm) [依据2](https://www.sppm.tsinghua.edu.cn/info/1166/9450.htm) [依据3](https://yzbm.tsinghua.edu.cn/publish/s01/s0101/detail/1a8d5845-e4c8-4ebf-a099-22e8efc437c0?yxsdm=059)
 
 ### 深圳国际研究生院
 
-- **待核，暂不推荐** · 金融硕士（2027，待核）。有当届推免考核，核与经管深圳班关系后计数。[来源1](https://www.sigs.tsinghua.edu.cn/2026/0813/c7770a292543/page.htm)
+- **金融硕士** · 硕士推免 · 2027。深圳国际研究生院单列推免考核，按深圳入口计一次，不再在经管北京名下重复列深圳班。经管与深圳国际研究生院联合培养。[依据1](https://www.sigs.tsinghua.edu.cn/2026/0813/c7770a292543/page.htm) [依据2](https://masters.sem.tsinghua.edu.cn/MoFsanzheyezhongwenban20260318.pdf#page=2)
 
 ## S03 复旦大学
+
+[查看院系、项目、英文名与方向](profiles/S03.md)
 
 ### 经济学院
 
@@ -119,18 +127,18 @@
 ### 管理学院
 
 - **应用经济学 020200** · 推免及统考（硕博连读6年） · 2027。01 产业经济学。[依据1](https://gsas.fudan.edu.cn/sszsml2027/index.html)
-- **金融 025100** · 仅推免 · 2027。01 国际金融（2年）；02 量化金融与金融工程（2年）；03 全球化金融管理（2年）。MIF、QFFE、GMiF，03为伦敦商学院双硕士。[依据1](https://gsas.fudan.edu.cn/sszsml2027/index.html)
-- **应用统计 025200** · 仅推免 · 2027。01 数据科学与商务分析（2年）。DS&BA是应用统计方向。[依据1](https://gsas.fudan.edu.cn/sszsml2027/index.html)
-- **国际商务 025400** · 仅推免 · 2027。01 国际管理（2年）；02 全球化经营与管理（2年）。01 DDIM中意双硕士；02 GMiM伦敦商学院双硕士。[依据1](https://gsas.fudan.edu.cn/sszsml2027/index.html)
+- **金融 025100** · 仅推免 · 2027。01 国际金融（2年）；02 量化金融与金融工程（2年）；03 全球化金融管理（2年）。MIF、QFFE、GMiF，03为伦敦商学院双硕士。QFFE需数理及编程能力。国际金融与量化方向的合作院校提供培训或学习证明。[依据1](https://gsas.fudan.edu.cn/sszsml2027/index.html) [依据2](https://www.fdsm.fudan.edu.cn/upec/MF/)
+- **应用统计 025200** · 仅推免 · 2027。01 数据科学与商务分析（2年）。DS&BA是应用统计方向。[依据1](https://gsas.fudan.edu.cn/sszsml2027/index.html) [依据2](https://www.fdsm.fudan.edu.cn/upec/en/dsba_en.html)
+- **国际商务 025400** · 仅推免 · 2027。01 国际管理（2年）；02 全球化经营与管理（2年）。01 DDIM中意双硕士；02 GMiM伦敦商学院双硕士。[依据1](https://gsas.fudan.edu.cn/sszsml2027/index.html) [依据2](https://www.fdsm.fudan.edu.cn/en/programs/ddim.html) [依据3](https://www.fdsm.fudan.edu.cn/upec/en/gmim_en.html)
 - **统计学 027000** · 仅推免（硕博连读6年） · 2027。01 商务统计；02 应用统计；03 数理统计。[依据1](https://gsas.fudan.edu.cn/sszsml2027/index.html)
 - **管理科学与工程 120100** · 推免及统考（硕博连读6年） · 2027。01 管理科学；02 物流与运营管理；03 信息管理与信息系统；04 商务人工智能。[依据1](https://gsas.fudan.edu.cn/sszsml2027/index.html)
 - **工商管理学 120200** · 推免及统考（硕博连读6年） · 2027。01 财务学；02 会计学；03 市场营销；04 企业管理；05 东方管理与企业文化；06 技术经济及管理。[依据1](https://gsas.fudan.edu.cn/sszsml2027/index.html)
 - **会计 125300** · 统考 · 2027。01 人工智能会计（2年）。仅01含应届；02要求两年相关工作，已排除。[依据1](https://gsas.fudan.edu.cn/sszsml2027/index.html)
-- **待核，暂不推荐** · 智能管理 1260S1（2027，待核）。01 人工智能与商业创新方向（2年）；02 人工智能营销方向（2年）。核项目专项条件。[来源1](https://gsas.fudan.edu.cn/sszsml2027/index.html)
+- **智能管理 1260S1** · 仅统考 · 2027。01 人工智能与商业创新（2年）；02 人工智能营销（2年）。首届全日制，仅统考。自命题含Python基础与管理学。[依据1](https://www.fdsm.fudan.edu.cn/upec/aib/) [依据2](https://www.fdsm.fudan.edu.cn/upec/2026/0918/c2077a37566/page.htm) [依据3](https://www.fdsm.fudan.edu.cn/upec/2026/0918/c2077a37551/page.htm) [依据4](https://gsas.fudan.edu.cn/sszsml2027/index.html)
 
 ### 国际金融学院
 
-- **金融 025100** · 仅推免 · 2027。01 精英金融专业硕士（2年）。EMF，英语授课，推免公告专业不限。[依据1](https://gsas.fudan.edu.cn/sszsml2027/index.html) [依据2](https://fisf.fudan.edu.cn/show-92-7137.html)
+- **金融 025100** · 仅推免 · 2027。01 精英金融专业硕士（2年）。EMF，英语授课，推免公告专业不限。[依据1](https://gsas.fudan.edu.cn/sszsml2027/index.html) [依据2](https://fisf.fudan.edu.cn/show-92-7137.html) [依据3](https://fisf.fudan.edu.cn/uploads/EMF%20Brochure.pdf#page=1)
 
 ### 数学科学学院
 
@@ -159,6 +167,8 @@
 - **应用统计 025200** · 推免及统考 · 2027。01 人工智能方向（2年）；02 大数据分析方向（2年）。[依据1](https://gsas.fudan.edu.cn/sszsml2027/index.html)
 
 ## S05 中国人民大学
+
+[查看院系、项目、英文名与方向](profiles/S05.md)
 
 ### 经济学院
 
@@ -209,14 +219,20 @@
 
 ### 统计与大数据研究院
 
-- **待核，暂不推荐** · 应用统计、数据科学（2027，待核）。须核与统计学院的招生差异、专业背景和应届条件。[来源1](https://pgs.ruc.edu.cn/info/1041/3634.htm)
+- **应用统计** · 专硕推免 · 2027。数据科学与人工智能方向，需推免资格。[依据1](https://isbd.ruc.edu.cn/xwgg/51858a4dda8b49b7a75df0fa2dae0e9c.htm)
+- **统计学** · 本科直博 · 2027。统计学、数据科学与人工智能两个方向，需两名教授或相当职称专家推荐。[依据1](https://isbd.ruc.edu.cn/xwgg/51858a4dda8b49b7a75df0fa2dae0e9c.htm)
 
 ## S08 香港中文大学（深圳）
 
+[查看院系、项目、英文名与方向](profiles/S08.md)
+
 ### 经管学院
 
-- **金融学理学硕士** · 网申 · 2027。全日制，接受在读证明，通常二等荣誉或B，另核英语。[依据1](https://msfin.cuhk.edu.cn/zh-hans/full-time-0) [依据2](https://sfi.cuhk.edu.cn/zh-hans/programmes)
-- **待核，暂不推荐** · MSc in Finance、MSc in Economics、MSc in Accounting、MSc in Marketing、MSc in Information Management and Business Analytics、MSc in Data Science（年度未核，待核）。旧范围线索，所列入口仅供查找；需核主办单位、当届招生及应届资格。[来源1](https://sme.cuhk.edu.cn/en/node/552)
+- **金融学理学硕士** · 网申 · 2027。全日制，接受在读证明，通常二等荣誉或B，另核英语。[依据1](https://msfin.cuhk.edu.cn/zh-hans/full-time-0) [依据2](https://sfi.cuhk.edu.cn/zh-hans/programmes) [依据3](https://sfi.cuhk.edu.cn/zh-hans/admissions)
+- **MSc in Economics** · 网申 · 通用页。接受在读证明，通常二等荣誉或B等效，分三方向。[依据1](https://msecon.cuhk.edu.cn/en/admission)
+- **MSc in Accounting** · 网申 · 通用页。接受在读证明，核二等荣誉、B或等效资格及英语。[依据1](https://msacct.cuhk.edu.cn/en/admission)
+- **MSc in Information Management and Business Analytics** · 网申 · 通用页。接受在读证明，通常二等荣誉或B等效，2027新增商业人工智能方向。[依据1](https://msimba.cuhk.edu.cn/en/apply)
+- **MSc in Marketing** · 网申 · 通用页。通常二等荣誉或B等效，核英语，托福79/120或4.5/6为入口之一。[依据1](https://mscmkt.cuhk.edu.cn/zh-hans/admission)
 
 ### 数据科学学院
 
@@ -226,9 +242,11 @@
 
 ### 深圳高等金融研究院〔项目入口〕
 
-尚无已核申请路径。需核对是否独立招生或与其他入口重复。[学校线索](https://www.cuhk.edu.cn/zh-hans/academics)
+[合作或培养关系见学校详表](profiles/S08.md)，不重复计数。[学校线索](https://www.cuhk.edu.cn/zh-hans/academics)
 
 ## S04 上海交通大学
+
+[查看院系、项目、英文名与方向](profiles/S04.md)
 
 ### 安泰经济与管理学院
 
@@ -240,9 +258,11 @@
 
 ### 上海高级金融学院
 
-- **金融硕士 MF** · 专硕推免 · 2027。应届推免，需满足项目附加要求。专业硕士不安排校内住宿。[依据1](https://mf.saif.sjtu.edu.cn/show-138-780.html)
+- **金融硕士 MF** · 专硕推免 · 2027。应届推免，需满足项目附加要求。专业硕士不安排校内住宿。[依据1](https://mf.saif.sjtu.edu.cn/show-138-780.html) [依据2](https://mf.saif.sjtu.edu.cn/program-introduction)
 
 ## S06 浙江大学
+
+[查看院系、项目、英文名与方向](profiles/S06.md)
 
 ### 国际联合学院
 
@@ -254,13 +274,15 @@
 
 ### 管理学院
 
-尚无已核申请路径。需核对是否独立招生或与其他入口重复。[学校线索](https://zibs.zju.edu.cn/2026/0806/c81951a3193783/page.htm)
+- **待核，暂不推荐** · 国际直博项目（2025，待核）。2025夏令营介绍五年制国际直博，缺2027招生证明。[来源1](https://www.som.zju.edu.cn/2025/0506/c63512a3045953/page.htm)
 
 ### 国际联合商学院（ZIBS）
 
-尚无已核申请路径。需核对是否独立招生或与其他入口重复。[学校线索](https://zibs.zju.edu.cn/2026/0806/c81951a3193783/page.htm)
+[合作或培养关系见学校详表](profiles/S06.md)，不重复计数。[学校线索](https://zibs.zju.edu.cn/2026/0806/c81951a3193783/page.htm)
 
 ## S07 南京大学
+
+[查看院系、项目、英文名与方向](profiles/S07.md)
 
 ### 商学院
 
@@ -277,9 +299,11 @@
 
 ### 工程管理学院
 
-尚无已核申请路径。需核对是否独立招生或与其他入口重复。[学校线索](https://nubs.nju.edu.cn/e8/a5/c8896a845989/page.htm)
+- **待核，暂不推荐** · 管理科学与工程（2027，待核）。学硕通常3年，方向见院系培养页，待核当届具体名额及跨专业要求。[来源1](https://sme.nju.edu.cn/d4/7b/c2040a840827/page.htm) [来源2](https://sme.nju.edu.cn/zyfx/list.htm)
 
 ## S26 中央财经大学
+
+[查看院系、项目、英文名与方向](profiles/S26.md)
 
 ### 财政税务学院
 
@@ -313,7 +337,7 @@
 
 ### 中国精算研究院
 
-尚无已核申请路径。需核对是否独立招生或与其他入口重复。[学校线索](https://www.cufe.edu.cn/zzjg/xysz.htm)
+[合作或培养关系见学校详表](profiles/S26.md)，不重复计数。[学校线索](https://www.cufe.edu.cn/zzjg/xysz.htm)
 
 ### 统计与数学学院
 
@@ -343,7 +367,7 @@
 
 ### 信息学院
 
-- **待核，暂不推荐** · 财经智能科学与技术、信息系统与信息管理（2027，待核）。硕士、直博均有计划，本科相近性待核。[来源1](https://ie.cufe.edu.cn/info/1341/7639.htm)
+- **待核，暂不推荐** · 财经智能科学与技术、信息系统与信息管理（2027，待核）。硕士及直博均有计划，原则上要求同专业或相近专业，未证实经济金融本科符合，专项另核。[来源1](https://ie.cufe.edu.cn/info/1341/7639.htm)
 
 ### 创新发展学院
 
@@ -375,6 +399,8 @@
 - **金融 025100** · 专硕统考 · 2027。附件1全日制，037，2年，每年4.8万元，数智金融，303及431。[依据1](https://gs.cufe.edu.cn/info/1033/7173.htm)
 
 ## S27 上海财经大学
+
+[查看院系、项目、英文名与方向](profiles/S27.md)
 
 ### 金融学院
 
@@ -463,14 +489,16 @@
 
 ## S11 香港大学
 
+[查看院系、项目、英文名与方向](profiles/S11.md)
+
 ### HKU Business School
 
-- **Master of Finance** · 网申 · 通用页。学院明确欢迎应届。金融科技偏好理工背景，非专业硬限制。[依据1](https://masters.hkubs.hku.hk/faqs/) [依据2](https://masters.hkubs.hku.hk/our-programmes/master-of-finance/)
+- **Master of Finance** · 网申 · 通用页。学院明确欢迎应届。金融科技偏好理工背景，非专业硬限制。可单方向或双方向。[依据1](https://masters.hkubs.hku.hk/faqs/) [依据2](https://masters.hkubs.hku.hk/our-programmes/master-of-finance/) [依据3](https://masters.hkubs.hku.hk/our-programmes/master-of-finance/)
 - **Master of Finance in Financial Technology** · 网申 · 通用页。学院明确欢迎应届。金融科技偏好理工背景，非专业硬限制。[依据1](https://masters.hkubs.hku.hk/faqs/) [依据2](https://masters.hkubs.hku.hk/our-programmes/master-of-finance/)
 - **Master of Accounting** · 网申 · 通用页。学院FAQ欢迎应届，另核各项目当届先修。[依据1](https://masters.hkubs.hku.hk/) [依据2](https://masters.hkubs.hku.hk/faqs/)
 - **Master of Accounting Analytics** · 网申 · 通用页。学院FAQ欢迎应届，另核各项目当届先修。[依据1](https://masters.hkubs.hku.hk/) [依据2](https://masters.hkubs.hku.hk/faqs/)
 - **Master of Artificial Intelligence in Business** · 网申 · 通用页。学院FAQ欢迎应届，另核各项目当届先修。[依据1](https://masters.hkubs.hku.hk/) [依据2](https://masters.hkubs.hku.hk/faqs/)
-- **Master of Economics** · 网申 · 通用页。学院FAQ欢迎应届，另核各项目当届先修。[依据1](https://masters.hkubs.hku.hk/) [依据2](https://masters.hkubs.hku.hk/faqs/)
+- **Master of Economics** · 网申 · 通用页。学院FAQ欢迎应届，另核各项目当届先修。非经济背景须核暑期预备课程及考核。[依据1](https://masters.hkubs.hku.hk/) [依据2](https://masters.hkubs.hku.hk/faqs/) [依据3](https://masters.hkubs.hku.hk/our-programmes/master-of-economics/)
 - **Master of Family Wealth Management** · 网申 · 通用页。学院FAQ欢迎应届，另核各项目当届先修。[依据1](https://masters.hkubs.hku.hk/) [依据2](https://masters.hkubs.hku.hk/faqs/)
 - **Master of Global Management** · 网申 · 通用页。学院FAQ欢迎应届，另核各项目当届先修。[依据1](https://masters.hkubs.hku.hk/) [依据2](https://masters.hkubs.hku.hk/faqs/)
 - **Master of Science in Business Analytics** · 网申 · 通用页。学院FAQ欢迎应届，另核各项目当届先修。[依据1](https://masters.hkubs.hku.hk/) [依据2](https://masters.hkubs.hku.hk/faqs/)
@@ -480,144 +508,312 @@
 
 ## S12 香港中文大学
 
+[查看院系、项目、英文名与方向](profiles/S12.md)
+
 ### CUHK Business School
 
 - **MSc in Finance** · 网申 · 通用页。仅全日制，相关经验为偏好，另查年度英语和考试。[依据1](https://masters.bschool.cuhk.edu.hk/admission-requirements/) [依据2](https://www.gs.cuhk.edu.hk/programmes/business-administration/msc-finance)
-- **待核，暂不推荐** · Master of Accountancy、MSc in Actuarial Science and Insurance Analytics、MSc in Business Analytics、MSc in Information Science and Technology Management、MSc in Management、MSc in Marketing、MSc in Real Estate、MSc in Sustainable Global Business、MSc in Aviation Management、MSc in Leadership for Experience Economy、MSc in Family Business Management、MSc in Global Wealth Management、MSc in Sports Business Management（年度未核，待核）。旧范围线索，所列入口仅供查找；需核主办单位、当届招生及应届资格。[来源1](https://masters.bschool.cuhk.edu.hk/admission-requirements/)
+- **Master of Accountancy** · 网申（学院初筛） · 通用页。学院共通二等荣誉或均分B等效，另核语言及项目附加条件。[依据1](https://masters.bschool.cuhk.edu.hk/admission-requirements/)
+- **MSc in Actuarial Science and Insurance Analytics** · 网申（学院初筛） · 通用页。学院共通二等荣誉或均分B等效，另核语言及项目附加条件。微积分、概率、统计或认可等效课程至少通过一门。[依据1](https://masters.bschool.cuhk.edu.hk/admission-requirements/)
+- **MSc in Business Analytics** · 网申（学院初筛） · 通用页。学院共通二等荣誉或均分B等效，另核语言及项目附加条件。[依据1](https://masters.bschool.cuhk.edu.hk/admission-requirements/)
+- **MSc in Information Science and Technology Management** · 网申（学院初筛） · 通用页。学院共通二等荣誉或均分B等效，另核语言及项目附加条件。[依据1](https://masters.bschool.cuhk.edu.hk/admission-requirements/)
+- **MSc in Management** · 网申（学院初筛） · 通用页。学院共通二等荣誉或均分B等效，另核语言及项目附加条件。[依据1](https://masters.bschool.cuhk.edu.hk/admission-requirements/)
+- **MSc in Marketing** · 网申（学院初筛） · 通用页。学院共通二等荣誉或均分B等效，另核语言及项目附加条件。[依据1](https://masters.bschool.cuhk.edu.hk/admission-requirements/)
+- **MSc in Real Estate** · 网申（学院初筛） · 通用页。学院共通二等荣誉或均分B等效，另核语言及项目附加条件。[依据1](https://masters.bschool.cuhk.edu.hk/admission-requirements/)
+- **MSc in Sustainable Global Business** · 网申（学院初筛） · 通用页。学院共通二等荣誉或均分B等效，另核语言及项目附加条件。[依据1](https://masters.bschool.cuhk.edu.hk/admission-requirements/)
+- **MSc in Sports Business Management** · 网申 · 2027。首届2027年9月，全日制一年，二等荣誉或B等效，GMAT或GRE加分。[依据1](https://masters.bschool.cuhk.edu.hk/programmes/mscsbm/?tab=careers)
+- **MSc in Aviation Management** · 网申 · 通用页。全日制一年，二等荣誉或B等效，核英语。[依据1](https://masters.bschool.cuhk.edu.hk/programmes/mam/)
+- **MSc in Family Business Management** · 网申 · 通用页。全日制一年，二等荣誉或B等效，GMAT或GRE非必需。[依据1](https://masters.bschool.cuhk.edu.hk/programmes/mscfbm/?tab=admissions)
+- **MSc in Leadership for Experience Economy** · 网申 · 2026。2026年9月开学资料，全日制一年，二等荣誉或B等效，不能推断下一年仍开放。[依据1](https://masters.bschool.cuhk.edu.hk/programmes/msclee/)
+- **待核，暂不推荐** · MSc in Global Wealth Management（年度未核，待核）。全日制滚动申请，核工龄与本科专业限制。[来源1](https://masters.bschool.cuhk.edu.hk/programmes/mscgwm/?tab=careers) [来源2](https://masters.bschool.cuhk.edu.hk/admission-requirements/)
 
 ### Faculty of Social Science
 
-尚无已核申请路径。需核对是否独立招生或与其他入口重复。[学校线索](https://grad.bschool.cuhk.edu.hk/contact-us/)
+- **MSc in Economics** · 网申 · 通用页。经济系，通常二等荣誉或均分B，并满足研究院英语要求。[依据1](https://admission.econ.cuhk.edu.hk/pg/master-economics/)
 
 ## S13 香港科技大学
+
+[查看院系、项目、英文名与方向](profiles/S13.md)
 
 ### School of Business and Management
 
 - **MSc in Business Analytics** · 网申 · 通用页。学士或等效，经历为加分项，核量化基础。[依据1](https://msba.hkust.edu.hk/admission/admission-requirements)
-- **待核，暂不推荐** · MSc in Finance（2026/27，历史）。旧学年全日制无需工作，兼读要求一年资格后全职，不能平移到2027级。[来源1](https://prog-crs.hkust.edu.hk/pgprog/2026-27/msc-fina)
-- **待核，暂不推荐** · MSc in Accounting、MSc in Economics、MSc in Family Office and Family Business、MSc in Financial Technology、MSc in Global Operations、MSc in Information and Cyber Security Management、MSc in Information Systems Management、MSc in International Management、MSc in Marketing（年度未核，待核）。旧范围线索，所列入口仅供查找；需核主办单位、当届招生及应届资格。[来源1](https://bm.hkust.edu.hk/study)
+- **MSc in Accounting** · 网申 · 通用页。商科本科成绩良好可走，非商科另查先修或经验条件。[依据1](https://msac.hkust.edu.hk/admission/admission-requirements)
+- **MSc in Marketing** · 网申 · 通用页。认可学士，核学业及语言表现。[依据1](https://mscmark.hkust.edu.hk/admissions/admission-requirements)
+- **MSc in Financial Technology** · 网申 · 通用页。认可本科，偏好数学及编程基础，跨学院项目仅记一次。[依据1](https://seng.hkust.edu.hk/academics/taught-postgraduate/msc-fintech)
+- **MSc in Economics** · 网申 · 通用页。全日制，FAQ明确有应届生，核数理课程。[依据1](https://mscecon.hkust.edu.hk/admissions/faq)
+- **MSc in Global Operations** · 网申 · 通用页。一年全日制，面向应届或少量经验申请人。[依据1](https://msgo.hkust.edu.hk/admissions/faq)
+- **MSc in Finance** · 网申 · 通用页。全日制无需经验，相关经历加分。兼读至少两年毕业后经验，不纳入。[依据1](https://mfin.hkust.edu.hk/admission-requirements)
+- **MSc in International Management** · 网申 · 通用页。普通方向认可学士，CEMS限商科相关本科，另核两种语言及毕业后全职经历上限。[依据1](https://mimt.hkust.edu.hk/admission-requirements)
+- **MSc in Family Office and Family Business** · 网申 · 通用页。全日制相关经历加分，核本科成绩。[依据1](https://mscfofb.hkust.edu.hk/admissions/admission-requirements)
+- **MSc in Information and Cyber Security Management** · 网申 · 通用页。全日制相关IT或业务经历加分，兼读工龄要求另计。[依据1](https://mscicsm.hkust.edu.hk/admissions/admission-requirements)
+- **MSc in Information Systems Management** · 网申 · 通用页。全日制无需经验，兼读要求毕业后至少两年工作。[依据1](https://mscism.hkust.edu.hk/admissions/admission-requirements)
 
 ## Y01 香港理工大学
+
+[查看院系、项目、英文名与方向](profiles/Y01.md)
 
 ### Faculty of Business
 
 - **Master of Finance (Investment Management)** · 网申 · 通用页。School of Accounting and Finance，全日制，认可本科或等效及英语要求。[依据1](https://www.polyu.edu.hk/af/study/taught-postgraduate-programmes/master-of-finance---investment-management/admissions/)
+- **MSc in Business Analytics** · 网申 · 通用页。本科或等效，优先至少一年相关工作经验。[依据1](https://www.polyu.edu.hk/mm/study/admission_disable/postgraduate-programmes/?sc_lang=en)
+- **MSc in Economics** · 网申 · 通用页。认可本科，核英语要求。[依据1](https://www.polyu.edu.hk/study/pg/tpg/2027/21055-aem-dem)
+- **MSc in Marketing Management** · 网申 · 通用页。本科不限学科，另核优先条件。[依据1](https://www.polyu.edu.hk/mm/study/admission_disable/postgraduate-programmes/?sc_lang=en)
+- **MSc in Accountancy** · 网申 · 通用页。会计或相关本科，优先至少一年相关工作。[依据1](https://www.polyu.edu.hk/study/pg/tpg/2027/21049-afm-apm)
+- **MSc in ESG and Sustainability** · 网申 · 通用页。认可本科，经验优先。[依据1](https://www.polyu.edu.hk/study/pg/tpg/2027/21054-efm-epm)
+- **MSc in Operations Management** · 网申 · 通用页。本科或等效，优先至少一年相关工作。[依据1](https://www.polyu.edu.hk/lms/study/tpg/om/admissions/)
+- **MSc in Human Resource Management** · 网申 · 通用页。本科或等效，优先至少一年相关工作。[依据1](https://www.polyu.edu.hk/study/pg/tpg/2027/23090-mhf-mhp)
+- **MSc in International Shipping and Transport Logistics** · 网申 · 通用页。本科或等效为入口之一，另核理学硕士修读要求。[依据1](https://www.polyu.edu.hk/lms/study/tpg/istl-mm/admissions/)
+- **MSc in Accounting and Finance Analytics** · 网申 · 通用页。欢迎少经验或无经验者，优先兼有计算基础的商科或理工背景。[依据1](https://www.polyu.edu.hk/study/pg/tpg/2027/21052-fam-pam)
+- **MSc in Global Supply Chain Management** · 网申 · 2027。商科相关学士或等效入口，非商科另查经验及资格。[依据1](https://www.polyu.edu.hk/fb/-/media/department/fb/publication/files/2027-28/gscm_brochure_2728.pdf?hash=B30FE6E6929AA03BB2ED639717041F6B&rev=e6a46a4913e844668951dd8e7eaf1835#page=10)
+- **待核，暂不推荐** · MSc in Global Business and Decision Analysis（年度未核，待核）。香港授课项目，待核全日制选项及背景。[来源1](https://www.polyu.edu.hk/fb/study/tpg-landing/tpg/?sc_lang=en)
 
 ## Y02 香港城市大学
+
+[查看院系、项目、英文名与方向](profiles/Y02.md)
 
 ### College of Business
 
 - **MSc Finance** · 网申 · 通用页。经济与金融系，行业工作一年以上是偏好，不是硬性要求。[依据1](https://www.cb.cityu.edu.hk/masters/our-programmes/department-of-economics-and-finance/msc-finance)
+- **MSc Business and Data Analytics** · 网申 · 通用页。本科不限专业，须有数学基础，分信息分析管理与商业定量分析。[依据1](https://www.cb.cityu.edu.hk/en/cb2025/programmes/programme-finder/details?code=P84)
+- **MSc Applied Economics** · 网申 · 通用页。本科不限经济学，偏好量化基础。[依据1](https://www.cityu.edu.hk/en/pg/programme/program-list/2027/college-of-business/department-of-economics-and-finance/p13)
+- **MSc Financial Engineering** · 网申 · 通用页。非商科且无行业工作者仍可凭优秀成绩获考虑，核数学课程。[依据1](https://www.cb.cityu.edu.hk/EF/MSc/?category=faq)
+- **MSc in FinTech and Digital Assets** · 网申 · 通用页。核相关学科与量化背景，工作经验非必需。[依据1](https://www.cb.cityu.edu.hk/en/pg/programme/program-list/2027/college-of-business/college-of-business/p94)
+- **MA International Accounting** · 网申 · 通用页。会计或金融学位，优先两年会计或商业经历。[依据1](https://www.cb.cityu.edu.hk/en/masters/our-programmes/department-of-accountancy/ma-international-accounting)
+- **MSc Professional Accounting and Corporate Governance** · 网申 · 2027。非会计本科或认可等效，复核所选分支。[依据1](https://www.cb.cityu.edu.hk/en/pg/programme/program-list/2027/college-of-business/department-of-accountancy/p10)
+- **MSc Operations and Supply Chain Management** · 网申 · 通用页。本科或等效，工作经验优先。[依据1](https://www.cb.cityu.edu.hk/dao/mscoscm/requirement/)
+- **MSc Artificial Intelligence in Business** · 网申 · 2027。本科或等效，须具备中级IT、信息系统或商业知识。[依据1](https://www.cb.cityu.edu.hk/en/masters/our-programmes/department-of-information-systems/msc-artificial-intelligence-in-business)
+- **MSc Business Information Systems** · 网申 · 通用页。限金融与智能技术方向的证据，须有信息技术、信息系统或金融会计基础。[依据1](https://www.cityu.edu.hk/en/pg/programme/program-list/2027/college-of-business/department-of-information-systems/p05b)
+- **MSc Digital Transformation and Technological Innovation** · 网申 · 2027。认可本科，偏好商业或管理学科及两年以上经验。[依据1](https://www.cb.cityu.edu.hk/en/pg/programme/program-list/2027/college-of-business/department-of-information-systems/p16)
 
 ## S14 新加坡国立大学
+
+[查看院系、项目、英文名与方向](profiles/S14.md)
 
 ### NUS Business School
 
 - **MSc in Finance** · 网申 · 通用页。本科专业不限，接受在读，无工龄要求。[依据1](https://mscfin.nus.edu.sg/admissions/admission-requirements/)
 - **MSc in Management** · 网申 · 通用页。不限本科专业，接受即将毕业者，无工龄要求。[依据1](https://mim.nus.edu.sg/admissions/admission-requirements/)
-- **待核，暂不推荐** · MSc in Accounting and Financial Analytics、MSc in Sustainable and Green Finance、MSc in Human Capital Management and Analytics、MSc in Marketing Analytics and Insights、MSc in Real Estate、MSc in Strategic Analysis and Innovation、MSc in Business Analytics、MSc Venture Creation、MSc Financial Engineering、MSc Quantitative Finance（年度未核，待核）。旧范围线索，所列入口仅供查找；需核主办单位、当届招生及应届资格。[来源1](https://mscbiz.nus.edu.sg/)
+- **MSc in Accounting and Financial Analytics** · 网申 · 通用页。接受本科在读或即将毕业，不限学科。[依据1](https://mscacc.nus.edu.sg/admissions/admission-requirements/)
+- **MSc in Sustainable and Green Finance** · 网申 · 通用页。本科不限学科，可在毕业前申请。[依据1](https://msgfin.nus.edu.sg/admissions/admission-requirements/)
+- **MSc in Marketing Analytics and Insights** · 网申 · 通用页。常规项目不限学科，CEMS联合路径另核商科背景。[依据1](https://mscmarketing.nus.edu.sg/admissions/admission-requirements/)
+- **MSc in Human Capital Management and Analytics** · 网申 · 通用页。本科不限学科，可毕业前申请，工作经历非必需，核英语与面试。[依据1](https://mschcma.nus.edu.sg/admissions/admission-requirements/)
+- **MSc in Strategic Analysis and Innovation** · 网申 · 通用页。本科不限学科，可毕业前申请，工作经历非必需，核英语与面试。[依据1](https://mscstrategy.nus.edu.sg/admissions/nus-msi-admission-requirements/)
+- **MSc in Real Estate** · 网申 · 通用页。本科不限学科，可毕业前申请，工作经历非必需，核英语与面试。[依据1](https://mscre.nus.edu.sg/admissions/admission-requirements/)
 
 ### Faculty of Arts and Social Sciences
 
-- **待核，暂不推荐** · MSc Economics（年度未核，待核）。旧范围线索，所列入口仅供查找；需核主办单位、当届招生及应届资格。[来源1](https://mscbiz.nus.edu.sg/)
+- **Master of Economics** · 网申 · 通用页。应用经济、数量经济。相关四年制本科均分B等效为入口之一，数量方向另核数学与入学季。[依据1](https://fass.nus.edu.sg/ecs/me-application-information/)
+
+### Business Analytics Centre
+
+- **MSc in Business Analytics** · 网申 · 通用页。良好荣誉本科可走，另有工作经验路径，核学历等效。[依据1](https://msba.nus.edu.sg/programme/)
+
+### Risk Management Institute
+
+- **Master of Science in Financial Engineering** · 网申 · 通用页。FAQ明确工作经历非必需，另核数理和学历。[依据1](https://rmi.nus.edu.sg/mfe-program/faq/)
+
+### Faculty of Science → Department of Mathematics
+
+- **MSc Quantitative Finance** · 网申 · 通用页。荣誉或四年制学士且量化训练强，经济金融可考虑。[依据1](https://www.math.nus.edu.sg/pg/mqf/prospective-students/)
+
+### NUS Enterprise
+
+- **MSc Venture Creation** · 网申 · 通用页。本科，偏好荣誉学位，需证明创业参与或相关背景。[依据1](https://scale.nus.edu.sg/programmes/graduate/msc-%28venture-creation%29)
 
 ## S15 南洋理工大学
+
+[查看院系、项目、英文名与方向](profiles/S15.md)
 
 ### Nanyang Business School
 
 - **Master in Management** · 网申 · 通用页。欢迎应届，不要求既往职业经历。[依据1](https://www.ntu.edu.sg/business/admissions/graduate-studies/master-in-management)
 - **MSc Financial Engineering** · 网申 · 通用页。经济学属于列明背景，经验优先但非必需，核GMAT或GRE。[依据1](https://www.ntu.edu.sg/business/admissions/graduate-studies/msc-financial-engineering/admissions)
-- **待核，暂不推荐** · MSc Accountancy、MSc Actuarial and Risk Analytics、MSc Business Analytics、MSc Finance、Master in Healthcare Management、MSc Marketing Science、MSc Asset and Wealth Management（年度未核，待核）。旧范围线索，所列入口仅供查找；需核主办单位、当届招生及应届资格。[来源1](https://www.ntu.edu.sg/business/admissions/graduate-studies)
+- **MSc Accountancy** · 网申 · 通用页。良好学士不限专业，工作经历非必需，GMAT或GRE可选，非英语授课核英语成绩。[依据1](https://www.ntu.edu.sg/business/admissions/graduate-studies/msc-accountancy/admissions)
+- **MSc Business Analytics** · 网申 · 通用页。良好学士不限专业，工作经历非必需，GMAT或GRE可选，非英语授课核英语成绩。[依据1](https://www.ntu.edu.sg/business/admissions/graduate-studies/msc-business-analytics/admissions)
+- **MSc Finance** · 网申 · 通用页。良好学士不限专业，工作经历非必需，GMAT或GRE可选，非英语授课核英语成绩。[依据1](https://www.ntu.edu.sg/business/admissions/graduate-studies/msc-finance/admissions)
+- **MSc Marketing Science** · 网申 · 通用页。良好学士不限专业，工作经历非必需，GMAT或GRE可选，非英语授课核英语成绩。[依据1](https://www.ntu.edu.sg/business/admissions/graduate-studies/msc-marketing-science/admissions)
+- **MSc Actuarial and Risk Analytics** · 网申 · 通用页。本科不限专业，无工龄要求，GMAT或GRE可选。[依据1](https://www.ntu.edu.sg/business/admissions/graduate-studies/msc-actuarial-risk-analytics/admissions)
 
 ### School of Social Sciences
 
-尚无已核申请路径。需核对是否独立招生或与其他入口重复。[学校线索](https://www.ntu.edu.sg/business/academic-divisions)
+- **MSc in Applied Economics** · 网申 · 通用页。经济学良好荣誉学位，其他学科荣誉本科须有强量化基础，核统计及数学准备。[依据1](https://www.ntu.edu.sg/sss/admissions/graduate-education/msc-in-applied-economics/admissions)
 
 ## S16 新加坡管理大学
+
+[查看院系、项目、英文名与方向](profiles/S16.md)
 
 ### Lee Kong Chian School of Business
 
 - **MSc in Applied Finance** · 网申 · 通用页。无工龄要求，另核入学考试。[依据1](https://masters.smu.edu.sg/programme/msc-in-applied-finance)
 - **MSc in Management** · 网申 · 通用页。不要求工龄，全职经验不超过三年。[依据1](https://masters.smu.edu.sg/programme/msc-in-management)
-- **待核，暂不推荐** · MSc in Wealth Management（通用页，待核）。通常需毕业后2年工作，CFA一级仅可考虑豁免，未确认前不放行。[来源1](https://masters.smu.edu.sg/programme/msc-in-wealth-management?trumbaEmbed=view%3Devent%26eventid%3D210025593%3FtrumbaEmbed%3Dview%3Devent%26eventid%3D208157355)
-- **待核，暂不推荐** · MSc in Quantitative Finance、MSc in Entrepreneurship and Innovation、MSc in Business Artificial Intelligence（年度未核，待核）。旧范围线索，所列入口仅供查找；需核主办单位、当届招生及应届资格。[来源1](https://masters.smu.edu.sg/programmes)
+- **MSc in Quantitative Finance** · 网申 · 通用页。本科须有数理训练，无工龄要求。[依据1](https://masters.smu.edu.sg/programme/msc-in-quantitative-finance?trumbaEmbed=view%3Devent%26eventid%3D207502333)
+- **待核，暂不推荐** · MSc in Wealth Management（通用页，待核）。通常需毕业后2年工作，CFA一级仅可考虑豁免，未确认前不放行。[来源1](https://masters.smu.edu.sg/programme/msc-in-wealth-management)
+- **待核，暂不推荐** · MSc in Entrepreneurship and Innovation（年度未核，待核）。通常1至5年工作经历，其他人可个别考虑，未核应届豁免。[来源1](https://masters.smu.edu.sg/programme/master-entrepreneurship-innovation?trumbaEmbed=view%3Devent%26eventid%3D174452952)
+- **待核，暂不推荐** · MSc in Business Artificial Intelligence（年度未核，待核）。需核主办学院、项目名称与应届条件。[来源1](https://masters.smu.edu.sg/programmes?field_disciplines_value%5BFinance%5D=Finance&field_disciplines_value%5BManagement%5D=Management&field_disciplines_value%5BOther+Specialised+Masters%5D=Other+Specialised+Masters)
 
 ### School of Economics
 
-- **待核，暂不推荐** · MSc in Economics、Master of Data Science in Economics、MSc in Financial Economics（年度未核，待核）。旧范围线索，所列入口仅供查找；需核主办单位、当届招生及应届资格。[来源1](https://masters.smu.edu.sg/programmes)
+- **MSc in Financial Economics** · 网申 · 通用页。良好本科，核GMAT、GRE或校考及英语。[依据1](https://masters.smu.edu.sg/programme/master-in-financial-economics?view=desktop)
+- **Master of Data Science in Economics** · 网申 · 通用页。良好本科，核入学考试与英语，全日制通常18个月，可灵活安排为12个月。[依据1](https://masters.smu.edu.sg/programme/master-of-data-science-economics)
+- **待核，暂不推荐** · MSc in Economics（年度未核，待核）。应用经济及计量与数量经济，需查具体申请资格。[来源1](https://masters.smu.edu.sg/programmes)
 
 ### School of Accountancy
 
-- **待核，暂不推荐** · Master of Professional Accounting、MSc in Accounting（年度未核，待核）。旧范围线索，所列入口仅供查找；需核主办单位、当届招生及应届资格。[来源1](https://masters.smu.edu.sg/programmes)
+- **Master of Professional Accounting** · 网申 · 通用页。须有本科与数学或微积分基础，另核GMAT或校内考试。[依据1](https://masters.smu.edu.sg/programme/master-of-professional-accounting?trumbaEmbed=view%3Devent%26eventid%3D204166817)
+- **MSc in Accounting** · 网申 · 通用页。须有统计、会计、金融或商业背景，工作经历加分，另核考试。[依据1](https://masters.smu.edu.sg/programme/master-in-accounting?trumbaEmbed=view%3Devent%26eventid%3D180641289%3FtrumbaEmbed%3Dview%3Devent%26eventid%3D209458496)
 
 ### School of Computing and Information Systems
 
-- **待核，暂不推荐** · Master of IT in Business（年度未核，待核）。旧范围线索，所列入口仅供查找；需核主办单位、当届招生及应届资格。[来源1](https://masters.smu.edu.sg/programmes)
+- **Master of IT in Business** · 网申 · 通用页。偏好两年业务或技术经验，核考试成绩及具体方向。[依据1](https://masters.smu.edu.sg/programme/master-of-it-in-business?eventid=187565843&trumbaEmbed=view%3Devent)
 
 ## S18 墨尔本大学
+
+[查看院系、项目、英文名与方向](profiles/S18.md)
 
 ### Faculty of Business and Economics
 
 - **Master of Management** · 网申 · 通用页。认可本科不限方向，核WAM等效，不将证书衔接当直接申请。[依据1](https://study.unimelb.edu.au/find/courses/graduate/master-of-management/entry-requirements/)
-- **待核，暂不推荐** · Master of Management (Accounting)、Master of International Business、Master of Supply Chain Management、Master of Finance、Master of Business Analytics、Master of Actuarial Science、Master of Digital Marketing、Master of Economics、Master of Applied Econometrics、Master of Applied Business Analytics（年度未核，待核）。旧范围线索，所列入口仅供查找；需核主办单位、当届招生及应届资格。[来源1](https://mbs.unimelb.edu.au/)
+- **Master of Management (Accounting)** · 网申 · 通用页。已有会计学位不适用，须核本科课程与成绩。[依据1](https://study.unimelb.edu.au/find/courses/graduate/master-of-management-accounting/entry-requirements/)
+- **Master of Management (Finance)** · 网申 · 通用页。已有金融学位不适用，金融本科生另查Master of Finance。[依据1](https://study.unimelb.edu.au/find/courses/graduate/master-of-management-finance/entry-requirements/)
+- **Master of Finance** · 网申 · 通用页。金融主修、辅修或专门方向，核公司金融、投资学和衍生证券三门等效课。[依据1](https://study.unimelb.edu.au/find/courses/graduate/master-of-finance/entry-requirements/)
+- **Master of Economics** · 网申 · 通用页。相关本科，中级微观、中级宏观、计量一各75%或等效，另核定量方法等要求。[依据1](https://study.unimelb.edu.au/find/courses/graduate/master-of-economics/entry-requirements)
+- **Master of Applied Econometrics** · 网申 · 通用页。相关学科有量化背景，核定量方法一等效课。[依据1](https://study.unimelb.edu.au/find/courses/graduate/master-of-applied-econometrics/entry-requirements)
+- **Master of Digital Marketing** · 网申 · 通用页。须有营销主修或相应专业方向，普通金融本科不自动满足。[依据1](https://study.unimelb.edu.au/find/courses/graduate/master-of-digital-marketing/entry-requirements/)
+- **待核，暂不推荐** · Master of International Business（年度未核，待核）。成绩不足可另评证书路径，须复核直接录取要求。[来源1](https://study.unimelb.edu.au/find/courses/graduate/master-of-international-business/entry-requirements)
+- **待核，暂不推荐** · Master of Supply Chain Management（年度未核，待核）。需核是否要求多年专业经历，不对普通应届开放推荐。[来源1](https://mbs.unimelb.edu.au/)
+- **待核，暂不推荐** · Master of Business Analytics、Master of Applied Business Analytics（年度未核，待核）。墨尔本商学院单列分析项目，须核全日制、先修与工作经历，区分应用项目。[来源1](https://www.mbs.edu/degree-programs/business-analytics-programs)
+- **待核，暂不推荐** · Master of Actuarial Science（年度未核，待核）。须数学、统计、物理或工程主修或方向，并有概率与统计等效课，普通经金本科不自动满足。[来源1](https://study.unimelb.edu.au/find/courses/graduate/master-of-actuarial-science/entry-requirements)
 
 ## S19 悉尼大学
 
+[查看院系、项目、英文名与方向](profiles/S19.md)
+
 ### University of Sydney Business School
 
-- **Master of Commerce (Extension)** · 网申 · 通用页。任意本科背景及65%均分路径，仍需核其他条件。[依据1](https://www.sydney.edu.au/business/study/study-areas/commerce/master-of-commerce-frequently-asked-questions.html)
-- **待核，暂不推荐** · Master of Commerce、Master of Management、Master of Management (CEMS)、Master of Professional Accounting and Business Performance、Master of International Business、Master of Logistics and Supply Chain Management、Master of Human Resource Management and Industrial Relations（年度未核，待核）。旧范围线索，所列入口仅供查找；需核主办单位、当届招生及应届资格。[来源1](https://www.sydney.edu.au/business/study/postgraduate-courses.html)
+- **Master of Commerce (Extension)** · 网申 · 通用页。任意本科背景及65%均分路径，仍需核其他条件。课程规章允许最多两个专门方向。[依据1](https://www.sydney.edu.au/business/study/study-areas/commerce/master-of-commerce-frequently-asked-questions.html) [依据2](https://www.sydney.edu.au/handbooks/2026/business-school-pg/coursework/commerce-extension/course-resolutions.html)
+- **Master of Management** · 网申 · 通用页。认可本科均分65%或等效为路径之一，另核选拔材料。[依据1](https://www.sydney.edu.au/courses/courses/pc/master-of-management.html)
+- **Master of Commerce** · 网申 · 通用页。18个月，选一个方向，商科本科路径可直申，其他学科需一年相关全职工作。[依据1](https://www.sydney.edu.au/business/study/study-areas/commerce/master-of-commerce-frequently-asked-questions.html)
+- **Master of Management (CEMS)** · 网申 · 通用页。相关本科均分65%等效路径，核语言与面试。[依据1](https://www.sydney.edu.au/courses/courses/pc/master-of-management-cems.html)
+- **Master of International Business** · 网申 · 通用页。相关本科低于credit但至少50%等效时另有合格GMAT路径，需核材料。[依据1](https://www.sydney.edu.au/courses/courses/pc/master-of-international-business.html)
+- **Master of Logistics and Supply Chain Management** · 网申 · 通用页。相关本科credit均分或等效路径，非相关另核荣誉或经验。[依据1](https://www.sydney.edu.au/courses/courses/pc/master-of-logistics-and-supply-chain-management.html)
+- **Master of Professional Accounting and Business Performance** · 网申 · 通用页。本科均分65%或等效为入口之一，核既有会计资历限制。[依据1](https://www.sydney.edu.au/courses/courses/pc/master-of-professional-accounting-and-business-performance.html)
+- **待核，暂不推荐** · Master of Human Resource Management and Industrial Relations（年度未核，待核）。2025规章列荣誉或相关本科路径，核新年度。[来源1](https://www.sydney.edu.au/handbooks/2025/business-school-pg/coursework/hr-management-ir/course-resolutions.html)
 
 ### School of Economics
 
-- **待核，暂不推荐** · Master of Economics（年度未核，待核）。旧范围线索，所列入口仅供查找；需核主办单位、当届招生及应届资格。[来源1](https://www.sydney.edu.au/business/study/postgraduate-courses.html)
+- **Master of Economics** · 网申 · 2026。本科均分65%或等效入口，仅2026课程规章，须复核新年度。[依据1](https://www.sydney.edu.au/handbooks/2026/arts-pg/coursework-areas/economics/course-resolutions.html)
+- **Master of Economic Analysis** · 网申 · 通用页。经济学主修高分路径要求85%或等效，研究导向，其他学历另核。[依据1](https://www.sydney.edu.au/courses/courses/pc/master-of-economic-analysis.html)
 
 ## S17 新南威尔士大学
+
+[查看院系、项目、英文名与方向](profiles/S17.md)
 
 ### UNSW Business School
 
 - **Master of Commerce** · 网申 · 通用页。认可本科通常WAM 65%，有替代路径，按校方折算。[依据1](https://www.unsw.edu.au/study/postgraduate/master-of-commerce)
 - **Master of Financial Analysis** · 网申 · 通用页。路径之一为相关本科加金融或会计至少七门及规定均分，核成绩单。[依据1](https://www.unsw.edu.au/study/postgraduate/master-of-financial-analysis)
-- **待核，暂不推荐** · Master of Commerce (Extension)、Master of Finance、Master of Professional Accounting、Master of Professional Accounting Extension、Master of Actuarial Studies、Master of Actuarial Studies (Extension)、Master of Applied Economics、Master of Economics、Master of Analytics、Master of Taxation（年度未核，待核）。旧范围线索，所列入口仅供查找；需核主办单位、当届招生及应届资格。[来源1](https://www.unsw.edu.au/business/study-with-us/postgraduate/postgraduate-degrees)
+- **Master of Commerce (Extension)** · 网申 · 通用页。两年制，认可本科WAM 65%或等效，含会计、金融、市场等方向。[依据1](https://www.unsw.edu.au/study/postgraduate/master-of-commerce-extension)
+- **Master of Finance** · 网申 · 通用页。两年入口可接受非金融本科，均分65%或等效，金融背景加速路径另核。[依据1](https://www.unsw.edu.au/study/postgraduate/master-of-finance)
+- **Master of Professional Accounting** · 网申 · 通用页。认可本科学位，须达到credit均分等效，核已修会计课程。[依据1](https://www.unsw.edu.au/study/postgraduate/master-of-professional-accounting)
+- **Master of Applied Economics** · 网申 · 通用页。本科一般可走，学分减免另评。[依据1](https://www.unsw.edu.au/study/postgraduate/master-of-applied-economics)
+- **Master of Economics** · 网申 · 通用页。经济或相关本科，需扎实经济学基础，另核研究训练要求。[依据1](https://www.unsw.edu.au/study/postgraduate/master-of-economics)
+- **Master of Professional Accounting Extension** · 网申 · 通用页。认可本科达到credit平均成绩或等效。[依据1](https://www.unsw.edu.au/study/postgraduate/master-of-professional-accounting-extension)
+- **Master of Actuarial Studies (Extension)** · 网申 · 通用页。大量数学、统计、计量或精算课程，credit均分，核课程等效。[依据1](https://www.unsw.edu.au/study/postgraduate/master-of-actuarial-studies-extension)
+- **Master of Analytics** · 网申 · 通用页。在线项目，认可本科WAM 65或等效，不作为线下留学项目。[依据1](https://studyonline.unsw.edu.au/online-programs/master-analytics)
+- **Master of Actuarial Studies** · 网申 · 通用页。数学、统计、计量经济学或精算课占较大比重，须达credit平均成绩。[依据1](https://www.unsw.edu.au/study/postgraduate/master-of-actuarial-studies)
+- **待核，暂不推荐** · Master of Taxation（年度未核，待核）。2026资料列相关本科路径，需核最新招生。[来源1](https://www.unsw.edu.au/content/dam/pdfs/future-students/2026-INT-PG-Guide.pdf#page=30)
 
 ## S20 澳大利亚国立大学
+
+[查看院系、项目、英文名与方向](profiles/S20.md)
 
 ### College of Business and Economics
 
 - **Master of Applied Finance** · 网申 · 2027。认可本科或国际等效，GPA 5/7路径，学校认定。[依据1](https://programsandcourses.anu.edu.au/2027/program/7421XMAPFN)
-- **待核，暂不推荐** · Master of Accounting、Master of Accounting (Advanced)、Master of Applied Accounting、Master of Applied Accounting and Master of Financial Management、Master of Actuarial Studies、Master of Actuarial Practice、Master of Statistics、Master of Management、Master of International Management、Master of Business Information Systems、Master of Marketing Management、Master of Project Management、Master of Entrepreneurship and Innovation、Master of Economics、Master of Applied Economics、Master of Economic Policy、Master of Finance、Master of Financial Management、Master of Financial Economics（年度未核，待核）。旧范围线索，所列入口仅供查找；需核主办单位、当届招生及应届资格。[来源1](https://cbe.anu.edu.au/study/postgraduate-programs)
+- **Master of Economics** · 网申 · 2027。认可本科GPA 5/7或等效为入口之一。[依据1](https://programsandcourses.anu.edu.au/2027/program/MECON)
+- **Master of Finance** · 网申 · 2027。认可本科GPA 5/7或等效为入口之一。[依据1](https://programsandcourses.anu.edu.au/2027/program/7418xmfin)
+- **Master of Applied Accounting and Master of Financial Management** · 网申 · 2027。相关专业本科GPA 5/7或等效为入口之一。[依据1](https://programsandcourses.anu.edu.au/2027/program/maamfm)
+- **Master of Professional Accounting** · 网申 · 2027。认可本科或等效GPA 5/7路径。[依据1](https://programsandcourses.anu.edu.au/2027/program/7413XMPACC)
+- **Master of Accounting** · 网申 · 2027。认可本科或等效，GPA 5/7路径。[依据1](https://programsandcourses.anu.edu.au/2027/program/7414xmacct)
+- **Master of Applied Economics** · 网申 · 2027。认可本科或等效，GPA 4.5/7路径。[依据1](https://programsandcourses.anu.edu.au/2027/program/mapec)
+- **Master of Statistics** · 网申 · 通用页。认可本科或等效，GPA 5/7路径，须有覆盖微积分及线性代数的数学课。[依据1](https://programsandcourses.anu.edu.au/program/MSTAT)
+- **Master of Financial Management** · 网申 · 2027。相关学科本科或等效，GPA 5/7路径。[依据1](https://programsandcourses.anu.edu.au/2027/program/mfinm)
+- **Master of Financial Economics** · 网申 · 2027。相关学科本科或等效，GPA 5/7路径。[依据1](https://programsandcourses.anu.edu.au/2027/program/mfiec)
+- **Master of Actuarial Studies** · 网申 · 2027。认可本科或等效，GPA 5/7路径，须有覆盖微积分及线性代数的数学课。[依据1](https://programsandcourses.anu.edu.au/2027/program/7410XMACTS)
+- **Master of Business Information Systems** · 网申 · 2027。认可本科或等效，GPA 5/7路径。[依据1](https://programsandcourses.anu.edu.au/2027/program/MBINS)
+- **Master of Management** · 网申 · 2027。相关学科本科或等效，GPA 5/7路径。[依据1](https://programsandcourses.anu.edu.au/2027/program/mmgnt)
+- **Master of Marketing Management** · 网申 · 通用页。认可本科或等效，GPA 5/7路径。[依据1](https://programsandcourses.anu.edu.au/program/MMKMT)
+- **Master of International Management** · 网申 · 通用页。认可本科或等效，GPA 5/7路径。[依据1](https://programsandcourses.anu.edu.au/program/MIMGT)
+- **Master of Project Management** · 网申 · 2027。认可本科或等效，GPA 5/7路径。[依据1](https://programsandcourses.anu.edu.au/2027/program/MPROM)
+- **Master of Entrepreneurship and Innovation** · 网申 · 2027。认可本科或等效，GPA 5/7路径。[依据1](https://programsandcourses.anu.edu.au/2027/program/MEINV)
+- **Master of Accounting (Advanced)** · 网申 · 2027。相关学科本科GPA 6/7或等效，区别于普通会计。[依据1](https://programsandcourses.anu.edu.au/2027/program/vacct)
+- **Master of Actuarial Practice** · 网申 · 2027。本科GPA 5/7，数学课须覆盖微积分及线性代数。[依据1](https://programsandcourses.anu.edu.au/2027/program/7420xmactp)
+- **待核，暂不推荐** · Master of Applied Accounting（年度未核，待核）。须核相关本科能否免研究生证书要求，不直接套用双硕士条件。[来源1](https://programsandcourses.anu.edu.au/program/MAPAC)
+- **待核，暂不推荐** · Master of Economic Policy（年度未核，待核）。2027列本科GPA 4.5/7，证书与工作经历条款和本科路径的关系待核。[来源1](https://programsandcourses.anu.edu.au/2027/program/MECPO)
 
 ## S21 莫纳什大学
+
+[查看院系、项目、英文名与方向](profiles/S21.md)
 
 ### Monash Business School
 
 - **Master of Banking and Finance** · 网申 · 通用页。两年入口为本科或等效且均分60%或等效，短学制另核。[依据1](https://www.monash.edu/study/courses/find-a-course/banking-and-finance-b6004)
-- **待核，暂不推荐** · Master of Accounting、Master of Professional Accounting、Master of Actuarial Studies、Master of Advanced Finance、Master of Analytics、Master of Applied Marketing、Master of Business、Master of Business Analytics、Master of Business Management、Master of Economics、Master of Global Business、Master of Management、Master of Marketing、Master of Commerce（年度未核，待核）。旧范围线索，所列入口仅供查找；需核主办单位、当届招生及应届资格。[来源1](https://www.monash.edu/business/future-students/graduate-study-options)
+- **Master of Advanced Finance** · 网申 · 通用页。金融主修或辅修，均分65%或等效，核课程清单。[依据1](https://www.monash.edu/study/courses/find-a-course/advanced-finance-b6039)
+- **Master of Business Analytics** · 网申 · 通用页。两年入口本科均分65%或等效，核数学基础。[依据1](https://www.monash.edu/study/courses/find-a-course/business-analytics-b6022)
+- **Master of Professional Accounting** · 网申 · 通用页。标准入口认可本科均分60%或等效，核会计先修限制。[依据1](https://www.monash.edu/study/courses/find-a-course/professional-accounting-b6011?domestic=true)
+- **Master of Actuarial Studies** · 网申 · 通用页。本科65%或等效，须通过入门统计课并复核其他数学要求。[依据1](https://www.monash.edu/study/courses/find-a-course/actuarial-studies-b6014)
+- **Master of Business Management** · 网申 · 通用页。相关本科WAM 60路径无需另加两年工作，其他本科看工作条件。[依据1](https://www.monash.edu/study/courses/find-a-course/business-management-b6026)
+- **Master of Economics** · 网申 · 通用页。标准入口本科65%或等效。[依据1](https://www.monash.edu/study/courses/find-a-course/economics-b6030)
+- **Master of Global Business** · 网申 · 通用页。相关主修或辅修，本科65%或等效。[依据1](https://www.monash.edu/study/courses/find-a-course/global-business-b6040?gclsrc=aw.ds)
+- **Master of Commerce** · 网申 · 通用页。相关本科且三级相关四门课均分至少70%，核等级对应。[依据1](https://www.monash.edu/study/courses/find-a-course/commerce-b6023)
+- **待核，暂不推荐** · Master of Accounting（年度未核，待核）。现有学生课程清单含B6038，须核新生是否开放及先修课。[来源1](https://www.monash.edu/business/current-students/course-advice-and-planning/helpful-links/course-maps/2027/graduate)
+- **待核，暂不推荐** · Master of Analytics（年度未核，待核）。同名Analytics检索结果含非硕士证书，须核学位层次，勿与Business Analytics混用。[来源1](https://www.monash.edu/study/courses/find-a-course/analytics-b4008)
+- **待核，暂不推荐** · Master of Applied Marketing（年度未核，待核）。现有学生课程清单含B6042，须核新生是否开放及先修课。[来源1](https://www.monash.edu/business/current-students/course-advice-and-planning/helpful-links/course-maps/2027/graduate)
+- **待核，暂不推荐** · Master of Business（年度未核，待核）。不同学制和课程版本并列，待核当届开放入口。[来源1](https://www.monash.edu/study/courses/find-a-course/business-b6005)
+- **待核，暂不推荐** · Master of Management（年度未核，待核）。现有学生课程清单含B6041，须核新生是否开放及先修课。[来源1](https://www.monash.edu/business/current-students/course-advice-and-planning/helpful-links/course-maps/2027/graduate)
+- **待核，暂不推荐** · Master of Marketing（年度未核，待核）。须与应用营销区分，核当前是否独立招生。[来源1](https://www.monash.edu/business/future-students/graduate-study-options)
 
 ## S22 昆士兰大学
 
+[查看院系、项目、英文名与方向](profiles/S22.md)
+
 ### Faculty of Business, Economics and Law
 
-- **Master of Commerce 5584** · 网申 · 2027。不限学科的本科入口GPA 4.5/7，短学制另核。[依据1](https://study.uq.edu.au/study-options/programs/master-commerce-5584?year=2027)
+- **Master of Commerce 5584** · 网申 · 2027。不限学科的本科入口GPA 4.5/7，短学制另核。[依据1](https://study.uq.edu.au/study-options/programs/master-commerce-5584?year=2027) [依据2](https://study.uq.edu.au/study-options/programs/master-commerce-5584)
 - **Master of Business** · 网申 · 2027。任意学科学士GPA 4.5/7路径，学校核算。[依据1](https://study.uq.edu.au/study-options/programs/master-business-5583?year=2027)
+- **Master of International Economics and Finance** · 网申 · 通用页。两年入口不限本科专业，GPA 4.5/7或等效。[依据1](https://study.uq.edu.au/study-options/programs/master-international-economics-and-finance-5590)
+- **Master of Business Analytics** · 网申 · 通用页。相关学科本科GPA 4.5/7或等效，须核背景清单。[依据1](https://study.uq.edu.au/study-options/programs/master-business-analytics-5188?student_type=international)
+- **Master of Economics** · 网申 · 通用页。一年半入口相关本科GPA 4.5/7或等效，须核背景清单。[依据1](https://study.uq.edu.au/study-options/programs/master-economics-5399?year=2027)
+- **Master of Entrepreneurship and Innovation** · 网申 · 通用页。相关学科本科GPA 4.5/7或等效，须核背景清单。[依据1](https://study.uq.edu.au/study-options/programs/master-entrepreneurship-and-innovation-5690?year=2026)
+- **Master of Tourism, Hotel and Event Management** · 网申 · 通用页。本科不限专业GPA 4.5/7或等效，交叉扩展。[依据1](https://study.uq.edu.au/study-options/programs/master-tourism-hotel-and-event-management-5585?year=2026)
 - **待核，暂不推荐** · 金融与投资管理 5765（2027，待核）。普通本科路径需两年相关工作，荣誉等效待核。[来源1](https://study.uq.edu.au/study-options/programs/master-finance-and-investment-management-5765?year=2027)
-- **待核，暂不推荐** · Master of Business Analytics、Master of Global Management、Master of Economics、Master of International Economics and Finance、Master of Entrepreneurship and Innovation、Master of Tourism, Hotel and Event Management（年度未核，待核）。旧范围线索，所列入口仅供查找；需核主办单位、当届招生及应届资格。[来源1](https://business.uq.edu.au/study/masters)
+- **待核，暂不推荐** · Master of Global Management（年度未核，待核）。待核当前是否继续独立招收新生，旧名称不作推荐。[来源1](https://business.uq.edu.au/study/masters)
 
 ## S09 上海纽约大学—NYU Stern
 
+[查看院系、项目、英文名与方向](profiles/S09.md)
+
 ### NYU Shanghai〔项目入口〕
 
-- **MS in Quantitative Finance** · 网申 · 通用页。近期本科毕业可申，四年学士或等效，不要求全职工作。[依据1](https://stern.shanghai.nyu.edu/admissions/ms-quantitative-finance/faqs) [依据2](https://stern.shanghai.nyu.edu/admissions)
-- **待核，暂不推荐** · MS in Data Analytics and Business Computing、MS in Marketing and Retail Science、MS in Organization Management and Strategy（年度未核，待核）。旧范围线索，所列入口仅供查找；需核主办单位、当届招生及应届资格。[来源1](https://stern.shanghai.nyu.edu/)
+- **MS in Quantitative Finance** · 网申 · 通用页。近期本科毕业可申，四年学士或等效，不要求全职工作。[依据1](https://stern.shanghai.nyu.edu/admissions/ms-quantitative-finance/faqs) [依据2](https://stern.shanghai.nyu.edu/admissions) [依据3](https://stern.shanghai.nyu.edu/community/news/cultivating-connections-summer-2026-orientation)
+- **MS in Data Analytics and Business Computing** · 网申 · 通用页。联合项目通用门槛为四年本科学位或等效，逐项目核数理先修和开班批次。[依据1](https://stern.shanghai.nyu.edu/admissions/ms-quantitative-finance/faqs) [依据2](https://stern.shanghai.nyu.edu/community/news/cultivating-connections-summer-2026-orientation)
+- **MS in Marketing and Retail Science** · 网申 · 通用页。联合项目通用门槛为四年本科学位或等效，逐项目核数理先修和开班批次。[依据1](https://stern.shanghai.nyu.edu/admissions/ms-quantitative-finance/faqs) [依据2](https://stern.shanghai.nyu.edu/community/news/cultivating-connections-summer-2026-orientation)
+- **MS in Organizational Management and Strategy** · 网申 · 通用页。联合项目通用门槛为四年本科学位或等效，逐项目核数理先修和开班批次。[依据1](https://stern.shanghai.nyu.edu/admissions/ms-quantitative-finance/faqs) [依据2](https://stern.shanghai.nyu.edu/community/news/cultivating-connections-summer-2026-orientation)
 
 ## S10 中欧国际工商学院 CEIBS
 
+[查看院系、项目、英文名与方向](profiles/S10.md)
+
 ### CEIBS Switzerland〔合作方〕
 
-- **Global MiM** · 网申 · 2027。中国页面面向应届本硕，工作或实习3–12个月，纯实习可走；零实习不直接放行，核申请入口。[依据1](https://event-mp.ceibs.edu/h5/MiM/index.html) [依据2](https://europe.ceibs.edu/mim)
+- **Global MiM** · 网申 · 2027。中国页面面向应届本硕，工作或实习3–12个月，纯实习可走；零实习不直接放行，核申请入口。中欧与ESCP双学位，全日制全英文两年，上海、巴黎、伦敦、苏黎世。[依据1](https://event-mp.ceibs.edu/h5/MiM/index.html) [依据2](https://europe.ceibs.edu/mim) [依据3](https://www.ceibs.edu/mim/faq)
 
 ## X06 昆山杜克大学
 
+[查看院系、项目、英文名与方向](profiles/X06.md)
+
 ### Duke Kunshan University Graduate Programs〔项目入口〕
 
-- **Master of Management Studies: Duke Kunshan University** · 网申 · 通用页。Fuqua项目无最低工龄，另核学位取得时间和量化准备。[依据1](https://www.fuqua.duke.edu/programs/mms-duke-kunshan-university/admissions-facts-dates)
+- **Master of Management Studies: Duke Kunshan University** · 网申 · 通用页。Fuqua，43学分，杜伦与昆山，不限本科专业，面向工作不足两年的近期毕业生。官网列10或22个月，另核适用安排。[依据1](https://www.fuqua.duke.edu/programs/mms-duke-kunshan-university/admissions-facts-dates) [依据2](https://graduate.dukekunshan.edu.cn/)
+- **Master of Environmental Policy** · 网申 · 通用页。本科不限专业，英语授课，2年48学分，昆山与杜伦（美国北卡罗来纳州），跨学科扩展。[依据1](https://graduate.dukekunshan.edu.cn/) [依据2](https://graduate.dukekunshan.edu.cn/admissions/)
