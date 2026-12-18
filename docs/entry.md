@@ -229,10 +229,10 @@
 ### 经管学院
 
 - **金融学理学硕士** · 网申 · 2027。全日制，接受在读证明，通常二等荣誉或B，另核英语。[依据1](https://msfin.cuhk.edu.cn/zh-hans/full-time-0) [依据2](https://sfi.cuhk.edu.cn/zh-hans/programmes) [依据3](https://sfi.cuhk.edu.cn/zh-hans/admissions)
-- **MSc in Economics** · 网申 · 通用页。接受在读证明，通常二等荣誉或B等效，分三方向。[依据1](https://msecon.cuhk.edu.cn/en/admission)
-- **MSc in Accounting** · 网申 · 通用页。接受在读证明，核二等荣誉、B或等效资格及英语。[依据1](https://msacct.cuhk.edu.cn/en/admission)
-- **MSc in Information Management and Business Analytics** · 网申 · 通用页。接受在读证明，通常二等荣誉或B等效，2027新增商业人工智能方向。[依据1](https://msimba.cuhk.edu.cn/en/apply)
-- **MSc in Marketing** · 网申 · 通用页。通常二等荣誉或B等效，核英语，托福79/120或4.5/6为入口之一。[依据1](https://mscmkt.cuhk.edu.cn/zh-hans/admission)
+- **MSc in Economics** · 网申 · 2027。接受在读证明，通常二等荣誉或B等效，分三方向。[依据1](https://msecon.cuhk.edu.cn/en/admission)
+- **MSc in Accounting** · 网申 · 2027。接受在读证明，核二等荣誉、B或等效资格及英语。[依据1](https://msacct.cuhk.edu.cn/en/admission)
+- **MSc in Information Management and Business Analytics** · 网申 · 2027。接受在读证明，通常二等荣誉或B等效，2027新增商业人工智能方向。[依据1](https://msimba.cuhk.edu.cn/en/apply)
+- **MSc in Marketing** · 网申 · 2027。通常二等荣誉或B等效，核英语，托福79/120或4.5/6为入口之一。[依据1](https://mscmkt.cuhk.edu.cn/zh-hans/admission)
 
 ### 数据科学学院
 
@@ -595,12 +595,12 @@
 
 - **MSc in Finance** · 网申 · 2027。本科专业不限，接受在读，无工龄要求。[依据1](https://mscfin.nus.edu.sg/admissions/admission-requirements/) [依据2](https://mscfin.nus.edu.sg/admissions/application-process/)
 - **MSc in Management** · 网申 · 通用页。不限本科专业，接受即将毕业者，无工龄要求。[依据1](https://mim.nus.edu.sg/admissions/admission-requirements/)
-- **MSc in Accounting and Financial Analytics** · 网申 · 通用页。接受本科在读或即将毕业，不限学科。[依据1](https://mscacc.nus.edu.sg/admissions/admission-requirements/)
-- **MSc in Sustainable and Green Finance** · 网申 · 通用页。本科不限学科，可在毕业前申请。[依据1](https://msgfin.nus.edu.sg/admissions/admission-requirements/)
-- **MSc in Marketing Analytics and Insights** · 网申 · 通用页。常规项目不限学科，CEMS联合路径另核商科背景。[依据1](https://mscmarketing.nus.edu.sg/admissions/admission-requirements/)
-- **MSc in Human Capital Management and Analytics** · 网申 · 通用页。本科不限学科，可毕业前申请，工作经历非必需，核英语与面试。[依据1](https://mschcma.nus.edu.sg/admissions/admission-requirements/)
-- **MSc in Strategic Analysis and Innovation** · 网申 · 通用页。本科不限学科，可毕业前申请，工作经历非必需，核英语与面试。[依据1](https://mscstrategy.nus.edu.sg/admissions/nus-msi-admission-requirements/)
-- **MSc in Real Estate** · 网申 · 通用页。本科不限学科，可毕业前申请，工作经历非必需，核英语与面试。[依据1](https://mscre.nus.edu.sg/admissions/admission-requirements/)
+- **MSc in Accounting and Financial Analytics** · 网申 · 2027。接受本科在读或即将毕业，不限学科。[依据1](https://mscacc.nus.edu.sg/admissions/admission-requirements/) [依据2](https://mscacc.nus.edu.sg/admissions/application-process/)
+- **MSc in Sustainable and Green Finance** · 网申 · 2027。本科不限学科，可在毕业前申请。[依据1](https://msgfin.nus.edu.sg/admissions/admission-requirements/) [依据2](https://msgfin.nus.edu.sg/admissions/application-process/)
+- **MSc in Marketing Analytics and Insights** · 网申 · 2027。常规项目不限学科，CEMS联合路径另核商科背景。[依据1](https://mscmarketing.nus.edu.sg/admissions/admission-requirements/) [依据2](https://mscmarketing.nus.edu.sg/admissions/application-process/)
+- **MSc in Human Capital Management and Analytics** · 网申 · 2027。本科不限学科，可毕业前申请，工作经历非必需，核英语与面试。[依据1](https://mschcma.nus.edu.sg/admissions/admission-requirements/) [依据2](https://mschcma.nus.edu.sg/admissions/application-process/)
+- **MSc in Strategic Analysis and Innovation** · 网申 · 2027。本科不限学科，可毕业前申请，工作经历非必需，核英语与面试。[依据1](https://mscstrategy.nus.edu.sg/admissions/nus-msi-admission-requirements/) [依据2](https://mscstrategy.nus.edu.sg/admissions/application-process/)
+- **MSc in Real Estate** · 网申 · 2027。本科不限学科，可毕业前申请，工作经历非必需，核英语与面试。[依据1](https://mscre.nus.edu.sg/admissions/admission-requirements/) [依据2](https://mscre.nus.edu.sg/admissions/application-process/)
 
 ### Faculty of Arts and Social Sciences
 
@@ -629,11 +629,11 @@
 ### Nanyang Business School
 
 - **Master in Management** · 网申 · 通用页。欢迎应届，不要求既往职业经历。[依据1](https://www.ntu.edu.sg/business/admissions/graduate-studies/master-in-management)
-- **MSc Financial Engineering** · 网申 · 通用页。经济学属于列明背景，经验优先但非必需，核GMAT或GRE。[依据1](https://www.ntu.edu.sg/business/admissions/graduate-studies/msc-financial-engineering/admissions)
-- **MSc Accountancy** · 网申 · 通用页。良好学士不限专业，工作经历非必需，GMAT或GRE可选，非英语授课核英语成绩。[依据1](https://www.ntu.edu.sg/business/admissions/graduate-studies/msc-accountancy/admissions)
-- **MSc Business Analytics** · 网申 · 通用页。良好学士不限专业，工作经历非必需，GMAT或GRE可选，非英语授课核英语成绩。[依据1](https://www.ntu.edu.sg/business/admissions/graduate-studies/msc-business-analytics/admissions)
-- **MSc Finance** · 网申 · 通用页。良好学士不限专业，工作经历非必需，GMAT或GRE可选，非英语授课核英语成绩。[依据1](https://www.ntu.edu.sg/business/admissions/graduate-studies/msc-finance/admissions)
-- **MSc Marketing Science** · 网申 · 通用页。良好学士不限专业，工作经历非必需，GMAT或GRE可选，非英语授课核英语成绩。[依据1](https://www.ntu.edu.sg/business/admissions/graduate-studies/msc-marketing-science/admissions)
+- **MSc Financial Engineering** · 网申 · 2027。接受经济学等量化背景，其他专业亦可考虑。岭院需GMAT或GRE，工作经验非必需。[依据1](https://www.ntu.edu.sg/business/admissions/graduate-studies/msc-financial-engineering/admissions)
+- **MSc Accountancy** · 网申 · 2027。良好学士不限专业，工作经历非必需，GMAT或GRE可选，非英语授课核英语成绩。[依据1](https://www.ntu.edu.sg/business/admissions/graduate-studies/msc-accountancy/admissions)
+- **MSc Business Analytics** · 网申 · 2027。良好学士不限专业，工作经历非必需，GMAT或GRE可选，非英语授课核英语成绩。[依据1](https://www.ntu.edu.sg/business/admissions/graduate-studies/msc-business-analytics/admissions)
+- **MSc Finance** · 网申 · 2027。良好学士不限专业，工作经历非必需，GMAT或GRE可选，非英语授课核英语成绩。[依据1](https://www.ntu.edu.sg/business/admissions/graduate-studies/msc-finance/admissions)
+- **MSc Marketing Science** · 网申 · 2027。良好学士不限专业，工作经历非必需，GMAT或GRE可选，非英语授课核英语成绩。[依据1](https://www.ntu.edu.sg/business/admissions/graduate-studies/msc-marketing-science/admissions)
 - **MSc Actuarial and Risk Analytics** · 网申 · 通用页。本科不限专业，无工龄要求，GMAT或GRE可选。[依据1](https://www.ntu.edu.sg/business/admissions/graduate-studies/msc-actuarial-risk-analytics/admissions)
 
 ### School of Social Sciences

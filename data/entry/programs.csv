@@ -46,7 +46,7 @@ Y02,College of Business,MSc Finance,网申,通用页,通用,经济与金融系�
 S14,NUS Business School,MSc in Finance,网申,2027,当届,本科专业不限，接受在读，无工龄要求,https://mscfin.nus.edu.sg/admissions/admission-requirements/ https://mscfin.nus.edu.sg/admissions/application-process/,2026-12-17
 S14,NUS Business School,MSc in Management,网申,通用页,通用,不限本科专业，接受即将毕业者，无工龄要求,https://mim.nus.edu.sg/admissions/admission-requirements/,2026-12-17
 S15,Nanyang Business School,Master in Management,网申,通用页,通用,欢迎应届，不要求既往职业经历,https://www.ntu.edu.sg/business/admissions/graduate-studies/master-in-management,2026-12-17
-S15,Nanyang Business School,MSc Financial Engineering,网申,通用页,通用,经济学属于列明背景，经验优先但非必需，核GMAT或GRE,https://www.ntu.edu.sg/business/admissions/graduate-studies/msc-financial-engineering/admissions,2026-12-17
+S15,Nanyang Business School,MSc Financial Engineering,网申,2027,当届,接受经济学等量化背景，其他专业亦可考虑。岭院需GMAT或GRE，工作经验非必需,https://www.ntu.edu.sg/business/admissions/graduate-studies/msc-financial-engineering/admissions,2026-12-17
 S16,Lee Kong Chian School of Business,MSc in Applied Finance,网申,通用页,通用,无工龄要求，另核入学考试,https://masters.smu.edu.sg/programme/msc-in-applied-finance,2026-12-17
 S16,Lee Kong Chian School of Business,MSc in Management,网申,通用页,通用,不要求工龄，全职经验不超过三年,https://masters.smu.edu.sg/programme/msc-in-management,2026-12-17
 S17,UNSW Business School,Master of Commerce,网申,通用页,通用,认可本科通常WAM 65%，有替代路径，按校方折算,https://www.unsw.edu.au/study/postgraduate/master-of-commerce,2026-12-17
@@ -248,17 +248,17 @@ S13,School of Business and Management,MSc in Financial Technology,网申,通用�
 S13,School of Business and Management,MSc in Economics,网申,通用页,通用,全日制，FAQ明确有应届生，核数理课程,https://mscecon.hkust.edu.hk/admissions/faq,2026-12-18
 S13,School of Business and Management,MSc in Global Operations,网申,通用页,通用,一年全日制，面向应届或少量经验申请人,https://msgo.hkust.edu.hk/admissions/faq,2026-12-18
 Y02,College of Business,MSc Business and Data Analytics,网申,通用页,通用,本科不限专业，须有数学基础，分信息分析管理与商业定量分析,https://www.cb.cityu.edu.hk/en/cb2025/programmes/programme-finder/details?code=P84,2026-12-18
-S14,NUS Business School,MSc in Accounting and Financial Analytics,网申,通用页,通用,接受本科在读或即将毕业，不限学科,https://mscacc.nus.edu.sg/admissions/admission-requirements/,2026-12-18
-S14,NUS Business School,MSc in Sustainable and Green Finance,网申,通用页,通用,本科不限学科，可在毕业前申请,https://msgfin.nus.edu.sg/admissions/admission-requirements/,2026-12-18
-S14,NUS Business School,MSc in Marketing Analytics and Insights,网申,通用页,通用,常规项目不限学科，CEMS联合路径另核商科背景,https://mscmarketing.nus.edu.sg/admissions/admission-requirements/,2026-12-18
+S14,NUS Business School,MSc in Accounting and Financial Analytics,网申,2027,当届,接受本科在读或即将毕业，不限学科,https://mscacc.nus.edu.sg/admissions/admission-requirements/ https://mscacc.nus.edu.sg/admissions/application-process/,2026-12-18
+S14,NUS Business School,MSc in Sustainable and Green Finance,网申,2027,当届,本科不限学科，可在毕业前申请,https://msgfin.nus.edu.sg/admissions/admission-requirements/ https://msgfin.nus.edu.sg/admissions/application-process/,2026-12-18
+S14,NUS Business School,MSc in Marketing Analytics and Insights,网申,2027,当届,常规项目不限学科，CEMS联合路径另核商科背景,https://mscmarketing.nus.edu.sg/admissions/admission-requirements/ https://mscmarketing.nus.edu.sg/admissions/application-process/,2026-12-18
 S14,Business Analytics Centre,MSc in Business Analytics,网申,通用页,通用,良好荣誉本科可走，另有工作经验路径，核学历等效,https://msba.nus.edu.sg/programme/,2026-12-18
 S14,Risk Management Institute,Master of Science in Financial Engineering,网申,通用页,通用,FAQ明确工作经历非必需，另核数理和学历,https://rmi.nus.edu.sg/mfe-program/faq/,2026-12-18
 S14,Faculty of Science → Department of Mathematics,MSc Quantitative Finance,网申,通用页,通用,荣誉或四年制学士且量化训练强，经济金融可考虑,https://www.math.nus.edu.sg/pg/mqf/prospective-students/,2026-12-18
 S14,Faculty of Arts and Social Sciences,Master of Economics,网申,通用页,通用,应用经济、数量经济。相关四年制本科均分B等效为入口之一，数量方向另核数学与入学季,https://fass.nus.edu.sg/ecs/me-application-information/,2026-12-18
-S15,Nanyang Business School,MSc Accountancy,网申,通用页,通用,良好学士不限专业，工作经历非必需，GMAT或GRE可选，非英语授课核英语成绩,https://www.ntu.edu.sg/business/admissions/graduate-studies/msc-accountancy/admissions,2026-12-18
-S15,Nanyang Business School,MSc Business Analytics,网申,通用页,通用,良好学士不限专业，工作经历非必需，GMAT或GRE可选，非英语授课核英语成绩,https://www.ntu.edu.sg/business/admissions/graduate-studies/msc-business-analytics/admissions,2026-12-18
-S15,Nanyang Business School,MSc Finance,网申,通用页,通用,良好学士不限专业，工作经历非必需，GMAT或GRE可选，非英语授课核英语成绩,https://www.ntu.edu.sg/business/admissions/graduate-studies/msc-finance/admissions,2026-12-18
-S15,Nanyang Business School,MSc Marketing Science,网申,通用页,通用,良好学士不限专业，工作经历非必需，GMAT或GRE可选，非英语授课核英语成绩,https://www.ntu.edu.sg/business/admissions/graduate-studies/msc-marketing-science/admissions,2026-12-18
+S15,Nanyang Business School,MSc Accountancy,网申,2027,当届,良好学士不限专业，工作经历非必需，GMAT或GRE可选，非英语授课核英语成绩,https://www.ntu.edu.sg/business/admissions/graduate-studies/msc-accountancy/admissions,2026-12-18
+S15,Nanyang Business School,MSc Business Analytics,网申,2027,当届,良好学士不限专业，工作经历非必需，GMAT或GRE可选，非英语授课核英语成绩,https://www.ntu.edu.sg/business/admissions/graduate-studies/msc-business-analytics/admissions,2026-12-18
+S15,Nanyang Business School,MSc Finance,网申,2027,当届,良好学士不限专业，工作经历非必需，GMAT或GRE可选，非英语授课核英语成绩,https://www.ntu.edu.sg/business/admissions/graduate-studies/msc-finance/admissions,2026-12-18
+S15,Nanyang Business School,MSc Marketing Science,网申,2027,当届,良好学士不限专业，工作经历非必需，GMAT或GRE可选，非英语授课核英语成绩,https://www.ntu.edu.sg/business/admissions/graduate-studies/msc-marketing-science/admissions,2026-12-18
 S15,School of Social Sciences,MSc in Applied Economics,网申,通用页,通用,经济学良好荣誉学位，其他学科荣誉本科须有强量化基础，核统计及数学准备,https://www.ntu.edu.sg/sss/admissions/graduate-education/msc-in-applied-economics/admissions,2026-12-18
 S16,School of Accountancy,Master of Professional Accounting,网申,通用页,通用,须有本科与数学或微积分基础，另核GMAT或校内考试,https://masters.smu.edu.sg/programme/master-of-professional-accounting?trumbaEmbed=view%3Devent%26eventid%3D204166817,2026-12-18
 S16,School of Computing and Information Systems,Master of IT in Business,网申,通用页,通用,偏好两年业务或技术经验，核考试成绩及具体方向,https://masters.smu.edu.sg/programme/master-of-it-in-business?eventid=187565843&trumbaEmbed=view%3Devent,2026-12-18
@@ -286,9 +286,9 @@ Y01,Faculty of Business,MSc in Economics,网申,通用页,通用,认可本科，
 Y01,Faculty of Business,MSc in Marketing Management,网申,通用页,通用,本科不限学科，另核优先条件,https://www.polyu.edu.hk/mm/study/admission_disable/postgraduate-programmes/?sc_lang=en,2026-12-18
 Y02,College of Business,MSc Applied Economics,网申,通用页,通用,本科不限经济学，偏好量化基础,https://www.cityu.edu.hk/en/pg/programme/program-list/2027/college-of-business/department-of-economics-and-finance/p13,2026-12-18
 Y02,College of Business,MSc Financial Engineering,网申,通用页,通用,非商科且无行业工作者仍可凭优秀成绩获考虑，核数学课程,https://www.cb.cityu.edu.hk/EF/MSc/?category=faq,2026-12-18
-S14,NUS Business School,MSc in Human Capital Management and Analytics,网申,通用页,通用,本科不限学科，可毕业前申请，工作经历非必需，核英语与面试,https://mschcma.nus.edu.sg/admissions/admission-requirements/,2026-12-18
-S14,NUS Business School,MSc in Strategic Analysis and Innovation,网申,通用页,通用,本科不限学科，可毕业前申请，工作经历非必需，核英语与面试,https://mscstrategy.nus.edu.sg/admissions/nus-msi-admission-requirements/,2026-12-18
-S14,NUS Business School,MSc in Real Estate,网申,通用页,通用,本科不限学科，可毕业前申请，工作经历非必需，核英语与面试,https://mscre.nus.edu.sg/admissions/admission-requirements/,2026-12-18
+S14,NUS Business School,MSc in Human Capital Management and Analytics,网申,2027,当届,本科不限学科，可毕业前申请，工作经历非必需，核英语与面试,https://mschcma.nus.edu.sg/admissions/admission-requirements/ https://mschcma.nus.edu.sg/admissions/application-process/,2026-12-18
+S14,NUS Business School,MSc in Strategic Analysis and Innovation,网申,2027,当届,本科不限学科，可毕业前申请，工作经历非必需，核英语与面试,https://mscstrategy.nus.edu.sg/admissions/nus-msi-admission-requirements/ https://mscstrategy.nus.edu.sg/admissions/application-process/,2026-12-18
+S14,NUS Business School,MSc in Real Estate,网申,2027,当届,本科不限学科，可毕业前申请，工作经历非必需，核英语与面试,https://mscre.nus.edu.sg/admissions/admission-requirements/ https://mscre.nus.edu.sg/admissions/application-process/,2026-12-18
 S16,Lee Kong Chian School of Business,MSc in Quantitative Finance,网申,通用页,通用,本科须有数理训练，无工龄要求,https://masters.smu.edu.sg/programme/msc-in-quantitative-finance?trumbaEmbed=view%3Devent%26eventid%3D207502333,2026-12-18
 S16,School of Accountancy,MSc in Accounting,网申,通用页,通用,须有统计、会计、金融或商业背景，工作经历加分，另核考试,https://masters.smu.edu.sg/programme/master-in-accounting?trumbaEmbed=view%3Devent%26eventid%3D180641289%3FtrumbaEmbed%3Dview%3Devent%26eventid%3D209458496,2026-12-18
 S20,College of Business and Economics,Master of Accounting,网申,2027,当届,认可本科或等效，GPA 5/7路径,https://programsandcourses.anu.edu.au/2027/program/7414xmacct,2026-12-18
@@ -327,9 +327,9 @@ S22,"Faculty of Business, Economics and Law","Master of Tourism, Hotel and Event
 S17,UNSW Business School,Master of Professional Accounting Extension,网申,通用页,通用,认可本科达到credit平均成绩或等效,https://www.unsw.edu.au/study/postgraduate/master-of-professional-accounting-extension,2026-12-18
 S17,UNSW Business School,Master of Actuarial Studies (Extension),网申,通用页,通用,大量数学、统计、计量或精算课程，credit均分，核课程等效,https://www.unsw.edu.au/study/postgraduate/master-of-actuarial-studies-extension,2026-12-18
 S17,UNSW Business School,Master of Analytics,网申,通用页,通用,在线项目，认可本科WAM 65或等效，不作为线下留学项目,https://studyonline.unsw.edu.au/online-programs/master-analytics,2026-12-18
-S08,经管学院,MSc in Economics,网申,通用页,通用,接受在读证明，通常二等荣誉或B等效，分三方向,https://msecon.cuhk.edu.cn/en/admission,2026-12-18
-S08,经管学院,MSc in Accounting,网申,通用页,通用,接受在读证明，核二等荣誉、B或等效资格及英语,https://msacct.cuhk.edu.cn/en/admission,2026-12-18
-S08,经管学院,MSc in Information Management and Business Analytics,网申,通用页,通用,接受在读证明，通常二等荣誉或B等效，2027新增商业人工智能方向,https://msimba.cuhk.edu.cn/en/apply,2026-12-18
+S08,经管学院,MSc in Economics,网申,2027,当届,接受在读证明，通常二等荣誉或B等效，分三方向,https://msecon.cuhk.edu.cn/en/admission,2026-12-18
+S08,经管学院,MSc in Accounting,网申,2027,当届,接受在读证明，核二等荣誉、B或等效资格及英语,https://msacct.cuhk.edu.cn/en/admission,2026-12-18
+S08,经管学院,MSc in Information Management and Business Analytics,网申,2027,当届,接受在读证明，通常二等荣誉或B等效，2027新增商业人工智能方向,https://msimba.cuhk.edu.cn/en/apply,2026-12-18
 S13,School of Business and Management,MSc in Family Office and Family Business,网申,通用页,通用,全日制相关经历加分，核本科成绩,https://mscfofb.hkust.edu.hk/admissions/admission-requirements,2026-12-18
 S13,School of Business and Management,MSc in Information and Cyber Security Management,网申,通用页,通用,全日制相关IT或业务经历加分，兼读工龄要求另计,https://mscicsm.hkust.edu.hk/admissions/admission-requirements,2026-12-18
 S13,School of Business and Management,MSc in Information Systems Management,网申,通用页,通用,全日制无需经验，兼读要求毕业后至少两年工作,https://mscism.hkust.edu.hk/admissions/admission-requirements,2026-12-18
@@ -346,7 +346,7 @@ Y02,College of Business,MSc Artificial Intelligence in Business,网申,2027,当�
 Y02,College of Business,MSc Business Information Systems,网申,通用页,通用,限金融与智能技术方向的证据，须有信息技术、信息系统或金融会计基础,https://www.cityu.edu.hk/en/pg/programme/program-list/2027/college-of-business/department-of-information-systems/p05b,2026-12-18
 Y02,College of Business,MSc Digital Transformation and Technological Innovation,网申,2027,当届,认可本科，偏好商业或管理学科及两年以上经验,https://www.cb.cityu.edu.hk/en/pg/programme/program-list/2027/college-of-business/department-of-information-systems/p16,2026-12-18
 S15,Nanyang Business School,MSc Actuarial and Risk Analytics,网申,通用页,通用,本科不限专业，无工龄要求，GMAT或GRE可选,https://www.ntu.edu.sg/business/admissions/graduate-studies/msc-actuarial-risk-analytics/admissions,2026-12-18
-S08,经管学院,MSc in Marketing,网申,通用页,通用,通常二等荣誉或B等效，核英语，托福79/120或4.5/6为入口之一,https://mscmkt.cuhk.edu.cn/zh-hans/admission,2026-12-18
+S08,经管学院,MSc in Marketing,网申,2027,当届,通常二等荣誉或B等效，核英语，托福79/120或4.5/6为入口之一,https://mscmkt.cuhk.edu.cn/zh-hans/admission,2026-12-18
 S12,CUHK Business School,MSc in Sports Business Management,网申,2027,当届,首届2027年9月，全日制一年，二等荣誉或B等效，GMAT或GRE加分,https://masters.bschool.cuhk.edu.hk/programmes/mscsbm/?tab=careers,2026-12-18
 S16,School of Economics,Master of Data Science in Economics,网申,通用页,通用,良好本科，核入学考试与英语，全日制通常18个月，可灵活安排为12个月,https://masters.smu.edu.sg/programme/master-of-data-science-economics,2026-12-18
 S20,College of Business and Economics,Master of Accounting (Advanced),网申,2027,当届,相关学科本科GPA 6/7或等效，区别于普通会计,https://programsandcourses.anu.edu.au/2027/program/vacct,2026-12-18

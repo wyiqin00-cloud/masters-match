@@ -2,7 +2,9 @@
 
 更新日期：2026-12-18。
 
-> 当前分支 data/application-details。第四阶段先看[申请详情](details/README.md)与[字段进度](../data/details/coverage.csv)。首批10个范围条目92条路径有部分证据，未逐条完成。2027央财金融学院025100现按推免、统考拆分，主表合计363条。检查命令见[说明](../data/details/README.md)。未核的时区、适用范围和例外不用于提醒或筛选。
+> 当前分支 data/eligibility-trial。第四阶段已有12校113条路径的部分字段。岭院本院不套用非本院排名要求，区分预计获推免资格和正式获资格。央财06沿用“主要招收”，不根据缺少案例排除普通金融学。NUS管理项目网页已显示不同入学期，不能套用其他硕士日期。个人试算与正式产品分开维护。
+
+> 前一分支 data/application-details。第四阶段先看[申请详情](details/README.md)与[字段进度](../data/details/coverage.csv)。首批10个范围条目92条路径有部分证据，未逐条完成。2027央财金融学院025100现按推免、统考拆分，主表合计363条。检查命令见[说明](../data/details/README.md)。未核的时区、适用范围和例外不用于提醒或筛选。
 
 > 前一分支 data/program-profiles。先看[逐校手册](profiles/README.md)、[简称反查](profiles/aliases.md)和[待核路径](profiles/pending.md)。28个范围条目均有详情页。101个入口中92个有主表路径，另有3个合作或培养入口、6个仅有待核项。未完成所有专业的年度核验。维护方式见[字段说明](../data/entry/README.md)。下方为旧分支快照。
 

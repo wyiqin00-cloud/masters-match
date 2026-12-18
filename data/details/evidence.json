@@ -3501,7 +3501,7 @@
     "section": "03–05 时间安排、报名流程和申请条件",
     "checked": "2026-12-18",
     "fields": {
-      "成绩": "本院须有或预计获得推免资格。外校及本校非岭院的前20%要求不套给本院",
+      "成绩": "预报名可预计获得推免资格，正式推免须取得资格。本公告未对岭院本院设置排名百分比。外校及本校非岭院的前20%要求不套给本院",
       "语言": "英语良好，提供证明",
       "材料": "申请表、成绩单、排名与英语证明",
       "入口": "校研究生招生平台预报名，后续在教育部系统正式填报确认"
@@ -3528,7 +3528,7 @@
     "section": "03–05 时间安排、报名流程和申请条件",
     "checked": "2026-12-18",
     "fields": {
-      "成绩": "本院须有或预计获得推免资格。外校及本校非岭院的前20%要求不套给本院",
+      "成绩": "预报名可预计获得推免资格，正式推免须取得资格。本公告未对岭院本院设置排名百分比。外校及本校非岭院的前20%要求不套给本院",
       "语言": "英语良好，提供证明",
       "材料": "申请表、成绩单、排名与英语证明",
       "入口": "校研究生招生平台预报名，后续在教育部系统正式填报确认"
@@ -3555,7 +3555,7 @@
     "section": "03–05 时间安排、报名流程和申请条件",
     "checked": "2026-12-18",
     "fields": {
-      "成绩": "本院须有或预计获得推免资格。外校及本校非岭院的前30%要求不套给本院",
+      "成绩": "预报名可预计获得推免资格，正式推免须取得资格。本公告未对岭院本院设置排名百分比。外校及本校非岭院的前30%要求不套给本院",
       "语言": "六级以上，提供证明",
       "材料": "申请表、成绩单、排名与英语证明，另交代表作及研究计划各一份，工作论文也可",
       "入口": "校研究生招生平台预报名，后续在教育部系统正式填报确认"
@@ -3582,7 +3582,7 @@
     "section": "03–05 时间安排、报名流程和申请条件",
     "checked": "2026-12-18",
     "fields": {
-      "成绩": "本院须有或预计获得推免资格。外校及本校非岭院的前30%要求不套给本院",
+      "成绩": "预报名可预计获得推免资格，正式推免须取得资格。本公告未对岭院本院设置排名百分比。外校及本校非岭院的前30%要求不套给本院",
       "语言": "六级以上，提供证明",
       "材料": "申请表、成绩单、排名与英语证明，另交代表作及研究计划各一份，工作论文也可",
       "入口": "校研究生招生平台预报名，后续在教育部系统正式填报确认"
@@ -3609,7 +3609,7 @@
     "section": "03–05 时间安排、报名流程和申请条件",
     "checked": "2026-12-18",
     "fields": {
-      "成绩": "本院须有或预计获得推免资格。外校及本校非岭院的前20%要求不套给本院",
+      "成绩": "预报名可预计获得推免资格，正式推免须取得资格。本公告未对岭院本院设置排名百分比。外校及本校非岭院的前20%要求不套给本院",
       "语言": "英语良好，提供证明",
       "材料": "申请表、成绩单、排名与英语证明",
       "入口": "校研究生招生平台预报名，后续在教育部系统正式填报确认"
@@ -3790,5 +3790,716 @@
       "费用边界": "介绍提及博科尼或路易斯大学学费奖学金，不代表复旦学费免除。本人适用条件、复旦费用及生活支出另核"
     },
     "events": []
+  },
+  {
+    "key": [
+      "S13",
+      "School of Business and Management",
+      "MSc in Business Analytics",
+      "网申"
+    ],
+    "cycle": "通用",
+    "scope": "全日制",
+    "source": "https://msba.hkust.edu.hk/admission/admission-requirements",
+    "section": "Admission Requirements / English Proficiency / Work Experience",
+    "checked": "2026-12-18",
+    "fields": {
+      "语言": "需英语考试时，学术雅思总分6.5，各项至少5.5，另可查托福与豁免条件",
+      "经验": "全日制无需强制工龄，相关经历可加分"
+    },
+    "events": []
+  },
+  {
+    "key": [
+      "S13",
+      "School of Business and Management",
+      "MSc in Marketing",
+      "网申"
+    ],
+    "cycle": "通用",
+    "scope": "全日制",
+    "source": "https://mscmark.hkust.edu.hk/admissions/admission-requirements",
+    "section": "Admission Requirements / English Proficiency / Work Experience",
+    "checked": "2026-12-18",
+    "fields": {
+      "语言": "需英语考试时，学术雅思总分6.5，各项至少5.5，另可查托福与豁免条件",
+      "经验": "无最低工龄"
+    },
+    "events": []
+  },
+  {
+    "key": [
+      "S13",
+      "School of Business and Management",
+      "MSc in Finance",
+      "网申"
+    ],
+    "cycle": "通用",
+    "scope": "全日制",
+    "source": "https://mfin.hkust.edu.hk/admission-requirements",
+    "section": "Admission Requirements / English Proficiency / Work Experience",
+    "checked": "2026-12-18",
+    "fields": {
+      "语言": "需英语考试时，学术雅思总分6.5，各项至少5.5，另可查托福与豁免条件",
+      "经验": "全日制无需强制工龄，相关经历可加分"
+    },
+    "events": []
+  },
+  {
+    "key": [
+      "S13",
+      "School of Business and Management",
+      "MSc in Family Office and Family Business",
+      "网申"
+    ],
+    "cycle": "通用",
+    "scope": "全日制",
+    "source": "https://mscfofb.hkust.edu.hk/admissions/admission-requirements",
+    "section": "Admission Requirements / English Proficiency / Work Experience",
+    "checked": "2026-12-18",
+    "fields": {
+      "语言": "需英语考试时，学术雅思总分6.5，各项至少5.5，另可查托福与豁免条件",
+      "经验": "全日制无需强制工龄，相关经历可加分"
+    },
+    "events": []
+  },
+  {
+    "key": [
+      "S13",
+      "School of Business and Management",
+      "MSc in Information and Cyber Security Management",
+      "网申"
+    ],
+    "cycle": "通用",
+    "scope": "全日制",
+    "source": "https://mscicsm.hkust.edu.hk/admissions/admission-requirements",
+    "section": "Admission Requirements / English Proficiency / Work Experience",
+    "checked": "2026-12-18",
+    "fields": {
+      "语言": "需英语考试时，学术雅思总分6.5，各项至少5.5，另可查托福与豁免条件",
+      "经验": "全日制无需强制工龄，相关经历可加分"
+    },
+    "events": []
+  },
+  {
+    "key": [
+      "S13",
+      "School of Business and Management",
+      "MSc in Information Systems Management",
+      "网申"
+    ],
+    "cycle": "通用",
+    "scope": "全日制",
+    "source": "https://mscism.hkust.edu.hk/admissions/admission-requirements",
+    "section": "Admission Requirements / English Proficiency / Work Experience",
+    "checked": "2026-12-18",
+    "fields": {
+      "语言": "需英语考试时，学术雅思总分6.5，各项至少5.5，另可查托福与豁免条件",
+      "经验": "全日制无需强制工龄，相关经历可加分"
+    },
+    "events": []
+  },
+  {
+    "key": [
+      "S15",
+      "Nanyang Business School",
+      "MSc Financial Engineering",
+      "网申"
+    ],
+    "cycle": "2027",
+    "scope": "2027年7月",
+    "source": "https://www.ntu.edu.sg/business/admissions/graduate-studies/msc-financial-engineering/admissions",
+    "section": "Admission Requirements / Application Deadlines / Referees / Application Fee",
+    "checked": "2026-12-18",
+    "fields": {
+      "学历": "经济学或其他量化背景等，其他专业亦可考虑",
+      "语言": "本科非英语授课须雅思6.5或托福iBT 100，托福新量表另核",
+      "考试": "岭院申请人须GMAT或GRE普通考试，申请时五年内。南洋理工SPMS特定豁免不适用",
+      "考试方式": "2024年1月1日起参加的GMAT、GRE、托福及雅思须线下考试",
+      "材料": "网申提名两名推荐人，另核文书及成绩材料",
+      "经验": "无需工作经验",
+      "申请费": "SGD 100",
+      "入口": "https://www.ntu.edu.sg/business/admissions/graduate-studies/msc-financial-engineering/admissions"
+    },
+    "events": [
+      {
+        "label": "R1",
+        "date": "2026-11-30",
+        "time": "",
+        "zone": "未核"
+      },
+      {
+        "label": "R2",
+        "date": "2027-01-31",
+        "time": "",
+        "zone": "未核"
+      },
+      {
+        "label": "R3",
+        "date": "2027-03-31",
+        "time": "",
+        "zone": "未核"
+      }
+    ]
+  },
+  {
+    "key": [
+      "S15",
+      "Nanyang Business School",
+      "MSc Accountancy",
+      "网申"
+    ],
+    "cycle": "2027",
+    "scope": "2027年7月",
+    "source": "https://www.ntu.edu.sg/business/admissions/graduate-studies/msc-accountancy/admissions",
+    "section": "Admission Requirements / Application Deadlines / Referees / Application Fee",
+    "checked": "2026-12-18",
+    "fields": {
+      "学历": "良好学士，不限学科",
+      "语言": "本科非英语授课须雅思6.5或托福iBT 100，托福新量表另核",
+      "考试": "GMAT或GRE可选",
+      "考试方式": "2024年1月1日起参加的GMAT、GRE、托福及雅思须线下考试",
+      "材料": "网申提名两名推荐人，另核文书及成绩材料",
+      "经验": "无需工作经验",
+      "申请费": "SGD 100",
+      "入口": "https://www.ntu.edu.sg/business/admissions/graduate-studies/msc-accountancy/admissions"
+    },
+    "events": [
+      {
+        "label": "R1",
+        "date": "2026-11-30",
+        "time": "",
+        "zone": "未核"
+      },
+      {
+        "label": "R2",
+        "date": "2027-01-31",
+        "time": "",
+        "zone": "未核"
+      },
+      {
+        "label": "R3",
+        "date": "2027-03-31",
+        "time": "",
+        "zone": "未核"
+      }
+    ]
+  },
+  {
+    "key": [
+      "S15",
+      "Nanyang Business School",
+      "MSc Business Analytics",
+      "网申"
+    ],
+    "cycle": "2027",
+    "scope": "2027年7月",
+    "source": "https://www.ntu.edu.sg/business/admissions/graduate-studies/msc-business-analytics/admissions",
+    "section": "Admission Requirements / Application Deadlines / Referees / Application Fee",
+    "checked": "2026-12-18",
+    "fields": {
+      "学历": "良好学士，不限学科",
+      "语言": "本科非英语授课须雅思6.5或托福iBT 100，托福新量表另核",
+      "考试": "GMAT或GRE可选",
+      "考试方式": "2024年1月1日起参加的GMAT、GRE、托福及雅思须线下考试",
+      "材料": "网申提名两名推荐人，另核文书及成绩材料",
+      "经验": "无需工作经验",
+      "申请费": "SGD 100",
+      "入口": "https://www.ntu.edu.sg/business/admissions/graduate-studies/msc-business-analytics/admissions"
+    },
+    "events": [
+      {
+        "label": "R1",
+        "date": "2026-11-30",
+        "time": "",
+        "zone": "未核"
+      },
+      {
+        "label": "R2",
+        "date": "2027-01-31",
+        "time": "",
+        "zone": "未核"
+      },
+      {
+        "label": "R3",
+        "date": "2027-03-31",
+        "time": "",
+        "zone": "未核"
+      }
+    ]
+  },
+  {
+    "key": [
+      "S15",
+      "Nanyang Business School",
+      "MSc Finance",
+      "网申"
+    ],
+    "cycle": "2027",
+    "scope": "2027年7月",
+    "source": "https://www.ntu.edu.sg/business/admissions/graduate-studies/msc-finance/admissions",
+    "section": "Admission Requirements / Application Deadlines / Referees / Application Fee",
+    "checked": "2026-12-18",
+    "fields": {
+      "学历": "良好学士，不限学科",
+      "语言": "本科非英语授课须雅思6.5或托福iBT 100，托福新量表另核",
+      "考试": "GMAT或GRE可选",
+      "考试方式": "2024年1月1日起参加的GMAT、GRE、托福及雅思须线下考试",
+      "材料": "网申提名两名推荐人，另核文书及成绩材料",
+      "经验": "无需工作经验",
+      "申请费": "SGD 100",
+      "入口": "https://www.ntu.edu.sg/business/admissions/graduate-studies/msc-finance/admissions"
+    },
+    "events": [
+      {
+        "label": "R1",
+        "date": "2026-11-30",
+        "time": "",
+        "zone": "未核"
+      },
+      {
+        "label": "R2",
+        "date": "2027-01-31",
+        "time": "",
+        "zone": "未核"
+      },
+      {
+        "label": "R3",
+        "date": "2027-03-31",
+        "time": "",
+        "zone": "未核"
+      }
+    ]
+  },
+  {
+    "key": [
+      "S15",
+      "Nanyang Business School",
+      "MSc Marketing Science",
+      "网申"
+    ],
+    "cycle": "2027",
+    "scope": "2027年7月",
+    "source": "https://www.ntu.edu.sg/business/admissions/graduate-studies/msc-marketing-science/admissions",
+    "section": "Admission Requirements / Application Deadlines / Referees / Application Fee",
+    "checked": "2026-12-18",
+    "fields": {
+      "学历": "良好学士，不限学科",
+      "语言": "本科非英语授课须雅思6.5或托福iBT 100，托福新量表另核",
+      "考试": "GMAT或GRE可选",
+      "考试方式": "2024年1月1日起参加的GMAT、GRE、托福及雅思须线下考试",
+      "材料": "网申提名两名推荐人，另核文书及成绩材料",
+      "经验": "无需工作经验",
+      "申请费": "SGD 100",
+      "入口": "https://www.ntu.edu.sg/business/admissions/graduate-studies/msc-marketing-science/admissions"
+    },
+    "events": [
+      {
+        "label": "R1",
+        "date": "2026-11-30",
+        "time": "",
+        "zone": "未核"
+      },
+      {
+        "label": "R2",
+        "date": "2027-01-31",
+        "time": "",
+        "zone": "未核"
+      },
+      {
+        "label": "R3",
+        "date": "2027-03-31",
+        "time": "",
+        "zone": "未核"
+      }
+    ]
+  },
+  {
+    "key": [
+      "S14",
+      "NUS Business School",
+      "MSc in Accounting and Financial Analytics",
+      "网申"
+    ],
+    "cycle": "通用",
+    "scope": "常规单学位",
+    "source": "https://mscacc.nus.edu.sg/admissions/admission-requirements/",
+    "section": "English Language Requirement / Work Experience",
+    "checked": "2026-12-18",
+    "fields": {
+      "语言": "需英语考试时雅思总分7.0或托福iBT 5.0，旧分制另核",
+      "经验": "无需工作经验"
+    },
+    "events": []
+  },
+  {
+    "key": [
+      "S14",
+      "NUS Business School",
+      "MSc in Accounting and Financial Analytics",
+      "网申"
+    ],
+    "cycle": "2027",
+    "scope": "2027年8月常规申请",
+    "source": "https://mscacc.nus.edu.sg/admissions/application-process/",
+    "section": "Key application dates / Application fee",
+    "checked": "2026-12-18",
+    "fields": {
+      "申请费": "SGD 100",
+      "入口": "https://mscacc.nus.edu.sg/admissions/application-process/"
+    },
+    "events": [
+      {
+        "label": "第一轮",
+        "date": "2026-11-15",
+        "time": "",
+        "zone": "未核"
+      },
+      {
+        "label": "全部申请截止",
+        "date": "2027-02-15",
+        "time": "",
+        "zone": "未核"
+      }
+    ]
+  },
+  {
+    "key": [
+      "S14",
+      "NUS Business School",
+      "MSc in Sustainable and Green Finance",
+      "网申"
+    ],
+    "cycle": "通用",
+    "scope": "常规单学位",
+    "source": "https://msgfin.nus.edu.sg/admissions/admission-requirements/",
+    "section": "English Language Requirement / Work Experience",
+    "checked": "2026-12-18",
+    "fields": {
+      "语言": "需英语考试时雅思总分7.0或托福iBT 5.0，旧分制另核",
+      "经验": "无需工作经验"
+    },
+    "events": []
+  },
+  {
+    "key": [
+      "S14",
+      "NUS Business School",
+      "MSc in Sustainable and Green Finance",
+      "网申"
+    ],
+    "cycle": "2027",
+    "scope": "2027年8月常规申请",
+    "source": "https://msgfin.nus.edu.sg/admissions/application-process/",
+    "section": "Key application dates / Application fee",
+    "checked": "2026-12-18",
+    "fields": {
+      "申请费": "SGD 100",
+      "入口": "https://msgfin.nus.edu.sg/admissions/application-process/"
+    },
+    "events": [
+      {
+        "label": "第一轮",
+        "date": "2026-11-15",
+        "time": "",
+        "zone": "未核"
+      },
+      {
+        "label": "全部申请截止",
+        "date": "2027-02-15",
+        "time": "",
+        "zone": "未核"
+      }
+    ]
+  },
+  {
+    "key": [
+      "S14",
+      "NUS Business School",
+      "MSc in Marketing Analytics and Insights",
+      "网申"
+    ],
+    "cycle": "通用",
+    "scope": "常规单学位",
+    "source": "https://mscmarketing.nus.edu.sg/admissions/admission-requirements/",
+    "section": "English Language Requirement / Work Experience",
+    "checked": "2026-12-18",
+    "fields": {
+      "语言": "需英语考试时雅思总分7.0或托福iBT 5.0，旧分制另核",
+      "经验": "无需工作经验"
+    },
+    "events": []
+  },
+  {
+    "key": [
+      "S14",
+      "NUS Business School",
+      "MSc in Marketing Analytics and Insights",
+      "网申"
+    ],
+    "cycle": "2027",
+    "scope": "2027年8月常规申请",
+    "source": "https://mscmarketing.nus.edu.sg/admissions/application-process/",
+    "section": "Key application dates / Application fee",
+    "checked": "2026-12-18",
+    "fields": {
+      "申请费": "SGD 100",
+      "入口": "https://mscmarketing.nus.edu.sg/admissions/application-process/"
+    },
+    "events": [
+      {
+        "label": "第一轮",
+        "date": "2026-11-15",
+        "time": "",
+        "zone": "未核"
+      },
+      {
+        "label": "全部申请截止",
+        "date": "2027-02-15",
+        "time": "",
+        "zone": "未核"
+      }
+    ]
+  },
+  {
+    "key": [
+      "S14",
+      "NUS Business School",
+      "MSc in Human Capital Management and Analytics",
+      "网申"
+    ],
+    "cycle": "通用",
+    "scope": "常规单学位",
+    "source": "https://mschcma.nus.edu.sg/admissions/admission-requirements/",
+    "section": "English Language Requirement / Work Experience",
+    "checked": "2026-12-18",
+    "fields": {
+      "语言": "需英语考试时雅思总分7.0或托福iBT 5.0，旧分制另核",
+      "经验": "无需工作经验"
+    },
+    "events": []
+  },
+  {
+    "key": [
+      "S14",
+      "NUS Business School",
+      "MSc in Human Capital Management and Analytics",
+      "网申"
+    ],
+    "cycle": "2027",
+    "scope": "2027年8月常规申请",
+    "source": "https://mschcma.nus.edu.sg/admissions/application-process/",
+    "section": "Key application dates / Application fee",
+    "checked": "2026-12-18",
+    "fields": {
+      "申请费": "SGD 100",
+      "入口": "https://mschcma.nus.edu.sg/admissions/application-process/"
+    },
+    "events": [
+      {
+        "label": "第一轮",
+        "date": "2026-11-15",
+        "time": "",
+        "zone": "未核"
+      },
+      {
+        "label": "全部申请截止",
+        "date": "2027-02-15",
+        "time": "",
+        "zone": "未核"
+      }
+    ]
+  },
+  {
+    "key": [
+      "S14",
+      "NUS Business School",
+      "MSc in Strategic Analysis and Innovation",
+      "网申"
+    ],
+    "cycle": "通用",
+    "scope": "常规单学位",
+    "source": "https://mscstrategy.nus.edu.sg/admissions/nus-msi-admission-requirements/",
+    "section": "English Language Requirement / Work Experience",
+    "checked": "2026-12-18",
+    "fields": {
+      "语言": "需英语考试时雅思总分7.0或托福iBT 5.0，旧分制另核",
+      "经验": "无需工作经验"
+    },
+    "events": []
+  },
+  {
+    "key": [
+      "S14",
+      "NUS Business School",
+      "MSc in Strategic Analysis and Innovation",
+      "网申"
+    ],
+    "cycle": "2027",
+    "scope": "2027年8月常规申请",
+    "source": "https://mscstrategy.nus.edu.sg/admissions/application-process/",
+    "section": "Key application dates / Application fee",
+    "checked": "2026-12-18",
+    "fields": {
+      "申请费": "SGD 100",
+      "入口": "https://mscstrategy.nus.edu.sg/admissions/application-process/"
+    },
+    "events": [
+      {
+        "label": "第一轮",
+        "date": "2026-11-15",
+        "time": "",
+        "zone": "未核"
+      },
+      {
+        "label": "全部申请截止",
+        "date": "2027-02-15",
+        "time": "",
+        "zone": "未核"
+      }
+    ]
+  },
+  {
+    "key": [
+      "S14",
+      "NUS Business School",
+      "MSc in Real Estate",
+      "网申"
+    ],
+    "cycle": "通用",
+    "scope": "常规单学位",
+    "source": "https://mscre.nus.edu.sg/admissions/admission-requirements/",
+    "section": "English Language Requirement / Work Experience",
+    "checked": "2026-12-18",
+    "fields": {
+      "语言": "需英语考试时雅思总分7.0或托福iBT 5.0，旧分制另核",
+      "经验": "无需工作经验"
+    },
+    "events": []
+  },
+  {
+    "key": [
+      "S14",
+      "NUS Business School",
+      "MSc in Real Estate",
+      "网申"
+    ],
+    "cycle": "2027",
+    "scope": "2027年8月常规申请",
+    "source": "https://mscre.nus.edu.sg/admissions/application-process/",
+    "section": "Key application dates / Application fee",
+    "checked": "2026-12-18",
+    "fields": {
+      "申请费": "SGD 100",
+      "入口": "https://mscre.nus.edu.sg/admissions/application-process/"
+    },
+    "events": [
+      {
+        "label": "第一轮",
+        "date": "2026-11-15",
+        "time": "",
+        "zone": "未核"
+      },
+      {
+        "label": "全部申请截止",
+        "date": "2027-02-15",
+        "time": "",
+        "zone": "未核"
+      }
+    ]
+  },
+  {
+    "key": [
+      "S08",
+      "经管学院",
+      "MSc in Economics",
+      "网申"
+    ],
+    "cycle": "2027",
+    "scope": "常规申请",
+    "source": "https://msecon.cuhk.edu.cn/en/admission",
+    "section": "Admission / 申请要求与时间",
+    "checked": "2026-12-18",
+    "fields": {
+      "语言": "学术雅思6.5为路径之一，另核其他考试及豁免",
+      "学费": "CNY 297,000/项目"
+    },
+    "events": [
+      {
+        "label": "常规申请截止",
+        "date": "2027-05-31",
+        "time": "",
+        "zone": "未核"
+      }
+    ]
+  },
+  {
+    "key": [
+      "S08",
+      "经管学院",
+      "MSc in Accounting",
+      "网申"
+    ],
+    "cycle": "2027",
+    "scope": "常规申请",
+    "source": "https://msacct.cuhk.edu.cn/en/admission",
+    "section": "Admission / 申请要求与时间",
+    "checked": "2026-12-18",
+    "fields": {
+      "语言": "学术雅思6.5为路径之一，另核其他考试及豁免",
+      "学费": "CNY 297,000/项目",
+      "申请费": "CNY 600，常规申请"
+    },
+    "events": []
+  },
+  {
+    "key": [
+      "S08",
+      "经管学院",
+      "MSc in Information Management and Business Analytics",
+      "网申"
+    ],
+    "cycle": "2027",
+    "scope": "常规申请",
+    "source": "https://msimba.cuhk.edu.cn/en/apply",
+    "section": "Admission / 申请要求与时间",
+    "checked": "2026-12-18",
+    "fields": {
+      "语言": "学术雅思6.5为路径之一，另核其他考试及豁免",
+      "材料": "两封推荐信，另核成绩单及学位材料"
+    },
+    "events": [
+      {
+        "label": "常规申请截止",
+        "date": "2027-05-31",
+        "time": "",
+        "zone": "未核"
+      }
+    ]
+  },
+  {
+    "key": [
+      "S08",
+      "经管学院",
+      "MSc in Marketing",
+      "网申"
+    ],
+    "cycle": "2027",
+    "scope": "常规申请",
+    "source": "https://mscmkt.cuhk.edu.cn/zh-hans/admission",
+    "section": "Admission / 申请要求与时间",
+    "checked": "2026-12-18",
+    "fields": {
+      "语言": "学术雅思6.5为路径之一，另核其他考试及豁免",
+      "申请费": "CNY 600，常规申请"
+    },
+    "events": [
+      {
+        "label": "常规申请截止",
+        "date": "2027-05-31",
+        "time": "",
+        "zone": "未核"
+      }
+    ]
   }
 ]
