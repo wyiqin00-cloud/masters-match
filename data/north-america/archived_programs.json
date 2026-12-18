@@ -1,0 +1,1458 @@
+[
+  {
+    "id": "archived.reczz28lQgITsgj2",
+    "kind": "archived",
+    "schoolId": "bentley-university",
+    "schoolName": "Bentley University",
+    "programName": "Part-Time Executive PhD in Business",
+    "originalDegreeLevel": "博士（PhD）",
+    "category": "MBA／EMBA／Executive",
+    "reason": "Executive在职博士，硬性要求已获硕士学位、至少8年工作经验及商业领导经验，不属于本科直博；非全日制且无全额资助。",
+    "replacement": null,
+    "evidenceUrls": [
+      "https://www.bentley.edu/academics/graduate-programs/executive-phd"
+    ],
+    "sourceUrl": "https://catalog.bentley.edu/graduate/",
+    "originalRecordId": "reczz28lQgITsgj2",
+    "verifiedAt": "2026-12-17",
+    "sourceGroup": "final-review",
+    "sourceRecordId": "reczz28mcyD5u5cY"
+  },
+  {
+    "id": "archived.reczz28lQgITsb3n",
+    "kind": "archived",
+    "schoolId": "boston-university",
+    "schoolName": "Boston University",
+    "programName": "Online MS in AI in Business",
+    "originalDegreeLevel": "授课型硕士",
+    "category": "纯线上／在职",
+    "reason": "100% online 16-month program (Spring 2027 intake); no full-time in-person path.",
+    "replacement": null,
+    "evidenceUrls": [
+      "https://www.bu.edu/online/degrees-certificates/ai-programs/online-master-of-science-in-ai-in-business/"
+    ],
+    "sourceUrl": "https://www.bu.edu/academics/questrom/programs/",
+    "originalRecordId": "reczz28lQgITsb3n",
+    "verifiedAt": "2026-12-17",
+    "sourceGroup": "E",
+    "sourceRecordId": "reczz28mVooJ5YgI"
+  },
+  {
+    "id": "archived.reczz28lQgITsWgZ",
+    "kind": "archived",
+    "schoolId": "brown-university",
+    "schoolName": "Brown University",
+    "programName": "Online MS in Organizational Leadership",
+    "originalDegreeLevel": "授课型硕士",
+    "category": "纯线上／在职",
+    "reason": "16-month, fully online program; no on-campus international-student path. (Existing record also points to the wrong URL—the MiM page.)",
+    "replacement": null,
+    "evidenceUrls": [
+      "https://graduateprograms.brown.edu/graduate-program/organizational-leadership-online-scm"
+    ],
+    "sourceUrl": "https://graduateprograms.brown.edu/graduate-program/management-online-mim",
+    "originalRecordId": "reczz28lQgITsWgZ",
+    "verifiedAt": "2026-12-17",
+    "sourceGroup": "C",
+    "sourceRecordId": "reczz28mVojvw6Le"
+  },
+  {
+    "id": "archived.reczz28lQgITsWiJ",
+    "kind": "archived",
+    "schoolId": "brown-university",
+    "schoolName": "Brown University",
+    "programName": "Online Master's in Management",
+    "originalDegreeLevel": "授课型硕士",
+    "category": "纯线上／在职",
+    "reason": "16-month fully online, asynchronous format designed to study \"without stepping away from your career.\"",
+    "replacement": null,
+    "evidenceUrls": [
+      "https://graduateprograms.brown.edu/graduate-program/management-online-mim"
+    ],
+    "sourceUrl": "https://graduateprograms.brown.edu/graduate-program/management-online-mim",
+    "originalRecordId": "reczz28lQgITsWiJ",
+    "verifiedAt": "2026-12-17",
+    "sourceGroup": "C",
+    "sourceRecordId": "reczz28mVojvur37"
+  },
+  {
+    "id": "archived.reczz28lQgITsWk4",
+    "kind": "archived",
+    "schoolId": "brown-university",
+    "schoolName": "Brown University",
+    "programName": "ScM in Technology Leadership",
+    "originalDegreeLevel": "授课型硕士",
+    "category": "纯线上／在职",
+    "reason": "Format is **\"Online & Two Residencies\"** (12 months) for working professionals with preferred 5+ yrs experience; international students receive two short-term I-20s (one per residency), not continuous full-time in-person study.",
+    "replacement": null,
+    "evidenceUrls": [
+      "https://professional.brown.edu/academics/masters/technology/admissions",
+      "https://professional.brown.edu/academics/masters/technology"
+    ],
+    "sourceUrl": "https://professional.brown.edu/academics/masters/technology",
+    "originalRecordId": "reczz28lQgITsWk4",
+    "verifiedAt": "2026-12-17",
+    "sourceGroup": "C",
+    "sourceRecordId": "reczz28mVojvvYN4"
+  },
+  {
+    "id": "archived.reczz28lQgITsVU9",
+    "kind": "archived",
+    "schoolId": "carnegie-mellon-university",
+    "schoolName": "Carnegie Mellon University",
+    "programName": "MS in Information Technology: Business Intelligence & Data Analytics",
+    "originalDegreeLevel": "授课型硕士",
+    "category": "工作经验硬门槛",
+    "reason": "2026–27 MSIT handbook: \"MSIT is a part-time only program\" (max 30 units/semester) and \"not eligible for a student (F-1 or J-1) immigration [status]\"; full-time students are told to choose another Heinz program. Admissions expects 3+ years of relevant post-undergrad full-time work experience.",
+    "replacement": null,
+    "evidenceUrls": [
+      "https://www.heinz.cmu.edu/sites/default/files/cmu-heinz-files/docs/msit-student-handbook.pdf",
+      "https://www.heinz.cmu.edu/programs/information-technology-master/admissions-how-to-apply"
+    ],
+    "sourceUrl": "https://www.heinz.cmu.edu/programs",
+    "originalRecordId": "reczz28lQgITsVU9",
+    "verifiedAt": "2026-12-17",
+    "sourceGroup": "B",
+    "sourceRecordId": "reczz28mVohhWON0"
+  },
+  {
+    "id": "archived.reczz28lQgITsVVx",
+    "kind": "archived",
+    "schoolId": "carnegie-mellon-university",
+    "schoolName": "Carnegie Mellon University",
+    "programName": "MS in Information Technology: IT Management",
+    "originalDegreeLevel": "授课型硕士",
+    "category": "纯线上／在职",
+    "reason": "Same MSIT part-time-only, no F-1/J-1 eligibility, and 3+ years' relevant work-experience policy as above.",
+    "replacement": null,
+    "evidenceUrls": [
+      "https://www.heinz.cmu.edu/sites/default/files/cmu-heinz-files/docs/msit-student-handbook.pdf",
+      "https://www.heinz.cmu.edu/programs/information-technology-master/admissions-how-to-apply"
+    ],
+    "sourceUrl": "https://www.heinz.cmu.edu/programs",
+    "originalRecordId": "reczz28lQgITsVVx",
+    "verifiedAt": "2026-12-17",
+    "sourceGroup": "B",
+    "sourceRecordId": "reczz28mVojvxUsy"
+  },
+  {
+    "id": "archived.reczz28lQgITse1c",
+    "kind": "archived",
+    "schoolId": "case-western-reserve-university",
+    "schoolName": "Case Western Reserve University",
+    "programName": "Master of Leadership and Organizational Change (MSLOC)",
+    "originalDegreeLevel": "授课型硕士",
+    "category": "工作经验硬门槛",
+    "reason": "官方 Required Admission Qualifications 明确要求 **8+ years of related work experience** 且 **Full-time employment**；采用线下集中住宿+线上混合的 Executive MLOC 模式（现官方缩写为 MLOC）",
+    "replacement": null,
+    "evidenceUrls": [
+      "https://case.edu/weatherhead/academics/specialty-masters-programs/master-leadership-and-organizational-change/admission-information"
+    ],
+    "sourceUrl": "https://case.edu/weatherhead/academics/specialty-masters-programs",
+    "originalRecordId": "reczz28lQgITse1c",
+    "verifiedAt": "2026-12-17",
+    "sourceGroup": "F",
+    "sourceRecordId": "reczz28mVosa6dm4"
+  },
+  {
+    "id": "archived.reczz28lQgITsWH5",
+    "kind": "archived",
+    "schoolId": "cornell-university",
+    "schoolName": "Cornell University",
+    "programName": "Executive Master of Management in Hospitality",
+    "originalDegreeLevel": "授课型硕士",
+    "category": "MBA／EMBA／Executive",
+    "reason": "16 online courses over 20–24 months with one week-long Ithaca residency; CV requires 5+ years' full-time hospitality experience. Official page directs full-time in-person applicants to the residential MMH.",
+    "replacement": null,
+    "evidenceUrls": [
+      "https://business.cornell.edu/admissions/graduate/emmh/"
+    ],
+    "sourceUrl": "https://business.cornell.edu/admissions/graduate/",
+    "originalRecordId": "reczz28lQgITsWH5",
+    "verifiedAt": "2026-12-17",
+    "sourceGroup": "B",
+    "sourceRecordId": "reczz28mVojvxhC4"
+  },
+  {
+    "id": "archived.reczz28lQgITsVLC",
+    "kind": "archived",
+    "schoolId": "dartmouth-college",
+    "schoolName": "Dartmouth College",
+    "programName": "Master of Health Administration",
+    "originalDegreeLevel": "授课型硕士",
+    "category": "工作经验硬门槛",
+    "reason": "Delivered primarily online with 3–5 day June/December residentials (24-mo 16 hrs/wk or 12-mo 32 hrs/wk track); no full-time in-person track. Requires at least one of: 2 years' professional work experience, current health/human-services employment plus health undergrad coursework, or significant clinical/research/public-health volunteer or internship experience.",
+    "replacement": null,
+    "evidenceUrls": [
+      "https://mha.dartmouth.edu/admissions/who-should-apply/",
+      "https://hcme.dartmouth.edu/"
+    ],
+    "sourceUrl": "https://hcme.dartmouth.edu/",
+    "originalRecordId": "reczz28lQgITsVLC",
+    "verifiedAt": "2026-12-17",
+    "sourceGroup": "B",
+    "sourceRecordId": "reczz28mVohhY6Cy"
+  },
+  {
+    "id": "archived.reczz28lQgITsVN0",
+    "kind": "archived",
+    "schoolId": "dartmouth-college",
+    "schoolName": "Dartmouth College",
+    "programName": "Master of Health Care Delivery Science",
+    "originalDegreeLevel": "授课型硕士",
+    "category": "MBA／EMBA／Executive",
+    "reason": "Executive-level degree for clinicians/executives with 10+ years' experience; requires a signed employer support statement; ~15 hrs/wk distance learning with three brief residentials (25 nights on campus total).",
+    "replacement": null,
+    "evidenceUrls": [
+      "https://mhcds.dartmouth.edu/admissions/application-process/",
+      "https://mhcds.dartmouth.edu/mhcds-advantage/mhcds-vs-mha/"
+    ],
+    "sourceUrl": "https://hcme.dartmouth.edu/",
+    "originalRecordId": "reczz28lQgITsVN0",
+    "verifiedAt": "2026-12-17",
+    "sourceGroup": "B",
+    "sourceRecordId": "reczz28mVohhYvzv"
+  },
+  {
+    "id": "archived.reczz28lQgITsTff",
+    "kind": "archived",
+    "schoolId": "duke-university",
+    "schoolName": "Duke University",
+    "programName": "Accelerated Master of Science in Quantitative Management: Business Analytics",
+    "originalDegreeLevel": "授课型硕士",
+    "category": "纯线上／在职",
+    "reason": "12-month online program with asynchronous modules and weekly live virtual Saturday classes. Only in-person element is a 2.5-day orientation (waived for students living outside the US) plus optional 2.5-day weekend intensives. No full-time residential path.",
+    "replacement": null,
+    "evidenceUrls": [
+      "https://www.fuqua.duke.edu/programs/accelerated-msqm-business-analytics/program-format"
+    ],
+    "sourceUrl": "https://www.fuqua.duke.edu/programs",
+    "originalRecordId": "reczz28lQgITsTff",
+    "verifiedAt": "2026-12-17",
+    "sourceGroup": "B",
+    "sourceRecordId": "reczz28mVohhZHkk"
+  },
+  {
+    "id": "archived.reczz28lQgITsU1P",
+    "kind": "archived",
+    "schoolId": "duke-university",
+    "schoolName": "Duke University",
+    "programName": "Master of Science in Quantitative Financial Economics",
+    "originalDegreeLevel": "授课型硕士",
+    "category": "项目停招／不存在",
+    "reason": "Duke Economics states: \"*Note: MQFE is not accepting applications for 2027\" and \"This program is not accepting applications at this time.\"",
+    "replacement": null,
+    "evidenceUrls": [
+      "https://econ.duke.edu/masters-program/for-prospective-applicants"
+    ],
+    "sourceUrl": "https://econ.duke.edu/masters-program/for-prospective-applicants",
+    "originalRecordId": "reczz28lQgITsU1P",
+    "verifiedAt": "2026-12-17",
+    "sourceGroup": "B",
+    "sourceRecordId": "reczz28mVohhYjxc"
+  },
+  {
+    "id": "archived.reczz28lQgITsTpi",
+    "kind": "archived",
+    "schoolId": "duke-university",
+    "schoolName": "Duke University",
+    "programName": "Online Master of Science in Quantitative Management: Business Analytics",
+    "originalDegreeLevel": "授课型硕士",
+    "category": "纯线上／在职",
+    "reason": "19-month online program explicitly for working professionals continuing employment; non-STEM (no F-1 full-time residential path).",
+    "replacement": null,
+    "evidenceUrls": [
+      "https://www.fuqua.duke.edu/programs"
+    ],
+    "sourceUrl": "https://www.fuqua.duke.edu/programs",
+    "originalRecordId": "reczz28lQgITsTpi",
+    "verifiedAt": "2026-12-17",
+    "sourceGroup": "B",
+    "sourceRecordId": "reczz28mVohhZAyF"
+  },
+  {
+    "id": "archived.reczz28lQgITsTrZ",
+    "kind": "archived",
+    "schoolId": "duke-university",
+    "schoolName": "Duke University",
+    "programName": "Online Master of Science in Quantitative Management: Health Analytics",
+    "originalDegreeLevel": "授课型硕士",
+    "category": "纯线上／在职",
+    "reason": "19-month online program (\"Designed so you can continue working, this online program...\"); non-STEM.",
+    "replacement": null,
+    "evidenceUrls": [
+      "https://www.fuqua.duke.edu/programs"
+    ],
+    "sourceUrl": "https://www.fuqua.duke.edu/programs",
+    "originalRecordId": "reczz28lQgITsTrZ",
+    "verifiedAt": "2026-12-17",
+    "sourceGroup": "B",
+    "sourceRecordId": "reczz28mVohhYTkE"
+  },
+  {
+    "id": "archived.reczz28lQgITsXyy",
+    "kind": "archived",
+    "schoolId": "emory-university",
+    "schoolName": "Emory University",
+    "programName": "Master of Business for Veterans",
+    "originalDegreeLevel": "授课型硕士",
+    "category": "身份或本校生限制",
+    "reason": "Restricted to active-duty military, veterans, National Guard, and Reserve personnel; classes meet every other Friday/Saturday for working military/veteran students.",
+    "replacement": null,
+    "evidenceUrls": [
+      "https://goizueta.emory.edu/masters-business-veterans"
+    ],
+    "sourceUrl": "https://goizueta.emory.edu/specialized-masters-degrees",
+    "originalRecordId": "reczz28lQgITsXyy",
+    "verifiedAt": "2026-12-17",
+    "sourceGroup": "C",
+    "sourceRecordId": "reczz28mVom5sQkb"
+  },
+  {
+    "id": "archived.reczz28lQgITsgOy",
+    "kind": "archived",
+    "schoolId": "fordham-university",
+    "schoolName": "Fordham University",
+    "programName": "Online MS in Global Finance",
+    "originalDegreeLevel": "授课型硕士",
+    "category": "纯线上／在职",
+    "reason": "现名 **Online MS in Finance**（原线下 Global Finance 已更名 MS in Finance）。官网明确线上 MSF 学生无 F-1 签证资格且无法获 STEM OPT",
+    "replacement": null,
+    "evidenceUrls": [
+      "https://www.fordham.edu/gabelli-school-of-business/academic-programs-and-admissions/graduate-programs/academic-programs/ms-programs/finance/"
+    ],
+    "sourceUrl": "https://www.fordham.edu/gabelli-school-of-business/academic-programs-and-admissions/graduate-programs/academic-programs/",
+    "originalRecordId": "reczz28lQgITsgOy",
+    "verifiedAt": "2026-12-17",
+    "sourceGroup": "G",
+    "sourceRecordId": "reczz28mVosa6RIV"
+  },
+  {
+    "id": "archived.reczz28lQgITsgQh",
+    "kind": "archived",
+    "schoolId": "fordham-university",
+    "schoolName": "Fordham University",
+    "programName": "Online MS in Management",
+    "originalDegreeLevel": "授课型硕士",
+    "category": "纯线上／在职",
+    "reason": "官网列为四个 Online Master's 之一，采用 7 周线上同步模块授课，面向无法到纽约面授的在职人士；与保留的线下全日制 MS in Management（`sgEO`）区分",
+    "replacement": null,
+    "evidenceUrls": [
+      "https://www.fordham.edu/gabelli-school-of-business/academic-programs-and-admissions/graduate-programs/academic-programs/ms-programs/gabelli-online-masters-degrees/"
+    ],
+    "sourceUrl": "https://www.fordham.edu/gabelli-school-of-business/academic-programs-and-admissions/graduate-programs/academic-programs/",
+    "originalRecordId": "reczz28lQgITsgQh",
+    "verifiedAt": "2026-12-17",
+    "sourceGroup": "G",
+    "sourceRecordId": "reczz28mVouixIvp"
+  },
+  {
+    "id": "archived.reczz28lQgITsgST",
+    "kind": "archived",
+    "schoolId": "fordham-university",
+    "schoolName": "Fordham University",
+    "programName": "Online MS in Strategic Marketing Communications",
+    "originalDegreeLevel": "授课型硕士",
+    "category": "工作经验硬门槛",
+    "reason": "仅线上直播授课（晚间/周末，面向在职人士）；且明确要求申请人在媒体、娱乐、广告、营销或公关领域具有专业工作经验",
+    "replacement": null,
+    "evidenceUrls": [
+      "https://www.fordham.edu/gabelli-school-of-business/academic-programs-and-admissions/graduate-programs/academic-programs/ms-programs/online-strategic-marketing/"
+    ],
+    "sourceUrl": "https://www.fordham.edu/gabelli-school-of-business/academic-programs-and-admissions/graduate-programs/academic-programs/",
+    "originalRecordId": "reczz28lQgITsgST",
+    "verifiedAt": "2026-12-17",
+    "sourceGroup": "G",
+    "sourceRecordId": "reczz28mVouizhg3"
+  },
+  {
+    "id": "archived.reczz28lQgITsYDS",
+    "kind": "archived",
+    "schoolId": "georgetown-university",
+    "schoolName": "Georgetown University",
+    "programName": "Executive Master's in Leadership",
+    "originalDegreeLevel": "授课型硕士",
+    "category": "项目停招／不存在",
+    "reason": "Listed under \"Previously Conferred Academic Degree Programs\": EML individual admissions are **on pause / not accepting applications**; offered only as customized cohorts for organizations.",
+    "replacement": null,
+    "evidenceUrls": [
+      "https://msb.georgetown.edu/programs/"
+    ],
+    "sourceUrl": "https://msb.georgetown.edu/programs/",
+    "originalRecordId": "reczz28lQgITsYDS",
+    "verifiedAt": "2026-12-17",
+    "sourceGroup": "C",
+    "sourceRecordId": "reczz28mVom5rEJF"
+  },
+  {
+    "id": "archived.reczz28lQgITsYFF",
+    "kind": "archived",
+    "schoolId": "georgetown-university",
+    "schoolName": "Georgetown University",
+    "programName": "MA in International Business and Policy",
+    "originalDegreeLevel": "授课型硕士",
+    "category": "工作经验硬门槛",
+    "reason": "12-month hybrid program (6 week-long residencies—4 in DC, 2 abroad—plus 2 four-week online courses). Students are expected to hold full-time employment throughout; min. 3 yrs work experience strongly recommended (cohort avg. ~10 yrs).",
+    "replacement": null,
+    "evidenceUrls": [
+      "https://msb.georgetown.edu/masters-international-business-policy/faq/"
+    ],
+    "sourceUrl": "https://msb.georgetown.edu/programs/",
+    "originalRecordId": "reczz28lQgITsYFF",
+    "verifiedAt": "2026-12-17",
+    "sourceGroup": "C",
+    "sourceRecordId": "reczz28mVom5qOmT"
+  },
+  {
+    "id": "archived.reczz28lQgITsYYn",
+    "kind": "archived",
+    "schoolId": "georgetown-university",
+    "schoolName": "Georgetown University",
+    "programName": "MS in Finance",
+    "originalDegreeLevel": "授课型硕士",
+    "category": "纯线上／在职",
+    "reason": "Blended online program (21-month part-time or 10-month full-time accelerated track) with only week-long residencies; official FAQ confirms **no visa sponsorship for international students**.",
+    "replacement": null,
+    "evidenceUrls": [
+      "https://msb.georgetown.edu/pathways/msf-accelerated-pathway/",
+      "https://msb.georgetown.edu/programs/"
+    ],
+    "sourceUrl": "https://msb.georgetown.edu/programs/",
+    "originalRecordId": "reczz28lQgITsYYn",
+    "verifiedAt": "2026-12-17",
+    "sourceGroup": "C",
+    "sourceRecordId": "reczz28mVom5piuM"
+  },
+  {
+    "id": "archived.reczz28lQgITsSfi",
+    "kind": "archived",
+    "schoolId": "harvard-university",
+    "schoolName": "Harvard University",
+    "programName": "Master of Liberal Arts in Extension Studies — Finance",
+    "originalDegreeLevel": "授课型硕士",
+    "category": "纯线上／在职",
+    "reason": "**\"Offered online with one degree requirement on-campus\"** (either two weekends or one 3-week Harvard Summer School course); designed for working professionals, most study part-time. Visa-requiring international students must complete the on-campus requirement via summer HSS (short-term I-20 only), with no full-time residential F-1 degree path.",
+    "replacement": null,
+    "evidenceUrls": [
+      "https://extension.harvard.edu/academics/programs/finance-graduate-program/finance-degree-requirements/",
+      "https://extension.harvard.edu/registration-admissions/degree-program-admissions/admission-details-for-international-students/"
+    ],
+    "sourceUrl": "https://extension.harvard.edu/academics/academics-graduate-degrees/",
+    "originalRecordId": "reczz28lQgITsSfi",
+    "verifiedAt": "2026-12-17",
+    "sourceGroup": "A",
+    "sourceRecordId": "reczz28mVofO05oM"
+  },
+  {
+    "id": "archived.reczz28lQgITsShU",
+    "kind": "archived",
+    "schoolId": "harvard-university",
+    "schoolName": "Harvard University",
+    "programName": "Master of Liberal Arts in Extension Studies — Management",
+    "originalDegreeLevel": "授课型硕士",
+    "category": "纯线上／在职",
+    "reason": "Same HES structure: **\"offered online with one degree requirement required on campus\"** (weekends or 3-week HSS summer course); working-professional/part-time format; international students needing a visa complete the on-campus requirement in summer via HSS only.",
+    "replacement": null,
+    "evidenceUrls": [
+      "https://extension.harvard.edu/academics/programs/management-graduate-program/management-degree-requirements/"
+    ],
+    "sourceUrl": "https://extension.harvard.edu/academics/academics-graduate-degrees/",
+    "originalRecordId": "reczz28lQgITsShU",
+    "verifiedAt": "2026-12-17",
+    "sourceGroup": "A",
+    "sourceRecordId": "reczz28mVofO0tDv"
+  },
+  {
+    "id": "archived.reczz28lQgITsfzu",
+    "kind": "archived",
+    "schoolId": "hult-international-business-school",
+    "schoolName": "Hult International Business School",
+    "programName": "Master's in Entrepreneurship & Innovation",
+    "originalDegreeLevel": "授课型硕士",
+    "category": "重复合并",
+    "reason": "2027 官网不再作为独立硕士招生；已并入 Master's in Management (MIM) 的 Entrepreneurship 方向（合并至 `reczz28lQgITsg3n`）",
+    "replacement": "合并至 reczz28lQgITsg3n（Hult MIM对应方向）",
+    "evidenceUrls": [
+      "https://www.hult.edu/masters/"
+    ],
+    "sourceUrl": "https://www.hult.edu/masters/",
+    "originalRecordId": "reczz28lQgITsfzu",
+    "verifiedAt": "2026-12-17",
+    "sourceGroup": "G",
+    "sourceRecordId": "reczz28mVosa6Mbl"
+  },
+  {
+    "id": "archived.reczz28lQgITsg1f",
+    "kind": "archived",
+    "schoolId": "hult-international-business-school",
+    "schoolName": "Hult International Business School",
+    "programName": "Master's in Finance",
+    "originalDegreeLevel": "授课型硕士",
+    "category": "非北美路径",
+    "reason": "2027 年 9 月入学独立 MFIN 仅设伦敦校区（Study in: London；2027–28 学费表 Boston/Dubai 均为 `~`，仅收英镑学费），无美国/加拿大全日制线下路径（FT #39 为校级资格仍有效）",
+    "replacement": null,
+    "evidenceUrls": [
+      "https://www.hult.edu/masters/finance/",
+      "https://www.hult.edu/masters/admissions/fees/"
+    ],
+    "sourceUrl": "https://www.hult.edu/masters/",
+    "originalRecordId": "reczz28lQgITsg1f",
+    "verifiedAt": "2026-12-17",
+    "sourceGroup": "G",
+    "sourceRecordId": "reczz28mVosa7l1H"
+  },
+  {
+    "id": "archived.reczz28lQgITsg5a",
+    "kind": "archived",
+    "schoolId": "hult-international-business-school",
+    "schoolName": "Hult International Business School",
+    "programName": "Master's in Marketing",
+    "originalDegreeLevel": "授课型硕士",
+    "category": "重复合并",
+    "reason": "2027 官网不再作为独立硕士招生；已并入 MIM 的 Marketing 方向（合并至 `reczz28lQgITsg3n`）",
+    "replacement": "合并至 reczz28lQgITsg3n（Hult MIM对应方向）",
+    "evidenceUrls": [
+      "https://www.hult.edu/masters/"
+    ],
+    "sourceUrl": "https://www.hult.edu/masters/",
+    "originalRecordId": "reczz28lQgITsg5a",
+    "verifiedAt": "2026-12-17",
+    "sourceGroup": "G",
+    "sourceRecordId": "reczz28mVosa6DQo"
+  },
+  {
+    "id": "archived.reczz28lQgITsSHu",
+    "kind": "archived",
+    "schoolId": "massachusetts-institute-of-technology",
+    "schoolName": "Massachusetts Institute of Technology",
+    "programName": "Master of Applied Science in Supply Chain Management",
+    "originalDegreeLevel": "授课型硕士",
+    "category": "工作经验硬门槛",
+    "reason": "Class of 2028 admissions page explicitly requires **\"at least three years of relevant experience\"** and states relevant work experience weighs heavily in decisions; the Blended (SCMb) track additionally targets working/employer-sponsored professionals.",
+    "replacement": null,
+    "evidenceUrls": [
+      "https://scm.mit.edu/?page_id=18"
+    ],
+    "sourceUrl": "https://ctl.mit.edu/supply-chain-management-masters-program",
+    "originalRecordId": "reczz28lQgITsSHu",
+    "verifiedAt": "2026-12-17",
+    "sourceGroup": "A",
+    "sourceRecordId": "reczz28mVofNyFsc"
+  },
+  {
+    "id": "archived.reczz28lQgITsSJz",
+    "kind": "archived",
+    "schoolId": "massachusetts-institute-of-technology",
+    "schoolName": "Massachusetts Institute of Technology",
+    "programName": "Master of Engineering in Supply Chain Management",
+    "originalDegreeLevel": "研究型硕士",
+    "category": "工作经验硬门槛",
+    "reason": "Subject to the same SCM minimum of **at least 3 years of relevant experience**. Also not a standalone external application: applicants must first apply to MASc-SCM and submit a research proposal only after admission.",
+    "replacement": null,
+    "evidenceUrls": [
+      "https://scm.mit.edu/?page_id=18",
+      "https://scm.mit.edu/education/"
+    ],
+    "sourceUrl": "https://scm.mit.edu/supply-chain-management-masters-degree-options/",
+    "originalRecordId": "reczz28lQgITsSJz",
+    "verifiedAt": "2026-12-17",
+    "sourceGroup": "A",
+    "sourceRecordId": "reczz28mVofO0UYs"
+  },
+  {
+    "id": "archived.reczz28lQgITsSQn",
+    "kind": "archived",
+    "schoolId": "massachusetts-institute-of-technology",
+    "schoolName": "Massachusetts Institute of Technology",
+    "programName": "Master of Science in Management Studies",
+    "originalDegreeLevel": "授课型硕士",
+    "category": "身份或本校生限制",
+    "reason": "Restricted to **\"eligible current students and graduates of partner or affiliate schools\"** to complement an MBA or equivalent master's degree; Sloan directory states it is \"available to partner and affiliate school students only.\"",
+    "replacement": null,
+    "evidenceUrls": [
+      "https://mitsloan.mit.edu/msms/master-science-management-studies/explore-program"
+    ],
+    "sourceUrl": "https://mitsloan.mit.edu/about/explore-our-programs",
+    "originalRecordId": "reczz28lQgITsSQn",
+    "verifiedAt": "2026-12-17",
+    "sourceGroup": "A",
+    "sourceRecordId": "reczz28mVofNzXdA"
+  },
+  {
+    "id": "archived.reczz28lQgITsaD7",
+    "kind": "archived",
+    "schoolId": "new-york-university",
+    "schoolName": "New York University",
+    "programName": "MS in Business Analytics and AI",
+    "originalDegreeLevel": "授课型硕士",
+    "category": "纯线上／在职",
+    "reason": "1-year, part-time, modular format (6 in-person modules), listed under Master's Programs for Experienced Professionals.",
+    "replacement": null,
+    "evidenceUrls": [
+      "https://www.stern.nyu.edu/programs-admissions/masters-programs/masters-programs-experienced-professionals"
+    ],
+    "sourceUrl": "https://bulletins.nyu.edu/graduate/business/programs/programs.pdf",
+    "originalRecordId": "reczz28lQgITsaD7",
+    "verifiedAt": "2026-12-17",
+    "sourceGroup": "D",
+    "sourceRecordId": "reczz28mVooJ6Umn"
+  },
+  {
+    "id": "archived.reczz28lQgITsaGh",
+    "kind": "archived",
+    "schoolId": "new-york-university",
+    "schoolName": "New York University",
+    "programName": "MS in Fintech",
+    "originalDegreeLevel": "授课型硕士",
+    "category": "纯线上／在职",
+    "reason": "1-year, part-time, modular format (1 online + 6 in-person modules), listed under Master's Programs for Experienced Professionals.",
+    "replacement": null,
+    "evidenceUrls": [
+      "https://www.stern.nyu.edu/programs-admissions/masters-programs/masters-programs-experienced-professionals"
+    ],
+    "sourceUrl": "https://bulletins.nyu.edu/graduate/business/programs/programs.pdf",
+    "originalRecordId": "reczz28lQgITsaGh",
+    "verifiedAt": "2026-12-17",
+    "sourceGroup": "D",
+    "sourceRecordId": "reczz28mVooJ6MrG"
+  },
+  {
+    "id": "archived.reczz28lQgITsaIU",
+    "kind": "archived",
+    "schoolId": "new-york-university",
+    "schoolName": "New York University",
+    "programName": "MS in Global Finance",
+    "originalDegreeLevel": "授课型硕士",
+    "category": "纯线上／在职",
+    "reason": "1-year, part-time, modular format (6 in-person modules), jointly offered by NYU Stern and HKUST, listed under Master's Programs for Experienced Professionals.",
+    "replacement": null,
+    "evidenceUrls": [
+      "https://www.stern.nyu.edu/programs-admissions/masters-programs/masters-programs-experienced-professionals"
+    ],
+    "sourceUrl": "https://bulletins.nyu.edu/graduate/business/programs/programs.pdf",
+    "originalRecordId": "reczz28lQgITsaIU",
+    "verifiedAt": "2026-12-17",
+    "sourceGroup": "D",
+    "sourceRecordId": "reczz28mVooJ8YXS"
+  },
+  {
+    "id": "archived.reczz28lQgITsaRm",
+    "kind": "archived",
+    "schoolId": "new-york-university",
+    "schoolName": "New York University",
+    "programName": "Online Master's in Management",
+    "originalDegreeLevel": "授课型硕士",
+    "category": "纯线上／在职",
+    "reason": "20-month fully online format with only two short on-campus residential immersions in NYC; no full-time in-person international path.",
+    "replacement": null,
+    "evidenceUrls": [
+      "https://www.stern.nyu.edu/programs-admissions/masters-programs/masters-programs-early-career-professionals"
+    ],
+    "sourceUrl": "https://bulletins.nyu.edu/graduate/business/programs/programs.pdf",
+    "originalRecordId": "reczz28lQgITsaRm",
+    "verifiedAt": "2026-12-17",
+    "sourceGroup": "D",
+    "sourceRecordId": "reczz28mVooJ4wK4"
+  },
+  {
+    "id": "archived.reczz28lQgITsdNV",
+    "kind": "archived",
+    "schoolId": "northeastern-university",
+    "schoolName": "Northeastern University",
+    "programName": "MS in Finance",
+    "originalDegreeLevel": "授课型硕士",
+    "category": "纯线上／在职",
+    "reason": "Boston 晚间非全日制（约 2 年），面向在职人士；官网明确标注 **Visa Compliant: No**",
+    "replacement": null,
+    "evidenceUrls": [
+      "https://damore-mckim.northeastern.edu/programs/ms-finance/"
+    ],
+    "sourceUrl": "https://catalog.northeastern.edu/graduate/business/master-science/",
+    "originalRecordId": "reczz28lQgITsdNV",
+    "verifiedAt": "2026-12-17",
+    "sourceGroup": "F",
+    "sourceRecordId": "reczz28mVoqUPfj2"
+  },
+  {
+    "id": "archived.reczz28lQgITsdff",
+    "kind": "archived",
+    "schoolId": "northeastern-university",
+    "schoolName": "Northeastern University",
+    "programName": "Online MS in Business Analytics",
+    "originalDegreeLevel": "授课型硕士",
+    "category": "纯线上／在职",
+    "reason": "2026–2027 官方目录列为 Business Analytics, MS (Online)，无全日制线下路径",
+    "replacement": null,
+    "evidenceUrls": [
+      "https://catalog.northeastern.edu/graduate/business/master-science/"
+    ],
+    "sourceUrl": "https://catalog.northeastern.edu/graduate/business/master-science/",
+    "originalRecordId": "reczz28lQgITsdff",
+    "verifiedAt": "2026-12-17",
+    "sourceGroup": "F",
+    "sourceRecordId": "reczz28mVoqUOvok"
+  },
+  {
+    "id": "archived.reczz28lQgITsdhX",
+    "kind": "archived",
+    "schoolId": "northeastern-university",
+    "schoolName": "Northeastern University",
+    "programName": "Online MS in Management",
+    "originalDegreeLevel": "授课型硕士",
+    "category": "纯线上／在职",
+    "reason": "2026–2027 官方目录列为 Management, MS (Online)，无全日制线下路径",
+    "replacement": null,
+    "evidenceUrls": [
+      "https://catalog.northeastern.edu/graduate/business/master-science/"
+    ],
+    "sourceUrl": "https://catalog.northeastern.edu/graduate/business/master-science/",
+    "originalRecordId": "reczz28lQgITsdhX",
+    "verifiedAt": "2026-12-17",
+    "sourceGroup": "F",
+    "sourceRecordId": "reczz28mVoqUODFl"
+  },
+  {
+    "id": "archived.reczz28lQgITsUlZ",
+    "kind": "archived",
+    "schoolId": "northwestern-university",
+    "schoolName": "Northwestern University",
+    "programName": "MS in Enterprise Risk Management",
+    "originalDegreeLevel": "授课型硕士",
+    "category": "纯线上／在职",
+    "reason": "Official page: \"Earn your degree 100% online, part-time, and at your own pace.\" No full-time on-campus option.",
+    "replacement": null,
+    "evidenceUrls": [
+      "https://sps.northwestern.edu/masters/enterprise-risk-management/"
+    ],
+    "sourceUrl": "https://sps.northwestern.edu/masters/enterprise-risk-management/",
+    "originalRecordId": "reczz28lQgITsUlZ",
+    "verifiedAt": "2026-12-17",
+    "sourceGroup": "B",
+    "sourceRecordId": "reczz28mVohhVmbD"
+  },
+  {
+    "id": "archived.reczz28lQgITsehj",
+    "kind": "archived",
+    "schoolId": "rutgers-university-new-brunswick",
+    "schoolName": "Rutgers University–New Brunswick",
+    "programName": "MS in Supply Chain Management",
+    "originalDegreeLevel": "授课型硕士",
+    "category": "纯线上／在职",
+    "reason": "官方项目页（Master of Supply Chain Management）标注 Program Type = **100% Online**（仅含可选 residency），平均 2 年弹性修读；与同院线下 MSCA 为不同项目",
+    "replacement": null,
+    "evidenceUrls": [
+      "https://www.business.rutgers.edu/masters-supply-chain-management"
+    ],
+    "sourceUrl": "https://catalogs.rutgers.edu/generated/rbs_current/",
+    "originalRecordId": "reczz28lQgITsehj",
+    "verifiedAt": "2026-12-17",
+    "sourceGroup": "F",
+    "sourceRecordId": "reczz28mVosa7am5"
+  },
+  {
+    "id": "archived.reczz28lQgITsTGz",
+    "kind": "archived",
+    "schoolId": "stanford-university",
+    "schoolName": "Stanford University",
+    "programName": "Stanford MSx — Master of Science in Management",
+    "originalDegreeLevel": "授课型硕士",
+    "category": "工作经验硬门槛",
+    "reason": "Official comparison chart and Class of 2027 profile require **\"a minimum of eight years of full-time professional experience before enrolling\"** (entering class range: 8–28 years).",
+    "replacement": null,
+    "evidenceUrls": [
+      "https://www.gsb.stanford.edu/programs/msx-or-mba",
+      "https://www.gsb.stanford.edu/programs/msx/admission/class-profile"
+    ],
+    "sourceUrl": "https://www.gsb.stanford.edu/programs",
+    "originalRecordId": "reczz28lQgITsTGz",
+    "verifiedAt": "2026-12-17",
+    "sourceGroup": "A",
+    "sourceRecordId": "reczz28mVohhXUE6"
+  },
+  {
+    "id": "archived.reczz28lQgITsgx7",
+    "kind": "archived",
+    "schoolId": "texas-a-and-m-university",
+    "schoolName": "Texas A&M University",
+    "programName": "MS in Finance",
+    "originalDegreeLevel": "授课型硕士",
+    "category": "身份或本校生限制",
+    "reason": "Mays 4+1 项目，官网明确“All applicants must currently be enrolled as an undergraduate at Texas A&M University”，不对外校本科毕业生开放（FT #65 为校级资格仍有效；对外全日制金融路径见 `sh7h` MFM）",
+    "replacement": null,
+    "evidenceUrls": [
+      "https://mays.tamu.edu/graduate/masters/4plus1/ms-finance/"
+    ],
+    "sourceUrl": "https://mays.tamu.edu/graduate/masters/ms-programs/",
+    "originalRecordId": "reczz28lQgITsgx7",
+    "verifiedAt": "2026-12-17",
+    "sourceGroup": "G",
+    "sourceRecordId": "reczz28mVouiyWKS"
+  },
+  {
+    "id": "archived.reczz28lQgITshBC",
+    "kind": "archived",
+    "schoolId": "texas-a-and-m-university",
+    "schoolName": "Texas A&M University",
+    "programName": "Online MS in Analytics",
+    "originalDegreeLevel": "授课型硕士",
+    "category": "纯线上／在职",
+    "reason": "官方名为 **MS Analytics**：4 学期晚间班（周二/周四晚），面向在职专业人士，采用 Houston CityCentre 面授或实时线上直播，非 College Station 全日制住读项目（96% 学员在读期间或毕业后加薪）",
+    "replacement": null,
+    "evidenceUrls": [
+      "https://mays.tamu.edu/graduate/masters/ms-programs/analytics/"
+    ],
+    "sourceUrl": "https://mays.tamu.edu/graduate/masters/ms-programs/",
+    "originalRecordId": "reczz28lQgITshBC",
+    "verifiedAt": "2026-12-17",
+    "sourceGroup": "G",
+    "sourceRecordId": "reczz28mVouiwvXK"
+  },
+  {
+    "id": "archived.reczz28lQgITsePm",
+    "kind": "archived",
+    "schoolId": "the-ohio-state-university",
+    "schoolName": "The Ohio State University",
+    "programName": "Master of Business Operational Excellence",
+    "originalDegreeLevel": "授课型硕士",
+    "category": "工作经验硬门槛",
+    "reason": "官方要求 **at least three years of professional work experience**，且必须提交雇主支持信（Employer Sponsor Letter）与在职 Capstone；当前招收 2026 年 12 月开班的在职高管班",
+    "replacement": null,
+    "evidenceUrls": [
+      "https://fisher.osu.edu/graduate/mboe/admissions-fees"
+    ],
+    "sourceUrl": "https://fisher.osu.edu/graduate/",
+    "originalRecordId": "reczz28lQgITsePm",
+    "verifiedAt": "2026-12-17",
+    "sourceGroup": "F",
+    "sourceRecordId": "reczz28mVosa9NBa"
+  },
+  {
+    "id": "archived.reczz28lQgITseTM",
+    "kind": "archived",
+    "schoolId": "the-ohio-state-university",
+    "schoolName": "The Ohio State University",
+    "programName": "Master of Supply Chain Management",
+    "originalDegreeLevel": "授课型硕士",
+    "category": "纯线上／在职",
+    "reason": "Fisher 官网明确为 33 学分 100% 线上课程（15 个月全日制或 24 个月非全日制线上）",
+    "replacement": null,
+    "evidenceUrls": [
+      "https://fisher.osu.edu/graduate/mscm"
+    ],
+    "sourceUrl": "https://fisher.osu.edu/graduate/",
+    "originalRecordId": "reczz28lQgITseTM",
+    "verifiedAt": "2026-12-17",
+    "sourceGroup": "F",
+    "sourceRecordId": "reczz28mVoqUPGRe"
+  },
+  {
+    "id": "archived.reczz28lQgITseWw",
+    "kind": "archived",
+    "schoolId": "the-ohio-state-university",
+    "schoolName": "The Ohio State University",
+    "programName": "Specialized Master in Business Analytics",
+    "originalDegreeLevel": "授课型硕士",
+    "category": "纯线上／在职",
+    "reason": "75% 异步线上 + 25% 周六到校或直播；招生页明确声明 **无法接受持或申请 F-1/J-1 签证的国际生**",
+    "replacement": null,
+    "evidenceUrls": [
+      "https://fisher.osu.edu/graduate/smb-a/admissions"
+    ],
+    "sourceUrl": "https://fisher.osu.edu/graduate/",
+    "originalRecordId": "reczz28lQgITseWw",
+    "verifiedAt": "2026-12-17",
+    "sourceGroup": "F",
+    "sourceRecordId": "reczz28mVoqUP9sf"
+  },
+  {
+    "id": "archived.reczz28lQgITsag3",
+    "kind": "archived",
+    "schoolId": "tufts-university",
+    "schoolName": "Tufts University",
+    "programName": "Executive Master of International Business",
+    "originalDegreeLevel": "授课型硕士",
+    "category": "工作经验硬门槛",
+    "reason": "Fully online executive degree for working professionals with 8+ years of experience, with only two 1-week in-person immersions (Boston and an international city).",
+    "replacement": null,
+    "evidenceUrls": [
+      "https://fletcher.tufts.edu/academics/degrees-programs/executive-master-international-business"
+    ],
+    "sourceUrl": "https://fletcher.tufts.edu/academics/masters-programs",
+    "originalRecordId": "reczz28lQgITsag3",
+    "verifiedAt": "2026-12-17",
+    "sourceGroup": "D",
+    "sourceRecordId": "reczz28mVooJ5lmU"
+  },
+  {
+    "id": "archived.reczz28lQgITsbAs",
+    "kind": "archived",
+    "schoolId": "university-of-california-davis",
+    "schoolName": "University of California, Davis",
+    "programName": "MS in Agricultural and Resource Economics",
+    "originalDegreeLevel": "授课型硕士／可选研究方向",
+    "category": "项目停招／不存在",
+    "reason": "Official program banner: *\"No applications will be accepted for the ARE Master's Program for the 2027-28 Academic year.\"*",
+    "replacement": null,
+    "evidenceUrls": [
+      "https://aremasters.ucdavis.edu/admissions"
+    ],
+    "sourceUrl": "https://aremasters.ucdavis.edu/",
+    "originalRecordId": "reczz28lQgITsbAs",
+    "verifiedAt": "2026-12-17",
+    "sourceGroup": "E",
+    "sourceRecordId": "reczz28mVooJ8Hy5"
+  },
+  {
+    "id": "archived.reczz28lQgITsbXp",
+    "kind": "archived",
+    "schoolId": "university-of-florida",
+    "schoolName": "University of Florida",
+    "programName": "MA in Economics — Econometrics and Data Analysis",
+    "originalDegreeLevel": "授课型硕士",
+    "category": "纯线上／在职",
+    "reason": "Official site states *\"100% online Master of Arts program\"* designed around working professionals; UF CLAS has no on-campus terminal master's intake (on-campus admissions are PhD-only).",
+    "replacement": null,
+    "evidenceUrls": [
+      "https://online.economics.clas.ufl.edu/admissions/"
+    ],
+    "sourceUrl": "https://online.economics.clas.ufl.edu/admissions/",
+    "originalRecordId": "reczz28lQgITsbXp",
+    "verifiedAt": "2026-12-17",
+    "sourceGroup": "E",
+    "sourceRecordId": "reczz28mVooJ5t7x"
+  },
+  {
+    "id": "archived.reczz28lQgITsbfD",
+    "kind": "archived",
+    "schoolId": "university-of-florida",
+    "schoolName": "University of Florida",
+    "programName": "MS in Finance",
+    "originalDegreeLevel": "授课型硕士",
+    "category": "身份或本校生限制",
+    "reason": "Warrington's Hough MSF is an accelerated combination degree for current UF undergraduates; official page states *\"Applications are only sought from current UF undergraduates.\"* External finance applicants are directed to the standalone MS in Finance and Technology launching Fall 2027.",
+    "replacement": null,
+    "evidenceUrls": [
+      "https://warrington.ufl.edu/graduate/masters-finance/"
+    ],
+    "sourceUrl": "https://warrington.ufl.edu/admissions-aid/masters-admissions/",
+    "originalRecordId": "reczz28lQgITsbfD",
+    "verifiedAt": "2026-12-17",
+    "sourceGroup": "E",
+    "sourceRecordId": "reczz28mVooJ8Br2"
+  },
+  {
+    "id": "archived.reczz28lQgITscMQ",
+    "kind": "archived",
+    "schoolId": "university-of-illinois-urbana-champaign",
+    "schoolName": "University of Illinois Urbana-Champaign",
+    "programName": "Online MS in Accountancy (iMSA)",
+    "originalDegreeLevel": "授课型硕士",
+    "category": "纯线上／在职",
+    "reason": "Gies lists iMSA strictly under its online graduate programs for flexible online study.",
+    "replacement": null,
+    "evidenceUrls": [
+      "https://giesbusiness.illinois.edu/academics/graduate"
+    ],
+    "sourceUrl": "https://giesbusiness.illinois.edu/academics/graduate",
+    "originalRecordId": "reczz28lQgITscMQ",
+    "verifiedAt": "2026-12-17",
+    "sourceGroup": "E",
+    "sourceRecordId": "reczz28mVooJ7J5I"
+  },
+  {
+    "id": "archived.reczz28lQgITscOC",
+    "kind": "archived",
+    "schoolId": "university-of-illinois-urbana-champaign",
+    "schoolName": "University of Illinois Urbana-Champaign",
+    "programName": "Online MS in Business Analytics (MSBAi)",
+    "originalDegreeLevel": "授课型硕士",
+    "category": "纯线上／在职",
+    "reason": "Gies describes MSBAi as studying online while continuing to work full time; distinct from the on-campus MSBA.",
+    "replacement": null,
+    "evidenceUrls": [
+      "https://giesbusiness.illinois.edu/academics/graduate"
+    ],
+    "sourceUrl": "https://giesbusiness.illinois.edu/academics/graduate",
+    "originalRecordId": "reczz28lQgITscOC",
+    "verifiedAt": "2026-12-17",
+    "sourceGroup": "E",
+    "sourceRecordId": "reczz28mVoqUOzVZ"
+  },
+  {
+    "id": "archived.reczz28lQgITscPy",
+    "kind": "archived",
+    "schoolId": "university-of-illinois-urbana-champaign",
+    "schoolName": "University of Illinois Urbana-Champaign",
+    "programName": "Online MS in Management (iMSM)",
+    "originalDegreeLevel": "授课型硕士",
+    "category": "纯线上／在职",
+    "reason": "100% online Gies program; distinct from the on-campus MSM.",
+    "replacement": null,
+    "evidenceUrls": [
+      "https://giesbusiness.illinois.edu/academics/graduate"
+    ],
+    "sourceUrl": "https://giesbusiness.illinois.edu/academics/graduate",
+    "originalRecordId": "reczz28lQgITscPy",
+    "verifiedAt": "2026-12-17",
+    "sourceGroup": "E",
+    "sourceRecordId": "reczz28mVoqUNvBM"
+  },
+  {
+    "id": "archived.reczz28lQgITsXfD",
+    "kind": "archived",
+    "schoolId": "university-of-notre-dame",
+    "schoolName": "University of Notre Dame",
+    "programName": "Executive Master of Nonprofit Administration",
+    "originalDegreeLevel": "授课型硕士",
+    "category": "MBA／EMBA／Executive",
+    "reason": "Executive master's requiring **≥2 years full-time post-baccalaureate nonprofit management experience**; bulletin explicitly states Notre Dame **cannot support student visas** due to its hybrid structure.",
+    "replacement": null,
+    "evidenceUrls": [
+      "https://registrar.nd.edu/assets/687178/2026_2027_mendoza_graduate_business_bulletin.pdf",
+      "https://mendoza.nd.edu/graduate/nonprofit-administration-emna"
+    ],
+    "sourceUrl": "https://registrar.nd.edu/assets/687178/2026_2027_mendoza_graduate_business_bulletin.pdf",
+    "originalRecordId": "reczz28lQgITsXfD",
+    "verifiedAt": "2026-12-17",
+    "sourceGroup": "C",
+    "sourceRecordId": "reczz28mVojvx0hQ"
+  },
+  {
+    "id": "archived.reczz28lQgITsXqA",
+    "kind": "archived",
+    "schoolId": "university-of-notre-dame",
+    "schoolName": "University of Notre Dame",
+    "programName": "Master of Nonprofit Administration",
+    "originalDegreeLevel": "授课型硕士",
+    "category": "重复合并",
+    "reason": "Standalone residential MNA is discontinued as an independent degree; now offered only as a **concentration in Nonprofit Management and Leadership within the MS in Management (MSM)**. Map lineage to `reczz28lQgITsXoP`.",
+    "replacement": "合并至 reczz28lQgITsXoP（Notre Dame MSM NML concentration）",
+    "evidenceUrls": [
+      "https://mendoza.nd.edu/graduate/master-nonprofit-administration-mna"
+    ],
+    "sourceUrl": "https://registrar.nd.edu/assets/687178/2026_2027_mendoza_graduate_business_bulletin.pdf",
+    "originalRecordId": "reczz28lQgITsXqA",
+    "verifiedAt": "2026-12-17",
+    "sourceGroup": "C",
+    "sourceRecordId": "reczz28mVojvwaD3"
+  },
+  {
+    "id": "archived.reczz28lQgITsTQS",
+    "kind": "archived",
+    "schoolId": "university-of-pennsylvania",
+    "schoolName": "University of Pennsylvania",
+    "programName": "Dr. Bruce I. Jacobs Master of Science in Quantitative Finance",
+    "originalDegreeLevel": "授课型硕士",
+    "category": "身份或本校生限制",
+    "reason": "Official FAQ: **\"At this time, the program is only open to current Penn undergraduates\"** (apply in Year 3, take courses in Year 4, finish in Year 5; single-degree students must complete the bachelor's in ≤8 semesters). Current link also points to a generic Wharton directory rather than the program site.",
+    "replacement": null,
+    "evidenceUrls": [
+      "https://jacobs-msqf.wharton.upenn.edu/faqs/"
+    ],
+    "sourceUrl": "https://www.wharton.upenn.edu/academic-programs/",
+    "originalRecordId": "reczz28lQgITsTQS",
+    "verifiedAt": "2026-12-17",
+    "sourceGroup": "A",
+    "sourceRecordId": "reczz28mVohhXGZX"
+  },
+  {
+    "id": "archived.reczz28lQgITsfQy",
+    "kind": "archived",
+    "schoolId": "university-of-rochester",
+    "schoolName": "University of Rochester",
+    "programName": "MS in Accountancy",
+    "originalDegreeLevel": "授课型硕士",
+    "category": "项目停招／不存在",
+    "reason": "官方项目页明确公告 **\"We are not currently accepting applications for the MS in Accountancy program\"**，FAQ 注明 Fall 2027 不接收 MSA 申请",
+    "replacement": null,
+    "evidenceUrls": [
+      "https://simon.rochester.edu/programs/full-time-ms-in-accountancy"
+    ],
+    "sourceUrl": "https://simon.rochester.edu/programs/full-time-ms",
+    "originalRecordId": "reczz28lQgITsfQy",
+    "verifiedAt": "2026-12-17",
+    "sourceGroup": "F",
+    "sourceRecordId": "reczz28mVosa8jMY"
+  },
+  {
+    "id": "archived.reczz28lQgITsfaB",
+    "kind": "archived",
+    "schoolId": "university-of-rochester",
+    "schoolName": "University of Rochester",
+    "programName": "MS in Medical Management",
+    "originalDegreeLevel": "授课型硕士",
+    "category": "纯线上／在职",
+    "reason": "Simon 列为 Part-Time 项目：18 个月线上，每周一晚直播课，面向在职医疗管理人士",
+    "replacement": null,
+    "evidenceUrls": [
+      "https://simon.rochester.edu/programs/medical-management"
+    ],
+    "sourceUrl": "https://simon.rochester.edu/programs/full-time-ms",
+    "originalRecordId": "reczz28lQgITsfaB",
+    "verifiedAt": "2026-12-17",
+    "sourceGroup": "F",
+    "sourceRecordId": "reczz28mVosa88Rp"
+  },
+  {
+    "id": "archived.reczz28lQgITsfbx",
+    "kind": "archived",
+    "schoolId": "university-of-rochester",
+    "schoolName": "University of Rochester",
+    "programName": "Online MS in Business Analytics & Applied AI",
+    "originalDegreeLevel": "授课型硕士",
+    "category": "纯线上／在职",
+    "reason": "Simon 列为 Part-Time 线上硕士项目",
+    "replacement": null,
+    "evidenceUrls": [
+      "https://simon.rochester.edu/programs/part-time-programs-overview"
+    ],
+    "sourceUrl": "https://simon.rochester.edu/programs/full-time-ms",
+    "originalRecordId": "reczz28lQgITsfbx",
+    "verifiedAt": "2026-12-17",
+    "sourceGroup": "F",
+    "sourceRecordId": "reczz28mVosa8DBz"
+  },
+  {
+    "id": "archived.reczz28lQgITsZKX",
+    "kind": "archived",
+    "schoolId": "university-of-southern-california",
+    "schoolName": "University of Southern California",
+    "programName": "MS in Business Administration",
+    "originalDegreeLevel": "授课型硕士",
+    "category": "MBA／EMBA／Executive",
+    "reason": "Official admissions page states MSBUSAD \"is open only to those who have completed a traditional MBA\"; it is advanced post-MBA study, not open to bachelor's holders directly.",
+    "replacement": null,
+    "evidenceUrls": [
+      "https://www.marshall.usc.edu/programs/graduate-programs/specialized-masters/ms-business-administration/admissions"
+    ],
+    "sourceUrl": "https://www.marshall.usc.edu/programs/graduate-programs/specialized-masters",
+    "originalRecordId": "reczz28lQgITsZKX",
+    "verifiedAt": "2026-12-17",
+    "sourceGroup": "D",
+    "sourceRecordId": "reczz28mVom5qRpx"
+  },
+  {
+    "id": "archived.reczz28lQgITsZRb",
+    "kind": "archived",
+    "schoolId": "university-of-southern-california",
+    "schoolName": "University of Southern California",
+    "programName": "MS in Food Industry Leadership",
+    "originalDegreeLevel": "授课型硕士",
+    "category": "工作经验硬门槛",
+    "reason": "USC Catalogue requires 10–15 years of work experience in the food industry (or prior management/leadership experience with an industry switch); cohort-based delivery mixes on-campus and online components.",
+    "replacement": null,
+    "evidenceUrls": [
+      "https://catalogue.usc.edu/preview_program.php?catoid=18&poid=25945"
+    ],
+    "sourceUrl": "https://www.marshall.usc.edu/programs/graduate-programs/specialized-masters",
+    "originalRecordId": "reczz28lQgITsZRb",
+    "verifiedAt": "2026-12-17",
+    "sourceGroup": "D",
+    "sourceRecordId": "reczz28mVom5tNB5"
+  },
+  {
+    "id": "archived.reczz28lQgITsZYf",
+    "kind": "archived",
+    "schoolId": "university-of-southern-california",
+    "schoolName": "University of Southern California",
+    "programName": "Master of Business for Veterans",
+    "originalDegreeLevel": "授课型硕士",
+    "category": "身份或本校生限制",
+    "reason": "Exclusively for military veterans; no open international-student path for non-military applicants.",
+    "replacement": null,
+    "evidenceUrls": [
+      "https://www.marshall.usc.edu/programs/graduate-programs/specialized-masters"
+    ],
+    "sourceUrl": "https://www.marshall.usc.edu/programs/graduate-programs/specialized-masters",
+    "originalRecordId": "reczz28lQgITsZYf",
+    "verifiedAt": "2026-12-17",
+    "sourceGroup": "D",
+    "sourceRecordId": "reczz28mVom5q8L1"
+  },
+  {
+    "id": "archived.reczz28lQgITsZaR",
+    "kind": "archived",
+    "schoolId": "university-of-southern-california",
+    "schoolName": "University of Southern California",
+    "programName": "Master of Management Studies",
+    "originalDegreeLevel": "授课型硕士",
+    "category": "MBA／EMBA／Executive",
+    "reason": "Designed for applicants who have already completed at least one year of an accredited MBA program (or equivalent graduate business study).",
+    "replacement": null,
+    "evidenceUrls": [
+      "https://www.marshall.usc.edu/programs/graduate-programs/specialized-masters"
+    ],
+    "sourceUrl": "https://www.marshall.usc.edu/programs/graduate-programs/specialized-masters",
+    "originalRecordId": "reczz28lQgITsZaR",
+    "verifiedAt": "2026-12-17",
+    "sourceGroup": "D",
+    "sourceRecordId": "reczz28mVom5qUXC"
+  },
+  {
+    "id": "archived.reczz28lQgITsYsx",
+    "kind": "archived",
+    "schoolId": "university-of-virginia",
+    "schoolName": "University of Virginia",
+    "programName": "MS in Business Analytics",
+    "originalDegreeLevel": "授课型硕士",
+    "category": "工作经验硬门槛",
+    "reason": "Requires minimum 2 years of post-bachelor's professional work experience; 12-month non-residential hybrid (twice-weekly online + 10 weekend residencies) explicitly cannot sponsor F-1 visas.",
+    "replacement": null,
+    "evidenceUrls": [
+      "https://msba.virginia.edu/admissions/international-applicants/"
+    ],
+    "sourceUrl": "https://www.commerce.virginia.edu/graduate-programs",
+    "originalRecordId": "reczz28lQgITsYsx",
+    "verifiedAt": "2026-12-17",
+    "sourceGroup": "D",
+    "sourceRecordId": "reczz28mVom5sWpu"
+  },
+  {
+    "id": "archived.reczz28lQgITsZ1q",
+    "kind": "archived",
+    "schoolId": "university-of-virginia",
+    "schoolName": "University of Virginia",
+    "programName": "MS in the Management of Information Technology",
+    "originalDegreeLevel": "授课型硕士",
+    "category": "工作经验硬门槛",
+    "reason": "Requires minimum 2 years of post-bachelor's work experience with significant IT involvement; non-residential hybrid (monthly Northern Virginia residencies + online) cannot sponsor F-1 visas.",
+    "replacement": null,
+    "evidenceUrls": [
+      "https://www.commerce.virginia.edu/ms-mit/admissions/eligibility"
+    ],
+    "sourceUrl": "https://www.commerce.virginia.edu/graduate-programs",
+    "originalRecordId": "reczz28lQgITsZ1q",
+    "verifiedAt": "2026-12-17",
+    "sourceGroup": "D",
+    "sourceRecordId": "reczz28mVom5swEu"
+  },
+  {
+    "id": "archived.reczz28lQgITscwY",
+    "kind": "archived",
+    "schoolId": "university-of-wisconsin-madison",
+    "schoolName": "University of Wisconsin–Madison",
+    "programName": "Business: Real Estate and Urban Land Economics: Global Real Estate, MS (Global Real Estate Master, GREM)",
+    "originalDegreeLevel": "硕士",
+    "category": "身份或本校生限制",
+    "reason": "仅面向非美国研究生阶段学生或顶尖国际商学院校友，要求已有14学分研究生阶段会计/金融/经济学课程，不向岭南普通本科应届生开放。",
+    "replacement": null,
+    "evidenceUrls": [
+      "https://guide.wisc.edu/graduate/real-estate-urban-land-economics/business-real-estate-urban-land-economics-ms/business-real-estate-urban-land-economics-global-real-estate-ms/"
+    ],
+    "sourceUrl": "https://guide.wisc.edu/graduate/real-estate-urban-land-economics/business-real-estate-urban-land-economics-ms/business-real-estate-urban-land-economics-global-real-estate-ms/",
+    "originalRecordId": "reczz28lQgITscwY",
+    "verifiedAt": "2026-12-17",
+    "sourceGroup": "final-review",
+    "sourceRecordId": "reczz28mcyD5u5K1"
+  },
+  {
+    "id": "archived.reczz28lQgITsd5P",
+    "kind": "archived",
+    "schoolId": "university-of-wisconsin-madison",
+    "schoolName": "University of Wisconsin–Madison",
+    "programName": "Online MS in Data, Insights, & Analytics",
+    "originalDegreeLevel": "授课型硕士",
+    "category": "纯线上／在职",
+    "reason": "WSB states this program is *\"100% online and asynchronous.\"*",
+    "replacement": null,
+    "evidenceUrls": [
+      "https://business.wisc.edu/graduate/masters/data-insights-analytics/"
+    ],
+    "sourceUrl": "https://business.wisc.edu/graduate/masters/",
+    "originalRecordId": "reczz28lQgITsd5P",
+    "verifiedAt": "2026-12-17",
+    "sourceGroup": "E",
+    "sourceRecordId": "reczz28mVoqUOZjh"
+  },
+  {
+    "id": "archived.reczz28lQgITsWbF",
+    "kind": "archived",
+    "schoolId": "vanderbilt-university",
+    "schoolName": "Vanderbilt University",
+    "programName": "Master of Management in Health Care",
+    "originalDegreeLevel": "授课型硕士",
+    "category": "工作经验硬门槛",
+    "reason": "Owen classifies MMHC under \"For Working Professionals\": 12-month **Part-time, Nashville + Online** executive-style program (\"return to your job\"; class avg. 16 yrs work experience). No continuous full-time in-person path.",
+    "replacement": null,
+    "evidenceUrls": [
+      "https://business.vanderbilt.edu/master-of-management-in-healthcare/"
+    ],
+    "sourceUrl": "https://business.vanderbilt.edu/degrees-programs/",
+    "originalRecordId": "reczz28lQgITsWbF",
+    "verifiedAt": "2026-12-17",
+    "sourceGroup": "C",
+    "sourceRecordId": "reczz28mVojvvJXU"
+  },
+  {
+    "id": "archived.reczz28lQgITsdov",
+    "kind": "archived",
+    "schoolId": "villanova-university",
+    "schoolName": "Villanova University",
+    "programName": "MS in Church Management",
+    "originalDegreeLevel": "授课型硕士",
+    "category": "纯线上／在职",
+    "reason": "官网明确写明 *\"completed online in only two years of part-time study\"*",
+    "replacement": null,
+    "evidenceUrls": [
+      "https://www.villanova.edu/university/business/faculty-and-research/centers-of-excellence/church-mgmt/mscm.html"
+    ],
+    "sourceUrl": "https://www.villanova.edu/university/business/academics/graduate-programs.html",
+    "originalRecordId": "reczz28lQgITsdov",
+    "verifiedAt": "2026-12-17",
+    "sourceGroup": "F",
+    "sourceRecordId": "reczz28mVoqUNHhB"
+  },
+  {
+    "id": "archived.reczz28lQgITsduM",
+    "kind": "archived",
+    "schoolId": "villanova-university",
+    "schoolName": "Villanova University",
+    "programName": "Online MS in Business Analytics and AI",
+    "originalDegreeLevel": "授课型硕士",
+    "category": "纯线上／在职",
+    "reason": "VSB 官网定位为线上项目（*\"An online program...\"*）",
+    "replacement": null,
+    "evidenceUrls": [
+      "https://www.villanova.edu/university/business/academics/graduate-programs.html"
+    ],
+    "sourceUrl": "https://www.villanova.edu/university/business/academics/graduate-programs.html",
+    "originalRecordId": "reczz28lQgITsduM",
+    "verifiedAt": "2026-12-17",
+    "sourceGroup": "F",
+    "sourceRecordId": "reczz28mVoqUOf5k"
+  },
+  {
+    "id": "archived.reczz28lQgITsWwP",
+    "kind": "archived",
+    "schoolId": "washington-university-in-st-louis",
+    "schoolName": "Washington University in St. Louis",
+    "programName": "Flex MS in Finance",
+    "originalDegreeLevel": "授课型硕士",
+    "category": "纯线上／在职",
+    "reason": "6-semester (starting Jan 2027) online-or-campus program under \"Working Professionals Specialized Master's Programs\": \"designed for professionals who want to accelerate their careers—without stepping away from them\" (location \"Anywhere\").",
+    "replacement": null,
+    "evidenceUrls": [
+      "https://olin.washu.edu/programs/specialized-masters/flex-ms-in-finance/index.php"
+    ],
+    "sourceUrl": "https://bulletin.wustl.edu/grad/Bulletin_2026-27_Grad_Business.pdf",
+    "originalRecordId": "reczz28lQgITsWwP",
+    "verifiedAt": "2026-12-17",
+    "sourceGroup": "C",
+    "sourceRecordId": "reczz28mVojvwk2e"
+  },
+  {
+    "id": "archived.reczz28lQgITsXK4",
+    "kind": "archived",
+    "schoolId": "washington-university-in-st-louis",
+    "schoolName": "Washington University in St. Louis",
+    "programName": "Online MS in Business Analytics",
+    "originalDegreeLevel": "授课型硕士",
+    "category": "纯线上／在职",
+    "reason": "33-credit Online MSBA (6000-level online courses) listed under \"Working Professionals Specialized Master's Programs\"; separate from the 3-semester residential MSBA.",
+    "replacement": null,
+    "evidenceUrls": [
+      "https://bulletin.wustl.edu/grad/Bulletin_2026-27_Grad_Business.pdf"
+    ],
+    "sourceUrl": "https://bulletin.wustl.edu/grad/Bulletin_2026-27_Grad_Business.pdf",
+    "originalRecordId": "reczz28lQgITsXK4",
+    "verifiedAt": "2026-12-17",
+    "sourceGroup": "C",
+    "sourceRecordId": "reczz28mVojvwtkE"
+  },
+  {
+    "id": "archived.reczz28lQgITsSlb",
+    "kind": "archived",
+    "schoolId": "yale-university",
+    "schoolName": "Yale University",
+    "programName": "Master of Advanced Management",
+    "originalDegreeLevel": "授课型硕士",
+    "category": "MBA／EMBA／Executive",
+    "reason": "Requires current enrollment in or graduation (within ~5 years) from an MBA at a leading business school, plus a letter of support from that MBA school. Round 1 is exclusively for Global Network for Advanced Management (GNAM) schools; M2M 1+1 is only with HEC Paris / UBC Sauder. Not open to bachelor's-only applicants. (Rounds 2–4 accept non-GNAM MBA holders, so the basis is the mandatory prior-MBA requirement, not partner-only alone.)",
+    "replacement": null,
+    "evidenceUrls": [
+      "https://som.yale.edu/programs/mam/admissions/mam-faq"
+    ],
+    "sourceUrl": "https://som.yale.edu/programs",
+    "originalRecordId": "reczz28lQgITsSlb",
+    "verifiedAt": "2026-12-17",
+    "sourceGroup": "A",
+    "sourceRecordId": "reczz28mVofO1BtC"
+  },
+  {
+    "id": "archived.reczz28lQgITsSpC",
+    "kind": "archived",
+    "schoolId": "yale-university",
+    "schoolName": "Yale University",
+    "programName": "Master of Management Studies in Global Business and Society",
+    "originalDegreeLevel": "授课型硕士",
+    "category": "身份或本校生限制",
+    "reason": "**\"Open to students enrolled in Master in Management programs at leading business schools worldwide\"** (Class of 2027: 8 partner MiM schools); functions as the Year-2 (1+1) degree for partner MiM students.",
+    "replacement": null,
+    "evidenceUrls": [
+      "https://som.yale.edu/programs/mms-global-business-and-society"
+    ],
+    "sourceUrl": "https://catalog.yale.edu/management/mms/mms.pdf",
+    "originalRecordId": "reczz28lQgITsSpC",
+    "verifiedAt": "2026-12-17",
+    "sourceGroup": "A",
+    "sourceRecordId": "reczz28mVofO13HE"
+  },
+  {
+    "id": "archived.reczz28lQgITsSqz",
+    "kind": "archived",
+    "schoolId": "yale-university",
+    "schoolName": "Yale University",
+    "programName": "Master of Management Studies in Public Education Management",
+    "originalDegreeLevel": "授课型硕士",
+    "category": "工作经验硬门槛",
+    "reason": "Requires **minimum 5 years** post-graduate professional experience; students **must continue working full-time** in a US large urban K-12 public school system central/network office throughout the 14-month program (official FAQ explicitly rules out applicants working in education outside the US). Delivered via 5 residence weeks + online modules while employed full-time.",
+    "replacement": null,
+    "evidenceUrls": [
+      "https://som.yale.edu/centers/the-broad-center/masters-degree-in-public-education-management/admissions",
+      "https://som.yale.edu/centers/the-broad-center/masters-degree-in-public-education-management/faq"
+    ],
+    "sourceUrl": "https://catalog.yale.edu/management/mms/mms.pdf",
+    "originalRecordId": "reczz28lQgITsSqz",
+    "verifiedAt": "2026-12-17",
+    "sourceGroup": "A",
+    "sourceRecordId": "reczz28mVofNyTEi"
+  },
+  {
+    "id": "archived.reczz28lQgITsSsl",
+    "kind": "archived",
+    "schoolId": "yale-university",
+    "schoolName": "Yale University",
+    "programName": "Master of Management Studies in Systemic Risk",
+    "originalDegreeLevel": "授课型硕士",
+    "category": "身份或本校生限制",
+    "reason": "**\"All candidates for admission ... must first be nominated by a qualified institution\"**; designed specifically for early- and mid-career employees of central banks and other major financial regulatory agencies.",
+    "replacement": null,
+    "evidenceUrls": [
+      "https://som.yale.edu/programs/mms-systemic-risk"
+    ],
+    "sourceUrl": "https://catalog.yale.edu/management/mms/mms.pdf",
+    "originalRecordId": "reczz28lQgITsSsl",
+    "verifiedAt": "2026-12-17",
+    "sourceGroup": "A",
+    "sourceRecordId": "reczz28mVofO0L9H"
+  },
+  {
+    "id": "archived.reczz28lQgITsSuY",
+    "kind": "archived",
+    "schoolId": "yale-university",
+    "schoolName": "Yale University",
+    "programName": "Master of Management Studies in Technology Management",
+    "originalDegreeLevel": "授课型硕士",
+    "category": "身份或本校生限制",
+    "reason": "**\"Only open to Yale College engineering students and other Yale College students\"** with sufficient engineering preparation graduating in 2027 or within the previous 3 years; requires an academic recommendation from a Yale University source.",
+    "replacement": null,
+    "evidenceUrls": [
+      "https://som.yale.edu/programs/masters-technology-management/admissions"
+    ],
+    "sourceUrl": "https://catalog.yale.edu/management/mms/mms.pdf",
+    "originalRecordId": "reczz28lQgITsSuY",
+    "verifiedAt": "2026-12-17",
+    "sourceGroup": "A",
+    "sourceRecordId": "reczz28mVofNzrHM"
+  }
+]
