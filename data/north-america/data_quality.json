@@ -1,0 +1,596 @@
+{
+  "programCounts": {
+    "total": 306,
+    "byInfoStatus": {
+      "已核验": 240,
+      "待核验": 66
+    },
+    "byRecommendationLevel": {
+      "待核验": 66,
+      "有条件关注": 145,
+      "重点关注": 95
+    },
+    "byDegreeType": {
+      "授课型硕士": 295,
+      "授课型硕士／可选研究方向": 5,
+      "研究型硕士": 6
+    }
+  },
+  "doctoralProgramCounts": {
+    "total": 132,
+    "byInfoStatus": {
+      "已核验": 108,
+      "待核验": 24
+    }
+  },
+  "archivedProgramCounts": {
+    "total": 76,
+    "byCategory": {
+      "MBA／EMBA／Executive": 7,
+      "工作经验硬门槛": 15,
+      "纯线上／在职": 36,
+      "身份或本校生限制": 10,
+      "重复合并": 3,
+      "非北美路径": 1,
+      "项目停招／不存在": 4
+    }
+  },
+  "unresolvedPrograms": [
+    {
+      "programId": "masters.reczz28lQgITsVh0",
+      "schoolId": "carnegie-mellon-university",
+      "programName": "Master of Science in Product Management (MSPM)（Tepper与School of Computer Science曾联合开设；当前官网硕士目录未列示）",
+      "infoStatus": "待核验",
+      "recommendationLevel": "待核验",
+      "riskNotes": "关键风险：截至2026-12-17，CMU Tepper官网Programs与Masters Admissions页面均未列MS in Product Management，原项目页404，Integrated Innovation Institute现行硕士仅列MIIPS/MSSM；官方新闻（2026-02-25）仅提及曾与School of Computer Science联合开设并有MSPM '24校友。疑似停招或更名，申请前必须向Tepper招生办确认，确认前不宜作为2027申请目标。核验日期：2026-12-17。"
+    },
+    {
+      "programId": "masters.reczz28lQgITsdzo",
+      "schoolId": "case-western-reserve-university",
+      "programName": "Master of Finance (MFin)",
+      "infoStatus": "待核验",
+      "recommendationLevel": "待核验",
+      "riskNotes": "1) 官网未公布独立 MFin 就业报告；2) STEM 认定需以 I-20 CIP 代码确认；3) 总学费 $51,750 USD 不含杂费"
+    },
+    {
+      "programId": "masters.reczz28lQgITse3Q",
+      "schoolId": "case-western-reserve-university",
+      "programName": "Master of Supply Chain Management (MSCM)",
+      "infoStatus": "待核验",
+      "recommendationLevel": "待核验",
+      "riskNotes": "1) 总学分与总学费需按所选 9 个月/15 个月路径向学院确认；2) 95% 就业率来自学院总览页，缺少完整独立薪资报告；3) 跨专业申请者需补统计与微积分"
+    },
+    {
+      "programId": "masters.reczz28lQgITsV1s",
+      "schoolId": "columbia-university",
+      "programName": "MS in Accounting and Fundamental Analysis (MSAFA)",
+      "infoStatus": "待核验",
+      "recommendationLevel": "待核验",
+      "riskNotes": "2026-27学费数值未能从官网动态表格核验（2027-28尚未公布）；就业报告按已报告者统计，未披露总体就业率与薪资；小班项目对会计与基本面研究能力要求高。"
+    },
+    {
+      "programId": "masters.reczz28lQgITsV3f",
+      "schoolId": "columbia-university",
+      "programName": "MS in Business Analytics (MSBA)",
+      "infoStatus": "待核验",
+      "recommendationLevel": "待核验",
+      "riskNotes": "未检索到项目级公开就业报告与薪资数据；2026-27学费数值未能从动态页面核验（2027-28尚未公布）；申请竞争激烈且每学期仅限申请工学院一个项目。"
+    },
+    {
+      "programId": "masters.reczz28lQgITsV5U",
+      "schoolId": "columbia-university",
+      "programName": "MS in Climate Finance",
+      "infoStatus": "待核验",
+      "recommendationLevel": "待核验",
+      "riskNotes": "新项目（2025年启动），尚无项目就业报告、平均GPA与薪资数据；2027-28学费尚未公布，2026-27具体学费表未能读取核验；不允许延期入学。"
+    },
+    {
+      "programId": "masters.reczz28lQgITsVHd",
+      "schoolId": "columbia-university",
+      "programName": "MS in Enterprise Risk Management (ERM)",
+      "infoStatus": "待核验",
+      "recommendationLevel": "待核验",
+      "riskNotes": "Fall 2027具体截止日期需在SPS申请系统中确认；学费按学分计费较高（2026-27每学分$2,858）；SPS项目与CBS金融硕士定位不同，偏全面风险管理实务，未公开项目级就业率与薪资。"
+    },
+    {
+      "programId": "masters.reczz28lQgITsV7I",
+      "schoolId": "columbia-university",
+      "programName": "MS in Financial Economics (MSFE)",
+      "infoStatus": "待核验",
+      "recommendationLevel": "待核验",
+      "riskNotes": "两年学制成本高，2026-27学费数值未能从动态页面核验（2027-28尚未公布）；对数学、计量与编程要求极高；就业率与薪资需下载官方最新报告PDF核对。"
+    },
+    {
+      "programId": "masters.reczz28lQgITsV96",
+      "schoolId": "columbia-university",
+      "programName": "MS in Management Science and Engineering (MS&E)",
+      "infoStatus": "待核验",
+      "recommendationLevel": "待核验",
+      "riskNotes": "未检索到项目级公开就业报告与薪资数据；2026-27学费数值未能从动态页面核验（2027-28尚未公布）；对数学建模与优化能力要求高。"
+    },
+    {
+      "programId": "masters.reczz28lQgITsVBl",
+      "schoolId": "columbia-university",
+      "programName": "MS in Marketing Science (MSM)",
+      "infoStatus": "待核验",
+      "recommendationLevel": "待核验",
+      "riskNotes": "2026-27学费数值未能从动态页面核验（2027-28尚未公布）；就业率与薪资需下载官方最新报告PDF核对；量化营销对统计与编程有较高要求。"
+    },
+    {
+      "programId": "masters.reczz28lQgITsWKc",
+      "schoolId": "cornell-university",
+      "programName": "Master of Management in Hospitality (MMH)",
+      "infoStatus": "待核验",
+      "recommendationLevel": "待核验",
+      "riskNotes": "本次仅能核验 catalog.cornell.edu 官方页面，sha.cornell.edu / business.cornell.edu 项目官网与就业页面因地区访问限制无法打开；班级画像、平均GPA、就业与薪资数据未能确认。入学前夏季须完成线上 finance、accounting、statistics 课程，且第二与最后学期之间须完成至少8周全职实习方可毕业。2027-28学费尚未公布，现列2026-27官方标准；目录申请截止日期未标年份，需以MMH招生官网确认。；就业证据原标未核验，需补证"
+    },
+    {
+      "programId": "masters.reczz28lQgITsW2w",
+      "schoolId": "cornell-university",
+      "programName": "Master of Professional Studies (M.P.S.) in Applied Economics and Management (MPS-AEM)（含可选CEMS MIM路径）",
+      "infoStatus": "待核验",
+      "recommendationLevel": "待核验",
+      "riskNotes": "1) 本次核验环境访问Dyson项目页（dyson.cornell.edu / business.cornell.edu）及Cornell Graduate School页面返回403，录取细节（英语最低分/豁免、班级画像、就业报告、奖学金）需直接访问项目官网复核；2) 2026-27学费按Tier 1 $73,946，2027-28待公布；3) 仅秋季入学，CEMS方向须商科辅修或同等课程且多读一学期含海外交换；4) STEM/OPT资格未在可访问官方页面明确标注（目录CIP 52.1399），需向学校确认。核验日期：2026-12-17。"
+    },
+    {
+      "programId": "masters.reczz28lQgITsWDX",
+      "schoolId": "cornell-university",
+      "programName": "Master of Science in Business Analytics (MSBA)",
+      "infoStatus": "待核验",
+      "recommendationLevel": "待核验",
+      "riskNotes": "本次仅能核验 catalog.cornell.edu 官方页面，business.cornell.edu 项目官网及就业页面因地区访问限制无法打开；2027夏季入学具体申请轮次／截止日期、班级画像、平均GPA与就业薪资均未能在官方页面确认。另需按申请方向区分两条路径：10个月全日制纽约市面授（NYBANA-MS）与16个月非全日制在线（BANA-MS），两者同属MSBA学位且均为STEM-certified。2027-28学费尚未公布，现列2026-27官方标准。；就业证据原标未核验，需补证"
+    },
+    {
+      "programId": "masters.reczz28lQgITsWIr",
+      "schoolId": "cornell-university",
+      "programName": "Master of Science in Hotel Administration (M.S.)",
+      "infoStatus": "待核验",
+      "recommendationLevel": "待核验",
+      "riskNotes": "研究型硕士，最短4学期且需完成硕士考试与论文，适合科研／博士深造导向而非授课就业导向；官方目录未公开GPA、班级画像及就业数据，sha.cornell.edu项目官网因地区访问限制无法核验；2027-28学费尚未公布，现列2026-27官方标准；仅秋季入学，截止12月15日。"
+    },
+    {
+      "programId": "masters.reczz28lQgITsW8G",
+      "schoolId": "cornell-university",
+      "programName": "MPS in Management",
+      "infoStatus": "待核验",
+      "recommendationLevel": "待核验",
+      "riskNotes": "本次仅能核验 catalog.cornell.edu 官方页面，business.cornell.edu 项目官网因地区访问限制（403）无法打开；2027秋季具体申请轮次／截止日期、班级画像、平均GPA与就业数据未能核验；2027-28学费尚未公布，现列2026-27官方标准。项目为非商科本科背景的一年制MPS，官方目录未标注STEM（会计方向为STEM）；申请需提交GMAT/GRE与视频面试。；就业证据原标未核验，需补证"
+    },
+    {
+      "programId": "masters.reczz28lQgITsWA1",
+      "schoolId": "cornell-university",
+      "programName": "MPS in Management — Accounting Specialization",
+      "infoStatus": "待核验",
+      "recommendationLevel": "待核验",
+      "riskNotes": "本次仅能核验 catalog.cornell.edu 官方页面，business.cornell.edu 项目官网（含申请与就业页面）因地区访问限制（403）无法打开；2027秋季具体申请轮次／截止日期、班级画像、平均GPA与就业数据未能核验；2027-28学费尚未公布，现列2026-27官方标准。申请前须核对18学分商科课程、120学分本科学位及 Business Law、Intermediate Accounting I 两项入学前要求；本项目为STEM designated，申请需提交GMAT/GRE与视频面试。；就业证据原标未核验，需补证"
+    },
+    {
+      "programId": "masters.reczz28lQgITsWBl",
+      "schoolId": "cornell-university",
+      "programName": "MPS in Real Estate（Baker Program in Real Estate）",
+      "infoStatus": "待核验",
+      "recommendationLevel": "待核验",
+      "riskNotes": "本次仅能核验 catalog.cornell.edu 官方页面，realestate.cornell.edu / business.cornell.edu 项目官网因地区访问限制（403）无法打开；常规申请轮次与截止日期、班级画像、平均GPA与就业薪资未能核验；2027-28学费尚未公布，现列2026-27官方标准。项目为两年制STEM，需完成至少8周暑期实习与1次案例考察；+1 Pathway申请窗口为倒数第二学年1月15日至4月15日；可能需补修初级金融课程。；就业证据原标未核验，需补证"
+    },
+    {
+      "programId": "masters.reczz28lQgITsW4i",
+      "schoolId": "cornell-university",
+      "programName": "MS in Applied Economics and Management",
+      "infoStatus": "待核验",
+      "recommendationLevel": "待核验",
+      "riskNotes": "本次仅能核验 catalog.cornell.edu 官方页面，dyson.cornell.edu / business.cornell.edu 项目官网因地区访问限制（403）无法打开；班级画像、平均GPA与就业数据未公开或未能核验；2027-28学费尚未公布，现列2026-27官方标准。项目为研究型硕士，需完成论文、综合考试，申请需2封推荐信与GRE，适合科研／读博导向申请人。；就业证据原标未核验，需补证"
+    },
+    {
+      "programId": "masters.reczz28lQgITsgLR",
+      "schoolId": "fordham-university",
+      "programName": "Master of Science in Taxation (MST / MS in Professional Taxation)",
+      "infoStatus": "待核验",
+      "recommendationLevel": "待核验",
+      "riskNotes": "关键风险：全部6门核心税务课为线上同步直播，F-1国际生能否满足线下全日制注册要求未获官方明确确认，需向招生办核实后再决定保留"
+    },
+    {
+      "programId": "masters.reczz28lQgITsUI1",
+      "schoolId": "johns-hopkins-university",
+      "programName": "MS in Applied Economics",
+      "infoStatus": "待核验",
+      "recommendationLevel": "待核验",
+      "riskNotes": "2027秋季线下项目无固定公开截止日（滚动录取），需与招生办确认国际生材料截止；无项目级就业报告与薪资数据；纯线上／兼职路径不符合F-1资格；2027-28学费尚未公布。"
+    },
+    {
+      "programId": "masters.reczz28lQgITseGo",
+      "schoolId": "lehigh-university",
+      "programName": "MS in Financial Engineering (MFE)",
+      "infoStatus": "待核验",
+      "recommendationLevel": "待核验",
+      "riskNotes": "重大风险：Lehigh 官网 MFE 项目页明确公告当前已关闭招生且不接受咨询，2027 年秋季是否恢复需直接联系 Graduate Programs Office 确认；且最近一届 6 个月就业率仅 64%，量化求职压力较大"
+    },
+    {
+      "programId": "masters.reczz28lQgITsaVM",
+      "schoolId": "new-york-university",
+      "programName": "MS in Financial Engineering (FE)",
+      "infoStatus": "待核验",
+      "recommendationLevel": "待核验",
+      "riskNotes": "重大信息缺口：engineering.nyu.edu 在当前环境连接超时，Tandon 项目页/招生截止/学费/GRE 要求/就业数据均未能从项目官网核验；仅 NYU Bulletin 可核验 33-credit 课程结构，以及 Tandon Graduate Admissions Bulletin 可核验最低 GPA 3.0、2 封推荐信、学历与英语通用要求。申请前必须直接访问 Tandon 项目页确认 2027 截止、学费、GRE 是否要求与就业结果。"
+    },
+    {
+      "programId": "masters.reczz28lQgITsaNp",
+      "schoolId": "new-york-university",
+      "programName": "MS in Quantitative Economics",
+      "infoStatus": "待核验",
+      "recommendationLevel": "待核验",
+      "riskNotes": "重大信息缺口：项目官方页面与 GSAS 页面在当前环境被 WAF 拦截（HTTP 202 challenge），仅 NYU Bulletin 2026-2027 页面可核验课程/学制/STEM 认证；2027 截止、学费、GPA/GRE/英语要求、班级画像与就业结果均未核实，申请前必须直接访问项目 FAQ/GSAS 或联系项目。"
+    },
+    {
+      "programId": "masters.reczz28lQgITsdJc",
+      "schoolId": "northeastern-university",
+      "programName": "MS in Business Analytics (Boston)",
+      "infoStatus": "待核验",
+      "recommendationLevel": "待核验",
+      "riskNotes": "1) 官网未公布独立就业率与薪资报告；2) 波士顿校区与 Oakland 校区共用招生页，申请时需确认 Boston 名额；3) 学费约 $57,930 USD 不含杂费，总成本较高；4) 英语具体分数线待核验"
+    },
+    {
+      "programId": "masters.reczz28lQgITsdLk",
+      "schoolId": "northeastern-university",
+      "programName": "MS in Business Analytics (Oakland)",
+      "infoStatus": "待核验",
+      "recommendationLevel": "待核验",
+      "riskNotes": "1) Oakland 校区（原 Mills College）规模与资源有别于波士顿主校区；2) 官网未公布 Oakland 独立就业数据；3) 英语最低分数线待核验"
+    },
+    {
+      "programId": "masters.reczz28lQgITsdEJ",
+      "schoolId": "northeastern-university",
+      "programName": "MS in Economics (Boston)",
+      "infoStatus": "待核验",
+      "recommendationLevel": "待核验",
+      "riskNotes": "1) 英语最低分数线所在国际生页面本次未能加载，需二次确认；2) 官网未公布项目级就业率与薪资报告；3) 总学费 $52k–$56k USD 且波士顿生活成本较高；4) 与商学院 MS 不同，经济系项目更偏理论与政策，求职需主动积累实习/Co-op"
+    },
+    {
+      "programId": "masters.reczz28lQgITsdPG",
+      "schoolId": "northeastern-university",
+      "programName": "MS in International Management (Boston)",
+      "infoStatus": "待核验",
+      "recommendationLevel": "待核验",
+      "riskNotes": "1) 非 STEM 项目，OPT 仅 12 个月，国际生留美求职窗口较短；2) 官网未公布项目级就业报告；3) 学费 $57,930 USD 不含杂费；4) 英语最低分数线待核验"
+    },
+    {
+      "programId": "masters.reczz28lQgITsdR2",
+      "schoolId": "northeastern-university",
+      "programName": "MS in Management (Boston) — MS x",
+      "infoStatus": "待核验",
+      "recommendationLevel": "待核验",
+      "riskNotes": "1) 非 STEM，留美 OPT 仅 12 个月；2) 无独立就业报告；3) 高学费（$57,930 USD）；4) 英语最低分数线待核验"
+    },
+    {
+      "programId": "masters.reczz28lQgITsdSo",
+      "schoolId": "northeastern-university",
+      "programName": "MS in Management with Major in Fintech Management (Miami)",
+      "infoStatus": "待核验",
+      "recommendationLevel": "待核验",
+      "riskNotes": "1) Miami 校区较新，本地雇主生态规模小于波士顿/纽约；2) 无独立就业报告；3) 英语最低分数线待核验；4) 高学费"
+    },
+    {
+      "programId": "masters.reczz28lQgITsdjS",
+      "schoolId": "northeastern-university",
+      "programName": "MS in Product Management (Boston)",
+      "infoStatus": "待核验",
+      "recommendationLevel": "待核验",
+      "riskNotes": "1) 跨学院联合学位，录取学院影响课程与 STEM 认定，需向学院确认；2) 官网未公布 2027 具体截止日期及独立就业报告；3) 学费 $59,310 USD 不含杂费"
+    },
+    {
+      "programId": "masters.reczz28lQgITsdV5",
+      "schoolId": "northeastern-university",
+      "programName": "MS in Quantitative Finance (Boston) — MSF",
+      "infoStatus": "待核验",
+      "recommendationLevel": "待核验",
+      "riskNotes": "1) 波士顿金融量化岗位竞争激烈，官网未公布独立就业报告；2) 英语最低分数线待核验；3) 学费 $57,930 USD 不含杂费"
+    },
+    {
+      "programId": "masters.reczz28lQgITsdHq",
+      "schoolId": "northeastern-university",
+      "programName": "MSA in Accounting (Boston)",
+      "infoStatus": "待核验",
+      "recommendationLevel": "待核验",
+      "riskNotes": "1) 明确面向美国本科会计专业毕业生，非美本会计背景需先确认学位等同资格；2) 非 STEM，OPT 仅 12 个月；3) 7 个月夏季入学节奏极快，国际生求职时间窗口紧；4) 学费与国际生英语最低分待核验"
+    },
+    {
+      "programId": "masters.reczz28lQgITseui",
+      "schoolId": "rutgers-university-new-brunswick",
+      "programName": "MA in Economics",
+      "infoStatus": "待核验",
+      "recommendationLevel": "待核验",
+      "riskNotes": "1) 官网未公开独立 MA 就业率与薪资；2) 原学院研究生主页对抓取返回 403，GRE 与英语具体分数需以申请系统为准；3) 博士预备方向课程难度高"
+    },
+    {
+      "programId": "masters.reczz28lQgITsejX",
+      "schoolId": "rutgers-university-new-brunswick",
+      "programName": "Master of Accountancy in Accounting and Analytics (MACC)",
+      "infoStatus": "待核验",
+      "recommendationLevel": "待核验",
+      "riskNotes": "1) 线下授课在 Newark 校区而非 New Brunswick；2) 严格限制会计或商科本科背景；3) 美国 CPA 各州学分要求需单独核对"
+    },
+    {
+      "programId": "masters.reczz28lQgITselK",
+      "schoolId": "rutgers-university-new-brunswick",
+      "programName": "Master of Financial Analysis (MFinA)",
+      "infoStatus": "待核验",
+      "recommendationLevel": "待核验",
+      "riskNotes": "1) 总学分、学费与 Fall 2027 截止日未在可访问页面确认；2) 招生明确看重 GRE/GMAT 成绩；3) 无独立就业报告"
+    },
+    {
+      "programId": "masters.reczz28lQgITseow",
+      "schoolId": "rutgers-university-new-brunswick",
+      "programName": "Master of Quantitative Finance (MQF)",
+      "infoStatus": "待核验",
+      "recommendationLevel": "待核验",
+      "riskNotes": "1) 授课地点在 Newark 校区而非 New Brunswick；2) 3 学期总学费杂费高达约 $84,164 USD，成本极高；3) 量化岗位竞争激烈，官网未列就业率"
+    },
+    {
+      "programId": "masters.reczz28lQgITseaY",
+      "schoolId": "rutgers-university-new-brunswick",
+      "programName": "MS in Business of Fashion (MSBF)",
+      "infoStatus": "待核验",
+      "recommendationLevel": "待核验",
+      "riskNotes": "1) 授课地点为 Jersey City 与 Newark 而非 New Brunswick 校区，且以晚间/周末课为主；2) 非 STEM，留美 OPT 仅 12 个月；3) 时尚行业就业窄众且看重作品集/实习，需确认是否符合 New Brunswick 项目范围"
+    },
+    {
+      "programId": "masters.reczz28lQgITsecL",
+      "schoolId": "rutgers-university-new-brunswick",
+      "programName": "MS in Digital Marketing (MSDM)",
+      "infoStatus": "待核验",
+      "recommendationLevel": "待核验",
+      "riskNotes": "重大授课形式不符：RBS 官网明确标注 Program Type = 100% Online（全异步），无全日制线下 F-1 路径，按 Task 3 规则应移入归档剔除"
+    },
+    {
+      "programId": "masters.reczz28lQgITsee8",
+      "schoolId": "rutgers-university-new-brunswick",
+      "programName": "MS in Healthcare Analytics and Intelligence (MSHAI)",
+      "infoStatus": "待核验",
+      "recommendationLevel": "待核验",
+      "riskNotes": "1) 混合制授课需确认 F-1 全日制签证合规性；2) 医疗行业受美国本土法规与保险体系影响大，回国适用性需评估；3) 无独立就业报告"
+    },
+    {
+      "programId": "masters.reczz28lQgITsefw",
+      "schoolId": "rutgers-university-new-brunswick",
+      "programName": "MS in Marketing Analytics and Insights",
+      "infoStatus": "待核验",
+      "recommendationLevel": "待核验",
+      "riskNotes": "1) 官网未公开具体 Fall 2027 截止日及授课校区（Newark vs New Brunswick）；2) 无独立就业报告；3) 学费约 $72k+ 偏高"
+    },
+    {
+      "programId": "masters.reczz28lQgITsgrq",
+      "schoolId": "texas-a-and-m-university",
+      "programName": "Master of Science in Accounting (MSA)",
+      "infoStatus": "待核验",
+      "recommendationLevel": "待核验",
+      "riskNotes": "Mays项目官网（mays.tamu.edu）当前对自动访问返回403，无法核验2027申请截止、GPA/工作经验/推荐信/先修课/班级画像与就业数据；本行信息主要依据TAMU官方2026–2027研究生目录与TAMU中央招生/学费页面；2027–2028学费尚未公布；STEM资格未标注；CPA各州学分要求需自行核对"
+    },
+    {
+      "programId": "masters.reczz28lQgITsgtb",
+      "schoolId": "texas-a-and-m-university",
+      "programName": "Master of Science in Business (MS Business)",
+      "infoStatus": "待核验",
+      "recommendationLevel": "待核验",
+      "riskNotes": "Mays项目官网（mays.tamu.edu）当前对自动访问返回403，无法核验2027申请截止、GPA/工作经验/推荐信/先修课/班级画像与就业数据；本行信息主要依据TAMU官方2026–2027研究生目录与TAMU中央招生/学费页面；2027–2028学费尚未公布；硬性排除商科本科背景且要求毕业全职工作经验<12个月，岭南金融/数字经济/金融+CS背景通常不符合；仅夏季入学"
+    },
+    {
+      "programId": "masters.reczz28lQgITsgvM",
+      "schoolId": "texas-a-and-m-university",
+      "programName": "Master of Science in Entrepreneurial Leadership (MSEL)",
+      "infoStatus": "待核验",
+      "recommendationLevel": "待核验",
+      "riskNotes": "Mays项目官网（mays.tamu.edu）当前对自动访问返回403，无法核验2027申请截止、GPA/工作经验/推荐信/先修课/班级画像与就业数据；本行信息主要依据TAMU官方2026–2027研究生目录与TAMU中央招生/学费页面；2027–2028学费尚未公布；STEM资格未公开；远程Flex Online路径通常不符合F-1全日制线下要求"
+    },
+    {
+      "programId": "masters.reczz28lQgITsh4B",
+      "schoolId": "texas-a-and-m-university",
+      "programName": "Master of Science in Quantitative Finance (MS-QFIN)",
+      "infoStatus": "待核验",
+      "recommendationLevel": "待核验",
+      "riskNotes": "关键风险：Mays 2026年12月MS Programs页面已不再列QFIN，官网无独立项目页，仅2026–2027目录仍保留该学位；2027截止/学费未公开；申请前须向Finance系确认是否继续招生及STEM资格"
+    },
+    {
+      "programId": "masters.reczz28lQgITseKO",
+      "schoolId": "the-ohio-state-university",
+      "programName": "Master of Applied Economics (MAE)",
+      "infoStatus": "待核验",
+      "recommendationLevel": "待核验",
+      "riskNotes": "重大资格风险：官网明确预计 Fall 2027 起转型为线上硕士，若全面线上将不符合全日制线下 F-1 国际生路径，申请前必须邮件确认 Columbus 线下班是否保留"
+    },
+    {
+      "programId": "masters.reczz28lQgITsfGM",
+      "schoolId": "university-of-maryland-college-park",
+      "programName": "Master of Science in Marketing Analytics（历史名称；当前官网硕士目录未列）",
+      "infoStatus": "待核验",
+      "recommendationLevel": "待核验",
+      "riskNotes": "1) 当前官网硕士目录（Business Master’s 页面及 find-your-fit 下拉）未列 Marketing Analytics，项目学术页 403/Access denied 且不在 sitemap，疑似停招或更名——申请前必须向 smithmasters@umd.edu 确认；2) 仅就业报告（Class of 2025）与对比工具旧数据可查，录取要求/课程/先修课/STEM 无法从项目页核实；3) 2027–28 学费未公布；4) 就业报告薪资仅 15/40 人报告（37.5%）"
+    },
+    {
+      "programId": "masters.reczz28lQgITsfIB",
+      "schoolId": "university-of-maryland-college-park",
+      "programName": "MS in Quantitative Finance（现行官网已整合为 Master of Finance）",
+      "infoStatus": "待核验",
+      "recommendationLevel": "待核验",
+      "riskNotes": "1) 2026-12 访问官网时 MS in Quantitative Finance 独立项目页已不在现行目录（现行金融硕士为 Master of Finance），2027 是否仍以 MQF 名称招生需向校方确认；2) 就业薪资样本仅 3 人（42.9%），班级仅 15 人且 5 人无近期信息，参考性有限；3) 2027–28 学费未更新；4) STEM 资格官网未标注；5) 16 个月项目，需确认 2027 学分与申请要求"
+    },
+    {
+      "programId": "masters.reczz28lQgITsfJv",
+      "schoolId": "university-of-maryland-college-park",
+      "programName": "MS in Supply Chain Management (MSSCM)",
+      "infoStatus": "待核验",
+      "recommendationLevel": "待核验",
+      "riskNotes": "1) 2026-12 官网现行目录未列出 MS in Supply Chain Management 独立项目页（部分路径返回 403），但 2026 年秋季仍举办 MSSCM 招生/新生 Q&A 活动，2027 是否继续招生及最新课程/学费需向校方确认；2) 就业薪资仅 6 人报告（25%），样本代表性有限；3) 就业报告时间表数字前后不一致；4) STEM 与先修要求官网未标注；5) 2027–28 费率未更新"
+    },
+    {
+      "programId": "masters.reczz28lQgITsfWf",
+      "schoolId": "university-of-rochester",
+      "programName": "MS in Management",
+      "infoStatus": "待核验",
+      "recommendationLevel": "待核验",
+      "riskNotes": "1) 新设项目，官网未公开课程表、项目时长、班级画像、就业结果与 2027 最终截止细节；2) 不接受推荐信且 GMAT/GRE 可选；3) 2027–28 学费未公布，年学费 $68k 加杂费与生活成本较高；4) 不提供 Internship Track；5) STEM 资格需按选修路径确认"
+    },
+    {
+      "programId": "masters.reczz28lQgITscjn",
+      "schoolId": "university-of-texas-at-austin",
+      "programName": "Master in Professional Accounting (MPA)",
+      "infoStatus": "待核验",
+      "recommendationLevel": "待核验",
+      "riskNotes": "1) McCombs MPA项目官网本次因403无法访问，申请截止日期、班级画像、就业报告、STEM属性及先修课明细未能核验，须直接查项目官网；2) 仅秋季招生，无财务会计背景可能需夏季入学；3) 2027-28学费未公布，仅2026-27按学分费率；4) 国际生英语最低分与豁免未在可访问目录页列明。"
+    },
+    {
+      "programId": "masters.reczz28lQgITscaw",
+      "schoolId": "university-of-texas-at-austin",
+      "programName": "Master of Science in Business Analytics and Artificial Intelligence (MSBAAI；原名 MS in Business Analytics，2026-27学年起更名)",
+      "infoStatus": "待核验",
+      "recommendationLevel": "待核验",
+      "riskNotes": "1) McCombs项目官网对本环境返回403，学费、课程、GPA、材料、就业等未能核验；2) UT研究生院同时列出代码617173的Hybrid Online MSBAAI（Deadline为n/a），需确认与10个月项目的区别；3) 2026-27学年起更名，Class of 2028文凭体现新名；4) 官方新闻称McCombs在2026 US News信息系统硕士排名第1、MSBA曾获Eduniversal大数据管理第1及FTE/QS第7。"
+    },
+    {
+      "programId": "masters.reczz28lQgITscci",
+      "schoolId": "university-of-texas-at-austin",
+      "programName": "Master of Science in Business Technology and Artificial Intelligence (MSBTAI；原名 MS in Information Technology and Management，2026-27学年起更名)",
+      "infoStatus": "待核验",
+      "recommendationLevel": "待核验",
+      "riskNotes": "1) McCombs项目官网对本环境返回403，学费、课程、GPA、材料、就业等未能核验；2) 2026-27学年起更名，Class of 2028文凭体现新名，申请8月26日开放；3) 官方新闻称McCombs在2026 US News信息系统硕士排名第1；4) 勿与UT其他学院AI/CS项目混淆。"
+    },
+    {
+      "programId": "masters.reczz28lQgITsceU",
+      "schoolId": "university-of-texas-at-austin",
+      "programName": "Master of Science in Finance (MSF)",
+      "infoStatus": "待核验",
+      "recommendationLevel": "待核验",
+      "riskNotes": "1) McCombs项目官网对本环境返回403，学费、课程、GPA、材料、就业等未能核验；2) UT研究生院另列Finance PhD（12月15日截止）及MSF（617110），勿混淆；3) 官方新闻（2026-06-15）称MSF在FT与FTE排名全美第4。"
+    },
+    {
+      "programId": "masters.reczz28lQgITscgF",
+      "schoolId": "university-of-texas-at-austin",
+      "programName": "Master of Science in Marketing (MSM)",
+      "infoStatus": "待核验",
+      "recommendationLevel": "待核验",
+      "riskNotes": "1) McCombs项目官网对本环境返回403，学费、课程、GPA、材料、就业等未能核验；2) 勿与Marketing PhD（12月15日截止）混淆；3) 学位缩写为MSM。"
+    },
+    {
+      "programId": "masters.reczz28lQgITsci2",
+      "schoolId": "university-of-texas-at-austin",
+      "programName": "Master of Science in Technology Commercialization (MSTC)",
+      "infoStatus": "待核验",
+      "recommendationLevel": "待核验",
+      "riskNotes": "1) McCombs项目官网对本环境返回403，学费、课程、GPA、材料、就业等未能核验；2) UT研究生院仅列最终截止2月12日，未区分国际生/美国生；3) 官方新闻称该项目为一年制硕士。"
+    },
+    {
+      "programId": "masters.reczz28lQgITsfhG",
+      "schoolId": "university-of-washington",
+      "programName": "Master of Science in Business Analytics (MSBA)",
+      "infoStatus": "待核验",
+      "recommendationLevel": "待核验",
+      "riskNotes": "1) 访问期间 foster.uw.edu 直连被 Cloudflare 拦截（403），以上项目信息取自 UW 官方搜索索引中 foster.uw.edu 页面摘要，需直接复核页面；2) 2027 申请轮次仅确认 2026-10-20 与 2027-01-05 两轮，后续截止未获取；3) 非居民总成本 $62,955，晚间/周末工作兼容但 Full-time courseload；4) 官网未公开整体就业率、薪资届别与样本量；5) 2027–28 费率未公布"
+    },
+    {
+      "programId": "masters.reczz28lQgITsfli",
+      "schoolId": "university-of-washington",
+      "programName": "Master of Science in Finance (MSF)",
+      "infoStatus": "待核验",
+      "recommendationLevel": "待核验",
+      "riskNotes": "1) 全新项目（2027 秋季首届），尚无就业数据与校友网络；2) 2027–28 学费为暂定且官网总额/季度/第 4 季度分项口径需以正式批准与账单核对；3) 标准 4 季度路径要求自行找到暑期实习，项目不保证；4) 仅 1 轮截止（2027-02-02），国际生早申更稳妥；5) 无工作经验要求但就业市场偏好相关实习，需提前积累；6) 官网入学押金出现 $3,000 与 $2,000 两处不一致"
+    },
+    {
+      "programId": "masters.reczz28lQgITsd06",
+      "schoolId": "university-of-wisconsin-madison",
+      "programName": "Business: Finance, Investment, and Banking, MS — Applied Security Analysis Program (ASAP) named option",
+      "infoStatus": "待核验",
+      "recommendationLevel": "待核验",
+      "riskNotes": "1) 项目由WSB Finance Department开设，MS学位需选择Applied Security Analysis named option；2) 申请必须完成多项金融/会计先修课（CFA Level I通过可豁免）；3) 非UW–Madison本科生需GMAT/GRE或CFA Level I；4) 通常2年完成（提前修完FINANCE 645/646可1年）；5) 2027-28学费未公布，项目页/就业报告本次无法访问；6) STEM属性与项目具体截止日期须以WSB官网为准。"
+    },
+    {
+      "programId": "masters.reczz28lQgITscyK",
+      "schoolId": "university-of-wisconsin-madison",
+      "programName": "Master of Science in Business: Analytics (MS in Business Analytics, MSBA)",
+      "infoStatus": "待核验",
+      "recommendationLevel": "待核验",
+      "riskNotes": "1) 仅夏季入学且为accelerated项目，具体截止日期、学制长度与项目官网申请要求本次无法访问核验；2) 2027-28学费未公布，仅Business Graduate COA估算；3) GRE/GMAT为“可能要求（个案）”，须咨询项目；4) 就业报告、班级画像未获取；5) 通过WSB Admissions申请，不走Graduate School系统，推荐信至多2封可选。"
+    },
+    {
+      "programId": "masters.reczz28lQgITsct0",
+      "schoolId": "university-of-wisconsin-madison",
+      "programName": "Master of Science in Quantitative Economics (MSQE)",
+      "infoStatus": "待核验",
+      "recommendationLevel": "待核验",
+      "riskNotes": "1) 重要：项目官网提示正等待SEVP批准，获批前不能录取需F-1签证的学生或签发I-20，只能接受J-1或无需F-1担保者；2) 2027-28学费未公布；3) 仅秋季招生、3月1日截止；4) 项目不接受与其它本科/研究生学位并读，且修读课程须按prescribed curriculum；5) 就业报告未单列MSQE数据。"
+    },
+    {
+      "programId": "masters.reczz28lQgITsWSR",
+      "schoolId": "vanderbilt-university",
+      "programName": "Master of Science in Business and Technology (MSBT)",
+      "infoStatus": "待核验",
+      "recommendationLevel": "待核验",
+      "riskNotes": "F-1 签证赞助尚未获联邦批准，需 F-1 的中国籍申请者须先确认获批情况或评估 J-1 路径；首届项目无就业报告；学费待董事会批准且纽约生活成本较高。"
+    },
+    {
+      "programId": "masters.reczz28lQgITsdn6",
+      "schoolId": "villanova-university",
+      "programName": "Master of Business Taxation with Data Analytics (MBT)",
+      "infoStatus": "待核验",
+      "recommendationLevel": "待核验",
+      "riskNotes": "1) MBT 招生子页截止日期仍显示 Fall 2026，2027 具体轮次需向学院确认；2) 美国税务专业化程度高，回国就业适用范围较窄；3) 需 4 门会计/税务先修课 B 以上"
+    },
+    {
+      "programId": "masters.reczz28lQgITsWy9",
+      "schoolId": "washington-university-in-st-louis",
+      "programName": "Master of Science in AI for Business (MSAIB)",
+      "infoStatus": "待核验",
+      "recommendationLevel": "待核验",
+      "riskNotes": "Fall 2027 国际生招生仍待政府批准，需 F-1 签证者暂不可入读；新项目无就业数据。"
+    },
+    {
+      "programId": "masters.reczz28lQgITsXBI",
+      "schoolId": "washington-university-in-st-louis",
+      "programName": "Master of Science in Marketing & Customer Insights (MSMC)",
+      "infoStatus": "待核验",
+      "recommendationLevel": "待核验",
+      "riskNotes": "Fall 2027 国际生入学限国内生，F-1 审批待恢复；新项目无就业报告。"
+    },
+    {
+      "programId": "masters.reczz28lQgITsX1g",
+      "schoolId": "washington-university-in-st-louis",
+      "programName": "Master of Science in the Business of Sports (MSBOS)",
+      "infoStatus": "待核验",
+      "recommendationLevel": "待核验",
+      "riskNotes": "Fall 2027 限美国国内学生，国际生须等 F-1 审批；无公开就业报告与薪资。"
+    },
+    {
+      "programId": "masters.reczz28lQgITsXGA",
+      "schoolId": "washington-university-in-st-louis",
+      "programName": "Master of Science in Wealth Management (MSWM)",
+      "infoStatus": "待核验",
+      "recommendationLevel": "待核验",
+      "riskNotes": "需 F-1 签证的国际生资格取决于政府审批进度，申请前必须向 Olin 确认 2027 年可否发 I-20；新项目无就业数据。"
+    }
+  ],
+  "uncertainValueCounts": {
+    "admissions.applicationRoundsAndDeadlines2027": 11,
+    "admissions.englishProficiency": 14,
+    "admissions.gpa.competitiveReference": 186,
+    "admissions.gpa.hardRequirement": 10,
+    "admissions.internationalStudentEligibility": 7,
+    "admissions.internshipAndWorkExperience": 6,
+    "admissions.otherMaterials": 4,
+    "admissions.prerequisites": 6,
+    "admissions.recommendations": 11,
+    "admissions.researchAndThesis": 3,
+    "admissions.standardizedTests": 10,
+    "admissions.undergraduateMajorRestriction": 2,
+    "outcomes.employers": 98,
+    "outcomes.employmentResults": 168,
+    "outcomes.evidenceType": 58,
+    "outcomes.industries": 38,
+    "outcomes.internationalStudentEvidence": 221,
+    "outcomes.regions": 129,
+    "outcomes.reportCohort": 121,
+    "outcomes.roles": 37,
+    "outcomes.salaryAndBasis": 192,
+    "outcomes.summary": 41
+  },
+  "notes": [
+    "uncertainValueCounts 统计文本中出现官网未公开、未核验、未获取等标记的字段路径，可能包含已核验但部分未公开的项目。",
+    "官网未公开不等于不要求；申请前须回查官方来源。"
+  ]
+}

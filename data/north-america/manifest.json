@@ -1,0 +1,148 @@
+{
+  "datasetId": "north-america-masters-match",
+  "schemaVersion": "1.0.0",
+  "generatedAt": "2026-12-18T20:21:46+08:00",
+  "source": {
+    "system": "Feishu Bitable",
+    "baseToken": "Ie8AbzpRfahIarsFU0Xc5p3tnTb",
+    "baseUrl": "https://ocnnwlopftk2.feishu.cn/base/Ie8AbzpRfahIarsFU0Xc5p3tnTb",
+    "tables": [
+      {
+        "logicalName": "schools",
+        "name": "00_院校池",
+        "id": "tbl6TkAvNmzlMEZJ",
+        "records": 59,
+        "revision": 27
+      },
+      {
+        "logicalName": "programs",
+        "name": "01_硕士项目决策表",
+        "id": "tbl4YiZdQE58Bvek",
+        "records": 306,
+        "revision": 313
+      },
+      {
+        "logicalName": "phd",
+        "name": "02_本科直博",
+        "id": "tblIDCZKkysZsvvD",
+        "records": 132,
+        "revision": 51
+      },
+      {
+        "logicalName": "archive",
+        "name": "03_剔除归档",
+        "id": "tblpYka0n8xN1uhI",
+        "records": 76,
+        "revision": 11
+      },
+      {
+        "logicalName": "scope",
+        "name": "Scope & Sources",
+        "id": "tbl6ugmZYK3dQptx",
+        "records": 13,
+        "revision": 4
+      },
+      {
+        "logicalName": "summary",
+        "name": "Summary",
+        "id": "tbl5ej1cMKJAV2pd",
+        "records": 12,
+        "revision": 6
+      }
+    ]
+  },
+  "scope": {
+    "countries": [
+      "美国",
+      "加拿大"
+    ],
+    "targetIntake": "2027 Fall",
+    "curriculumType": "硕士项目定位与决策",
+    "originalBaselineRecords": 492,
+    "rankingBasis": [
+      "QS World University Rankings 2027 世界前50",
+      "U.S. News Best National Universities 2027 前50",
+      "Financial Times 2026 MiM 或 MiF pre-experience 上榜商学院"
+    ]
+  },
+  "counts": {
+    "schools": 59,
+    "masters": 306,
+    "doctoralPrograms": 132,
+    "archivedPrograms": 76,
+    "sources": 1694,
+    "originalRetainedMasters": 284,
+    "newMasters": 22,
+    "originalRecordsReconciled": 492,
+    "originalRecordsUnique": 492
+  },
+  "files": [
+    {
+      "path": "schools.json",
+      "records": 59,
+      "bytes": 108858,
+      "sha256": "1fdefda4571bc927e433f31ddf5bc5a9e95f3249bbc123267dc3cd500cc4529c"
+    },
+    {
+      "path": "programs.json",
+      "records": 306,
+      "bytes": 2407042,
+      "sha256": "3603d2e091b30d8771578ea243e9ba3a96854e423e22717a11d8e91c18a6c893"
+    },
+    {
+      "path": "doctoral_programs.json",
+      "records": 132,
+      "bytes": 866644,
+      "sha256": "e8f09461eb209d7ac8a238e1318d3ef94b527f9a1b6f01dabdd002654f8ce0e5"
+    },
+    {
+      "path": "archived_programs.json",
+      "records": 76,
+      "bytes": 66282,
+      "sha256": "b55b88f59a1a8bc50f1c1db3fb2e81d19953096aa0931d8bff1356096ab73877"
+    },
+    {
+      "path": "sources.json",
+      "records": 1694,
+      "bytes": 517787,
+      "sha256": "2e92838f623e65821935a9460d21b96e7fea5e9294597d4df5d08c0d644f07d2"
+    },
+    {
+      "path": "scope_and_sources.json",
+      "records": 13,
+      "bytes": 4972,
+      "sha256": "b15fe0229dd72176b057719e0ab40b96e25ce71f7f526368b6fcc97eccd1f76b"
+    },
+    {
+      "path": "base_summary.json",
+      "records": 12,
+      "bytes": 765,
+      "sha256": "a5f41e2aa399a73ae0372db9c5a53a4c5b7acbdc442d62f3edf383c22567a575"
+    },
+    {
+      "path": "taxonomies.json",
+      "records": null,
+      "bytes": 9790,
+      "sha256": "b116e75491a442aad80bd8d4c909b51103e697c19e8aefe27485bcf31338b0ac"
+    },
+    {
+      "path": "data_quality.json",
+      "records": null,
+      "bytes": 38779,
+      "sha256": "479d3c9dbb1e9b8a39dd1d3bccd32d426cd6d02f09fb20448f75253b9b388c5f"
+    },
+    {
+      "path": "field_mapping.json",
+      "records": null,
+      "bytes": 21690,
+      "sha256": "0faf7167ed2ab16600fa3c568d1d6c59b2ad4b32ee0ce3a3eca4025c74a39003"
+    }
+  ],
+  "integrity": {
+    "original492Reconciled": true,
+    "noDuplicateEntityIds": true,
+    "allProgramSchoolsLinked": true,
+    "allDoctoralSchoolsLinked": true,
+    "schemaValidationRequired": true
+  }
+}
