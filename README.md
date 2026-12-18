@@ -24,6 +24,24 @@
 - PR 说明目的、文件、来源、已执行检查、已知缺口和审核重点。
 - 个人 AI 交互日志不放入公开仓库，按课程要求单独提交。
 
+## 数据资产
+
+北美院校与硕士项目主数据已导出为规范化 JSON，位于 `data/north-america/`：59 所院校、306 个硕士项目、132 个本科直博项目、76 条归档记录和 1694 个去重来源。结构说明、字段语义与读取示例见 [`data/north-america/README.md`](data/north-america/README.md)。
+
+当前提供：
+
+- `schools.json`、`programs.json`、`doctoral_programs.json`、`archived_programs.json`：事实主库；
+- `sources.json`、`data_quality.json`、`field_mapping.json`：来源登记、缺口与字段映射；
+- `retrieval/*.jsonl`：由主库派生的只读检索分块，供全文检索或后续 RAG 使用。
+
+更新与验证：
+
+```bash
+python scripts/export_north_america.py
+python scripts/build_retrieval_index.py
+python scripts/validate_north_america.py
+```
+
 ## 环境与运行
 
 拟采用 Next.js、TypeScript、Tailwind CSS、本地 PostgreSQL 和 Python 数据处理工具。实际安装、启动和测试命令在功能实现并验证后补充。
