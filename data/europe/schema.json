@@ -1,0 +1,1767 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/wyiqin00-cloud/masters-match/data/europe/schema.json",
+  "title": "欧洲硕士项目定位与本科直博数据集",
+  "description": "共同结构沿用北美1.0.0；欧洲扩展字段及来源登记见field_mapping.json；未知值明确表达。",
+  "$defs": {
+    "nonEmptyString": {
+      "type": "string",
+      "minLength": 1
+    },
+    "nullableString": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "url": {
+      "type": "string",
+      "pattern": "^https?://"
+    },
+    "urlArray": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/url"
+      },
+      "minItems": 0,
+      "uniqueItems": true
+    },
+    "sourceIdArray": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "pattern": "^src\\.[a-f0-9]{12}$"
+      },
+      "minItems": 0,
+      "uniqueItems": true
+    },
+    "rawFields": {
+      "type": "object",
+      "minProperties": 1,
+      "additionalProperties": {
+        "type": [
+          "string",
+          "number",
+          "boolean",
+          "null"
+        ]
+      }
+    },
+    "objectFile": {
+      "type": "object",
+      "minProperties": 1
+    },
+    "ranking": {
+      "type": "object",
+      "required": [
+        "list",
+        "listed",
+        "rank",
+        "displayRank",
+        "tied",
+        "program",
+        "source"
+      ],
+      "properties": {
+        "list": {
+          "$ref": "#/$defs/nonEmptyString"
+        },
+        "listed": {
+          "type": "boolean"
+        },
+        "rank": {
+          "type": [
+            "integer",
+            "null"
+          ],
+          "minimum": 1
+        },
+        "displayRank": {
+          "$ref": "#/$defs/nullableString"
+        },
+        "tied": {
+          "type": "boolean"
+        },
+        "program": {
+          "$ref": "#/$defs/nullableString"
+        },
+        "source": {
+          "$ref": "#/$defs/nullableString"
+        }
+      },
+      "additionalProperties": false
+    },
+    "school": {
+      "type": "object",
+      "required": [
+        "id",
+        "name",
+        "sequence",
+        "country",
+        "businessSchoolOrDepartments",
+        "rankings",
+        "qualification",
+        "counts",
+        "sourceRecordId",
+        "sourceTable",
+        "europe"
+      ],
+      "properties": {
+        "id": {
+          "$ref": "#/$defs/nonEmptyString"
+        },
+        "name": {
+          "$ref": "#/$defs/nonEmptyString"
+        },
+        "sequence": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "country": {
+          "$ref": "#/$defs/nonEmptyString"
+        },
+        "businessSchoolOrDepartments": {
+          "$ref": "#/$defs/nonEmptyString"
+        },
+        "rankings": {
+          "type": "object",
+          "required": [
+            "qs2027World",
+            "usNews2027National",
+            "ft2026MiM",
+            "ft2026MiFPreExperience"
+          ],
+          "properties": {
+            "qs2027World": {
+              "$ref": "#/$defs/ranking"
+            },
+            "usNews2027National": {
+              "$ref": "#/$defs/ranking"
+            },
+            "ft2026MiM": {
+              "$ref": "#/$defs/ranking"
+            },
+            "ft2026MiFPreExperience": {
+              "$ref": "#/$defs/ranking"
+            }
+          },
+          "additionalProperties": false
+        },
+        "qualification": {
+          "type": "object",
+          "required": [
+            "basis",
+            "status",
+            "verifiedAt",
+            "notes"
+          ],
+          "properties": {
+            "basis": {
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/nonEmptyString"
+              },
+              "minItems": 1,
+              "uniqueItems": true
+            },
+            "status": {
+              "enum": [
+                "符合",
+                "不符合",
+                "待核验"
+              ]
+            },
+            "verifiedAt": {
+              "$ref": "#/$defs/nonEmptyString"
+            },
+            "notes": {
+              "$ref": "#/$defs/nonEmptyString"
+            }
+          },
+          "additionalProperties": false
+        },
+        "counts": {
+          "type": "object",
+          "required": [
+            "programsTotal",
+            "masterTaughtIncludingOptionalResearch",
+            "masterResearch",
+            "directPhD",
+            "masterUnclassified"
+          ],
+          "properties": {
+            "programsTotal": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "masterTaughtIncludingOptionalResearch": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "masterResearch": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "directPhD": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "masterUnclassified": {
+              "type": "integer",
+              "minimum": 0
+            }
+          },
+          "additionalProperties": false
+        },
+        "sourceRecordId": {
+          "$ref": "#/$defs/nonEmptyString"
+        },
+        "sourceTable": {
+          "$ref": "#/$defs/nonEmptyString"
+        },
+        "europe": {
+          "type": "object",
+          "required": [
+            "chineseName",
+            "rankingVerificationStatus",
+            "lingnanEvidence",
+            "lingnanSources",
+            "workVisa",
+            "sourceFields"
+          ],
+          "properties": {
+            "chineseName": {
+              "$ref": "#/$defs/nonEmptyString"
+            },
+            "rankingVerificationStatus": {
+              "type": "object",
+              "required": [
+                "qs2027World",
+                "usNews2027National",
+                "ft2026MiM",
+                "ft2026MiFPreExperience"
+              ],
+              "properties": {
+                "qs2027World": {
+                  "$ref": "#/$defs/nonEmptyString"
+                },
+                "usNews2027National": {
+                  "$ref": "#/$defs/nonEmptyString"
+                },
+                "ft2026MiM": {
+                  "$ref": "#/$defs/nonEmptyString"
+                },
+                "ft2026MiFPreExperience": {
+                  "$ref": "#/$defs/nonEmptyString"
+                }
+              },
+              "additionalProperties": false
+            },
+            "lingnanEvidence": {
+              "$ref": "#/$defs/nonEmptyString"
+            },
+            "lingnanSources": {
+              "$ref": "#/$defs/urlArray"
+            },
+            "workVisa": {
+              "type": "object",
+              "required": [
+                "policy",
+                "sources"
+              ],
+              "properties": {
+                "policy": {
+                  "$ref": "#/$defs/nonEmptyString"
+                },
+                "sources": {
+                  "$ref": "#/$defs/urlArray"
+                }
+              },
+              "additionalProperties": false
+            },
+            "sourceFields": {
+              "$ref": "#/$defs/rawFields"
+            }
+          },
+          "additionalProperties": false
+        }
+      },
+      "additionalProperties": false
+    },
+    "masterProgram": {
+      "type": "object",
+      "required": [
+        "id",
+        "kind",
+        "schoolId",
+        "name",
+        "identity",
+        "delivery",
+        "curriculum",
+        "admissions",
+        "outcomes",
+        "recommendation",
+        "provenance",
+        "europe"
+      ],
+      "properties": {
+        "id": {
+          "type": "string",
+          "pattern": "^masters\\.[A-Za-z0-9_$-]+$"
+        },
+        "kind": {
+          "const": "master"
+        },
+        "schoolId": {
+          "$ref": "#/$defs/nonEmptyString"
+        },
+        "name": {
+          "$ref": "#/$defs/nonEmptyString"
+        },
+        "identity": {
+          "type": "object",
+          "required": [
+            "college",
+            "degreeLevel",
+            "degreeType",
+            "cultivationType",
+            "discipline",
+            "careerTracks"
+          ],
+          "properties": {
+            "college": {
+              "$ref": "#/$defs/nonEmptyString"
+            },
+            "degreeLevel": {
+              "const": "master"
+            },
+            "degreeType": {
+              "$ref": "#/$defs/nonEmptyString"
+            },
+            "cultivationType": {
+              "$ref": "#/$defs/nonEmptyString"
+            },
+            "discipline": {
+              "$ref": "#/$defs/nonEmptyString"
+            },
+            "careerTracks": {
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/nonEmptyString"
+              },
+              "minItems": 1,
+              "uniqueItems": true
+            }
+          },
+          "additionalProperties": false
+        },
+        "delivery": {
+          "type": "object",
+          "required": [
+            "campus",
+            "format",
+            "duration",
+            "intake",
+            "stem",
+            "tuitionAndCosts2027",
+            "legacySummary"
+          ],
+          "properties": {
+            "campus": {
+              "$ref": "#/$defs/nonEmptyString"
+            },
+            "format": {
+              "$ref": "#/$defs/nonEmptyString"
+            },
+            "duration": {
+              "$ref": "#/$defs/nonEmptyString"
+            },
+            "intake": {
+              "$ref": "#/$defs/nonEmptyString"
+            },
+            "stem": {
+              "$ref": "#/$defs/nonEmptyString"
+            },
+            "tuitionAndCosts2027": {
+              "$ref": "#/$defs/nonEmptyString"
+            },
+            "legacySummary": {
+              "$ref": "#/$defs/nonEmptyString"
+            }
+          },
+          "additionalProperties": false
+        },
+        "curriculum": {
+          "type": "object",
+          "required": [
+            "courseworkAndQuantIntensity",
+            "practicumAndCapstone",
+            "classProfile"
+          ],
+          "properties": {
+            "courseworkAndQuantIntensity": {
+              "$ref": "#/$defs/nonEmptyString"
+            },
+            "practicumAndCapstone": {
+              "$ref": "#/$defs/nonEmptyString"
+            },
+            "classProfile": {
+              "$ref": "#/$defs/nonEmptyString"
+            }
+          },
+          "additionalProperties": false
+        },
+        "admissions": {
+          "type": "object",
+          "required": [
+            "gpa",
+            "researchAndThesis",
+            "internshipAndWorkExperience",
+            "recommendations",
+            "prerequisites",
+            "lingnanFitAndPreparation",
+            "undergraduateMajorRestriction",
+            "standardizedTests",
+            "englishProficiency",
+            "internationalStudentEligibility",
+            "applicationRoundsAndDeadlines2027",
+            "otherMaterials",
+            "evidenceExcerpt",
+            "sources",
+            "sourceIds"
+          ],
+          "properties": {
+            "gpa": {
+              "type": "object",
+              "required": [
+                "hardRequirement",
+                "competitiveReference"
+              ],
+              "properties": {
+                "hardRequirement": {
+                  "$ref": "#/$defs/nonEmptyString"
+                },
+                "competitiveReference": {
+                  "$ref": "#/$defs/nonEmptyString"
+                }
+              },
+              "additionalProperties": false
+            },
+            "researchAndThesis": {
+              "$ref": "#/$defs/nonEmptyString"
+            },
+            "internshipAndWorkExperience": {
+              "$ref": "#/$defs/nonEmptyString"
+            },
+            "recommendations": {
+              "$ref": "#/$defs/nonEmptyString"
+            },
+            "prerequisites": {
+              "$ref": "#/$defs/nonEmptyString"
+            },
+            "lingnanFitAndPreparation": {
+              "$ref": "#/$defs/nonEmptyString"
+            },
+            "undergraduateMajorRestriction": {
+              "$ref": "#/$defs/nonEmptyString"
+            },
+            "standardizedTests": {
+              "$ref": "#/$defs/nonEmptyString"
+            },
+            "englishProficiency": {
+              "$ref": "#/$defs/nonEmptyString"
+            },
+            "internationalStudentEligibility": {
+              "$ref": "#/$defs/nonEmptyString"
+            },
+            "applicationRoundsAndDeadlines2027": {
+              "$ref": "#/$defs/nonEmptyString"
+            },
+            "otherMaterials": {
+              "$ref": "#/$defs/nonEmptyString"
+            },
+            "evidenceExcerpt": {
+              "$ref": "#/$defs/nonEmptyString"
+            },
+            "sources": {
+              "$ref": "#/$defs/urlArray"
+            },
+            "sourceIds": {
+              "$ref": "#/$defs/sourceIdArray"
+            }
+          },
+          "additionalProperties": false
+        },
+        "outcomes": {
+          "type": "object",
+          "required": [
+            "reportCohort",
+            "industries",
+            "roles",
+            "employers",
+            "regions",
+            "employmentResults",
+            "salaryAndBasis",
+            "internationalStudentEvidence",
+            "summary",
+            "evidenceType",
+            "sources",
+            "sourceIds"
+          ],
+          "properties": {
+            "reportCohort": {
+              "$ref": "#/$defs/nonEmptyString"
+            },
+            "industries": {
+              "$ref": "#/$defs/nonEmptyString"
+            },
+            "roles": {
+              "$ref": "#/$defs/nonEmptyString"
+            },
+            "employers": {
+              "$ref": "#/$defs/nonEmptyString"
+            },
+            "regions": {
+              "$ref": "#/$defs/nonEmptyString"
+            },
+            "employmentResults": {
+              "$ref": "#/$defs/nonEmptyString"
+            },
+            "salaryAndBasis": {
+              "$ref": "#/$defs/nonEmptyString"
+            },
+            "internationalStudentEvidence": {
+              "$ref": "#/$defs/nonEmptyString"
+            },
+            "summary": {
+              "$ref": "#/$defs/nonEmptyString"
+            },
+            "evidenceType": {
+              "enum": [
+                "项目独立报告",
+                "官方合并专业硕士报告",
+                "项目官网就业页",
+                "官方PhD placement",
+                "官网未公开"
+              ]
+            },
+            "sources": {
+              "$ref": "#/$defs/urlArray"
+            },
+            "sourceIds": {
+              "$ref": "#/$defs/sourceIdArray"
+            }
+          },
+          "additionalProperties": false
+        },
+        "recommendation": {
+          "type": "object",
+          "required": [
+            "level",
+            "infoStatus",
+            "riskNotes"
+          ],
+          "properties": {
+            "level": {
+              "enum": [
+                "重点关注",
+                "有条件关注",
+                "待核验"
+              ]
+            },
+            "infoStatus": {
+              "enum": [
+                "已核验",
+                "待核验"
+              ]
+            },
+            "riskNotes": {
+              "$ref": "#/$defs/nonEmptyString"
+            }
+          },
+          "additionalProperties": false
+        },
+        "provenance": {
+          "type": "object",
+          "required": [
+            "sourceUrl",
+            "sourceDescription",
+            "pageVerifiedAt",
+            "fieldsVerifiedAt",
+            "lineageId",
+            "changeNote",
+            "schoolSourceRecordId",
+            "sourceRecordId",
+            "recordOrigin"
+          ],
+          "properties": {
+            "sourceUrl": {
+              "$ref": "#/$defs/nonEmptyString"
+            },
+            "sourceDescription": {
+              "$ref": "#/$defs/nonEmptyString"
+            },
+            "pageVerifiedAt": {
+              "$ref": "#/$defs/nonEmptyString"
+            },
+            "fieldsVerifiedAt": {
+              "$ref": "#/$defs/nonEmptyString"
+            },
+            "lineageId": {
+              "$ref": "#/$defs/nonEmptyString"
+            },
+            "changeNote": {
+              "$ref": "#/$defs/nonEmptyString"
+            },
+            "schoolSourceRecordId": {
+              "$ref": "#/$defs/nonEmptyString"
+            },
+            "sourceRecordId": {
+              "$ref": "#/$defs/nonEmptyString"
+            },
+            "recordOrigin": {
+              "enum": [
+                "original",
+                "new",
+                "derived"
+              ]
+            }
+          },
+          "additionalProperties": false
+        },
+        "europe": {
+          "type": "object",
+          "required": [
+            "nameAsPublished",
+            "awardTypeOriginal",
+            "cultivationBasis",
+            "intakeYear",
+            "sourceYear",
+            "intakeAvailability",
+            "durationMonths",
+            "costs",
+            "applicationProcess",
+            "workVisa",
+            "lingnan",
+            "legacyProgramId",
+            "legacyProgram",
+            "ruleIds",
+            "sourceFields"
+          ],
+          "properties": {
+            "nameAsPublished": {
+              "$ref": "#/$defs/nonEmptyString"
+            },
+            "awardTypeOriginal": {
+              "$ref": "#/$defs/nonEmptyString"
+            },
+            "cultivationBasis": {
+              "$ref": "#/$defs/nonEmptyString"
+            },
+            "intakeYear": {
+              "$ref": "#/$defs/nonEmptyString"
+            },
+            "sourceYear": {
+              "$ref": "#/$defs/nonEmptyString"
+            },
+            "intakeAvailability": {
+              "enum": [
+                "closed",
+                "unknown",
+                "verify_current_portal"
+              ]
+            },
+            "durationMonths": {
+              "type": [
+                "number",
+                "null"
+              ]
+            },
+            "costs": {
+              "type": "object",
+              "required": [
+                "tuitionOriginal",
+                "currency",
+                "exchangeRateAndDate",
+                "budgetBasis",
+                "scholarships",
+                "tuitionCnyEstimate",
+                "totalBudgetCnyEstimate",
+                "totalBudgetLowCny",
+                "totalBudgetHighCny",
+                "scholarshipSources"
+              ],
+              "properties": {
+                "tuitionOriginal": {
+                  "$ref": "#/$defs/nonEmptyString"
+                },
+                "currency": {
+                  "$ref": "#/$defs/nonEmptyString"
+                },
+                "exchangeRateAndDate": {
+                  "$ref": "#/$defs/nonEmptyString"
+                },
+                "budgetBasis": {
+                  "$ref": "#/$defs/nonEmptyString"
+                },
+                "scholarships": {
+                  "$ref": "#/$defs/nonEmptyString"
+                },
+                "tuitionCnyEstimate": {
+                  "type": [
+                    "number",
+                    "null"
+                  ]
+                },
+                "totalBudgetCnyEstimate": {
+                  "type": [
+                    "number",
+                    "null"
+                  ]
+                },
+                "totalBudgetLowCny": {
+                  "type": [
+                    "number",
+                    "null"
+                  ]
+                },
+                "totalBudgetHighCny": {
+                  "type": [
+                    "number",
+                    "null"
+                  ]
+                },
+                "scholarshipSources": {
+                  "$ref": "#/$defs/urlArray"
+                }
+              },
+              "additionalProperties": false
+            },
+            "applicationProcess": {
+              "type": "object",
+              "required": [
+                "applicationFlow",
+                "roundsAndOpenDates",
+                "materials",
+                "essays",
+                "references",
+                "applicationFeeOriginal",
+                "testsAndInterview",
+                "offerRelease",
+                "depositAndDeadline",
+                "acceptanceAndEnrollment",
+                "specialRules",
+                "choiceRestrictions",
+                "sources"
+              ],
+              "properties": {
+                "applicationFlow": {
+                  "$ref": "#/$defs/nonEmptyString"
+                },
+                "roundsAndOpenDates": {
+                  "$ref": "#/$defs/nonEmptyString"
+                },
+                "materials": {
+                  "$ref": "#/$defs/nonEmptyString"
+                },
+                "essays": {
+                  "$ref": "#/$defs/nonEmptyString"
+                },
+                "references": {
+                  "$ref": "#/$defs/nonEmptyString"
+                },
+                "applicationFeeOriginal": {
+                  "$ref": "#/$defs/nonEmptyString"
+                },
+                "testsAndInterview": {
+                  "$ref": "#/$defs/nonEmptyString"
+                },
+                "offerRelease": {
+                  "$ref": "#/$defs/nonEmptyString"
+                },
+                "depositAndDeadline": {
+                  "$ref": "#/$defs/nonEmptyString"
+                },
+                "acceptanceAndEnrollment": {
+                  "$ref": "#/$defs/nonEmptyString"
+                },
+                "specialRules": {
+                  "$ref": "#/$defs/nonEmptyString"
+                },
+                "choiceRestrictions": {
+                  "$ref": "#/$defs/nonEmptyString"
+                },
+                "sources": {
+                  "$ref": "#/$defs/urlArray"
+                }
+              },
+              "additionalProperties": false
+            },
+            "workVisa": {
+              "type": "object",
+              "required": [
+                "policy",
+                "sources"
+              ],
+              "properties": {
+                "policy": {
+                  "$ref": "#/$defs/nonEmptyString"
+                },
+                "sources": {
+                  "$ref": "#/$defs/urlArray"
+                }
+              },
+              "additionalProperties": false
+            },
+            "lingnan": {
+              "type": "object",
+              "required": [
+                "relationshipSummary",
+                "caseSummary",
+                "evidenceStatus",
+                "fitAnalysis",
+                "analysisBasis",
+                "caseIds"
+              ],
+              "properties": {
+                "relationshipSummary": {
+                  "$ref": "#/$defs/nonEmptyString"
+                },
+                "caseSummary": {
+                  "$ref": "#/$defs/nonEmptyString"
+                },
+                "evidenceStatus": {
+                  "$ref": "#/$defs/nonEmptyString"
+                },
+                "fitAnalysis": {
+                  "$ref": "#/$defs/nonEmptyString"
+                },
+                "analysisBasis": {
+                  "$ref": "#/$defs/nonEmptyString"
+                },
+                "caseIds": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/$defs/nonEmptyString"
+                  },
+                  "minItems": 0,
+                  "uniqueItems": true
+                }
+              },
+              "additionalProperties": false
+            },
+            "legacyProgramId": {
+              "$ref": "#/$defs/nullableString"
+            },
+            "legacyProgram": {
+              "anyOf": [
+                {
+                  "$ref": "#/$defs/rawFields"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "ruleIds": {
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/nonEmptyString"
+              },
+              "minItems": 0,
+              "uniqueItems": true
+            },
+            "sourceFields": {
+              "$ref": "#/$defs/rawFields"
+            }
+          },
+          "additionalProperties": false
+        }
+      },
+      "additionalProperties": false
+    },
+    "doctoralProgram": {
+      "type": "object",
+      "required": [
+        "id",
+        "kind",
+        "schoolId",
+        "name",
+        "cultivationType",
+        "college",
+        "discipline",
+        "researchAreas",
+        "admission",
+        "funding",
+        "outcomes",
+        "provenance",
+        "europe"
+      ],
+      "properties": {
+        "id": {
+          "type": "string",
+          "pattern": "^phd\\.[A-Za-z0-9_$-]+$"
+        },
+        "kind": {
+          "const": "doctoral"
+        },
+        "schoolId": {
+          "$ref": "#/$defs/nonEmptyString"
+        },
+        "name": {
+          "$ref": "#/$defs/nonEmptyString"
+        },
+        "cultivationType": {
+          "const": "本科直博（PhD）"
+        },
+        "college": {
+          "$ref": "#/$defs/nonEmptyString"
+        },
+        "discipline": {
+          "$ref": "#/$defs/nonEmptyString"
+        },
+        "researchAreas": {
+          "$ref": "#/$defs/nonEmptyString"
+        },
+        "admission": {
+          "type": "object",
+          "required": [
+            "directBachelorEligibility",
+            "gpaRequirement",
+            "researchAndWriting",
+            "prerequisites",
+            "academicRecommendations",
+            "standardizedTests",
+            "englishProficiency",
+            "supervisorContactPolicy",
+            "deadline2027",
+            "lingnanResearchFit"
+          ],
+          "properties": {
+            "directBachelorEligibility": {
+              "$ref": "#/$defs/nonEmptyString"
+            },
+            "gpaRequirement": {
+              "$ref": "#/$defs/nonEmptyString"
+            },
+            "researchAndWriting": {
+              "$ref": "#/$defs/nonEmptyString"
+            },
+            "prerequisites": {
+              "$ref": "#/$defs/nonEmptyString"
+            },
+            "academicRecommendations": {
+              "$ref": "#/$defs/nonEmptyString"
+            },
+            "standardizedTests": {
+              "$ref": "#/$defs/nonEmptyString"
+            },
+            "englishProficiency": {
+              "$ref": "#/$defs/nonEmptyString"
+            },
+            "supervisorContactPolicy": {
+              "$ref": "#/$defs/nonEmptyString"
+            },
+            "deadline2027": {
+              "$ref": "#/$defs/nonEmptyString"
+            },
+            "lingnanResearchFit": {
+              "$ref": "#/$defs/nonEmptyString"
+            }
+          },
+          "additionalProperties": false
+        },
+        "funding": {
+          "type": "object",
+          "required": [
+            "guaranteeAndDuration",
+            "tuitionWaiverAndStipend"
+          ],
+          "properties": {
+            "guaranteeAndDuration": {
+              "$ref": "#/$defs/nonEmptyString"
+            },
+            "tuitionWaiverAndStipend": {
+              "$ref": "#/$defs/nonEmptyString"
+            }
+          },
+          "additionalProperties": false
+        },
+        "outcomes": {
+          "type": "object",
+          "required": [
+            "academicPlacement"
+          ],
+          "properties": {
+            "academicPlacement": {
+              "$ref": "#/$defs/nonEmptyString"
+            }
+          },
+          "additionalProperties": false
+        },
+        "provenance": {
+          "type": "object",
+          "required": [
+            "evidenceExcerpt",
+            "sourceUrl",
+            "riskNotes",
+            "fieldsVerifiedAt",
+            "lineageId",
+            "sourceRecordId",
+            "sources",
+            "sourceIds",
+            "infoStatus"
+          ],
+          "properties": {
+            "evidenceExcerpt": {
+              "$ref": "#/$defs/nonEmptyString"
+            },
+            "sourceUrl": {
+              "$ref": "#/$defs/nonEmptyString"
+            },
+            "riskNotes": {
+              "$ref": "#/$defs/nonEmptyString"
+            },
+            "fieldsVerifiedAt": {
+              "$ref": "#/$defs/nonEmptyString"
+            },
+            "lineageId": {
+              "$ref": "#/$defs/nonEmptyString"
+            },
+            "sourceRecordId": {
+              "$ref": "#/$defs/nonEmptyString"
+            },
+            "sources": {
+              "$ref": "#/$defs/urlArray"
+            },
+            "sourceIds": {
+              "$ref": "#/$defs/sourceIdArray"
+            },
+            "infoStatus": {
+              "enum": [
+                "已核验",
+                "待核验"
+              ]
+            },
+            "primarySourceId": {
+              "type": "string",
+              "pattern": "^src\\.[a-f0-9]{12}$"
+            }
+          },
+          "additionalProperties": false
+        },
+        "europe": {
+          "type": "object",
+          "required": [
+            "qualificationEvidence",
+            "routeType",
+            "intakeYear",
+            "duration",
+            "startDate",
+            "researchProposal",
+            "writingSample",
+            "interview",
+            "applicationFlow",
+            "progressionConditions",
+            "fundingOriginal",
+            "tuitionOriginal",
+            "fundingDuration",
+            "fundingCnyReference",
+            "assistantships",
+            "additionalVerificationSources",
+            "sourceFields"
+          ],
+          "properties": {
+            "qualificationEvidence": {
+              "type": "object",
+              "required": [
+                "classification",
+                "officialEvidence",
+                "sources",
+                "verifiedAt"
+              ],
+              "properties": {
+                "classification": {
+                  "enum": [
+                    "explicit",
+                    "exception"
+                  ]
+                },
+                "officialEvidence": {
+                  "$ref": "#/$defs/nonEmptyString"
+                },
+                "sources": {
+                  "$ref": "#/$defs/urlArray"
+                },
+                "verifiedAt": {
+                  "$ref": "#/$defs/nonEmptyString"
+                }
+              },
+              "additionalProperties": false
+            },
+            "routeType": {
+              "$ref": "#/$defs/nonEmptyString"
+            },
+            "intakeYear": {
+              "$ref": "#/$defs/nonEmptyString"
+            },
+            "duration": {
+              "$ref": "#/$defs/nonEmptyString"
+            },
+            "startDate": {
+              "$ref": "#/$defs/nonEmptyString"
+            },
+            "researchProposal": {
+              "$ref": "#/$defs/nonEmptyString"
+            },
+            "writingSample": {
+              "$ref": "#/$defs/nonEmptyString"
+            },
+            "interview": {
+              "$ref": "#/$defs/nonEmptyString"
+            },
+            "applicationFlow": {
+              "$ref": "#/$defs/nonEmptyString"
+            },
+            "progressionConditions": {
+              "$ref": "#/$defs/nonEmptyString"
+            },
+            "fundingOriginal": {
+              "$ref": "#/$defs/nonEmptyString"
+            },
+            "tuitionOriginal": {
+              "$ref": "#/$defs/nonEmptyString"
+            },
+            "fundingDuration": {
+              "$ref": "#/$defs/nonEmptyString"
+            },
+            "fundingCnyReference": {
+              "$ref": "#/$defs/nonEmptyString"
+            },
+            "assistantships": {
+              "$ref": "#/$defs/nonEmptyString"
+            },
+            "additionalVerificationSources": {
+              "$ref": "#/$defs/urlArray"
+            },
+            "sourceFields": {
+              "$ref": "#/$defs/rawFields"
+            }
+          },
+          "additionalProperties": false
+        }
+      },
+      "additionalProperties": false
+    },
+    "archivedProgram": {
+      "type": "object",
+      "required": [
+        "id",
+        "kind",
+        "schoolId",
+        "schoolName",
+        "programName",
+        "originalDegreeLevel",
+        "category",
+        "reason",
+        "originalRecordId",
+        "verifiedAt",
+        "sourceGroup",
+        "sourceRecordId",
+        "replacement",
+        "sourceUrl",
+        "evidenceUrls",
+        "europe"
+      ],
+      "properties": {
+        "id": {
+          "type": "string",
+          "pattern": "^archived\\.[A-Za-z0-9_$-]+$"
+        },
+        "kind": {
+          "const": "archived"
+        },
+        "schoolId": {
+          "$ref": "#/$defs/nullableString"
+        },
+        "schoolName": {
+          "$ref": "#/$defs/nonEmptyString"
+        },
+        "programName": {
+          "$ref": "#/$defs/nonEmptyString"
+        },
+        "originalDegreeLevel": {
+          "$ref": "#/$defs/nonEmptyString"
+        },
+        "category": {
+          "$ref": "#/$defs/nonEmptyString"
+        },
+        "reason": {
+          "$ref": "#/$defs/nonEmptyString"
+        },
+        "originalRecordId": {
+          "$ref": "#/$defs/nonEmptyString"
+        },
+        "verifiedAt": {
+          "$ref": "#/$defs/nonEmptyString"
+        },
+        "sourceGroup": {
+          "$ref": "#/$defs/nonEmptyString"
+        },
+        "sourceRecordId": {
+          "$ref": "#/$defs/nonEmptyString"
+        },
+        "replacement": {
+          "$ref": "#/$defs/nullableString"
+        },
+        "sourceUrl": {
+          "$ref": "#/$defs/nullableString"
+        },
+        "evidenceUrls": {
+          "$ref": "#/$defs/urlArray"
+        },
+        "europe": {
+          "type": "object",
+          "required": [
+            "qualificationClassification",
+            "sourceIds",
+            "sourceFields"
+          ],
+          "properties": {
+            "qualificationClassification": {
+              "$ref": "#/$defs/nonEmptyString"
+            },
+            "sourceIds": {
+              "$ref": "#/$defs/sourceIdArray"
+            },
+            "sourceFields": {
+              "$ref": "#/$defs/rawFields"
+            }
+          },
+          "additionalProperties": false
+        }
+      },
+      "additionalProperties": false
+    },
+    "source": {
+      "type": "object",
+      "required": [
+        "id",
+        "url",
+        "host",
+        "references"
+      ],
+      "properties": {
+        "id": {
+          "type": "string",
+          "pattern": "^src\\.[a-f0-9]{12}$"
+        },
+        "url": {
+          "$ref": "#/$defs/url"
+        },
+        "host": {
+          "$ref": "#/$defs/nonEmptyString"
+        },
+        "references": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": [
+              "entityType",
+              "entityId",
+              "fields"
+            ],
+            "properties": {
+              "entityType": {
+                "enum": [
+                  "master",
+                  "doctoral",
+                  "archived",
+                  "school",
+                  "applicationRule",
+                  "case"
+                ]
+              },
+              "entityId": {
+                "$ref": "#/$defs/nonEmptyString"
+              },
+              "fields": {
+                "type": "array",
+                "items": {
+                  "$ref": "#/$defs/nonEmptyString"
+                },
+                "minItems": 1,
+                "uniqueItems": true
+              }
+            },
+            "additionalProperties": false
+          },
+          "minItems": 1,
+          "uniqueItems": true
+        }
+      },
+      "additionalProperties": false
+    },
+    "applicationRule": {
+      "type": "object",
+      "required": [
+        "id",
+        "kind",
+        "programId",
+        "legacyRuleId",
+        "legacyProgramId",
+        "intakeYear",
+        "category",
+        "stage",
+        "systemAction",
+        "applicability",
+        "title",
+        "detail",
+        "sourceTitle",
+        "sourceSection",
+        "checkedOn",
+        "relatedProgramId",
+        "requirementLevel",
+        "evidenceClass",
+        "applicabilityKey",
+        "alternativeGroup",
+        "alternativeOption",
+        "studentField",
+        "comparison",
+        "thresholdUnit",
+        "thresholdText",
+        "eventDatetime",
+        "thresholdNumber",
+        "sources",
+        "sourceIds",
+        "reconciliation",
+        "legacyFields"
+      ],
+      "properties": {
+        "id": {
+          "$ref": "#/$defs/nonEmptyString"
+        },
+        "kind": {
+          "const": "applicationRule"
+        },
+        "programId": {
+          "$ref": "#/$defs/nonEmptyString"
+        },
+        "legacyRuleId": {
+          "$ref": "#/$defs/nonEmptyString"
+        },
+        "legacyProgramId": {
+          "$ref": "#/$defs/nonEmptyString"
+        },
+        "intakeYear": {
+          "$ref": "#/$defs/nonEmptyString"
+        },
+        "category": {
+          "$ref": "#/$defs/nonEmptyString"
+        },
+        "stage": {
+          "$ref": "#/$defs/nonEmptyString"
+        },
+        "systemAction": {
+          "$ref": "#/$defs/nonEmptyString"
+        },
+        "applicability": {
+          "$ref": "#/$defs/nonEmptyString"
+        },
+        "title": {
+          "$ref": "#/$defs/nonEmptyString"
+        },
+        "detail": {
+          "$ref": "#/$defs/nonEmptyString"
+        },
+        "sourceTitle": {
+          "$ref": "#/$defs/nonEmptyString"
+        },
+        "sourceSection": {
+          "$ref": "#/$defs/nonEmptyString"
+        },
+        "checkedOn": {
+          "$ref": "#/$defs/nonEmptyString"
+        },
+        "relatedProgramId": {
+          "$ref": "#/$defs/nullableString"
+        },
+        "requirementLevel": {
+          "enum": [
+            "必需",
+            "建议",
+            "待核实"
+          ]
+        },
+        "evidenceClass": {
+          "enum": [
+            "官方硬性要求",
+            "官方建议",
+            "待核验"
+          ]
+        },
+        "applicabilityKey": {
+          "$ref": "#/$defs/nullableString"
+        },
+        "alternativeGroup": {
+          "$ref": "#/$defs/nullableString"
+        },
+        "alternativeOption": {
+          "$ref": "#/$defs/nullableString"
+        },
+        "studentField": {
+          "$ref": "#/$defs/nullableString"
+        },
+        "comparison": {
+          "$ref": "#/$defs/nullableString"
+        },
+        "thresholdUnit": {
+          "$ref": "#/$defs/nullableString"
+        },
+        "thresholdText": {
+          "$ref": "#/$defs/nullableString"
+        },
+        "eventDatetime": {
+          "$ref": "#/$defs/nullableString"
+        },
+        "thresholdNumber": {
+          "type": [
+            "number",
+            "null"
+          ]
+        },
+        "sources": {
+          "$ref": "#/$defs/urlArray"
+        },
+        "sourceIds": {
+          "$ref": "#/$defs/sourceIdArray"
+        },
+        "reconciliation": {
+          "type": "object",
+          "required": [
+            "status",
+            "note",
+            "evaluationStatus",
+            "isAdmissionGate",
+            "provisional"
+          ],
+          "properties": {
+            "status": {
+              "enum": [
+                "consistent",
+                "conflict",
+                "snapshot_review",
+                "retained"
+              ]
+            },
+            "note": {
+              "$ref": "#/$defs/nonEmptyString"
+            },
+            "evaluationStatus": {
+              "enum": [
+                "待人工核验",
+                "保留适用规则"
+              ]
+            },
+            "isAdmissionGate": {
+              "type": "boolean"
+            },
+            "provisional": {
+              "type": "boolean"
+            }
+          },
+          "additionalProperties": false
+        },
+        "legacyFields": {
+          "$ref": "#/$defs/rawFields"
+        }
+      },
+      "additionalProperties": false
+    },
+    "case": {
+      "type": "object",
+      "required": [
+        "id",
+        "kind",
+        "schoolId",
+        "programId",
+        "candidateProgramId",
+        "legacyEvidenceId",
+        "evidenceType",
+        "evidenceScope",
+        "evidenceClass",
+        "verificationStatus",
+        "relationshipType",
+        "resultStatus",
+        "summary",
+        "undergraduateBackground",
+        "academicScore",
+        "languages",
+        "standardizedTests",
+        "experience",
+        "verifiedAt",
+        "targetIntakeYear",
+        "sourcePublishedDate",
+        "sources",
+        "sourceIds",
+        "derivedFrom",
+        "overlapWithLegacyCaseIds",
+        "legacyFields"
+      ],
+      "properties": {
+        "id": {
+          "$ref": "#/$defs/nonEmptyString"
+        },
+        "kind": {
+          "const": "case"
+        },
+        "schoolId": {
+          "$ref": "#/$defs/nonEmptyString"
+        },
+        "programId": {
+          "$ref": "#/$defs/nullableString"
+        },
+        "candidateProgramId": {
+          "$ref": "#/$defs/nullableString"
+        },
+        "legacyEvidenceId": {
+          "$ref": "#/$defs/nullableString"
+        },
+        "evidenceType": {
+          "$ref": "#/$defs/nonEmptyString"
+        },
+        "evidenceScope": {
+          "$ref": "#/$defs/nonEmptyString"
+        },
+        "evidenceClass": {
+          "$ref": "#/$defs/nonEmptyString"
+        },
+        "verificationStatus": {
+          "$ref": "#/$defs/nonEmptyString"
+        },
+        "relationshipType": {
+          "$ref": "#/$defs/nonEmptyString"
+        },
+        "resultStatus": {
+          "$ref": "#/$defs/nonEmptyString"
+        },
+        "summary": {
+          "$ref": "#/$defs/nonEmptyString"
+        },
+        "undergraduateBackground": {
+          "$ref": "#/$defs/nonEmptyString"
+        },
+        "academicScore": {
+          "$ref": "#/$defs/nonEmptyString"
+        },
+        "languages": {
+          "$ref": "#/$defs/nonEmptyString"
+        },
+        "standardizedTests": {
+          "$ref": "#/$defs/nonEmptyString"
+        },
+        "experience": {
+          "$ref": "#/$defs/nonEmptyString"
+        },
+        "verifiedAt": {
+          "$ref": "#/$defs/nonEmptyString"
+        },
+        "targetIntakeYear": {
+          "$ref": "#/$defs/nonEmptyString"
+        },
+        "sourcePublishedDate": {
+          "$ref": "#/$defs/nullableString"
+        },
+        "sources": {
+          "$ref": "#/$defs/urlArray"
+        },
+        "sourceIds": {
+          "$ref": "#/$defs/sourceIdArray"
+        },
+        "derivedFrom": {
+          "enum": [
+            "legacy_csv",
+            "workbook_summary"
+          ]
+        },
+        "overlapWithLegacyCaseIds": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/nonEmptyString"
+          },
+          "minItems": 0,
+          "uniqueItems": true
+        },
+        "legacyFields": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/rawFields"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      },
+      "additionalProperties": false
+    },
+    "scopeItem": {
+      "type": "object",
+      "required": [
+        "topic",
+        "verifiedAt",
+        "note",
+        "description"
+      ],
+      "properties": {
+        "topic": {
+          "$ref": "#/$defs/nonEmptyString"
+        },
+        "verifiedAt": {
+          "$ref": "#/$defs/nonEmptyString"
+        },
+        "note": {
+          "$ref": "#/$defs/nonEmptyString"
+        },
+        "description": {
+          "$ref": "#/$defs/nonEmptyString"
+        }
+      },
+      "additionalProperties": false
+    },
+    "summaryItem": {
+      "type": "object",
+      "required": [
+        "metric",
+        "value"
+      ],
+      "properties": {
+        "metric": {
+          "$ref": "#/$defs/nonEmptyString"
+        },
+        "value": {
+          "type": [
+            "number",
+            "string"
+          ]
+        }
+      },
+      "additionalProperties": false
+    },
+    "schoolsFile": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/school"
+      }
+    },
+    "masterFile": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/masterProgram"
+      }
+    },
+    "doctoralFile": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/doctoralProgram"
+      }
+    },
+    "archiveFile": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/archivedProgram"
+      }
+    },
+    "sourcesFile": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/source"
+      }
+    },
+    "scopeFile": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/scopeItem"
+      }
+    },
+    "summaryFile": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/summaryItem"
+      }
+    },
+    "rulesFile": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/applicationRule"
+      }
+    },
+    "casesFile": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/case"
+      }
+    },
+    "chunk": {
+      "type": "object",
+      "required": [
+        "chunkId",
+        "documentId",
+        "entityType",
+        "entityId",
+        "section",
+        "title",
+        "text",
+        "sourceIds",
+        "metadata"
+      ],
+      "properties": {
+        "chunkId": {
+          "$ref": "#/$defs/nonEmptyString"
+        },
+        "documentId": {
+          "$ref": "#/$defs/nonEmptyString"
+        },
+        "entityType": {
+          "enum": [
+            "school",
+            "master",
+            "doctoral"
+          ]
+        },
+        "entityId": {
+          "$ref": "#/$defs/nonEmptyString"
+        },
+        "section": {
+          "$ref": "#/$defs/nonEmptyString"
+        },
+        "title": {
+          "$ref": "#/$defs/nonEmptyString"
+        },
+        "text": {
+          "$ref": "#/$defs/nonEmptyString"
+        },
+        "sourceIds": {
+          "$ref": "#/$defs/sourceIdArray"
+        },
+        "metadata": {
+          "type": "object",
+          "required": [
+            "isActive",
+            "schoolId"
+          ],
+          "properties": {
+            "isActive": {
+              "type": "boolean"
+            },
+            "schoolId": {
+              "$ref": "#/$defs/nonEmptyString"
+            }
+          },
+          "additionalProperties": true
+        }
+      },
+      "additionalProperties": false
+    }
+  }
+}
