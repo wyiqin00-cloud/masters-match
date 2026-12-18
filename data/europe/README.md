@@ -28,13 +28,6 @@
 | `scope_and_sources.json` / `base_summary.json` / `taxonomies.json` | 范围、统计和字典 |
 | `retrieval/*.jsonl` | 可全文检索的派生块，均可追溯实体和来源 |
 
-## 与北美数据兼容
-
-参照北美1.0.0的 `schools`、`masterProgram`、`doctoralProgram`、`archivedProgram`、`source` 数据模型，共同字段保留原命名、类型和层级，学校ID及硕士/博士ID沿用Excel。共同的博士 `cultivationType` 仍为 `本科直博（PhD）`；欧洲真实路径名称及条件见 `europe.routeType` 和 `europe.qualificationEvidence`。规则与案例使用独立、稳定的 `rule.eu-*` / `case.eu-*` ID。美国US News与STEM/OPT在欧洲不适用，显示明确说明。排名 `listed=false` 且 `displayRank` 为待核验时表示尚未确认上榜情况，取值不能用于推断校方未上榜。
-
-欧洲扩展 `europe` 记录原始学位名称、培养分类证据、学费原币与人民币估计（金额字段单位元）、汇率日期、预算依据、奖学金、申请细则、留位费、合作与公开案例、工作签证及原始数据字段。缺失数字用`null`，同时保留原口径的说明；其它缺失内容有明确文本标记。`counts.masterUnclassified` 表示培养类型尚待独立核验。课程描述推定的培养类型在 `cultivationBasis` 记录分析依据。
-
-参考北美数据集：https://github.com/wyiqin00-cloud/masters-match/tree/data/nor_am/data/north-america 。原字段对照保留初次映射原文，诸如 `identity.name` 在北美实际主库中实际存储为顶层 `name`，事实主库以Schema为准。
 
 ## 证据和规则
 
