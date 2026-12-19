@@ -8,6 +8,13 @@ class UnifiedBuilderTest(unittest.TestCase):
         self.assertEqual(merge_values("待核验", "法国"), "法国")
         self.assertEqual(merge_values("法国", "待核验"), "法国")
 
+    def test_duplicate_roles_merge_sources_without_duplicating_relationships(self):
+        first = [{"unitId": "unit", "role": "admissions", "validYear": 2027, "sourceRecordIds": ["a"]}]
+        second = [{"unitId": "unit", "role": "admissions", "validYear": 2027, "sourceRecordIds": ["b"]}]
+        merged = merge_values(first, second)
+        self.assertEqual(len(merged), 1)
+        self.assertEqual(merged[0]["sourceRecordIds"], ["a", "b"])
+
     def test_admin_unit_name_variants_are_preserved(self):
         builder = Builder()
         unit_id = stable_id("admin-unit", "same-unit")

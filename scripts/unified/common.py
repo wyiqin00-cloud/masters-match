@@ -136,9 +136,39 @@ def merge_values(old, new):
     if isinstance(old, list) and isinstance(new, list):
         result = list(old)
         seen = {canonical_json(item) for item in result}
+
+        def identity(item):
+            if not isinstance(item, dict):
+                return None
+            if "unitId" in item and "role" in item:
+                return "unit-role", item["unitId"], item["role"], item.get("validYear")
+            if "institutionId" in item and "role" in item:
+                return "institution-role", item["institutionId"], item["role"]
+            if "entityType" in item and "entityId" in item:
+                return "canonical-link", item["entityType"], item["entityId"]
+            if "name" in item and "nameType" in item:
+                return "alias", item["name"], item["nameType"], item.get("language")
+            if "listName" in item and "year" in item:
+                return "ranking", item["listName"], item["year"]
+            return None
+
         for item in new:
             key = canonical_json(item)
-            if key not in seen:
+            if key in seen:
+                continue
+            item_identity = identity(item)
+            existing_index = next(
+                (
+                    index
+                    for index, existing in enumerate(result)
+                    if item_identity is not None and identity(existing) == item_identity
+                ),
+                None,
+            )
+            if existing_index is not None:
+                result[existing_index] = merge_values(result[existing_index], item)
+                seen.add(canonical_json(result[existing_index]))
+            else:
                 result.append(item)
                 seen.add(key)
         return result
