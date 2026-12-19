@@ -43,7 +43,7 @@ CREATE TABLE institutions (
     official_name text NOT NULL,
     name_zh text,
     country_or_region text NOT NULL,
-    region_codes text[] NOT NULL CHECK (array_length(region_codes, 1) >= 1),
+    region_codes text[] NOT NULL CHECK (cardinality(region_codes) >= 1),
     details jsonb NOT NULL DEFAULT '{}'::jsonb
 );
 

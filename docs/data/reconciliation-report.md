@@ -12,7 +12,7 @@ diff -qr --exclude=validation.json build/unified build/unified-second
 python -m unittest discover -s tests -v
 ```
 
-结果：统一构建与关系校验 `ok=true`、错误数 0；两次构建的所有集合文件和 manifest 完全一致；当前 43 项统一 Schema、适配器、构建器、DDL、接口契约、地区校验兼容和真实场景测试全部通过。
+结果：统一构建与关系校验 `ok=true`、错误数 0；两次构建的所有集合文件和 manifest 完全一致；当前 44 项统一 Schema、适配器、构建器、DDL、接口契约、地区校验兼容和真实场景测试全部通过。
 
 ## 原始记录对账
 
@@ -76,4 +76,4 @@ formal 只表示记录进入正式规范结构，不表示其所有规则已获�
 
 - 本次统一 Schema、全量关系、来源、发布边界、真实路径隔离、硕博统一、联合双学位、费用原币和幂等验证均已通过。
 - 欧洲地区原有校验仍有 README/manifest 哈希不一致和外部工作簿对账跳过，详见[整合基线](regional-integration.md)；本次未改动地区事实来消除它们。
-- PostgreSQL DDL 已通过 7 项静态契约测试，但当前环境没有 psql/PostgreSQL/Docker，真实建库与数据加载尚未验证。OpenAPI 契约及 4 组真实数据示例已通过独立校验；Next.js 服务尚未实现。
+- PostgreSQL DDL 已通过 8 项静态契约测试，但当前环境没有 psql/PostgreSQL/Docker，真实建库与数据加载尚未验证。OpenAPI 契约及 4 组真实数据示例已通过独立校验；Next.js 服务尚未实现。

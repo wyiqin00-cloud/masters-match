@@ -78,6 +78,10 @@ class UnifiedDdlTest(unittest.TestCase):
         self.assertIn("provisional = false", normalized)
         self.assertIn("'snapshot_review'", normalized)
 
+    def test_region_codes_cannot_be_an_empty_array(self):
+        normalized = re.sub(r"\s+", " ", self.ddl.lower())
+        self.assertIn("check (cardinality(region_codes) >= 1)", normalized)
+
     def test_candidate_case_cannot_be_confirmed(self):
         normalized = re.sub(r"\s+", " ", self.ddl.lower())
         self.assertIn(
