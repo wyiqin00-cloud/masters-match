@@ -441,9 +441,9 @@
             "academicYear": 2027,
             "availabilityStatus": "verify_current_portal",
             "durationMonths": 12,
-            "costs": [{"id": "3013080d-efe8-5329-b78c-d9311213ba1e", "costType": "tuition", "amountMin": 48500, "amountMax": null, "currency": "GBP", "period": "total", "academicYear": "2027/28", "isEstimate": false, "originalText": "GBP 48500（总学费；第二年状态 不适用/未记载）", "fx": {"rateToCny": 8.6496, "date": "2026-12-14", "sourceText": "2026-12-14 GBP/CNY 8.6496；原始汇率来源保留在地区记录"}}],
+            "costs": [{"id": "3013080d-efe8-5329-b78c-d9311213ba1e", "costType": "tuition", "amountMin": 48500, "amountMax": null, "currency": "GBP", "period": "total", "academicYear": "2027/28", "isEstimate": false, "originalText": "GBP 48500（总学费；第二年状态 不适用/未记载）", "fx": {"rateToCny": 8.6496, "date": "2026-12-14", "sourceText": "2026-12-14 GBP/CNY 8.6496；https://www.chinamoney.org.cn/chinese/bkccpr/index.html?tab=2"}}],
             "routes": [],
-            "sourceRecordIds": []
+            "sourceRecordIds": ["2dbe6a38-c723-57d7-b3cd-657f82077bbb"]
           }
         }
       },

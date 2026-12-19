@@ -103,6 +103,11 @@ class UnifiedContractTest(unittest.TestCase):
         self.assertEqual({item["degreeLevel"] for item in north_america}, {"master", "doctorate"})
 
         budget = examples["EuropeBudgetIntakeExample"]["value"]["data"]
+        actual_intake = next(
+            item for item in self.dataset["intakes"] if item["id"] == budget["id"]
+        )
+        self.assertTrue(budget["sourceRecordIds"])
+        self.assertEqual(budget["sourceRecordIds"], actual_intake["sourceRecordIds"])
         tuition = next(item for item in budget["costs"] if item["costType"] == "tuition")
         self.assertEqual(tuition["amountMin"], 48500)
         self.assertEqual(tuition["currency"], "GBP")
