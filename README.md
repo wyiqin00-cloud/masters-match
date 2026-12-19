@@ -4,7 +4,17 @@
 
 ## 当前状态
 
-仓库处于初始化阶段。WebApp、数据库、推荐功能和测试尚未实现；后续文档必须区分计划、已实现和已验证。
+已有[亚洲与澳洲数据试点及运行说明](docs/pilot.md)。WebApp、数据库和完整推荐功能尚未实现；后续文档必须区分计划、已实现和已验证。
+
+## 文档入口
+
+- [岭院本科应届项目路径](docs/entry.md) · [范围与覆盖检查](data/entry/README.md)
+
+- [项目交接文档](docs/handoff.md)
+- [学校与项目数据模型](docs/data-model.md)
+- [申请途径与背景要求规则](docs/admissions-and-requirements.md)
+- [北京大学整理样例](docs/pku-profile.md)
+- [亚洲及大洋洲范围长名单](docs/scope-asia-oceania.md)
 
 ## 核心任务
 

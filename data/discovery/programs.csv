@@ -1,0 +1,86 @@
+范围ID,地区,原始条目,单位或合作方,项目或入口,适用期,标签,拟接收推免人数,事实与待核,官网,采集日
+S01,大陆,清华大学,五道口金融学院,金融硕士,2027,推免,,全日制，学院列有单独考核办法,https://www.pbcsf.tsinghua.edu.cn/bkwm/jrss_qrz_.htm,2026-12-17
+S02,大陆,北京大学,汇丰商学院,西方经济学,2027,直博推免,,电子材料9月8日截止，代表作不等于发表要求,https://www.phbs.pku.edu.cn/info/1801/180531.htm,2026-12-17
+S03,大陆,复旦大学,国际金融学院,精英金融专业硕士 EMF,-,项目,,企业投融资、风险管理与财务分析,https://fisf.fudan.edu.cn/emf,2026-12-17
+S03,大陆,复旦大学,管理学院 × LBS,国际商务 GMiM,-,跨国,,两年伦敦与上海，本科不限专业，满足要求获两校学位,https://www.fdsm.fudan.edu.cn/upec/gmim/,2026-12-17
+S04,大陆,上海交通大学,上海高级金融学院,金融硕士 MF,2027,推免,,全日制项目入口，另查当届学费调整和奖学金,https://mf.saif.sjtu.edu.cn/admission-notices,2026-12-17
+S05,大陆,中国人民大学,财政金融学院,金融科技专业学位硕士,2027,推免,,统计、编程、机器学习交叉,https://sf.ruc.edu.cn/sylm/gg_sy/zsgg/f9cc7872c6d74d56b159dff1a2537560.htm,2026-12-17
+S06,大陆,浙江大学,国际联合商学院,金融硕士 iMF,2027,推免,,外校推免，全日制专业学位,https://zibs.zju.edu.cn/2026/0806/c83662a3193783/page.htm,2026-12-17
+S06,大陆,浙江大学,国际联合商学院,数据科学与工程硕士 iMDS,2027,推免,,外校推免，全日制专业学位,https://zibs.zju.edu.cn/2026/0806/c83662a3193783/page.htm,2026-12-17
+S07,大陆,南京大学,商学院,金融 025100,2027,目录,,全日制，证据为考试参考书目，另核名额,https://nubs.nju.edu.cn/e8/a5/c8896a845989/page.htm,2026-12-17
+S07,大陆,南京大学,商学院,国际商务 025400,2027,目录,,全日制，证据为考试参考书目，另核名额,https://nubs.nju.edu.cn/e8/a5/c8896a845989/page.htm,2026-12-17
+S08,大陆,香港中文大学（深圳）,深圳高等金融研究院,金融学理学硕士,-,项目,,金融学列全日制，数据科学需与学院入口去重,https://sfi.cuhk.edu.cn/zh-hans/programmes,2026-12-17
+S08,大陆,香港中文大学（深圳）,深圳高等金融研究院,数据科学理学硕士,-,项目,,金融学列全日制，数据科学需与学院入口去重,https://sfi.cuhk.edu.cn/zh-hans/programmes,2026-12-17
+S08,大陆,香港中文大学（深圳）,数据科学学院 × 港中大工程学院,金融工程理学硕士,2027,项目,,全日制联合课程，区别于金融学,https://sds.cuhk.edu.cn/article/2467,2026-12-17
+S09,大陆,上海纽约大学—NYU Stern,NYU Shanghai × Stern,MS in Quantitative Finance,-,项目,,上海纽约大学研究生招生入口，合办不自动等于双学位,https://stern.shanghai.nyu.edu/admissions,2026-12-17
+S09,大陆,上海纽约大学—NYU Stern,NYU Shanghai × Stern,MS in Data Analytics & Business Computing,-,项目,,上海纽约大学研究生招生入口，合办不自动等于双学位,https://stern.shanghai.nyu.edu/admissions,2026-12-17
+S09,大陆,上海纽约大学—NYU Stern,NYU Shanghai × Stern,MS in Marketing & Retail Science,-,项目,,上海纽约大学研究生招生入口，合办不自动等于双学位,https://stern.shanghai.nyu.edu/admissions,2026-12-17
+S09,大陆,上海纽约大学—NYU Stern,NYU Shanghai × Stern,MS in Organization Management & Strategy,-,项目,,上海纽约大学研究生招生入口，合办不自动等于双学位,https://stern.shanghai.nyu.edu/admissions,2026-12-17
+S10,大陆,中欧国际工商学院 CEIBS,CEIBS Switzerland × ESCP,Global MiM,2027,跨国,,两年四城，应届本硕不限专业，工作或实习3–12个月，GMAT/GRE或中欧考试，语言可按条件豁免,https://event-mp.ceibs.edu/h5/MiM/index.html,2026-12-17
+S11,香港,香港大学 HKU Business School,HKU Business School,Master of Finance,-,项目,,公司金融、金融工程和风险管理为方向,https://masters.hkubs.hku.hk/our-programmes/master-of-finance/,2026-12-17
+S12,香港,香港中文大学 CUHK Business School,CUHK Business School,MSc in Finance,-,项目,,全日制1年、兼职2年，工作经验条款需按模式读,https://www.gs.cuhk.edu.hk/programmes/business-administration/msc-finance,2026-12-17
+S13,香港,香港科技大学 HKUST Business School,HKUST Business School,MSc in Finance,2026/27,目录,,全日制无强制经验，兼职要求取得资格后1年全职,https://prog-crs.hkust.edu.hk/pgprog/2026-27/msc-fina,2026-12-17
+S14,新加坡,新加坡国立大学 NUS,NUS Business School,MSc in Finance,-,项目,,本科专业不限，无强制工龄，GMAT/GRE可选,https://mscfin.nus.edu.sg/admissions/admission-requirements/,2026-12-17
+S15,新加坡,南洋理工大学 NTU Nanyang Business School,Nanyang Business School,MSc Financial Engineering,-,项目,,查数理背景及GMAT/GRE条件与豁免,https://www.ntu.edu.sg/business/admissions/graduate-studies/msc-financial-engineering/admissions,2026-12-17
+S16,新加坡,新加坡管理大学 SMU,SMU,MSc in Applied Finance,-,项目,,不要求工作经验,https://masters.smu.edu.sg/programme/msc-in-applied-finance,2026-12-17
+S16,新加坡,新加坡管理大学 SMU,SMU × Bayes,MSc in Quantitative Finance,-,跨国,,国际选项连接新加坡与伦敦，不把选项重复计为项目,https://masters.smu.edu.sg/programme/msc-in-quantitative-finance,2026-12-17
+S17,澳洲,The University of New South Wales（UNSW Sydney）,UNSW,Master of Financial Analysis,-,项目,,多条入学路径，核相关学科与荣誉学位等效,https://www.unsw.edu.au/study/postgraduate/master-of-financial-analysis,2026-12-17
+S18,澳洲,The University of Melbourne,Melbourne,Master of Finance,-,项目,,核相关学科、先修课与WAM等效,https://study.unimelb.edu.au/find/courses/graduate/master-of-finance/entry-requirements,2026-12-17
+S19,澳洲,The University of Sydney,Sydney Business School,Master of Commerce (Extension),-,项目,,FAQ列任意本科背景及65%均分路径，仍需其他条件，金融为方向,https://www.sydney.edu.au/business/study/study-areas/commerce/master-of-commerce-frequently-asked-questions.html,2026-12-17
+S20,澳洲,Australian National University（ANU）,ANU,Master of Applied Finance,2027,目录,,本科或国际等效学历且GPA 5/7是路径之一,https://programsandcourses.anu.edu.au/2027/program/7421XMAPFN,2026-12-17
+S21,澳洲,Monash University,Monash,Master of Banking and Finance,-,项目,,有本科均分60%路径，相关背景影响入学点,https://www.monash.edu/study/courses/find-a-course/banking-and-finance-b6004,2026-12-17
+S22,澳洲,The University of Queensland（UQ）,UQ,Master of Commerce 5584,2027,项目,,存在GPA 4.5/7及证书路径，按UQ换算,https://study.uq.edu.au/study-options/programs/master-commerce-5584?year=2027,2026-12-17
+S22,澳洲,The University of Queensland（UQ）,UQ,Master of Finance and Investment Management 5765,2027,项目,,四条资格路径详见试点，不统一要求两年经验,https://study.uq.edu.au/study-options/programs/master-finance-and-investment-management-5765?year=2027,2026-12-17
+S23,大陆,中国科学技术大学,科技商学院、管理学院,金融硕士 MF,2027,简章,,普通项目3年18.8万元，可申请提前毕业，合作项目另计境外费用,https://mf.ustc.edu.cn/2026/1012/c14064a755765/page.htm,2026-12-17
+S24,大陆,哈尔滨工业大学,商学院,会计硕士 MPAcc,2027,非全,,本届该院仅非全日制，单列,https://hbs.hit.edu.cn/info/1015/4321.htm,2026-12-17
+S25,大陆,西安交通大学,经济与金融学院,院级推免入口,2027,院级,,学硕按硕博贯通模式培养，不等同本科直博，待取专业目录,https://sef.xjtu.edu.cn/info/1423/33724.htm,2026-12-17
+S26,大陆,中央财经大学,金融学院,金融 025100,2027,简章,,全日制，01–05方向2年，06智能与计算金融3年，4.8万元/年以审批为准,https://sf.cufe.edu.cn/info/1104/16109.htm,2026-12-17
+S26,大陆,中央财经大学,金融学院,金融学大类 020290,2027,直博推免,13,大类统一考核，非硕博连读,https://sf.cufe.edu.cn/info/1104/16032.htm,2026-12-17
+S26,大陆,中央财经大学,金融学院,智能与计算金融,2027,学硕推免,9,按专业招生，金融学和金融工程考金融学基础，金融科技和智能与计算金融考数学,https://sf.cufe.edu.cn/info/1104/16032.htm,2026-12-17
+S26,大陆,中央财经大学,金融学院,金融科技,2027,学硕推免,4,按专业招生，金融学和金融工程考金融学基础，金融科技和智能与计算金融考数学,https://sf.cufe.edu.cn/info/1104/16032.htm,2026-12-17
+S26,大陆,中央财经大学,金融学院,金融工程,2027,学硕推免,4,按专业招生，金融学和金融工程考金融学基础，金融科技和智能与计算金融考数学,https://sf.cufe.edu.cn/info/1104/16032.htm,2026-12-17
+S26,大陆,中央财经大学,金融学院,金融学,2027,学硕推免,13,按专业招生，金融学和金融工程考金融学基础，金融科技和智能与计算金融考数学,https://sf.cufe.edu.cn/info/1104/16032.htm,2026-12-17
+S27,大陆,上海财经大学,金融学院,金融硕士,2027,跨国,,全球金融双学位方向，三年，上财—境外—上财，查统考要求,https://sof.sufe.edu.cn/26/30/c7107a271920/page.htm,2026-12-17
+S28,大陆,对外经济贸易大学,中国金融学院,数字经济硕士 MDE,2027,目录,,研招办列独立专业学位简章，待核招生路径,https://yjsy.uibe.edu.cn/cms/infoArticleList.do?columnId=7906,2026-12-17
+S29,大陆,西南财经大学,金融学院,保险学 0202Z7,2027,推免,,实际接收情况表，不能当下一届计划,https://yz.swufe.edu.cn/info/1101/13341.htm,2026-12-17
+S29,大陆,西南财经大学,中国金融研究院,金融学 020204,2027,推免,,注意与金融学院分开，非下一届名额,https://yz.swufe.edu.cn/info/1101/13341.htm,2026-12-17
+S30,大陆,中南财经政法大学,金融学院,金融学,2025,历史,,全日制历史计划，需补目标年度,https://finance.zuel.edu.cn/_upload/article/files/20/66/0544cba04fd698b87e1ce7b00d4e/a45e21be-5116-423a-8c7c-12d22acd2693.pdf#page=1,2026-12-17
+S30,大陆,中南财经政法大学,金融学院,投资学,2025,历史,,全日制历史计划，需补目标年度,https://finance.zuel.edu.cn/_upload/article/files/20/66/0544cba04fd698b87e1ce7b00d4e/a45e21be-5116-423a-8c7c-12d22acd2693.pdf#page=1,2026-12-17
+S30,大陆,中南财经政法大学,金融学院,金融工程,2025,历史,,全日制历史计划，需补目标年度,https://finance.zuel.edu.cn/_upload/article/files/20/66/0544cba04fd698b87e1ce7b00d4e/a45e21be-5116-423a-8c7c-12d22acd2693.pdf#page=1,2026-12-17
+S31,大陆,厦门大学,经济学院、王亚南及邹至庄经济研究院,金融硕士,2026活动,活动,,含人工智能金融方向，夏令营非录取路径,https://wise.xmu.edu.cn/info/1851/349583.htm,2026-12-17
+S32,大陆,南开大学,国家卓越金融人才培养基地,金融硕士,-,项目,,拟设金融合规与反洗钱监管、科技金融、国际金融，另查是否单独报名,https://inif.nankai.edu.cn/zyjrrcpyjd/list.htm,2026-12-17
+S33,大陆,武汉大学,经济与管理学院,会计硕士 MPAcc,-,历史,,仅历史授权点，未证实当前招生,https://journal.whu.edu.cn/graduate/culture/policy/54fs,2026-12-17
+S34,大陆,中山大学,岭南学院及深圳经济研究院,金融硕士,2027,推免,,预推免考核通知，另分学术型硕士，核校区,https://lingnan.sysu.edu.cn/postgraduateprogram/article/544,2026-12-17
+S35,大陆,同济大学,经管学院,金融硕士 MF,2027,非全,,证据为非全日制奖学金方案，不据此否认其他模式,https://mf.tongji.edu.cn/xmjs1/zsdt.htm,2026-12-17
+S36,大陆,中国科学院大学,经济与管理学院,金融学,2027,推免,,学术硕士，含中心代招，确认培养单位,https://admission.ucas.ac.cn/info/ZhaoshengDanweiDetail/0C5EE6E2-3029-4855-BB6A-8C0E6C43CC74/8008732027,2026-12-17
+S36,大陆,中国科学院大学,经济与管理学院,产业经济学,2027,推免,,学术硕士，含中心代招，确认培养单位,https://admission.ucas.ac.cn/info/ZhaoshengDanweiDetail/0C5EE6E2-3029-4855-BB6A-8C0E6C43CC74/8008732027,2026-12-17
+S36,大陆,中国科学院大学,经济与管理学院,数量经济学,2027,推免,,学术硕士，含中心代招，确认培养单位,https://admission.ucas.ac.cn/info/ZhaoshengDanweiDetail/0C5EE6E2-3029-4855-BB6A-8C0E6C43CC74/8008732027,2026-12-17
+S36,大陆,中国科学院大学,经济与管理学院,管理科学与工程,2027,推免,,学术硕士，含中心代招，确认培养单位,https://admission.ucas.ac.cn/info/ZhaoshengDanweiDetail/0C5EE6E2-3029-4855-BB6A-8C0E6C43CC74/8008732027,2026-12-17
+X01,大陆,北京国家会计学院,北京国家会计学院,会计,2027,推免,28,全日制专硕，外校应届生须有推免资格,https://www.nai.edu.cn/info/2721/69921.htm,2026-12-17
+X01,大陆,北京国家会计学院,北京国家会计学院,审计,2027,推免,20,全日制专硕，外校应届生须有推免资格,https://www.nai.edu.cn/info/2721/69921.htm,2026-12-17
+X01,大陆,北京国家会计学院,北京国家会计学院,税务,2027,推免,20,全日制专硕，外校应届生须有推免资格,https://www.nai.edu.cn/info/2721/69921.htm,2026-12-17
+X01,大陆,北京国家会计学院,北京国家会计学院,金融,2027,推免,17,全日制专硕，外校应届生须有推免资格,https://www.nai.edu.cn/info/2721/69921.htm,2026-12-17
+X02,大陆,上海国家会计学院,上海国家会计学院,会计,2027,推免,47,学制均2年，会计含三个方向，不重复计数,https://www.snai.edu/master/2026/0918/92649.shtml,2026-12-17
+X02,大陆,上海国家会计学院,上海国家会计学院,审计,2027,推免,5,学制均2年，会计含三个方向，不重复计数,https://www.snai.edu/master/2026/0918/92649.shtml,2026-12-17
+X02,大陆,上海国家会计学院,上海国家会计学院,税务,2027,推免,5,学制均2年，会计含三个方向，不重复计数,https://www.snai.edu/master/2026/0918/92649.shtml,2026-12-17
+X02,大陆,上海国家会计学院,上海国家会计学院,金融,2027,推免,5,学制均2年，会计含三个方向，不重复计数,https://www.snai.edu/master/2026/0918/92649.shtml,2026-12-17
+X03,大陆,厦门国家会计学院,厦门国家会计学院,会计,2027,推免,10,全日制，人数随计划及生源变化,https://www.xnai.edu.cn/info/1016/69981.htm,2026-12-17
+X03,大陆,厦门国家会计学院,厦门国家会计学院,审计,2027,推免,4,全日制，人数随计划及生源变化,https://www.xnai.edu.cn/info/1016/69981.htm,2026-12-17
+X03,大陆,厦门国家会计学院,厦门国家会计学院,税务,2027,推免,4,全日制，人数随计划及生源变化,https://www.xnai.edu.cn/info/1016/69981.htm,2026-12-17
+X03,大陆,厦门国家会计学院,厦门国家会计学院,金融,2027,推免,5,全日制，人数随计划及生源变化,https://www.xnai.edu.cn/info/1016/69981.htm,2026-12-17
+X04,大陆,中国社会科学院大学应用经济学院,中国社会科学院大学应用经济学院,金融学 020204,2027,推免,,本次预报名仅硕士，不开放这三项直博,https://fae.ucass.edu.cn/info/1029/3981.htm,2026-12-17
+X04,大陆,中国社会科学院大学应用经济学院,中国社会科学院大学应用经济学院,金融 025100,2027,推免,,本次预报名仅硕士，不开放这三项直博,https://fae.ucass.edu.cn/info/1029/3981.htm,2026-12-17
+X04,大陆,中国社会科学院大学应用经济学院,中国社会科学院大学应用经济学院,气候变化经济学 0202Z2,2027,推免,,本次预报名仅硕士，不开放这三项直博,https://fae.ucass.edu.cn/info/1029/3981.htm,2026-12-17
+X04,大陆,中国社会科学院大学应用经济学院,中国社会科学院大学应用经济学院,产业经济学 020205,2027,直博推免,,本次硕士及直博均可预报名,https://fae.ucass.edu.cn/info/1029/3981.htm,2026-12-17
+X04,大陆,中国社会科学院大学应用经济学院,中国社会科学院大学应用经济学院,区域经济学 020202,2027,直博推免,,本次硕士及直博均可预报名,https://fae.ucass.edu.cn/info/1029/3981.htm,2026-12-17
+X04,大陆,中国社会科学院大学应用经济学院,中国社会科学院大学应用经济学院,低空经济学 0202Z3,2027,直博推免,,本次硕士及直博均可预报名,https://fae.ucass.edu.cn/info/1029/3981.htm,2026-12-17
+X05,大陆,南方科技大学商学院,南方科技大学商学院,金融 025100,2027,推免,,第二批接收推免，应届本科生,https://business.sustech.edu.cn/web/note_details.php?id=101,2026-12-17
+X06,大陆,昆山杜克大学 × Duke Fuqua,昆山杜克大学 × Duke Fuqua,Master of Management Studies: Duke Kunshan University,-,跨国,,无最低工龄要求，核跨校区日程和申请限制,https://www.fuqua.duke.edu/programs/mms-duke-kunshan-university/admissions-facts-dates,2026-12-17
+X07,大陆,西交利物浦大学,西交利物浦大学,MSc Investment Management,-,项目,,利物浦大学学位，核先修课与授予条件,https://www.xjtlu.edu.cn/en/study/masters/msc-investment-management,2026-12-17
+X08,大陆,宁波诺丁汉大学,宁波诺丁汉大学,MSc Finance and Investment (Professional Accounting),-,项目,,商学院手册出现专业会计路径，需核是否独立招生,https://www.nottingham.edu.cn/en/business/documents/20260403-nubs-china-brochure-english.pdf#page=12,2026-12-17
+X09,大陆,SKEMA 苏州,SKEMA 苏州,MSc Corporate Financial Management,-,境外分校,,苏州有Digital Finance and Fintech方向，需核全程地点与中国学生适用性,https://www.skema.edu/en/programmes/msc-corporate-financial-management,2026-12-17
+X10,香港,香港浸会大学,香港浸会大学,MSc in Finance (FinTech and Financial Analytics),-,项目,,全日制1年，非全日制2年,https://ar.hkbu.edu.hk/tpg-admissions/programmes/master-of-science-msc-in-finance-fintech-and-financial-analytics,2026-12-17
+X11,香港,岭南大学（香港）,岭南大学（香港）,MSc in International Banking and Finance,-,项目,,相关本科学位或学位加相关经验等路径，区别于中大岭院,https://www.ln.edu.hk/econ/mibf/admission/admission-information,2026-12-17
+X12,新加坡,ESSEC 亚太校区,ESSEC 亚太校区,Master in Finance,-,境外分校,,有新加坡校区选择，1或2年，需核方向及驻留,https://www.essec.edu/en/program/master-in-finance/,2026-12-17
+X13,新加坡,INSEAD,INSEAD,Master in Management,-,跨国,,14个月，含新加坡阶段，不能视为全程新加坡,https://www.insead.edu/master-programmes/master-management,2026-12-17
+X14,澳洲,Macquarie University,Macquarie University,Master of Banking and Finance,-,项目,,原澳洲排名白名单外，仅供扩围讨论,https://www.mq.edu.au/study/find-a-course/courses/master-of-banking-and-finance/,2026-12-17
