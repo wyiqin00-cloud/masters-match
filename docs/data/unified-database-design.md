@@ -90,7 +90,7 @@ Schema 已强制执行第 2—4 项；适配器和匹配评估必须执行其余
 
 ## 费用、资助、结果与分析
 
-- `costs` 保存学费、申请费、生活费、押金等，含金额上下限、币种、周期、学年、原始文本、估算标记和汇率。
+- `costs` 保存学费、申请费、生活/住宿、保险、总预算、押金等，含金额上下限、币种、周期、学年、原始文本、估算标记和汇率；`routeId` 限定路径，`applicantGroup` 区分人群，`amountStatus` 区分已发布、待批、未公布和缺失，`label` 保留费用组成。
 - 人民币估算不能覆盖原币事实；预算比较返回 `within / above / unknown`。
 - `intakes.funding` 保存奖学金、fellowship、RA/TA、学费减免、stipend、期限和续资助条件。
 - `curriculum` 与 `outcomes` 保留课程、实践、班级画像、就业和学术 placement 的事实及统计口径。

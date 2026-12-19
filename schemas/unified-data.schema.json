@@ -383,12 +383,13 @@
     },
     "cost": {
       "type": "object",
-      "required": ["id", "intakeId", "costType", "amountMin", "amountMax", "currency", "period", "academicYear", "isEstimate", "originalText", "fx", "sourceRecordIds"],
+      "required": ["id", "intakeId", "routeId", "costType", "amountMin", "amountMax", "currency", "period", "academicYear", "isEstimate", "originalText", "fx", "sourceRecordIds", "applicantGroup", "amountStatus", "label"],
       "additionalProperties": false,
       "properties": {
         "id": {"$ref": "#/$defs/uuid"},
         "intakeId": {"$ref": "#/$defs/uuid"},
-        "costType": {"enum": ["tuition", "application_fee", "living", "deposit", "scholarship", "stipend", "other"]},
+        "routeId": {"$ref": "#/$defs/nullableUuid"},
+        "costType": {"enum": ["tuition", "application_fee", "living", "housing", "health_insurance", "total_budget", "deposit", "scholarship", "stipend", "other"]},
         "amountMin": {"type": ["number", "null"]},
         "amountMax": {"type": ["number", "null"]},
         "currency": {"$ref": "#/$defs/nullableString"},
@@ -406,7 +407,10 @@
             "sourceText": {"type": "string"}
           }
         },
-        "sourceRecordIds": {"$ref": "#/$defs/uuids"}
+        "sourceRecordIds": {"$ref": "#/$defs/uuids"},
+        "applicantGroup": {"$ref": "#/$defs/nullableString"},
+        "amountStatus": {"enum": ["published", "published_minimum", "qualitative_only", "not_published", "not_applicable", "none_required", "missing", "pending_verification", "unknown"]},
+        "label": {"type": "string", "minLength": 1}
       }
     },
     "source": {

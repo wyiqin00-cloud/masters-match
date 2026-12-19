@@ -112,16 +112,21 @@ class UnifiedRealScenarioTest(unittest.TestCase):
         self.assertTrue(matches)
         self.assertTrue(all(item["primaryInstitutionId"] in target_ids for item in matches))
 
-    def test_budget_unknown_is_distinct_from_zero(self):
+    def test_current_unknown_and_historical_amount_coexist(self):
         intake_id = "17a47358-bba4-5dfd-95c9-df58e1626c4f"
-        tuition = next(
+        costs = [
             item
             for item in self.dataset["costs"]
             if item["intakeId"] == intake_id and item["costType"] == "tuition"
+        ]
+        self.assertTrue(
+            any(
+                item["amountMin"] is None and item["amountStatus"] == "not_published"
+                for item in costs
+            )
         )
-        self.assertIsNone(tuition["amountMin"])
-        self.assertNotEqual(tuition["amountMin"], 0)
-        self.assertIn("学费", tuition["originalText"])
+        self.assertTrue(any(item["amountMin"] == 63350 for item in costs))
+        self.assertFalse(any(item["amountMin"] == 0 for item in costs))
 
 
 if __name__ == "__main__":
