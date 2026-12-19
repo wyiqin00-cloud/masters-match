@@ -100,6 +100,19 @@ class UnifiedAdaptersTest(unittest.TestCase):
             },
         )
 
+    def test_asia_scoped_rules_link_direct_evidence(self):
+        rules = [
+            item
+            for item in self.dataset["admissionRules"]
+            if item["routeId"] == "476ebd4d-cad0-5250-81e5-8d3d2666bce7"
+        ]
+        self.assertTrue(rules)
+        self.assertTrue(all(item["evidenceIds"] for item in rules))
+        evidence_ids = {item["id"] for item in self.dataset["evidence"]}
+        self.assertTrue(
+            all(evidence_id in evidence_ids for item in rules for evidence_id in item["evidenceIds"])
+        )
+
     def test_europe_provisional_rules_are_never_executable(self):
         records = [
             item

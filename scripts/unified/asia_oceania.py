@@ -47,7 +47,7 @@ def country_or_region(raw_region: str):
     return {"大陆": "中国大陆", "香港": "中国香港", "新加坡": "新加坡", "澳洲": "澳大利亚"}.get(raw_region, raw_region or "待核验")
 
 
-def add_scoped_rule(builder: Builder, rid: str, intake_id: str, route_id: str, field: str, narrative: str, scope: str, index: int):
+def add_scoped_rule(builder: Builder, rid: str, intake_id: str, route_id: str, field: str, narrative: str, scope: str, index: int, evidence_id: str):
     rule_id = stable_id("asia-evidence-rule", f"{rid}:{route_id}:{index}:{field}")
     builder.add(
         "admissionRules",
@@ -78,7 +78,7 @@ def add_scoped_rule(builder: Builder, rid: str, intake_id: str, route_id: str, f
             "executable": False,
             "narrative": narrative,
             "sourceRecordIds": [rid],
-            "evidenceIds": [],
+            "evidenceIds": [evidence_id],
         },
     )
     return rule_id
@@ -473,7 +473,7 @@ def build_asia_oceania(builder: Builder, root: Path):
             builder.add("admissionRoutes", updated)
             links.append(("admissionRoute", route_id))
             for field_index, (field, narrative) in enumerate(raw["fields"].items()):
-                rule_id = add_scoped_rule(builder, rid, route["intakeId"], route_id, field, str(narrative), raw.get("scope", ""), field_index)
+                rule_id = add_scoped_rule(builder, rid, route["intakeId"], route_id, field, str(narrative), raw.get("scope", ""), field_index, evidence_id)
                 links.append(("admissionRule", rule_id))
             for event_index, event in enumerate(raw.get("events", [])):
                 date = event.get("date")
