@@ -2,7 +2,7 @@
 
 ## 状态与目标
 
-统一 JSON Schema `schemas/unified-data.schema.json` 已实现，并由 `tests/test_unified_schema.py` 验证关键状态与规则约束。三地适配器、PostgreSQL DDL 和 OpenAPI 契约分别由后续提交提供；本文不把它们提前表述为已完成。
+统一 JSON Schema、三地全量适配器、关系校验器、PostgreSQL DDL 和 OpenAPI 3.1 契约均已实现。Schema、真实数据适配、关系、幂等和接口示例已实际验证；PostgreSQL DDL 通过静态契约测试，但当前环境不具备 PostgreSQL/Docker，尚未执行真实建库。Next.js 服务和完整推荐功能尚未实现。
 
 统一层服务六类用户问题：可申请哪些硕博路径、如何按偏好筛选、项目之间如何比较、为什么符合/不符合/未知、还需补什么、结论如何回源。它不是三地字段改名或原始行拼接。
 
