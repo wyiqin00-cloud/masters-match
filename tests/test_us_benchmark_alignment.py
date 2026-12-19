@@ -1,0 +1,132 @@
+import importlib.util
+import json
+import unittest
+from pathlib import Path
+
+
+ROOT = Path(__file__).resolve().parents[1]
+BENTLEY = "masters.reczz28lQgITsgbf"
+
+
+class UsBenchmarkAlignmentTest(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        cls.result = None
+        if importlib.util.find_spec("scripts.align_us_to_europe_benchmark") is not None:
+            from scripts.align_us_to_europe_benchmark import build_alignment
+
+            cls.result = build_alignment(ROOT)
+
+    def setUp(self):
+        if self.result is None:
+            self.fail("US benchmark alignment is not implemented")
+
+    def test_only_us_masters_are_aligned_and_build_is_deterministic(self):
+        from scripts.align_us_to_europe_benchmark import build_alignment
+
+        self.assertEqual(len(self.result["programs"]), 289)
+        self.assertEqual(self.result["summary"]["alignedPrograms"], 289)
+        self.assertEqual(self.result["summary"]["excludedCanadaPrograms"], 17)
+        self.assertEqual(self.result, build_alignment(ROOT))
+        schools = {
+            item["id"]: item
+            for item in json.loads((ROOT / "data/north-america/schools.json").read_text(encoding="utf-8"))
+        }
+        raw = {
+            item["id"]: item
+            for item in json.loads((ROOT / "data/north-america/programs.json").read_text(encoding="utf-8"))
+        }
+        for item in self.result["programs"]:
+            self.assertEqual(schools[raw[item["programId"]]["schoolId"]]["country"], "美国")
+        doctoral_ids = {
+            item["id"]
+            for item in json.loads((ROOT / "data/north-america/doctoral_programs.json").read_text(encoding="utf-8"))
+        }
+        self.assertFalse(doctoral_ids & {item["programId"] for item in self.result["programs"]})
+
+    def test_every_program_has_complete_benchmark_envelope_and_rules(self):
+        required = {
+            "program_id", "program_code", "institution", "country", "campus", "intake_year",
+            "program_name_zh", "program_name_en", "department", "teaching_language",
+            "duration_months", "checked_on", "admissions_status_at_check", "application_open_month",
+            "admissions_deadline_type", "admissions_deadline_date", "autumn_term_start_date",
+            "tuition_total_original", "currency", "monthly_living_original_estimate",
+            "application_fee_original", "total_budget_cny_estimate", "budget_assumptions",
+            "curriculum_summary", "program_source_url", "degree", "attendance", "application_route",
+            "english_requirement_summary", "english_requirement_source_url", "curriculum_overview",
+            "activities_overview", "application_profile_focus", "application_profile_basis",
+        }
+        rule_programs = {item["programId"] for item in self.result["rules"]}
+        for item in self.result["programs"]:
+            self.assertTrue(required <= set(item["values"]))
+            self.assertEqual(required, set(item["fieldStatus"]))
+            self.assertIn(item["programId"], rule_programs)
+            self.assertEqual(item["benchmarkVersion"], "europe-legacy-26-v1")
+
+    def test_bentley_english_alternatives_and_explicit_no_gpa_minimum(self):
+        rules = [item for item in self.result["rules"] if item["programId"] == BENTLEY]
+        english = [item for item in rules if item["category"] == "语言"]
+        scores = {item["thresholdNumber"] for item in english}
+        self.assertTrue({100, 7, 130, 61} <= scores)
+        groups = {
+            item["alternativeGroup"]
+            for item in english
+            if item["thresholdNumber"] in {100, 7, 130, 61}
+        }
+        self.assertEqual(len(groups), 1)
+        self.assertNotIn(None, groups)
+        gpa = next(item for item in rules if item["studentField"] == "gpa_minimum")
+        self.assertEqual(gpa["comparison"], "NONE_REQUIRED")
+        self.assertIsNone(gpa["thresholdNumber"])
+        self.assertFalse(gpa["reconciliation"]["isAdmissionGate"])
+
+    def test_bentley_fee_and_dates_keep_original_precision(self):
+        rules = [item for item in self.result["rules"] if item["programId"] == BENTLEY]
+        fee = next(
+            item
+            for item in rules
+            if item["studentField"] == "application_fee_original" and item["thresholdNumber"] == 133
+        )
+        self.assertEqual(fee["thresholdUnit"], "USD")
+        for item in rules:
+            if item["eventDatetime"]:
+                self.assertNotIn("23:59", item["eventDatetime"])
+                self.assertNotIn("T00:00", item["eventDatetime"])
+
+    def test_outputs_match_independent_benchmark_schema(self):
+        from jsonschema import Draft202012Validator
+
+        schema = json.loads(
+            (ROOT / "data/north-america/us_benchmark_schema.json").read_text(encoding="utf-8")
+        )
+        Draft202012Validator.check_schema(schema)
+        validator = Draft202012Validator(schema)
+        validator.evolve(schema={"$ref": "#/$defs/usBenchmarkFile"}).validate(self.result["programs"])
+        validator.evolve(schema={"$ref": "#/$defs/applicationRuleFile"}).validate(self.result["rules"])
+
+    def test_repository_outputs_pass_original_north_america_validator(self):
+        from scripts.validate_north_america import validate
+
+        report = validate(ROOT / "data/north-america")
+        self.assertTrue(report["ok"], report["errors"])
+        self.assertEqual(report["usBenchmark"]["alignedPrograms"], 289)
+        self.assertEqual(report["usBenchmark"]["applicationRules"], 5520)
+
+    def test_rules_use_benchmark_shape_sources_and_provisional_gate(self):
+        benchmark_categories = {"语言", "材料", "时间", "标化", "学历", "先修", "奖学金", "费用", "志愿", "住宿", "背景", "课程", "资助专项"}
+        source_ids = {
+            item["id"]
+            for item in json.loads((ROOT / "data/north-america/sources.json").read_text(encoding="utf-8"))
+        }
+        for rule in self.result["rules"]:
+            self.assertEqual(rule["kind"], "applicationRule")
+            self.assertIn(rule["category"], benchmark_categories)
+            self.assertTrue(rule["sourceIds"])
+            self.assertTrue(set(rule["sourceIds"]) <= source_ids)
+            self.assertTrue(rule["reconciliation"]["provisional"])
+            self.assertFalse(rule["reconciliation"]["isAdmissionGate"])
+            self.assertEqual(rule["legacyFields"]["sourceRecordId"], rule["programId"].removeprefix("masters."))
+
+
+if __name__ == "__main__":
+    unittest.main()

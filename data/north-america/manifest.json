@@ -1,6 +1,6 @@
 {
   "datasetId": "north-america-masters-match",
-  "schemaVersion": "1.0.0",
+  "schemaVersion": "1.1.0-us-benchmark.1",
   "generatedAt": "2026-12-18T20:21:46+08:00",
   "source": {
     "system": "Feishu Bitable",
@@ -74,7 +74,9 @@
     "originalRetainedMasters": 284,
     "newMasters": 22,
     "originalRecordsReconciled": 492,
-    "originalRecordsUnique": 492
+    "originalRecordsUnique": 492,
+    "usBenchmarkPrograms": 289,
+    "applicationRules": 5520
   },
   "files": [
     {
@@ -128,14 +130,32 @@
     {
       "path": "data_quality.json",
       "records": null,
-      "bytes": 38779,
-      "sha256": "479d3c9dbb1e9b8a39dd1d3bccd32d426cd6d02f09fb20448f75253b9b388c5f"
+      "bytes": 39685,
+      "sha256": "21d8e827e851eebe3a79637a4e3d4561fe4912137973bbe053b5ae47c86c0f19"
     },
     {
       "path": "field_mapping.json",
       "records": null,
       "bytes": 21690,
       "sha256": "0faf7167ed2ab16600fa3c568d1d6c59b2ad4b32ee0ce3a3eca4025c74a39003"
+    },
+    {
+      "path": "us_benchmark_alignment.json",
+      "records": 289,
+      "bytes": 2335183,
+      "sha256": "0eb72b2a3bdf8619feba754811a90828a54a3d70bdf34229c4f20e1e690c403d"
+    },
+    {
+      "path": "application_rules.json",
+      "records": 5520,
+      "bytes": 12197787,
+      "sha256": "bcc68afae2a44defa3d5206273fdb2fccf360e9132b31cd93742f26d9feffcc9"
+    },
+    {
+      "path": "us_benchmark_summary.json",
+      "records": null,
+      "bytes": 815,
+      "sha256": "bfd0224d1f3b2528d463fd6d359c84694d2bcffbfa26db2465efb23074ad64ac"
     }
   ],
   "integrity": {
@@ -143,6 +163,15 @@
     "noDuplicateEntityIds": true,
     "allProgramSchoolsLinked": true,
     "allDoctoralSchoolsLinked": true,
-    "schemaValidationRequired": true
+    "schemaValidationRequired": true,
+    "usBenchmarkOnlyUsMasters": true,
+    "usBenchmarkAllRulesProvisional": true
+  },
+  "usBenchmark": {
+    "benchmarkVersion": "europe-legacy-26-v1",
+    "benchmarkSource": "data/europe legacyProgram and application_rules",
+    "benchmarkPrograms": 26,
+    "scope": "United States masters only; Canada and doctoral records excluded",
+    "sourceDatasetGeneratedAt": "2026-12-18T20:21:46+08:00"
   }
 }

@@ -1,0 +1,33 @@
+{
+  "benchmarkPrograms": 26,
+  "benchmarkVersion": "europe-legacy-26-v1",
+  "alignedPrograms": 289,
+  "excludedCanadaPrograms": 17,
+  "excludedDoctoralPrograms": 132,
+  "applicationRules": 5520,
+  "missingFieldCounts": {
+    "admissions_deadline_date": 268,
+    "application_fee_original": 269,
+    "application_open_month": 289,
+    "autumn_term_start_date": 286,
+    "degree": 289,
+    "duration_months": 156,
+    "monthly_living_original_estimate": 289,
+    "program_code": 289,
+    "program_name_zh": 289,
+    "teaching_language": 289,
+    "total_budget_cny_estimate": 289,
+    "tuition_total_original": 274
+  },
+  "ruleCategories": {
+    "住宿": 56,
+    "先修": 289,
+    "学历": 867,
+    "时间": 1211,
+    "材料": 791,
+    "标化": 289,
+    "背景": 578,
+    "语言": 805,
+    "费用": 634
+  }
+}
