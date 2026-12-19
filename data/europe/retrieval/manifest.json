@@ -1,0 +1,32 @@
+{
+  "datasetId": "europe-masters-match-retrieval",
+  "schemaVersion": "1.0.0-europe.1",
+  "generatedAt": "2026-12-18T14:07:34+00:00",
+  "chunksTotal": 793,
+  "counts": {
+    "school": 59,
+    "master": 702,
+    "doctoral": 32
+  },
+  "files": [
+    {
+      "path": "school_chunks.jsonl",
+      "records": 59,
+      "bytes": 136170,
+      "sha256": "fb924720832a1dea62595498e94e1253d2580fc438bdcf9c30e8144fba0dbe90"
+    },
+    {
+      "path": "master_chunks.jsonl",
+      "records": 702,
+      "bytes": 1864120,
+      "sha256": "748515afbd635b63a45f5deecb730823e7a5ac396956ad3ae87303aa0c7e24a7"
+    },
+    {
+      "path": "doctoral_chunks.jsonl",
+      "records": 32,
+      "bytes": 59629,
+      "sha256": "8882608629da8cbf4a9ad9a241b7f1cba6651929b3ae04f07ad7458b8e3bb957"
+    }
+  ],
+  "derivation": "仅由正式院校、硕士、博士主记录及其已关联来源派生；归档排除。"
+}

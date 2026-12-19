@@ -1,0 +1,142 @@
+{
+  "countries": [
+    "丹麦",
+    "奥地利",
+    "德国",
+    "意大利",
+    "挪威",
+    "比利时",
+    "法国",
+    "波兰",
+    "爱尔兰",
+    "瑞典",
+    "瑞士",
+    "芬兰",
+    "英国",
+    "荷兰",
+    "葡萄牙",
+    "西班牙"
+  ],
+  "masterDegreeLevels": [
+    "待核验",
+    "授课型硕士",
+    "研究型硕士"
+  ],
+  "masterCultivationTypes": [
+    "待核验",
+    "授课型硕士",
+    "研究型硕士"
+  ],
+  "careerTracks": [
+    "咨询／管理",
+    "科研升学",
+    "经济政策与发展",
+    "量化与商业分析",
+    "金融／会计"
+  ],
+  "disciplines": [
+    "管理／创新",
+    "管理／商业",
+    "经济／政策",
+    "量化／数据／金融科技",
+    "金融／会计"
+  ],
+  "recommendationLevels": [
+    "待核验",
+    "有条件关注",
+    "重点关注"
+  ],
+  "informationStatuses": [
+    "已核验",
+    "待核验"
+  ],
+  "employmentEvidenceTypes": [
+    "项目独立报告",
+    "官方合并专业硕士报告",
+    "项目官网就业页",
+    "官方PhD placement",
+    "官网未公开"
+  ],
+  "doctoralInformationStatuses": [
+    "已核验",
+    "待核验"
+  ],
+  "doctoralEligibility": [
+    "explicit",
+    "exception"
+  ],
+  "archiveCategories": [
+    "必须先取得硕士或先独立衔接",
+    "本科直申资格未核验"
+  ],
+  "ruleEvidenceClasses": [
+    "官方硬性要求",
+    "官方建议",
+    "待核验",
+    "第三方录取案例",
+    "竞争性参考",
+    "分析判断"
+  ],
+  "northAmericaSchoolIdsReference": [
+    "bentley-university",
+    "boston-college",
+    "boston-university",
+    "brandeis-university",
+    "brown-university",
+    "california-institute-of-technology",
+    "carnegie-mellon-university",
+    "case-western-reserve-university",
+    "columbia-university",
+    "cornell-university",
+    "dartmouth-college",
+    "duke-university",
+    "emory-university",
+    "fordham-university",
+    "georgetown-university",
+    "georgia-institute-of-technology",
+    "harvard-university",
+    "hult-international-business-school",
+    "johns-hopkins-university",
+    "lehigh-university",
+    "massachusetts-institute-of-technology",
+    "mcgill-university",
+    "new-york-university",
+    "northeastern-university",
+    "northwestern-university",
+    "princeton-university",
+    "rice-university",
+    "rutgers-university-new-brunswick",
+    "stanford-university",
+    "texas-a-and-m-university",
+    "the-ohio-state-university",
+    "tufts-university",
+    "university-of-british-columbia",
+    "university-of-california-berkeley",
+    "university-of-california-davis",
+    "university-of-california-irvine",
+    "university-of-california-los-angeles",
+    "university-of-california-san-diego",
+    "university-of-california-santa-barbara",
+    "university-of-chicago",
+    "university-of-florida",
+    "university-of-illinois-urbana-champaign",
+    "university-of-maryland-college-park",
+    "university-of-michigan-ann-arbor",
+    "university-of-north-carolina-at-chapel-hill",
+    "university-of-notre-dame",
+    "university-of-pennsylvania",
+    "university-of-rochester",
+    "university-of-southern-california",
+    "university-of-texas-at-austin",
+    "university-of-toronto",
+    "university-of-virginia",
+    "university-of-washington",
+    "university-of-wisconsin-madison",
+    "vanderbilt-university",
+    "villanova-university",
+    "wake-forest-university",
+    "washington-university-in-st-louis",
+    "yale-university"
+  ],
+  "reference": "https://github.com/wyiqin00-cloud/masters-match/tree/data/nor_am/data/north-america"
+}

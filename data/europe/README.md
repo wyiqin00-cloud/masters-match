@@ -1,0 +1,78 @@
+# 欧洲硕士项目定位与本科直博数据集（2027/28）
+
+本数据包供岭南学院本科生升学规划项目使用。覆盖英国、欧洲大陆及已核实的联合培养项目。院校池依据 QS 2027 世界排名、FT 2026 管理学与职前金融硕士榜单、岭院公开合作与本科升学记录，以及经济、金融、计量、管理、数据等学科相关性建立。59 个院校条目包括一个 UZH/ETH 联合项目归属条目，不能简单解释为59个独立法人学校的排名统计。
+
+## 本次交付
+
+- 59 个院校、234 条硕士项目记录、16 条本科直接申请博士路径（10 条明确本科申请、6 条例外本科申请），51 条博士归档。
+- 硕士保留原表全部234条，含已结束当届申请的项目，项目存在与当届开放是独立概念。141条仅达官方目录核验；其余仍存在逐项信息缺口。
+- 博士只收录本科毕业可申请完整博士培养路径的项目。整合式博士须有同一申请下的连续博士培养资格，附条件升读仍须核实条件。硕士硬门槛、独立硕士后重新申请和资格未知路径归档；SSE经济学和工商管理依据官方FAQ及2027项目招生页补入；经济学四年本科属优秀候选例外口径，工商管理须核对四年本科与硕士层次等价课程及论文要求。EPFL一般博士例外条款不足以确认EDFI的专门招生资格，保留归档待核验。
+- 同一博士培养项目中的不同申请路径（例如帝国理工三个学术方向或LSE管理系不同方向）保留稳定原记录ID；计数是可比较的路径数，不能当作独立发证学位、招生名额或录取概率。
+- 26条旧项目资料、885条申请规则、62条旧案例/合作证据完整继承，另保留Excel原有公开来源摘要。案例条目可能覆盖相同公开资料，数量不能视作独立录取人数；`overlapWithLegacyCaseIds` 标记同一院校共享公开来源的摘要，不能据此推断是同一申请人。
+
+## 文件与读取顺序
+
+| 文件 | 用途 |
+|---|---|
+| `schools.json` | 院校、排名、入选依据、重算项目数 |
+| `programs.json` | 234个硕士事实记录 |
+| `doctoral_programs.json` | 正式本科直博路径，含先硕后博排除逻辑产生的筛选结果 |
+| `archived_programs.json` | 未入库博士原始路径、原因及来源 |
+| `sources.json` | URL唯一登记，`src.`加URL UTF-8 SHA-1前12位，关联实体和字段 |
+| `application_rules.json` | 单条旧申请规则，映射新ID，保留阈值、阶段、适用条件和替代组 |
+| `cases_and_partnerships.json` | 脱敏的公开案例、院校合作及Excel有源摘要 |
+| `schema.json` | JSON Schema Draft 2020-12，分别验证各种数据数组/元数据/检索块 |
+| `field_mapping.json` | 116项Excel北美字段对照与欧洲扩展说明 |
+| `data_quality.json` | 源表对账、资格筛选、缺口、状态分布和规则冲突 |
+| `manifest.json` | 当次数据文件大小、SHA-256、记录数和范围 |
+| `scope_and_sources.json` / `base_summary.json` / `taxonomies.json` | 范围、统计和字典 |
+| `retrieval/*.jsonl` | 可全文检索的派生块，均可追溯实体和来源 |
+
+
+## 证据和规则
+
+原Excel为当前主数据，历史CSV原字段存于 `legacyProgram`、`legacyFields`。`programId`是已确认关联；`candidateProgramId`是方向级/院校级匹配线索，不能当成正式录取或合作资格。案例中保留脱敏背景及公开出处。所有强度和岭南适配度分析只作背景规划建议；竞争性GPA、第三方案例不作为录取硬门槛。
+
+目前885条结构化规则仅覆盖旧CSV的26个项目。其余208条主记录有申请叙述和缺口，需逐字段核验后再制作原子规则。`application_rules` 中 `requirementLevel` 为原CSV的必需、建议、待核实，`evidenceClass`区分来源性质。`reconciliation.status` 的 `consistent` 表示明确数值同口径，`conflict` 表示发现当届明确数值不同，`snapshot_review`表示时效/路径需复核，`retained`表示未找到可精确比较项（非全面复核）。发现冲突时保留旧值供审计，当前Excel优先，停止自动执行冲突或快照规则。`reconciliation.isAdmissionGate` 只表示可作为匹配引擎的候选门槛，所有旧规则均有 `provisional=true`。执行必须先判断申请阶段、适用范围、替代组和数据核验状态，未知返回未知。
+
+来源优先学校官网、招生文件、官方资金和就业资料、排名机构、移民机构和岭院公开资料。来源登记保留原URL及已知字段归属；目录证据不自动证明当届全部规则。档案与当前录取状态须在实际申请时回查。无来源/无证据字段仍待核验。本仓库不包含原Excel/CSV私人文件、未匿名案例、API密钥、完整AI聊天记录，也不提供录取概率。
+
+## Python 使用、更新与验证
+
+Python 3.10+，数据读取使用标准库；重新导出需安装 `openpyxl`，完整Schema验证需 `jsonschema`。
+
+```bash
+python -m pip install openpyxl jsonschema
+python scripts/validate_europe.py
+```
+
+读取后仅将符合情景的记录交给业务规则做判断，例如筛选英国、金融领域项目和明确本科直申博士。
+
+```python
+from pathlib import Path
+import json
+p = Path('data/europe')
+schools = {s['id']: s for s in json.loads((p/'schools.json').read_text())}
+masters = json.loads((p/'programs.json').read_text())
+for m in masters:
+    if schools[m['schoolId']]['country'] == '英国' and '金融／会计' in m['identity']['careerTracks']:
+        print(m['name'], m['recommendation']['infoStatus'], m['europe']['intakeAvailability'])
+phds = json.loads((p/'doctoral_programs.json').read_text())
+for d in phds:
+    if d['europe']['qualificationEvidence']['classification'] == 'explicit':
+        print(d['name'], d['admission']['directBachelorEligibility'])
+```
+
+在保有原始本地数据的情况下，从交付目录运行如下命令；也可通过参数显式指定文件位置。导出脚本不会回写输入文件。重新导出后应重新生成检索和全部校验结果。
+
+```bash
+python scripts/export_europe.py --workbook '../硕士升学项目总表（岭院通用版）.xlsx' --legacy-dir '../LSE 2027-28 三表导入'
+python scripts/build_europe_retrieval_index.py
+python scripts/validate_europe.py --workbook '../硕士升学项目总表（岭院通用版）.xlsx' --legacy-dir '../LSE 2027-28 三表导入'
+```
+
+没有原始工作簿与CSV时，校验脚本仍可用交付数据与原始对账清单做内部一致性检查，并明确报告外部原表检查未执行。实际校验结果保存在交付目录根部 `validation_report.json`，该结果在清单之后写入，避免循环哈希。
+
+## 信息缺口
+
+重点缺口为官方班级画像、竞争性GPA、就业报告和精确统计分母、奖学金金额与申请节点、语言及申请材料、当届开放/尚未公布费用。培养类型未知仍须核验。博士资格为正式筛选依据，但校方科研证据、联系导师细则、逐项资助金额与续资助条件不完整时明确写待核验；不是无要求或零资助。逐项目未核字段、归档因由、申请规则冲突和对账数据见 `data_quality.json`。

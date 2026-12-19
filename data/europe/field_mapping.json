@@ -1,0 +1,1576 @@
+{
+  "reference": "https://github.com/wyiqin00-cloud/masters-match/tree/data/nor_am/data/north-america",
+  "previousComparisonCount": 116,
+  "tables": [
+    {
+      "logicalName": "schools",
+      "baseTableName": "院校总表",
+      "fields": [
+        {
+          "sourceField": "原表无独立字段",
+          "targetPath": "sequence",
+          "type": "参见schema共同类型；扩展保留原始口径",
+          "notes": "院校表顺序\n原表缺失／第2轮新增"
+        },
+        {
+          "sourceField": "学校／国家",
+          "targetPath": "name",
+          "type": "参见schema共同类型；扩展保留原始口径",
+          "notes": "标准英文名\n部分已有／第2轮结构化"
+        },
+        {
+          "sourceField": "学校／国家",
+          "targetPath": "country",
+          "type": "参见schema共同类型；扩展保留原始口径",
+          "notes": "国家／地区\n部分已有／第2轮结构化"
+        },
+        {
+          "sourceField": "原表无独立字段",
+          "targetPath": "businessSchoolOrDepartments",
+          "type": "参见schema共同类型；扩展保留原始口径",
+          "notes": "院系／学院（已记录）\n原表缺失／第2轮新增"
+        },
+        {
+          "sourceField": "原表无独立字段",
+          "targetPath": "rankings.qs2027World.rank",
+          "type": "参见schema共同类型；扩展保留原始口径",
+          "notes": "QS 2027世界排名\n原表缺失／第2轮新增"
+        },
+        {
+          "sourceField": "原表无独立字段",
+          "targetPath": "rankings.usNews2027National.rank",
+          "type": "参见schema共同类型；扩展保留原始口径",
+          "notes": "不适用（美国榜）\n原表缺失／第2轮新增"
+        },
+        {
+          "sourceField": "原表无独立字段",
+          "targetPath": "rankings.ft2026MiM.rank",
+          "type": "参见schema共同类型；扩展保留原始口径",
+          "notes": "FT 2026 MiM\n原表缺失／第2轮新增"
+        },
+        {
+          "sourceField": "原表无独立字段",
+          "targetPath": "rankings.ft2026MiFPreExperience.rank",
+          "type": "参见schema共同类型；扩展保留原始口径",
+          "notes": "FT 2026 MiF pre-experience\n原表缺失／第2轮新增"
+        },
+        {
+          "sourceField": "原表无独立字段",
+          "targetPath": "qualification.basis",
+          "type": "参见schema共同类型；扩展保留原始口径",
+          "notes": "院校入选依据\n原表缺失／第2轮新增"
+        },
+        {
+          "sourceField": "原表无独立字段",
+          "targetPath": "qualification.status",
+          "type": "参见schema共同类型；扩展保留原始口径",
+          "notes": "资格核验状态\n原表缺失／第2轮新增"
+        },
+        {
+          "sourceField": "原表无独立字段",
+          "targetPath": "qualification.verifiedAt",
+          "type": "参见schema共同类型；扩展保留原始口径",
+          "notes": "核验日期\n原表缺失／第2轮新增"
+        },
+        {
+          "sourceField": "原表无独立字段",
+          "targetPath": "qualification.notes",
+          "type": "参见schema共同类型；扩展保留原始口径",
+          "notes": "缺口／范围说明\n原表缺失／第2轮新增"
+        },
+        {
+          "sourceField": "原表无独立字段",
+          "targetPath": "rankings.qs2027World.source",
+          "type": "参见schema共同类型；扩展保留原始口径",
+          "notes": "QS官方来源\n原表缺失／第2轮新增"
+        },
+        {
+          "sourceField": "原表无独立字段",
+          "targetPath": "rankings.usNews2027National.source",
+          "type": "参见schema共同类型；扩展保留原始口径",
+          "notes": "不适用\n原表缺失／第2轮新增"
+        },
+        {
+          "sourceField": "原表无独立字段",
+          "targetPath": "rankings.ft2026MiM.source",
+          "type": "参见schema共同类型；扩展保留原始口径",
+          "notes": "FT MiM来源及证据类型\n原表缺失／第2轮新增"
+        },
+        {
+          "sourceField": "原表无独立字段",
+          "targetPath": "rankings.ft2026MiFPreExperience.source",
+          "type": "参见schema共同类型；扩展保留原始口径",
+          "notes": "FT MiF来源及证据类型\n原表缺失／第2轮新增"
+        },
+        {
+          "sourceField": "原表无独立字段",
+          "targetPath": "rankings.ft2026MiM.program",
+          "type": "参见schema共同类型；扩展保留原始口径",
+          "notes": "待补上榜项目\n原表缺失／第2轮新增"
+        },
+        {
+          "sourceField": "原表无独立字段",
+          "targetPath": "rankings.ft2026MiFPreExperience.program",
+          "type": "参见schema共同类型；扩展保留原始口径",
+          "notes": "待补上榜项目\n原表缺失／第2轮新增"
+        },
+        {
+          "sourceField": "原表无独立字段",
+          "targetPath": "counts.programsTotal",
+          "type": "参见schema共同类型；扩展保留原始口径",
+          "notes": "硕士项目数＋博士路径数（分别计量）\n原表缺失／第2轮新增"
+        },
+        {
+          "sourceField": "原表无独立字段",
+          "targetPath": "counts.masterTaughtIncludingOptionalResearch",
+          "type": "参见schema共同类型；扩展保留原始口径",
+          "notes": "待完整验证培养类型后统计\n原表缺失／第2轮新增"
+        },
+        {
+          "sourceField": "原表无独立字段",
+          "targetPath": "counts.masterResearch",
+          "type": "参见schema共同类型；扩展保留原始口径",
+          "notes": "待完整验证培养类型后统计\n原表缺失／第2轮新增"
+        },
+        {
+          "sourceField": "原表无独立字段",
+          "targetPath": "counts.directPhD",
+          "type": "参见schema共同类型；扩展保留原始口径",
+          "notes": "博士路径数；其中直申资格列用于筛选，勿直接按总数计直博\n原表缺失／第2轮新增"
+        }
+      ]
+    },
+    {
+      "logicalName": "programs",
+      "baseTableName": "硕士项目总表",
+      "fields": [
+        {
+          "sourceField": "项目",
+          "targetPath": "name",
+          "type": "参见schema共同类型；扩展保留原始口径",
+          "notes": "官方英文项目名\n部分已有／第2轮结构化\n源：北美 field_mapping.json；原表保留原值，新增字段注明未核验。"
+        },
+        {
+          "sourceField": "学校",
+          "targetPath": "schoolId",
+          "type": "参见schema共同类型；扩展保留原始口径",
+          "notes": "院校ID\n部分已有／第2轮结构化\n源：北美 field_mapping.json；原表保留原值，新增字段注明未核验。"
+        },
+        {
+          "sourceField": "原表无独立字段",
+          "targetPath": "identity.college",
+          "type": "参见schema共同类型；扩展保留原始口径",
+          "notes": "学院／院系\n原表缺失／第2轮新增\n源：北美 field_mapping.json；原表保留原值，新增字段注明未核验。"
+        },
+        {
+          "sourceField": "项目",
+          "targetPath": "identity.degreeType",
+          "type": "参见schema共同类型；扩展保留原始口径",
+          "notes": "学位类型\n部分已有／第2轮结构化\n源：北美 field_mapping.json；原表保留原值，新增字段注明未核验。"
+        },
+        {
+          "sourceField": "原表无独立字段",
+          "targetPath": "identity.cultivationType",
+          "type": "参见schema共同类型；扩展保留原始口径",
+          "notes": "培养类型\n原表缺失／第2轮新增\n源：北美 field_mapping.json；原表保留原值，新增字段注明未核验。"
+        },
+        {
+          "sourceField": "项目",
+          "targetPath": "identity.discipline",
+          "type": "参见schema共同类型；扩展保留原始口径",
+          "notes": "专业领域\n部分已有／第2轮结构化\n源：北美 field_mapping.json；原表保留原值，新增字段注明未核验。"
+        },
+        {
+          "sourceField": "职业方向（培养匹配）",
+          "targetPath": "identity.careerTracks",
+          "type": "参见schema共同类型；扩展保留原始口径",
+          "notes": "职业方向（培养匹配）\n原表已有\n源：北美 field_mapping.json；原表保留原值，新增字段注明未核验。"
+        },
+        {
+          "sourceField": "原表无独立字段",
+          "targetPath": "delivery.campus",
+          "type": "参见schema共同类型；扩展保留原始口径",
+          "notes": "校区／城市\n原表缺失／第2轮新增\n源：北美 field_mapping.json；原表保留原值，新增字段注明未核验。"
+        },
+        {
+          "sourceField": "原表无独立字段",
+          "targetPath": "delivery.format",
+          "type": "参见schema共同类型；扩展保留原始口径",
+          "notes": "授课形式\n原表缺失／第2轮新增\n源：北美 field_mapping.json；原表保留原值，新增字段注明未核验。"
+        },
+        {
+          "sourceField": "学制（月）",
+          "targetPath": "delivery.duration",
+          "type": "参见schema共同类型；扩展保留原始口径",
+          "notes": "学制（月）\n原表已有\n源：北美 field_mapping.json；原表保留原值，新增字段注明未核验。"
+        },
+        {
+          "sourceField": "申请截止／到校",
+          "targetPath": "delivery.intake",
+          "type": "参见schema共同类型；扩展保留原始口径",
+          "notes": "开学季（核实口径）\n部分已有／第2轮结构化\n源：北美 field_mapping.json；原表保留原值，新增字段注明未核验。"
+        },
+        {
+          "sourceField": "原表无独立字段",
+          "targetPath": "delivery.stem",
+          "type": "参见schema共同类型；扩展保留原始口径",
+          "notes": "不适用（美国OPT口径）\n原表缺失／第2轮新增\n源：北美 field_mapping.json；原表保留原值，新增字段注明未核验。"
+        },
+        {
+          "sourceField": "学费（万元）；总预算估算（万元）",
+          "targetPath": "delivery.tuitionAndCosts2027",
+          "type": "参见schema共同类型；扩展保留原始口径",
+          "notes": "项目学费原币与口径；原始币种；汇率日期与来源\n部分已有／第2轮结构化\n源：北美 field_mapping.json；原表保留原值，新增字段注明未核验。"
+        },
+        {
+          "sourceField": "特殊规则；志愿组合限制／招聘准备",
+          "targetPath": "delivery.legacySummary",
+          "type": "参见schema共同类型；扩展保留原始口径",
+          "notes": "特殊规则；志愿组合限制／招聘准备\n原表已有\n源：北美 field_mapping.json；原表保留原值，新增字段注明未核验。"
+        },
+        {
+          "sourceField": "硕士课程概览",
+          "targetPath": "curriculum.courseworkAndQuantIntensity",
+          "type": "参见schema共同类型；扩展保留原始口径",
+          "notes": "数学强度（分析）；编程强度（分析）\n部分已有／第2轮结构化\n源：北美 field_mapping.json；原表保留原值，新增字段注明未核验。"
+        },
+        {
+          "sourceField": "活动与职业发展",
+          "targetPath": "curriculum.practicumAndCapstone",
+          "type": "参见schema共同类型；扩展保留原始口径",
+          "notes": "实践／毕业论文／Capstone\n部分已有／第2轮结构化\n源：北美 field_mapping.json；原表保留原值，新增字段注明未核验。"
+        },
+        {
+          "sourceField": "原表无独立字段",
+          "targetPath": "curriculum.classProfile",
+          "type": "参见schema共同类型；扩展保留原始口径",
+          "notes": "班级画像／规模\n原表缺失／第2轮新增\n源：北美 field_mapping.json；原表保留原值，新增字段注明未核验。"
+        },
+        {
+          "sourceField": "本科与先修",
+          "targetPath": "admissions.gpa.hardRequirement",
+          "type": "参见schema共同类型；扩展保留原始口径",
+          "notes": "官方最低GPA／原始口径\n部分已有／第2轮结构化\n源：北美 field_mapping.json；原表保留原值，新增字段注明未核验。"
+        },
+        {
+          "sourceField": "公开录取案例详表",
+          "targetPath": "admissions.gpa.competitiveReference",
+          "type": "参见schema共同类型；扩展保留原始口径",
+          "notes": "竞争性GPA／参考类型\n部分已有／第2轮结构化\n源：北美 field_mapping.json；原表保留原值，新增字段注明未核验。"
+        },
+        {
+          "sourceField": "本科与先修；申请材料清单",
+          "targetPath": "admissions.researchAndThesis",
+          "type": "参见schema共同类型；扩展保留原始口径",
+          "notes": "科研／论文要求（明确规则）\n部分已有／第2轮结构化\n源：北美 field_mapping.json；原表保留原值，新增字段注明未核验。"
+        },
+        {
+          "sourceField": "公开录取案例详表；申请背景侧重点",
+          "targetPath": "admissions.internshipAndWorkExperience",
+          "type": "参见schema共同类型；扩展保留原始口径",
+          "notes": "实习／工作经验（明确规则）\n部分已有／第2轮结构化\n源：北美 field_mapping.json；原表保留原值，新增字段注明未核验。"
+        },
+        {
+          "sourceField": "推荐信要求",
+          "targetPath": "admissions.recommendations",
+          "type": "参见schema共同类型；扩展保留原始口径",
+          "notes": "推荐信要求\n原表已有\n源：北美 field_mapping.json；原表保留原值，新增字段注明未核验。"
+        },
+        {
+          "sourceField": "本科与先修",
+          "targetPath": "admissions.prerequisites",
+          "type": "参见schema共同类型；扩展保留原始口径",
+          "notes": "本科与先修\n原表已有\n源：北美 field_mapping.json；原表保留原值，新增字段注明未核验。"
+        },
+        {
+          "sourceField": "申请背景侧重点",
+          "targetPath": "admissions.lingnanFitAndPreparation",
+          "type": "参见schema共同类型；扩展保留原始口径",
+          "notes": "岭南适配与补课（分析）\n部分已有／第2轮结构化\n源：北美 field_mapping.json；原表保留原值，新增字段注明未核验。"
+        },
+        {
+          "sourceField": "本科与先修",
+          "targetPath": "admissions.undergraduateMajorRestriction",
+          "type": "参见schema共同类型；扩展保留原始口径",
+          "notes": "本科专业限制\n部分已有／第2轮结构化\n源：北美 field_mapping.json；原表保留原值，新增字段注明未核验。"
+        },
+        {
+          "sourceField": "GRE／GMAT",
+          "targetPath": "admissions.standardizedTests",
+          "type": "参见schema共同类型；扩展保留原始口径",
+          "notes": "GRE／GMAT\n原表已有\n源：北美 field_mapping.json；原表保留原值，新增字段注明未核验。"
+        },
+        {
+          "sourceField": "语言要求",
+          "targetPath": "admissions.englishProficiency",
+          "type": "参见schema共同类型；扩展保留原始口径",
+          "notes": "语言要求\n原表已有\n源：北美 field_mapping.json；原表保留原值，新增字段注明未核验。"
+        },
+        {
+          "sourceField": "特殊规则",
+          "targetPath": "admissions.internationalStudentEligibility",
+          "type": "参见schema共同类型；扩展保留原始口径",
+          "notes": "国际生资格\n部分已有／第2轮结构化\n源：北美 field_mapping.json；原表保留原值，新增字段注明未核验。"
+        },
+        {
+          "sourceField": "开放日期与申请轮次；申请截止／到校",
+          "targetPath": "admissions.applicationRoundsAndDeadlines2027",
+          "type": "参见schema共同类型；扩展保留原始口径",
+          "notes": "开放日期与申请轮次；申请截止／到校\n原表已有\n源：北美 field_mapping.json；原表保留原值，新增字段注明未核验。"
+        },
+        {
+          "sourceField": "申请材料清单；文书任务与字数；标化、考试与面试",
+          "targetPath": "admissions.otherMaterials",
+          "type": "参见schema共同类型；扩展保留原始口径",
+          "notes": "申请材料清单；文书任务与字数；标化、考试与面试\n原表已有\n源：北美 field_mapping.json；原表保留原值，新增字段注明未核验。"
+        },
+        {
+          "sourceField": "申请流程政策来源；项目官网或来源",
+          "targetPath": "admissions.sources",
+          "type": "参见schema共同类型；扩展保留原始口径",
+          "notes": "官方申请专页／来源ID\n部分已有／第2轮结构化\n源：北美 field_mapping.json；原表保留原值，新增字段注明未核验。"
+        },
+        {
+          "sourceField": "侧重点依据",
+          "targetPath": "admissions.evidenceExcerpt",
+          "type": "参见schema共同类型；扩展保留原始口径",
+          "notes": "核验范围与具体缺口（摘要证据，原文待核）\n部分已有／第2轮结构化\n源：北美 field_mapping.json；原表保留原值，新增字段注明未核验。"
+        },
+        {
+          "sourceField": "公开就业结果及口径",
+          "targetPath": "outcomes.reportCohort",
+          "type": "参见schema共同类型；扩展保留原始口径",
+          "notes": "就业报告届别\n部分已有／第2轮结构化\n源：北美 field_mapping.json；原表保留原值，新增字段注明未核验。"
+        },
+        {
+          "sourceField": "就业资料来源",
+          "targetPath": "outcomes.evidenceType",
+          "type": "参见schema共同类型；扩展保留原始口径",
+          "notes": "就业证据类型；第二轮就业官方来源\n部分已有／第2轮结构化\n源：北美 field_mapping.json；原表保留原值，新增字段注明未核验。"
+        },
+        {
+          "sourceField": "职业方向（培养匹配）；公开就业结果及口径",
+          "targetPath": "outcomes.industries",
+          "type": "参见schema共同类型；扩展保留原始口径",
+          "notes": "就业行业\n部分已有／第2轮结构化\n源：北美 field_mapping.json；原表保留原值，新增字段注明未核验。"
+        },
+        {
+          "sourceField": "职业方向（培养匹配）",
+          "targetPath": "outcomes.roles",
+          "type": "参见schema共同类型；扩展保留原始口径",
+          "notes": "典型岗位\n部分已有／第2轮结构化\n源：北美 field_mapping.json；原表保留原值，新增字段注明未核验。"
+        },
+        {
+          "sourceField": "原表无独立字段",
+          "targetPath": "outcomes.employers",
+          "type": "参见schema共同类型；扩展保留原始口径",
+          "notes": "主要雇主\n原表缺失／第2轮新增\n源：北美 field_mapping.json；原表保留原值，新增字段注明未核验。"
+        },
+        {
+          "sourceField": "原表无独立字段",
+          "targetPath": "outcomes.regions",
+          "type": "参见schema共同类型；扩展保留原始口径",
+          "notes": "就业地区\n原表缺失／第2轮新增\n源：北美 field_mapping.json；原表保留原值，新增字段注明未核验。"
+        },
+        {
+          "sourceField": "公开就业结果及口径",
+          "targetPath": "outcomes.employmentResults",
+          "type": "参见schema共同类型；扩展保留原始口径",
+          "notes": "公开就业结果及口径\n原表已有\n源：北美 field_mapping.json；原表保留原值，新增字段注明未核验。"
+        },
+        {
+          "sourceField": "公开就业结果及口径",
+          "targetPath": "outcomes.salaryAndBasis",
+          "type": "参见schema共同类型；扩展保留原始口径",
+          "notes": "薪酬与统计口径\n部分已有／第2轮结构化\n源：北美 field_mapping.json；原表保留原值，新增字段注明未核验。"
+        },
+        {
+          "sourceField": "原表无独立字段",
+          "targetPath": "outcomes.internationalStudentEvidence",
+          "type": "参见schema共同类型；扩展保留原始口径",
+          "notes": "国际学生就业证据\n原表缺失／第2轮新增\n源：北美 field_mapping.json；原表保留原值，新增字段注明未核验。"
+        },
+        {
+          "sourceField": "职业方向（培养匹配）",
+          "targetPath": "outcomes.summary",
+          "type": "参见schema共同类型；扩展保留原始口径",
+          "notes": "职业方向（培养匹配）\n原表已有\n源：北美 field_mapping.json；原表保留原值，新增字段注明未核验。"
+        },
+        {
+          "sourceField": "就业资料来源",
+          "targetPath": "outcomes.sources",
+          "type": "参见schema共同类型；扩展保留原始口径",
+          "notes": "就业资料来源\n原表已有\n源：北美 field_mapping.json；原表保留原值，新增字段注明未核验。"
+        },
+        {
+          "sourceField": "申请背景侧重点",
+          "targetPath": "recommendation.level",
+          "type": "参见schema共同类型；扩展保留原始口径",
+          "notes": "资料状态（尚未建立推荐分级；后续规则）\n部分已有／第2轮结构化\n源：北美 field_mapping.json；原表保留原值，新增字段注明未核验。"
+        },
+        {
+          "sourceField": "资料状态",
+          "targetPath": "recommendation.infoStatus",
+          "type": "参见schema共同类型；扩展保留原始口径",
+          "notes": "核验范围与具体缺口\n部分已有／第2轮结构化\n源：北美 field_mapping.json；原表保留原值，新增字段注明未核验。"
+        },
+        {
+          "sourceField": "特殊规则",
+          "targetPath": "recommendation.riskNotes",
+          "type": "参见schema共同类型；扩展保留原始口径",
+          "notes": "核验范围与具体缺口\n部分已有／第2轮结构化\n源：北美 field_mapping.json；原表保留原值，新增字段注明未核验。"
+        },
+        {
+          "sourceField": "项目官网或来源",
+          "targetPath": "provenance.sourceUrl",
+          "type": "参见schema共同类型；扩展保留原始口径",
+          "notes": "项目官网或来源\n原表已有\n源：北美 field_mapping.json；原表保留原值，新增字段注明未核验。"
+        },
+        {
+          "sourceField": "侧重点依据",
+          "targetPath": "provenance.sourceDescription",
+          "type": "参见schema共同类型；扩展保留原始口径",
+          "notes": "官方网站信息年份；核验范围与具体缺口\n部分已有／第2轮结构化\n源：北美 field_mapping.json；原表保留原值，新增字段注明未核验。"
+        },
+        {
+          "sourceField": "核验日期",
+          "targetPath": "provenance.pageVerifiedAt",
+          "type": "参见schema共同类型；扩展保留原始口径",
+          "notes": "核验日期\n原表已有\n源：北美 field_mapping.json；原表保留原值，新增字段注明未核验。"
+        },
+        {
+          "sourceField": "核验日期",
+          "targetPath": "provenance.fieldsVerifiedAt",
+          "type": "参见schema共同类型；扩展保留原始口径",
+          "notes": "更新记录\n部分已有／第2轮结构化\n源：北美 field_mapping.json；原表保留原值，新增字段注明未核验。"
+        },
+        {
+          "sourceField": "原表无独立字段",
+          "targetPath": "provenance.lineageId",
+          "type": "参见schema共同类型；扩展保留原始口径",
+          "notes": "项目ID\n原表缺失／第2轮新增\n源：北美 field_mapping.json；原表保留原值，新增字段注明未核验。"
+        },
+        {
+          "sourceField": "原表无独立字段",
+          "targetPath": "provenance.changeNote",
+          "type": "参见schema共同类型；扩展保留原始口径",
+          "notes": "更新记录\n原表缺失／第2轮新增\n源：北美 field_mapping.json；原表保留原值，新增字段注明未核验。"
+        },
+        {
+          "sourceField": "原表无独立字段",
+          "targetPath": "provenance.schoolSourceRecordId",
+          "type": "参见schema共同类型；扩展保留原始口径",
+          "notes": "院校ID（本地键）\n原表缺失／第2轮新增\n源：北美 field_mapping.json；原表保留原值，新增字段注明未核验。"
+        }
+      ]
+    },
+    {
+      "logicalName": "phd",
+      "baseTableName": "博士项目总表",
+      "fields": [
+        {
+          "sourceField": "原表无独立字段",
+          "targetPath": "name",
+          "type": "参见schema共同类型；扩展保留原始口径",
+          "notes": "项目名称\n原表缺失／第2轮新增\n北美schema仅本科直博枚举；欧洲须增加先硕后博、整合、研究衔接和招聘制。"
+        },
+        {
+          "sourceField": "原表无独立字段",
+          "targetPath": "schoolId",
+          "type": "参见schema共同类型；扩展保留原始口径",
+          "notes": "院校ID\n原表缺失／第2轮新增\n北美schema仅本科直博枚举；欧洲须增加先硕后博、整合、研究衔接和招聘制。"
+        },
+        {
+          "sourceField": "原表无独立字段",
+          "targetPath": "cultivationType",
+          "type": "参见schema共同类型；扩展保留原始口径",
+          "notes": "培养类型（欧洲扩展）\n原表缺失／第2轮新增\n北美schema仅本科直博枚举；欧洲须增加先硕后博、整合、研究衔接和招聘制。"
+        },
+        {
+          "sourceField": "原表无独立字段",
+          "targetPath": "college",
+          "type": "参见schema共同类型；扩展保留原始口径",
+          "notes": "院系／学院\n原表缺失／第2轮新增\n北美schema仅本科直博枚举；欧洲须增加先硕后博、整合、研究衔接和招聘制。"
+        },
+        {
+          "sourceField": "原表无独立字段",
+          "targetPath": "discipline",
+          "type": "参见schema共同类型；扩展保留原始口径",
+          "notes": "研究方向\n原表缺失／第2轮新增\n北美schema仅本科直博枚举；欧洲须增加先硕后博、整合、研究衔接和招聘制。"
+        },
+        {
+          "sourceField": "原表无独立字段",
+          "targetPath": "researchAreas",
+          "type": "参见schema共同类型；扩展保留原始口径",
+          "notes": "研究方向\n原表缺失／第2轮新增\n北美schema仅本科直博枚举；欧洲须增加先硕后博、整合、研究衔接和招聘制。"
+        },
+        {
+          "sourceField": "原表无独立字段",
+          "targetPath": "admission.directBachelorEligibility",
+          "type": "参见schema共同类型；扩展保留原始口径",
+          "notes": "本科直申资格／硕士要求\n原表缺失／第2轮新增\n北美schema仅本科直博枚举；欧洲须增加先硕后博、整合、研究衔接和招聘制。"
+        },
+        {
+          "sourceField": "原表无独立字段",
+          "targetPath": "admission.gpaRequirement",
+          "type": "参见schema共同类型；扩展保留原始口径",
+          "notes": "绩点及原始口径\n原表缺失／第2轮新增\n北美schema仅本科直博枚举；欧洲须增加先硕后博、整合、研究衔接和招聘制。"
+        },
+        {
+          "sourceField": "原表无独立字段",
+          "targetPath": "admission.researchAndWriting",
+          "type": "参见schema共同类型；扩展保留原始口径",
+          "notes": "科研要求；研究计划；Writing Sample\n原表缺失／第2轮新增\n北美schema仅本科直博枚举；欧洲须增加先硕后博、整合、研究衔接和招聘制。"
+        },
+        {
+          "sourceField": "原表无独立字段",
+          "targetPath": "admission.prerequisites",
+          "type": "参见schema共同类型；扩展保留原始口径",
+          "notes": "先修课及数学\n原表缺失／第2轮新增\n北美schema仅本科直博枚举；欧洲须增加先硕后博、整合、研究衔接和招聘制。"
+        },
+        {
+          "sourceField": "原表无独立字段",
+          "targetPath": "admission.academicRecommendations",
+          "type": "参见schema共同类型；扩展保留原始口径",
+          "notes": "学术推荐信\n原表缺失／第2轮新增\n北美schema仅本科直博枚举；欧洲须增加先硕后博、整合、研究衔接和招聘制。"
+        },
+        {
+          "sourceField": "原表无独立字段",
+          "targetPath": "admission.standardizedTests",
+          "type": "参见schema共同类型；扩展保留原始口径",
+          "notes": "GRE／GMAT\n原表缺失／第2轮新增\n北美schema仅本科直博枚举；欧洲须增加先硕后博、整合、研究衔接和招聘制。"
+        },
+        {
+          "sourceField": "原表无独立字段",
+          "targetPath": "admission.englishProficiency",
+          "type": "参见schema共同类型；扩展保留原始口径",
+          "notes": "英语／其他语言\n原表缺失／第2轮新增\n北美schema仅本科直博枚举；欧洲须增加先硕后博、整合、研究衔接和招聘制。"
+        },
+        {
+          "sourceField": "原表无独立字段",
+          "targetPath": "admission.supervisorContactPolicy",
+          "type": "参见schema共同类型；扩展保留原始口径",
+          "notes": "导师联系规则\n原表缺失／第2轮新增\n北美schema仅本科直博枚举；欧洲须增加先硕后博、整合、研究衔接和招聘制。"
+        },
+        {
+          "sourceField": "原表无独立字段",
+          "targetPath": "admission.deadline2027",
+          "type": "参见schema共同类型；扩展保留原始口径",
+          "notes": "申请日期／轮次\n原表缺失／第2轮新增\n北美schema仅本科直博枚举；欧洲须增加先硕后博、整合、研究衔接和招聘制。"
+        },
+        {
+          "sourceField": "原表无独立字段",
+          "targetPath": "admission.lingnanResearchFit",
+          "type": "参见schema共同类型；扩展保留原始口径",
+          "notes": "岭南适配及补课（分析）\n原表缺失／第2轮新增\n北美schema仅本科直博枚举；欧洲须增加先硕后博、整合、研究衔接和招聘制。"
+        },
+        {
+          "sourceField": "原表无独立字段",
+          "targetPath": "funding.guaranteeAndDuration",
+          "type": "参见schema共同类型；扩展保留原始口径",
+          "notes": "资助期限／保证\n原表缺失／第2轮新增\n北美schema仅本科直博枚举；欧洲须增加先硕后博、整合、研究衔接和招聘制。"
+        },
+        {
+          "sourceField": "原表无独立字段",
+          "targetPath": "funding.tuitionWaiverAndStipend",
+          "type": "参见schema共同类型；扩展保留原始口径",
+          "notes": "学费（原币）；资助金额（原币）\n原表缺失／第2轮新增\n北美schema仅本科直博枚举；欧洲须增加先硕后博、整合、研究衔接和招聘制。"
+        },
+        {
+          "sourceField": "原表无独立字段",
+          "targetPath": "outcomes.academicPlacement",
+          "type": "参见schema共同类型；扩展保留原始口径",
+          "notes": "学术／就业去向\n原表缺失／第2轮新增\n北美schema仅本科直博枚举；欧洲须增加先硕后博、整合、研究衔接和招聘制。"
+        },
+        {
+          "sourceField": "原表无独立字段",
+          "targetPath": "provenance.sources",
+          "type": "参见schema共同类型；扩展保留原始口径",
+          "notes": "来源URL；附加官方来源\n原表缺失／第2轮新增\n北美schema仅本科直博枚举；欧洲须增加先硕后博、整合、研究衔接和招聘制。"
+        },
+        {
+          "sourceField": "原表无独立字段",
+          "targetPath": "provenance.evidenceExcerpt",
+          "type": "参见schema共同类型；扩展保留原始口径",
+          "notes": "具体缺口；资格和要求已做中文转述，原文待补\n原表缺失／第2轮新增\n北美schema仅本科直博枚举；欧洲须增加先硕后博、整合、研究衔接和招聘制。"
+        },
+        {
+          "sourceField": "原表无独立字段",
+          "targetPath": "provenance.sourceUrl",
+          "type": "参见schema共同类型；扩展保留原始口径",
+          "notes": "来源URL\n原表缺失／第2轮新增\n北美schema仅本科直博枚举；欧洲须增加先硕后博、整合、研究衔接和招聘制。"
+        },
+        {
+          "sourceField": "原表无独立字段",
+          "targetPath": "provenance.infoStatus",
+          "type": "参见schema共同类型；扩展保留原始口径",
+          "notes": "资格状态\n原表缺失／第2轮新增\n北美schema仅本科直博枚举；欧洲须增加先硕后博、整合、研究衔接和招聘制。"
+        },
+        {
+          "sourceField": "原表无独立字段",
+          "targetPath": "provenance.riskNotes",
+          "type": "参见schema共同类型；扩展保留原始口径",
+          "notes": "具体缺口\n原表缺失／第2轮新增\n北美schema仅本科直博枚举；欧洲须增加先硕后博、整合、研究衔接和招聘制。"
+        },
+        {
+          "sourceField": "原表无独立字段",
+          "targetPath": "provenance.fieldsVerifiedAt",
+          "type": "参见schema共同类型；扩展保留原始口径",
+          "notes": "核验日期\n原表缺失／第2轮新增\n北美schema仅本科直博枚举；欧洲须增加先硕后博、整合、研究衔接和招聘制。"
+        },
+        {
+          "sourceField": "原表无独立字段",
+          "targetPath": "provenance.lineageId",
+          "type": "参见schema共同类型；扩展保留原始口径",
+          "notes": "博士项目ID\n原表缺失／第2轮新增\n北美schema仅本科直博枚举；欧洲须增加先硕后博、整合、研究衔接和招聘制。"
+        }
+      ]
+    }
+  ],
+  "comparisonRows": [
+    {
+      "实体": "硕士",
+      "北美 JSON 字段路径": "identity.name",
+      "欧洲原字段": "项目",
+      "第二轮字段／处理方式": "官方英文项目名",
+      "对比状态": "部分已有／第2轮结构化",
+      "说明／来源": "源：北美 field_mapping.json；原表保留原值，新增字段注明未核验。"
+    },
+    {
+      "实体": "硕士",
+      "北美 JSON 字段路径": "schoolId",
+      "欧洲原字段": "学校",
+      "第二轮字段／处理方式": "院校ID",
+      "对比状态": "部分已有／第2轮结构化",
+      "说明／来源": "源：北美 field_mapping.json；原表保留原值，新增字段注明未核验。"
+    },
+    {
+      "实体": "硕士",
+      "北美 JSON 字段路径": "identity.college",
+      "欧洲原字段": "原表无独立字段",
+      "第二轮字段／处理方式": "学院／院系",
+      "对比状态": "原表缺失／第2轮新增",
+      "说明／来源": "源：北美 field_mapping.json；原表保留原值，新增字段注明未核验。"
+    },
+    {
+      "实体": "硕士",
+      "北美 JSON 字段路径": "identity.degreeType",
+      "欧洲原字段": "项目",
+      "第二轮字段／处理方式": "学位类型",
+      "对比状态": "部分已有／第2轮结构化",
+      "说明／来源": "源：北美 field_mapping.json；原表保留原值，新增字段注明未核验。"
+    },
+    {
+      "实体": "硕士",
+      "北美 JSON 字段路径": "identity.cultivationType",
+      "欧洲原字段": "原表无独立字段",
+      "第二轮字段／处理方式": "培养类型",
+      "对比状态": "原表缺失／第2轮新增",
+      "说明／来源": "源：北美 field_mapping.json；原表保留原值，新增字段注明未核验。"
+    },
+    {
+      "实体": "硕士",
+      "北美 JSON 字段路径": "identity.discipline",
+      "欧洲原字段": "项目",
+      "第二轮字段／处理方式": "专业领域",
+      "对比状态": "部分已有／第2轮结构化",
+      "说明／来源": "源：北美 field_mapping.json；原表保留原值，新增字段注明未核验。"
+    },
+    {
+      "实体": "硕士",
+      "北美 JSON 字段路径": "identity.careerTracks",
+      "欧洲原字段": "职业方向（培养匹配）",
+      "第二轮字段／处理方式": "职业方向（培养匹配）",
+      "对比状态": "原表已有",
+      "说明／来源": "源：北美 field_mapping.json；原表保留原值，新增字段注明未核验。"
+    },
+    {
+      "实体": "硕士",
+      "北美 JSON 字段路径": "delivery.campus",
+      "欧洲原字段": "原表无独立字段",
+      "第二轮字段／处理方式": "校区／城市",
+      "对比状态": "原表缺失／第2轮新增",
+      "说明／来源": "源：北美 field_mapping.json；原表保留原值，新增字段注明未核验。"
+    },
+    {
+      "实体": "硕士",
+      "北美 JSON 字段路径": "delivery.format",
+      "欧洲原字段": "原表无独立字段",
+      "第二轮字段／处理方式": "授课形式",
+      "对比状态": "原表缺失／第2轮新增",
+      "说明／来源": "源：北美 field_mapping.json；原表保留原值，新增字段注明未核验。"
+    },
+    {
+      "实体": "硕士",
+      "北美 JSON 字段路径": "delivery.duration",
+      "欧洲原字段": "学制（月）",
+      "第二轮字段／处理方式": "学制（月）",
+      "对比状态": "原表已有",
+      "说明／来源": "源：北美 field_mapping.json；原表保留原值，新增字段注明未核验。"
+    },
+    {
+      "实体": "硕士",
+      "北美 JSON 字段路径": "delivery.intake",
+      "欧洲原字段": "申请截止／到校",
+      "第二轮字段／处理方式": "开学季（核实口径）",
+      "对比状态": "部分已有／第2轮结构化",
+      "说明／来源": "源：北美 field_mapping.json；原表保留原值，新增字段注明未核验。"
+    },
+    {
+      "实体": "硕士",
+      "北美 JSON 字段路径": "delivery.stem",
+      "欧洲原字段": "原表无独立字段",
+      "第二轮字段／处理方式": "不适用（美国OPT口径）",
+      "对比状态": "原表缺失／第2轮新增",
+      "说明／来源": "源：北美 field_mapping.json；原表保留原值，新增字段注明未核验。"
+    },
+    {
+      "实体": "硕士",
+      "北美 JSON 字段路径": "delivery.tuitionAndCosts2027",
+      "欧洲原字段": "学费（万元）；总预算估算（万元）",
+      "第二轮字段／处理方式": "项目学费原币与口径；原始币种；汇率日期与来源",
+      "对比状态": "部分已有／第2轮结构化",
+      "说明／来源": "源：北美 field_mapping.json；原表保留原值，新增字段注明未核验。"
+    },
+    {
+      "实体": "硕士",
+      "北美 JSON 字段路径": "delivery.legacySummary",
+      "欧洲原字段": "特殊规则；志愿组合限制／招聘准备",
+      "第二轮字段／处理方式": "特殊规则；志愿组合限制／招聘准备",
+      "对比状态": "原表已有",
+      "说明／来源": "源：北美 field_mapping.json；原表保留原值，新增字段注明未核验。"
+    },
+    {
+      "实体": "硕士",
+      "北美 JSON 字段路径": "curriculum.courseworkAndQuantIntensity",
+      "欧洲原字段": "硕士课程概览",
+      "第二轮字段／处理方式": "数学强度（分析）；编程强度（分析）",
+      "对比状态": "部分已有／第2轮结构化",
+      "说明／来源": "源：北美 field_mapping.json；原表保留原值，新增字段注明未核验。"
+    },
+    {
+      "实体": "硕士",
+      "北美 JSON 字段路径": "curriculum.practicumAndCapstone",
+      "欧洲原字段": "活动与职业发展",
+      "第二轮字段／处理方式": "实践／毕业论文／Capstone",
+      "对比状态": "部分已有／第2轮结构化",
+      "说明／来源": "源：北美 field_mapping.json；原表保留原值，新增字段注明未核验。"
+    },
+    {
+      "实体": "硕士",
+      "北美 JSON 字段路径": "curriculum.classProfile",
+      "欧洲原字段": "原表无独立字段",
+      "第二轮字段／处理方式": "班级画像／规模",
+      "对比状态": "原表缺失／第2轮新增",
+      "说明／来源": "源：北美 field_mapping.json；原表保留原值，新增字段注明未核验。"
+    },
+    {
+      "实体": "硕士",
+      "北美 JSON 字段路径": "admissions.gpa.hardRequirement",
+      "欧洲原字段": "本科与先修",
+      "第二轮字段／处理方式": "官方最低GPA／原始口径",
+      "对比状态": "部分已有／第2轮结构化",
+      "说明／来源": "源：北美 field_mapping.json；原表保留原值，新增字段注明未核验。"
+    },
+    {
+      "实体": "硕士",
+      "北美 JSON 字段路径": "admissions.gpa.competitiveReference",
+      "欧洲原字段": "公开录取案例详表",
+      "第二轮字段／处理方式": "竞争性GPA／参考类型",
+      "对比状态": "部分已有／第2轮结构化",
+      "说明／来源": "源：北美 field_mapping.json；原表保留原值，新增字段注明未核验。"
+    },
+    {
+      "实体": "硕士",
+      "北美 JSON 字段路径": "admissions.researchAndThesis",
+      "欧洲原字段": "本科与先修；申请材料清单",
+      "第二轮字段／处理方式": "科研／论文要求（明确规则）",
+      "对比状态": "部分已有／第2轮结构化",
+      "说明／来源": "源：北美 field_mapping.json；原表保留原值，新增字段注明未核验。"
+    },
+    {
+      "实体": "硕士",
+      "北美 JSON 字段路径": "admissions.internshipAndWorkExperience",
+      "欧洲原字段": "公开录取案例详表；申请背景侧重点",
+      "第二轮字段／处理方式": "实习／工作经验（明确规则）",
+      "对比状态": "部分已有／第2轮结构化",
+      "说明／来源": "源：北美 field_mapping.json；原表保留原值，新增字段注明未核验。"
+    },
+    {
+      "实体": "硕士",
+      "北美 JSON 字段路径": "admissions.recommendations",
+      "欧洲原字段": "推荐信要求",
+      "第二轮字段／处理方式": "推荐信要求",
+      "对比状态": "原表已有",
+      "说明／来源": "源：北美 field_mapping.json；原表保留原值，新增字段注明未核验。"
+    },
+    {
+      "实体": "硕士",
+      "北美 JSON 字段路径": "admissions.prerequisites",
+      "欧洲原字段": "本科与先修",
+      "第二轮字段／处理方式": "本科与先修",
+      "对比状态": "原表已有",
+      "说明／来源": "源：北美 field_mapping.json；原表保留原值，新增字段注明未核验。"
+    },
+    {
+      "实体": "硕士",
+      "北美 JSON 字段路径": "admissions.lingnanFitAndPreparation",
+      "欧洲原字段": "申请背景侧重点",
+      "第二轮字段／处理方式": "岭南适配与补课（分析）",
+      "对比状态": "部分已有／第2轮结构化",
+      "说明／来源": "源：北美 field_mapping.json；原表保留原值，新增字段注明未核验。"
+    },
+    {
+      "实体": "硕士",
+      "北美 JSON 字段路径": "admissions.undergraduateMajorRestriction",
+      "欧洲原字段": "本科与先修",
+      "第二轮字段／处理方式": "本科专业限制",
+      "对比状态": "部分已有／第2轮结构化",
+      "说明／来源": "源：北美 field_mapping.json；原表保留原值，新增字段注明未核验。"
+    },
+    {
+      "实体": "硕士",
+      "北美 JSON 字段路径": "admissions.standardizedTests",
+      "欧洲原字段": "GRE／GMAT",
+      "第二轮字段／处理方式": "GRE／GMAT",
+      "对比状态": "原表已有",
+      "说明／来源": "源：北美 field_mapping.json；原表保留原值，新增字段注明未核验。"
+    },
+    {
+      "实体": "硕士",
+      "北美 JSON 字段路径": "admissions.englishProficiency",
+      "欧洲原字段": "语言要求",
+      "第二轮字段／处理方式": "语言要求",
+      "对比状态": "原表已有",
+      "说明／来源": "源：北美 field_mapping.json；原表保留原值，新增字段注明未核验。"
+    },
+    {
+      "实体": "硕士",
+      "北美 JSON 字段路径": "admissions.internationalStudentEligibility",
+      "欧洲原字段": "特殊规则",
+      "第二轮字段／处理方式": "国际生资格",
+      "对比状态": "部分已有／第2轮结构化",
+      "说明／来源": "源：北美 field_mapping.json；原表保留原值，新增字段注明未核验。"
+    },
+    {
+      "实体": "硕士",
+      "北美 JSON 字段路径": "admissions.applicationRoundsAndDeadlines2027",
+      "欧洲原字段": "开放日期与申请轮次；申请截止／到校",
+      "第二轮字段／处理方式": "开放日期与申请轮次；申请截止／到校",
+      "对比状态": "原表已有",
+      "说明／来源": "源：北美 field_mapping.json；原表保留原值，新增字段注明未核验。"
+    },
+    {
+      "实体": "硕士",
+      "北美 JSON 字段路径": "admissions.otherMaterials",
+      "欧洲原字段": "申请材料清单；文书任务与字数；标化、考试与面试",
+      "第二轮字段／处理方式": "申请材料清单；文书任务与字数；标化、考试与面试",
+      "对比状态": "原表已有",
+      "说明／来源": "源：北美 field_mapping.json；原表保留原值，新增字段注明未核验。"
+    },
+    {
+      "实体": "硕士",
+      "北美 JSON 字段路径": "admissions.sources",
+      "欧洲原字段": "申请流程政策来源；项目官网或来源",
+      "第二轮字段／处理方式": "官方申请专页／来源ID",
+      "对比状态": "部分已有／第2轮结构化",
+      "说明／来源": "源：北美 field_mapping.json；原表保留原值，新增字段注明未核验。"
+    },
+    {
+      "实体": "硕士",
+      "北美 JSON 字段路径": "admissions.evidenceExcerpt",
+      "欧洲原字段": "侧重点依据",
+      "第二轮字段／处理方式": "核验范围与具体缺口（摘要证据，原文待核）",
+      "对比状态": "部分已有／第2轮结构化",
+      "说明／来源": "源：北美 field_mapping.json；原表保留原值，新增字段注明未核验。"
+    },
+    {
+      "实体": "硕士",
+      "北美 JSON 字段路径": "outcomes.reportCohort",
+      "欧洲原字段": "公开就业结果及口径",
+      "第二轮字段／处理方式": "就业报告届别",
+      "对比状态": "部分已有／第2轮结构化",
+      "说明／来源": "源：北美 field_mapping.json；原表保留原值，新增字段注明未核验。"
+    },
+    {
+      "实体": "硕士",
+      "北美 JSON 字段路径": "outcomes.evidenceType",
+      "欧洲原字段": "就业资料来源",
+      "第二轮字段／处理方式": "就业证据类型；第二轮就业官方来源",
+      "对比状态": "部分已有／第2轮结构化",
+      "说明／来源": "源：北美 field_mapping.json；原表保留原值，新增字段注明未核验。"
+    },
+    {
+      "实体": "硕士",
+      "北美 JSON 字段路径": "outcomes.industries",
+      "欧洲原字段": "职业方向（培养匹配）；公开就业结果及口径",
+      "第二轮字段／处理方式": "就业行业",
+      "对比状态": "部分已有／第2轮结构化",
+      "说明／来源": "源：北美 field_mapping.json；原表保留原值，新增字段注明未核验。"
+    },
+    {
+      "实体": "硕士",
+      "北美 JSON 字段路径": "outcomes.roles",
+      "欧洲原字段": "职业方向（培养匹配）",
+      "第二轮字段／处理方式": "典型岗位",
+      "对比状态": "部分已有／第2轮结构化",
+      "说明／来源": "源：北美 field_mapping.json；原表保留原值，新增字段注明未核验。"
+    },
+    {
+      "实体": "硕士",
+      "北美 JSON 字段路径": "outcomes.employers",
+      "欧洲原字段": "原表无独立字段",
+      "第二轮字段／处理方式": "主要雇主",
+      "对比状态": "原表缺失／第2轮新增",
+      "说明／来源": "源：北美 field_mapping.json；原表保留原值，新增字段注明未核验。"
+    },
+    {
+      "实体": "硕士",
+      "北美 JSON 字段路径": "outcomes.regions",
+      "欧洲原字段": "原表无独立字段",
+      "第二轮字段／处理方式": "就业地区",
+      "对比状态": "原表缺失／第2轮新增",
+      "说明／来源": "源：北美 field_mapping.json；原表保留原值，新增字段注明未核验。"
+    },
+    {
+      "实体": "硕士",
+      "北美 JSON 字段路径": "outcomes.employmentResults",
+      "欧洲原字段": "公开就业结果及口径",
+      "第二轮字段／处理方式": "公开就业结果及口径",
+      "对比状态": "原表已有",
+      "说明／来源": "源：北美 field_mapping.json；原表保留原值，新增字段注明未核验。"
+    },
+    {
+      "实体": "硕士",
+      "北美 JSON 字段路径": "outcomes.salaryAndBasis",
+      "欧洲原字段": "公开就业结果及口径",
+      "第二轮字段／处理方式": "薪酬与统计口径",
+      "对比状态": "部分已有／第2轮结构化",
+      "说明／来源": "源：北美 field_mapping.json；原表保留原值，新增字段注明未核验。"
+    },
+    {
+      "实体": "硕士",
+      "北美 JSON 字段路径": "outcomes.internationalStudentEvidence",
+      "欧洲原字段": "原表无独立字段",
+      "第二轮字段／处理方式": "国际学生就业证据",
+      "对比状态": "原表缺失／第2轮新增",
+      "说明／来源": "源：北美 field_mapping.json；原表保留原值，新增字段注明未核验。"
+    },
+    {
+      "实体": "硕士",
+      "北美 JSON 字段路径": "outcomes.summary",
+      "欧洲原字段": "职业方向（培养匹配）",
+      "第二轮字段／处理方式": "职业方向（培养匹配）",
+      "对比状态": "原表已有",
+      "说明／来源": "源：北美 field_mapping.json；原表保留原值，新增字段注明未核验。"
+    },
+    {
+      "实体": "硕士",
+      "北美 JSON 字段路径": "outcomes.sources",
+      "欧洲原字段": "就业资料来源",
+      "第二轮字段／处理方式": "就业资料来源",
+      "对比状态": "原表已有",
+      "说明／来源": "源：北美 field_mapping.json；原表保留原值，新增字段注明未核验。"
+    },
+    {
+      "实体": "硕士",
+      "北美 JSON 字段路径": "recommendation.level",
+      "欧洲原字段": "申请背景侧重点",
+      "第二轮字段／处理方式": "资料状态（尚未建立推荐分级；后续规则）",
+      "对比状态": "部分已有／第2轮结构化",
+      "说明／来源": "源：北美 field_mapping.json；原表保留原值，新增字段注明未核验。"
+    },
+    {
+      "实体": "硕士",
+      "北美 JSON 字段路径": "recommendation.infoStatus",
+      "欧洲原字段": "资料状态",
+      "第二轮字段／处理方式": "核验范围与具体缺口",
+      "对比状态": "部分已有／第2轮结构化",
+      "说明／来源": "源：北美 field_mapping.json；原表保留原值，新增字段注明未核验。"
+    },
+    {
+      "实体": "硕士",
+      "北美 JSON 字段路径": "recommendation.riskNotes",
+      "欧洲原字段": "特殊规则",
+      "第二轮字段／处理方式": "核验范围与具体缺口",
+      "对比状态": "部分已有／第2轮结构化",
+      "说明／来源": "源：北美 field_mapping.json；原表保留原值，新增字段注明未核验。"
+    },
+    {
+      "实体": "硕士",
+      "北美 JSON 字段路径": "provenance.sourceUrl",
+      "欧洲原字段": "项目官网或来源",
+      "第二轮字段／处理方式": "项目官网或来源",
+      "对比状态": "原表已有",
+      "说明／来源": "源：北美 field_mapping.json；原表保留原值，新增字段注明未核验。"
+    },
+    {
+      "实体": "硕士",
+      "北美 JSON 字段路径": "provenance.sourceDescription",
+      "欧洲原字段": "侧重点依据",
+      "第二轮字段／处理方式": "官方网站信息年份；核验范围与具体缺口",
+      "对比状态": "部分已有／第2轮结构化",
+      "说明／来源": "源：北美 field_mapping.json；原表保留原值，新增字段注明未核验。"
+    },
+    {
+      "实体": "硕士",
+      "北美 JSON 字段路径": "provenance.pageVerifiedAt",
+      "欧洲原字段": "核验日期",
+      "第二轮字段／处理方式": "核验日期",
+      "对比状态": "原表已有",
+      "说明／来源": "源：北美 field_mapping.json；原表保留原值，新增字段注明未核验。"
+    },
+    {
+      "实体": "硕士",
+      "北美 JSON 字段路径": "provenance.fieldsVerifiedAt",
+      "欧洲原字段": "核验日期",
+      "第二轮字段／处理方式": "更新记录",
+      "对比状态": "部分已有／第2轮结构化",
+      "说明／来源": "源：北美 field_mapping.json；原表保留原值，新增字段注明未核验。"
+    },
+    {
+      "实体": "硕士",
+      "北美 JSON 字段路径": "provenance.lineageId",
+      "欧洲原字段": "原表无独立字段",
+      "第二轮字段／处理方式": "项目ID",
+      "对比状态": "原表缺失／第2轮新增",
+      "说明／来源": "源：北美 field_mapping.json；原表保留原值，新增字段注明未核验。"
+    },
+    {
+      "实体": "硕士",
+      "北美 JSON 字段路径": "provenance.changeNote",
+      "欧洲原字段": "原表无独立字段",
+      "第二轮字段／处理方式": "更新记录",
+      "对比状态": "原表缺失／第2轮新增",
+      "说明／来源": "源：北美 field_mapping.json；原表保留原值，新增字段注明未核验。"
+    },
+    {
+      "实体": "硕士",
+      "北美 JSON 字段路径": "provenance.schoolSourceRecordId",
+      "欧洲原字段": "原表无独立字段",
+      "第二轮字段／处理方式": "院校ID（本地键）",
+      "对比状态": "原表缺失／第2轮新增",
+      "说明／来源": "源：北美 field_mapping.json；原表保留原值，新增字段注明未核验。"
+    },
+    {
+      "实体": "院校",
+      "北美 JSON 字段路径": "sequence",
+      "欧洲原字段": "原表无独立字段",
+      "第二轮字段／处理方式": "院校表顺序",
+      "对比状态": "原表缺失／第2轮新增",
+      "说明／来源": "待核验：原始资料未提供可确认的值"
+    },
+    {
+      "实体": "院校",
+      "北美 JSON 字段路径": "name",
+      "欧洲原字段": "学校／国家",
+      "第二轮字段／处理方式": "标准英文名",
+      "对比状态": "部分已有／第2轮结构化",
+      "说明／来源": "待核验：原始资料未提供可确认的值"
+    },
+    {
+      "实体": "院校",
+      "北美 JSON 字段路径": "country",
+      "欧洲原字段": "学校／国家",
+      "第二轮字段／处理方式": "国家／地区",
+      "对比状态": "部分已有／第2轮结构化",
+      "说明／来源": "待核验：原始资料未提供可确认的值"
+    },
+    {
+      "实体": "院校",
+      "北美 JSON 字段路径": "businessSchoolOrDepartments",
+      "欧洲原字段": "原表无独立字段",
+      "第二轮字段／处理方式": "院系／学院（已记录）",
+      "对比状态": "原表缺失／第2轮新增",
+      "说明／来源": "待核验：原始资料未提供可确认的值"
+    },
+    {
+      "实体": "院校",
+      "北美 JSON 字段路径": "rankings.qs2027World.rank",
+      "欧洲原字段": "原表无独立字段",
+      "第二轮字段／处理方式": "QS 2027世界排名",
+      "对比状态": "原表缺失／第2轮新增",
+      "说明／来源": "待核验：原始资料未提供可确认的值"
+    },
+    {
+      "实体": "院校",
+      "北美 JSON 字段路径": "rankings.usNews2027National.rank",
+      "欧洲原字段": "原表无独立字段",
+      "第二轮字段／处理方式": "不适用（美国榜）",
+      "对比状态": "原表缺失／第2轮新增",
+      "说明／来源": "待核验：原始资料未提供可确认的值"
+    },
+    {
+      "实体": "院校",
+      "北美 JSON 字段路径": "rankings.ft2026MiM.rank",
+      "欧洲原字段": "原表无独立字段",
+      "第二轮字段／处理方式": "FT 2026 MiM",
+      "对比状态": "原表缺失／第2轮新增",
+      "说明／来源": "待核验：原始资料未提供可确认的值"
+    },
+    {
+      "实体": "院校",
+      "北美 JSON 字段路径": "rankings.ft2026MiFPreExperience.rank",
+      "欧洲原字段": "原表无独立字段",
+      "第二轮字段／处理方式": "FT 2026 MiF pre-experience",
+      "对比状态": "原表缺失／第2轮新增",
+      "说明／来源": "待核验：原始资料未提供可确认的值"
+    },
+    {
+      "实体": "院校",
+      "北美 JSON 字段路径": "qualification.basis",
+      "欧洲原字段": "原表无独立字段",
+      "第二轮字段／处理方式": "院校入选依据",
+      "对比状态": "原表缺失／第2轮新增",
+      "说明／来源": "待核验：原始资料未提供可确认的值"
+    },
+    {
+      "实体": "院校",
+      "北美 JSON 字段路径": "qualification.status",
+      "欧洲原字段": "原表无独立字段",
+      "第二轮字段／处理方式": "资格核验状态",
+      "对比状态": "原表缺失／第2轮新增",
+      "说明／来源": "待核验：原始资料未提供可确认的值"
+    },
+    {
+      "实体": "院校",
+      "北美 JSON 字段路径": "qualification.verifiedAt",
+      "欧洲原字段": "原表无独立字段",
+      "第二轮字段／处理方式": "核验日期",
+      "对比状态": "原表缺失／第2轮新增",
+      "说明／来源": "待核验：原始资料未提供可确认的值"
+    },
+    {
+      "实体": "院校",
+      "北美 JSON 字段路径": "qualification.notes",
+      "欧洲原字段": "原表无独立字段",
+      "第二轮字段／处理方式": "缺口／范围说明",
+      "对比状态": "原表缺失／第2轮新增",
+      "说明／来源": "待核验：原始资料未提供可确认的值"
+    },
+    {
+      "实体": "院校",
+      "北美 JSON 字段路径": "rankings.qs2027World.source",
+      "欧洲原字段": "原表无独立字段",
+      "第二轮字段／处理方式": "QS官方来源",
+      "对比状态": "原表缺失／第2轮新增",
+      "说明／来源": "待核验：原始资料未提供可确认的值"
+    },
+    {
+      "实体": "院校",
+      "北美 JSON 字段路径": "rankings.usNews2027National.source",
+      "欧洲原字段": "原表无独立字段",
+      "第二轮字段／处理方式": "不适用",
+      "对比状态": "原表缺失／第2轮新增",
+      "说明／来源": "待核验：原始资料未提供可确认的值"
+    },
+    {
+      "实体": "院校",
+      "北美 JSON 字段路径": "rankings.ft2026MiM.source",
+      "欧洲原字段": "原表无独立字段",
+      "第二轮字段／处理方式": "FT MiM来源及证据类型",
+      "对比状态": "原表缺失／第2轮新增",
+      "说明／来源": "待核验：原始资料未提供可确认的值"
+    },
+    {
+      "实体": "院校",
+      "北美 JSON 字段路径": "rankings.ft2026MiFPreExperience.source",
+      "欧洲原字段": "原表无独立字段",
+      "第二轮字段／处理方式": "FT MiF来源及证据类型",
+      "对比状态": "原表缺失／第2轮新增",
+      "说明／来源": "待核验：原始资料未提供可确认的值"
+    },
+    {
+      "实体": "院校",
+      "北美 JSON 字段路径": "rankings.ft2026MiM.program",
+      "欧洲原字段": "原表无独立字段",
+      "第二轮字段／处理方式": "待补上榜项目",
+      "对比状态": "原表缺失／第2轮新增",
+      "说明／来源": "待核验：原始资料未提供可确认的值"
+    },
+    {
+      "实体": "院校",
+      "北美 JSON 字段路径": "rankings.ft2026MiFPreExperience.program",
+      "欧洲原字段": "原表无独立字段",
+      "第二轮字段／处理方式": "待补上榜项目",
+      "对比状态": "原表缺失／第2轮新增",
+      "说明／来源": "待核验：原始资料未提供可确认的值"
+    },
+    {
+      "实体": "院校",
+      "北美 JSON 字段路径": "counts.programsTotal",
+      "欧洲原字段": "原表无独立字段",
+      "第二轮字段／处理方式": "硕士项目数＋博士路径数（分别计量）",
+      "对比状态": "原表缺失／第2轮新增",
+      "说明／来源": "待核验：原始资料未提供可确认的值"
+    },
+    {
+      "实体": "院校",
+      "北美 JSON 字段路径": "counts.masterTaughtIncludingOptionalResearch",
+      "欧洲原字段": "原表无独立字段",
+      "第二轮字段／处理方式": "待完整验证培养类型后统计",
+      "对比状态": "原表缺失／第2轮新增",
+      "说明／来源": "待核验：原始资料未提供可确认的值"
+    },
+    {
+      "实体": "院校",
+      "北美 JSON 字段路径": "counts.masterResearch",
+      "欧洲原字段": "原表无独立字段",
+      "第二轮字段／处理方式": "待完整验证培养类型后统计",
+      "对比状态": "原表缺失／第2轮新增",
+      "说明／来源": "待核验：原始资料未提供可确认的值"
+    },
+    {
+      "实体": "院校",
+      "北美 JSON 字段路径": "counts.directPhD",
+      "欧洲原字段": "原表无独立字段",
+      "第二轮字段／处理方式": "博士路径数；其中直申资格列用于筛选，勿直接按总数计直博",
+      "对比状态": "原表缺失／第2轮新增",
+      "说明／来源": "待核验：原始资料未提供可确认的值"
+    },
+    {
+      "实体": "博士",
+      "北美 JSON 字段路径": "name",
+      "欧洲原字段": "原表无独立字段",
+      "第二轮字段／处理方式": "项目名称",
+      "对比状态": "原表缺失／第2轮新增",
+      "说明／来源": "北美schema仅本科直博枚举；欧洲须增加先硕后博、整合、研究衔接和招聘制。"
+    },
+    {
+      "实体": "博士",
+      "北美 JSON 字段路径": "schoolId",
+      "欧洲原字段": "原表无独立字段",
+      "第二轮字段／处理方式": "院校ID",
+      "对比状态": "原表缺失／第2轮新增",
+      "说明／来源": "北美schema仅本科直博枚举；欧洲须增加先硕后博、整合、研究衔接和招聘制。"
+    },
+    {
+      "实体": "博士",
+      "北美 JSON 字段路径": "cultivationType",
+      "欧洲原字段": "原表无独立字段",
+      "第二轮字段／处理方式": "培养类型（欧洲扩展）",
+      "对比状态": "原表缺失／第2轮新增",
+      "说明／来源": "北美schema仅本科直博枚举；欧洲须增加先硕后博、整合、研究衔接和招聘制。"
+    },
+    {
+      "实体": "博士",
+      "北美 JSON 字段路径": "college",
+      "欧洲原字段": "原表无独立字段",
+      "第二轮字段／处理方式": "院系／学院",
+      "对比状态": "原表缺失／第2轮新增",
+      "说明／来源": "北美schema仅本科直博枚举；欧洲须增加先硕后博、整合、研究衔接和招聘制。"
+    },
+    {
+      "实体": "博士",
+      "北美 JSON 字段路径": "discipline",
+      "欧洲原字段": "原表无独立字段",
+      "第二轮字段／处理方式": "研究方向",
+      "对比状态": "原表缺失／第2轮新增",
+      "说明／来源": "北美schema仅本科直博枚举；欧洲须增加先硕后博、整合、研究衔接和招聘制。"
+    },
+    {
+      "实体": "博士",
+      "北美 JSON 字段路径": "researchAreas",
+      "欧洲原字段": "原表无独立字段",
+      "第二轮字段／处理方式": "研究方向",
+      "对比状态": "原表缺失／第2轮新增",
+      "说明／来源": "北美schema仅本科直博枚举；欧洲须增加先硕后博、整合、研究衔接和招聘制。"
+    },
+    {
+      "实体": "博士",
+      "北美 JSON 字段路径": "admission.directBachelorEligibility",
+      "欧洲原字段": "原表无独立字段",
+      "第二轮字段／处理方式": "本科直申资格／硕士要求",
+      "对比状态": "原表缺失／第2轮新增",
+      "说明／来源": "北美schema仅本科直博枚举；欧洲须增加先硕后博、整合、研究衔接和招聘制。"
+    },
+    {
+      "实体": "博士",
+      "北美 JSON 字段路径": "admission.gpaRequirement",
+      "欧洲原字段": "原表无独立字段",
+      "第二轮字段／处理方式": "绩点及原始口径",
+      "对比状态": "原表缺失／第2轮新增",
+      "说明／来源": "北美schema仅本科直博枚举；欧洲须增加先硕后博、整合、研究衔接和招聘制。"
+    },
+    {
+      "实体": "博士",
+      "北美 JSON 字段路径": "admission.researchAndWriting",
+      "欧洲原字段": "原表无独立字段",
+      "第二轮字段／处理方式": "科研要求；研究计划；Writing Sample",
+      "对比状态": "原表缺失／第2轮新增",
+      "说明／来源": "北美schema仅本科直博枚举；欧洲须增加先硕后博、整合、研究衔接和招聘制。"
+    },
+    {
+      "实体": "博士",
+      "北美 JSON 字段路径": "admission.prerequisites",
+      "欧洲原字段": "原表无独立字段",
+      "第二轮字段／处理方式": "先修课及数学",
+      "对比状态": "原表缺失／第2轮新增",
+      "说明／来源": "北美schema仅本科直博枚举；欧洲须增加先硕后博、整合、研究衔接和招聘制。"
+    },
+    {
+      "实体": "博士",
+      "北美 JSON 字段路径": "admission.academicRecommendations",
+      "欧洲原字段": "原表无独立字段",
+      "第二轮字段／处理方式": "学术推荐信",
+      "对比状态": "原表缺失／第2轮新增",
+      "说明／来源": "北美schema仅本科直博枚举；欧洲须增加先硕后博、整合、研究衔接和招聘制。"
+    },
+    {
+      "实体": "博士",
+      "北美 JSON 字段路径": "admission.standardizedTests",
+      "欧洲原字段": "原表无独立字段",
+      "第二轮字段／处理方式": "GRE／GMAT",
+      "对比状态": "原表缺失／第2轮新增",
+      "说明／来源": "北美schema仅本科直博枚举；欧洲须增加先硕后博、整合、研究衔接和招聘制。"
+    },
+    {
+      "实体": "博士",
+      "北美 JSON 字段路径": "admission.englishProficiency",
+      "欧洲原字段": "原表无独立字段",
+      "第二轮字段／处理方式": "英语／其他语言",
+      "对比状态": "原表缺失／第2轮新增",
+      "说明／来源": "北美schema仅本科直博枚举；欧洲须增加先硕后博、整合、研究衔接和招聘制。"
+    },
+    {
+      "实体": "博士",
+      "北美 JSON 字段路径": "admission.supervisorContactPolicy",
+      "欧洲原字段": "原表无独立字段",
+      "第二轮字段／处理方式": "导师联系规则",
+      "对比状态": "原表缺失／第2轮新增",
+      "说明／来源": "北美schema仅本科直博枚举；欧洲须增加先硕后博、整合、研究衔接和招聘制。"
+    },
+    {
+      "实体": "博士",
+      "北美 JSON 字段路径": "admission.deadline2027",
+      "欧洲原字段": "原表无独立字段",
+      "第二轮字段／处理方式": "申请日期／轮次",
+      "对比状态": "原表缺失／第2轮新增",
+      "说明／来源": "北美schema仅本科直博枚举；欧洲须增加先硕后博、整合、研究衔接和招聘制。"
+    },
+    {
+      "实体": "博士",
+      "北美 JSON 字段路径": "admission.lingnanResearchFit",
+      "欧洲原字段": "原表无独立字段",
+      "第二轮字段／处理方式": "岭南适配及补课（分析）",
+      "对比状态": "原表缺失／第2轮新增",
+      "说明／来源": "北美schema仅本科直博枚举；欧洲须增加先硕后博、整合、研究衔接和招聘制。"
+    },
+    {
+      "实体": "博士",
+      "北美 JSON 字段路径": "funding.guaranteeAndDuration",
+      "欧洲原字段": "原表无独立字段",
+      "第二轮字段／处理方式": "资助期限／保证",
+      "对比状态": "原表缺失／第2轮新增",
+      "说明／来源": "北美schema仅本科直博枚举；欧洲须增加先硕后博、整合、研究衔接和招聘制。"
+    },
+    {
+      "实体": "博士",
+      "北美 JSON 字段路径": "funding.tuitionWaiverAndStipend",
+      "欧洲原字段": "原表无独立字段",
+      "第二轮字段／处理方式": "学费（原币）；资助金额（原币）",
+      "对比状态": "原表缺失／第2轮新增",
+      "说明／来源": "北美schema仅本科直博枚举；欧洲须增加先硕后博、整合、研究衔接和招聘制。"
+    },
+    {
+      "实体": "博士",
+      "北美 JSON 字段路径": "outcomes.academicPlacement",
+      "欧洲原字段": "原表无独立字段",
+      "第二轮字段／处理方式": "学术／就业去向",
+      "对比状态": "原表缺失／第2轮新增",
+      "说明／来源": "北美schema仅本科直博枚举；欧洲须增加先硕后博、整合、研究衔接和招聘制。"
+    },
+    {
+      "实体": "博士",
+      "北美 JSON 字段路径": "provenance.sources",
+      "欧洲原字段": "原表无独立字段",
+      "第二轮字段／处理方式": "来源URL；附加官方来源",
+      "对比状态": "原表缺失／第2轮新增",
+      "说明／来源": "北美schema仅本科直博枚举；欧洲须增加先硕后博、整合、研究衔接和招聘制。"
+    },
+    {
+      "实体": "博士",
+      "北美 JSON 字段路径": "provenance.evidenceExcerpt",
+      "欧洲原字段": "原表无独立字段",
+      "第二轮字段／处理方式": "具体缺口；资格和要求已做中文转述，原文待补",
+      "对比状态": "原表缺失／第2轮新增",
+      "说明／来源": "北美schema仅本科直博枚举；欧洲须增加先硕后博、整合、研究衔接和招聘制。"
+    },
+    {
+      "实体": "博士",
+      "北美 JSON 字段路径": "provenance.sourceUrl",
+      "欧洲原字段": "原表无独立字段",
+      "第二轮字段／处理方式": "来源URL",
+      "对比状态": "原表缺失／第2轮新增",
+      "说明／来源": "北美schema仅本科直博枚举；欧洲须增加先硕后博、整合、研究衔接和招聘制。"
+    },
+    {
+      "实体": "博士",
+      "北美 JSON 字段路径": "provenance.infoStatus",
+      "欧洲原字段": "原表无独立字段",
+      "第二轮字段／处理方式": "资格状态",
+      "对比状态": "原表缺失／第2轮新增",
+      "说明／来源": "北美schema仅本科直博枚举；欧洲须增加先硕后博、整合、研究衔接和招聘制。"
+    },
+    {
+      "实体": "博士",
+      "北美 JSON 字段路径": "provenance.riskNotes",
+      "欧洲原字段": "原表无独立字段",
+      "第二轮字段／处理方式": "具体缺口",
+      "对比状态": "原表缺失／第2轮新增",
+      "说明／来源": "北美schema仅本科直博枚举；欧洲须增加先硕后博、整合、研究衔接和招聘制。"
+    },
+    {
+      "实体": "博士",
+      "北美 JSON 字段路径": "provenance.fieldsVerifiedAt",
+      "欧洲原字段": "原表无独立字段",
+      "第二轮字段／处理方式": "核验日期",
+      "对比状态": "原表缺失／第2轮新增",
+      "说明／来源": "北美schema仅本科直博枚举；欧洲须增加先硕后博、整合、研究衔接和招聘制。"
+    },
+    {
+      "实体": "博士",
+      "北美 JSON 字段路径": "provenance.lineageId",
+      "欧洲原字段": "原表无独立字段",
+      "第二轮字段／处理方式": "博士项目ID",
+      "对比状态": "原表缺失／第2轮新增",
+      "说明／来源": "北美schema仅本科直博枚举；欧洲须增加先硕后博、整合、研究衔接和招聘制。"
+    },
+    {
+      "实体": "欧洲新增/保留",
+      "北美 JSON 字段路径": "扩展字段",
+      "欧洲原字段": "奖学金类型与金额",
+      "第二轮字段／处理方式": "奖学金类型与金额",
+      "对比状态": "部分已有／第2轮结构化",
+      "说明／来源": "单独保留原值与来源；硬性、建议、第三方和分析不可混淆。"
+    },
+    {
+      "实体": "欧洲新增/保留",
+      "北美 JSON 字段路径": "扩展字段",
+      "欧洲原字段": "奖学金申请方式／条件与时间",
+      "第二轮字段／处理方式": "奖学金申请方式／条件与时间",
+      "对比状态": "部分已有／第2轮结构化",
+      "说明／来源": "单独保留原值与来源；硬性、建议、第三方和分析不可混淆。"
+    },
+    {
+      "实体": "欧洲新增/保留",
+      "北美 JSON 字段路径": "扩展字段",
+      "欧洲原字段": "申请费（当地币种）",
+      "第二轮字段／处理方式": "申请费（当地币种）",
+      "对比状态": "部分已有／第2轮结构化",
+      "说明／来源": "单独保留原值与来源；硬性、建议、第三方和分析不可混淆。"
+    },
+    {
+      "实体": "欧洲新增/保留",
+      "北美 JSON 字段路径": "扩展字段",
+      "欧洲原字段": "留位费／缴费期限",
+      "第二轮字段／处理方式": "留位费／缴费期限",
+      "对比状态": "部分已有／第2轮结构化",
+      "说明／来源": "单独保留原值与来源；硬性、建议、第三方和分析不可混淆。"
+    },
+    {
+      "实体": "欧洲新增/保留",
+      "北美 JSON 字段路径": "扩展字段",
+      "欧洲原字段": "放榜时间／通知渠道",
+      "第二轮字段／处理方式": "放榜时间／通知渠道",
+      "对比状态": "部分已有／第2轮结构化",
+      "说明／来源": "单独保留原值与来源；硬性、建议、第三方和分析不可混淆。"
+    },
+    {
+      "实体": "欧洲新增/保留",
+      "北美 JSON 字段路径": "扩展字段",
+      "欧洲原字段": "全支出估算口径与来源",
+      "第二轮字段／处理方式": "全支出估算口径与来源",
+      "对比状态": "部分已有／第2轮结构化",
+      "说明／来源": "单独保留原值与来源；硬性、建议、第三方和分析不可混淆。"
+    },
+    {
+      "实体": "欧洲新增/保留",
+      "北美 JSON 字段路径": "扩展字段",
+      "欧洲原字段": "岭院关联与申请案例",
+      "第二轮字段／处理方式": "岭院关联与申请案例",
+      "对比状态": "部分已有／第2轮结构化",
+      "说明／来源": "单独保留原值与来源；硬性、建议、第三方和分析不可混淆。"
+    },
+    {
+      "实体": "欧洲新增/保留",
+      "北美 JSON 字段路径": "扩展字段",
+      "欧洲原字段": "公开录取案例详表",
+      "第二轮字段／处理方式": "公开录取案例详表",
+      "对比状态": "部分已有／第2轮结构化",
+      "说明／来源": "单独保留原值与来源；硬性、建议、第三方和分析不可混淆。"
+    },
+    {
+      "实体": "欧洲新增/保留",
+      "北美 JSON 字段路径": "扩展字段",
+      "欧洲原字段": "原表无独立字段",
+      "第二轮字段／处理方式": "毕业后工作政策（国家级）",
+      "对比状态": "原表缺失／第2轮新增",
+      "说明／来源": "单独保留原值与来源；硬性、建议、第三方和分析不可混淆。"
+    },
+    {
+      "实体": "欧洲新增/保留",
+      "北美 JSON 字段路径": "扩展字段",
+      "欧洲原字段": "原表无独立字段",
+      "第二轮字段／处理方式": "原始币种",
+      "对比状态": "原表缺失／第2轮新增",
+      "说明／来源": "单独保留原值与来源；硬性、建议、第三方和分析不可混淆。"
+    },
+    {
+      "实体": "欧洲新增/保留",
+      "北美 JSON 字段路径": "扩展字段",
+      "欧洲原字段": "原表无独立字段",
+      "第二轮字段／处理方式": "汇率日期与来源",
+      "对比状态": "原表缺失／第2轮新增",
+      "说明／来源": "单独保留原值与来源；硬性、建议、第三方和分析不可混淆。"
+    },
+    {
+      "实体": "欧洲新增/保留",
+      "北美 JSON 字段路径": "扩展字段",
+      "欧洲原字段": "原表无独立字段",
+      "第二轮字段／处理方式": "继续攻读条件",
+      "对比状态": "原表缺失／第2轮新增",
+      "说明／来源": "单独保留原值与来源；硬性、建议、第三方和分析不可混淆。"
+    },
+    {
+      "实体": "欧洲新增/保留",
+      "北美 JSON 字段路径": "扩展字段",
+      "欧洲原字段": "原表无独立字段",
+      "第二轮字段／处理方式": "RA／TA",
+      "对比状态": "原表缺失／第2轮新增",
+      "说明／来源": "单独保留原值与来源；硬性、建议、第三方和分析不可混淆。"
+    },
+    {
+      "实体": "欧洲新增/保留",
+      "北美 JSON 字段路径": "扩展字段",
+      "欧洲原字段": "原表无独立字段",
+      "第二轮字段／处理方式": "申请流程及材料",
+      "对比状态": "原表缺失／第2轮新增",
+      "说明／来源": "单独保留原值与来源；硬性、建议、第三方和分析不可混淆。"
+    },
+    {
+      "实体": "方法",
+      "北美 JSON 字段路径": "备注",
+      "欧洲原字段": "北美README：59院校、306硕士、132本科直博；硕士240已核66待核、直博108已核24待核；1694来源",
+      "第二轮字段／处理方式": "本轮以原表67行43列及新增官方目录为基础，状态明确。",
+      "对比状态": "口径说明",
+      "说明／来源": "https://github.com/wyiqin00-cloud/masters-match/tree/data/nor_am/data/north-america；已阅读README、schema.json、field_mapping.json，并读取实际三份主数据并统计：59院校，其中56有硕士；306硕士；132博士。原始JSON字段路径与示例、统计均已核对。"
+    }
+  ],
+  "extensions": {
+    "europe.sourceFields": "原Excel所有字段，空白以待核验文本表达；只存脱敏数据。",
+    "europe.costs": "原币及人民币数值，单位元，原始汇率日期及来源；缺失金额null（语义见对应描述）。",
+    "europe.applicationProcess": "详细申请流程、材料、文书、面试、押金及入学手续。",
+    "europe.lingnan": "合作/录取线索、caseIds、适配分析和依据；不作录取门槛。",
+    "europe.legacyProgram": "26条旧记录的全部原始字段，旧ID映射保留。",
+    "application_rules.json": "885条规则，原CSV字段完整保留；规范化ID与阈值，原适用条件、替代组、阶段；reconciliation明确冲突、历史快照、自动门槛候选。",
+    "cases_and_partnerships.json": "62条旧证据及Excel有源摘要；programId仅直接项目明确关联，candidateProgramId仅线索。",
+    "doctoral.europe.qualificationEvidence": "explicit/exception，官方资格证据、时间；共同cultivationType保持本科直博（PhD）。",
+    "archived.europe": "原博士行与资格未入库原因。",
+    "counts.masterUnclassified": "培养类型尚待核实；不计为授课/研究，但计入硕士总数。",
+    "sources.references.fields": "来源实体与字段路径；新增school、applicationRule、case类型。",
+    "delivery.stem": "欧洲不适用美国OPT字段，保留共同字段并明确不适用。",
+    "europe.intakeAvailability": "closed、unknown、verify_current_portal均为原核验时间快照，申请时查学校。",
+    "europe.sourceFields和legacyFields": "保留历史文本、未知及脱敏；事实主库负责当前规范化值，正式推荐不能直接把历史快照当硬门槛。"
+  }
+}
