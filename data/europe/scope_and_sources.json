@@ -1,0 +1,68 @@
+[
+  {
+    "topic": "地区与年份",
+    "verifiedAt": "2026-12-18",
+    "description": "欧洲含英国及欧洲大陆，目标2027/28；保留历史费用或规则的适用年份。",
+    "note": "来源及逐项口径见事实主库与sources.json"
+  },
+  {
+    "topic": "院校入选",
+    "verifiedAt": "2026-12-18",
+    "description": "QS世界前50、经管强校、FT MiM/MiF pre-experience、岭院公开合作与去向；有待核排名/合作保留缺口。",
+    "note": "来源及逐项口径见事实主库与sources.json"
+  },
+  {
+    "topic": "硕士录入",
+    "verifiedAt": "2026-12-18",
+    "description": "保留最新Excel234条；已截止只代表当届快照，项目存在性不等于开放申请。",
+    "note": "来源及逐项口径见事实主库与sources.json"
+  },
+  {
+    "topic": "本科直博",
+    "verifiedAt": "2026-12-18",
+    "description": "仅收录明确本科可直接申请或优秀本科例外申请完整培养路径；必须先获硕士或未知者归档。",
+    "note": "来源及逐项口径见事实主库与sources.json"
+  },
+  {
+    "topic": "来源",
+    "verifiedAt": "2026-12-18",
+    "description": "学校招生、官方费用及就业报告优先；排名机构、岭院官方资料、第三方匿名案例分别标识。",
+    "note": "来源及逐项口径见事实主库与sources.json"
+  },
+  {
+    "topic": "旧CSV",
+    "verifiedAt": "2026-12-18",
+    "description": "用学校ID＋英文项目名匹配，原ID留存；与当前Excel明确冲突时当前优先并要求人工核验。",
+    "note": "来源及逐项口径见事实主库与sources.json"
+  },
+  {
+    "topic": "隐私",
+    "verifiedAt": "2026-12-18",
+    "description": "保留匿名背景、公开出处及机构，去除直接身份、私密数据和凭证；不计算录取概率。",
+    "note": "来源及逐项口径见事实主库与sources.json"
+  },
+  {
+    "topic": "检索",
+    "verifiedAt": "2026-12-18",
+    "description": "仅从主记录、规则及已关联证据派生；归档不进入正式博士索引；检索层不可作为事实源。",
+    "note": "来源及逐项口径见事实主库与sources.json"
+  },
+  {
+    "topic": "兼容",
+    "verifiedAt": "2026-12-18",
+    "description": "北美共同定义和字段路径兼容；欧洲扩展见schema和映射。",
+    "note": "https://github.com/wyiqin00-cloud/masters-match/tree/data/nor_am/data/north-america"
+  },
+  {
+    "topic": "货币",
+    "verifiedAt": "2026-12-18",
+    "description": "保存原币/人民币估算、日期、汇率、费用统计基础；未知用null且描述待核。",
+    "note": "来源及逐项口径见事实主库与sources.json"
+  },
+  {
+    "topic": "核验",
+    "verifiedAt": "2026-12-18",
+    "description": "2026-12-18数据快照。部分候选仅官网目录核验，不意味着满足录取资格；项目官方来源及证据缺口列明。",
+    "note": "来源及逐项口径见事实主库与sources.json"
+  }
+]

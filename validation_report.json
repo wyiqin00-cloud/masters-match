@@ -1,0 +1,149 @@
+{
+  "status": "PASS",
+  "executedAt": "2026-12-18T14:15:41+00:00",
+  "checks": [
+    {
+      "check": "JSON and JSONL parsing",
+      "status": "PASS",
+      "detail": {
+        "jsonFiles": 15,
+        "jsonlFiles": 3,
+        "chunks": 793
+      }
+    },
+    {
+      "check": "JSON Schema validation",
+      "status": "PASS",
+      "detail": "14 JSON files and 793 retrieval chunks conform to Draft 2020-12 definitions"
+    },
+    {
+      "check": "Original counts and reconciliation ledger",
+      "status": "PASS",
+      "detail": {
+        "schools": 59,
+        "masters": 234,
+        "formalDoctoral": 16,
+        "archivedDoctoral": 51,
+        "legacyRules": 885,
+        "legacyCases": 62,
+        "mapping": 116
+      }
+    },
+    {
+      "check": "IDs, cross-region namespaces and relational integrity",
+      "status": "PASS",
+      "detail": {
+        "uniqueEntityIds": 1458,
+        "northAmericaSchoolIdsCompared": 59,
+        "legacyProjectAliases": 26,
+        "rulesAndCasesLinked": true
+      }
+    },
+    {
+      "check": "Deduplicated sources and field references",
+      "status": "PASS",
+      "detail": {
+        "sourceURLs": 602,
+        "entitySourceReferences": 3045,
+        "unreferencedSources": 0
+      }
+    },
+    {
+      "check": "Doctoral bachelor-entry classification and required fields",
+      "status": "PASS",
+      "detail": {
+        "explicit": 10,
+        "exception": 6,
+        "excluded": 51,
+        "archivedCategoryCounts": {
+          "必须先取得硕士或先独立衔接": 31,
+          "本科直申资格未核验": 20
+        }
+      }
+    },
+    {
+      "check": "Status, rule gate and recalculation checks",
+      "status": "PASS",
+      "detail": {
+        "master": {
+          "已核验": 28,
+          "待核验": 206
+        },
+        "doctoral": {
+          "已核验": 11,
+          "待核验": 5
+        },
+        "rules": {
+          "retained": 603,
+          "consistent": 86,
+          "snapshot_review": 196
+        },
+        "schoolCountsRecomputed": 59
+      }
+    },
+    {
+      "check": "Derived retrieval JSONL, references and manifest",
+      "status": "PASS",
+      "detail": {
+        "total": 793,
+        "schools": 59,
+        "masters": 702,
+        "doctoral": 32,
+        "archivedIndexed": 0
+      }
+    },
+    {
+      "check": "Dataset manifest complete with size and SHA-256",
+      "status": "PASS",
+      "detail": {
+        "filesChecked": 18,
+        "algorithm": "SHA-256",
+        "allBytesAndHashesMatch": true
+      }
+    },
+    {
+      "check": "Public-package privacy and credential pattern scan",
+      "status": "PASS",
+      "detail": {
+        "personalFilesFound": 0,
+        "credentialContactPatternMatches": 0,
+        "casePolicy": "anonymous summaries and public sources; automatic pattern scan plus prior field inspection, no private source files"
+      }
+    },
+    {
+      "check": "Direct input workbook and CSV comparison",
+      "status": "PASS",
+      "detail": {
+        "masterRows": 234,
+        "schoolRows": 59,
+        "doctoralPathRows": 67,
+        "mappingRows": 116,
+        "legacyProgrammeRows": 26,
+        "legacyRuleRows": 885,
+        "legacyCaseRows": 62,
+        "rawFieldsPreservedAfterPublicSanitization": true,
+        "originalHashesMatch": true
+      }
+    }
+  ],
+  "counts": {
+    "schools": 59,
+    "masters": 234,
+    "doctoralPrograms": 16,
+    "archivedPrograms": 51,
+    "sources": 602,
+    "applicationRules": 885,
+    "casesAndPartnerships": 213,
+    "originalDoctoralPaths": 67,
+    "legacyPrograms": 26,
+    "legacyRules": 885,
+    "legacyCases": 62,
+    "doctoralExplicit": 10,
+    "doctoralException": 6,
+    "masterUnclassified": 153,
+    "catalogueOnlyMasters": 141
+  },
+  "passed": 11,
+  "failed": 0,
+  "skipped": 0
+}

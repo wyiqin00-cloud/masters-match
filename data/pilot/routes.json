@@ -1,0 +1,44 @@
+[
+  {
+    "school": "S02", "program": "北京大学汇丰商学院 西方经济学", "cycle": "2027",
+    "route": "全国高校应届本科生推免直博面试", "source": "https://www.phbs.pku.edu.cn/info/1801/180531.htm",
+    "checked": "2026-12-17", "section": "基本条件5、申请材料3–6、申请流程（一）",
+    "events": {"双系统电子提交截止": "2026-09-08T10:00", "纸件签收截止": "2026-09-10T17:00"},
+    "facts": ["英语证明任选其一，六级≥550只是其中一种", "代表性论文1篇，中英文均可，未列必须发表", "专家推荐信3封，原则上提供前六学期成绩和排名证明"],
+    "gap": "本通知未列数字排名线，下一届需另查"
+  },
+  {
+    "school": "S13", "program": "HKUST MSc in Finance", "cycle": "2026/27",
+    "route": "Full-time", "source": "https://prog-crs.hkust.edu.hk/pgprog/2026-27/msc-fina",
+    "checked": "2026-12-17", "section": "Admission Requirements / Work experience",
+    "experience_months": 0, "facts": ["工作经验有利，非必需", "GMAT/GRE可选"],
+    "gap": "学年目录不能代替下一届招生公告"
+  },
+  {
+    "school": "S13", "program": "HKUST MSc in Finance", "cycle": "2026/27",
+    "route": "Part-time", "source": "https://prog-crs.hkust.edu.hk/pgprog/2026-27/msc-fina",
+    "checked": "2026-12-17", "section": "Admission Requirements / Work experience",
+    "experience_months": 12, "facts": ["取得资格后全职工作满一年", "GMAT/GRE可选"],
+    "gap": "另核非本地生适用资格和申请轮次"
+  },
+  {
+    "school": "S14", "program": "NUS MSc in Finance", "cycle": null,
+    "route": "项目通用要求", "source": "https://mscfin.nus.edu.sg/admissions/admission-requirements/",
+    "checked": "2026-12-17", "section": "Educational Background / Work Experience / GMAT",
+    "experience_months": 0, "facts": ["本科专业不限，接受即将毕业者", "成绩要求为定性表述", "不强制工作经验或GMAT/GRE"],
+    "gap": "页面未绑定目标入学年，另核轮次和语言要求"
+  },
+  {
+    "school": "S22", "program": "UQ Master of Finance and Investment Management 5765", "cycle": "2027",
+    "route": "项目通用学历条件", "source": "https://study.uq.edu.au/study-options/programs/master-finance-and-investment-management-5765?year=2027",
+    "checked": "2026-12-17", "section": "Entry requirements / GPA equivalent / Important dates",
+    "any_of": [
+      "相关荣誉学士或同等学历，GPA 4.5/7",
+      "相关学士或同等学历，GPA 4.5/7，另有两年全职等效相关工作",
+      "UQ Graduate Certificate in Finance and Investment Management 或同等资格，GPA 4",
+      "UQ Graduate Certificate in Commerce 或同等资格，GPA 4.5"
+    ],
+    "facts": ["按UQ口径认定成绩，相关背景可按学科或指定课程组合认定"],
+    "gap": "核学历等效与课程清单。页面出现两组截止日，核对国际生标签与学期前禁用提醒"
+  }
+]

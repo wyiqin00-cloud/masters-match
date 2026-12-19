@@ -1,0 +1,517 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/wyiqin00-cloud/masters-match/schemas/unified-data.schema.json",
+  "title": "Masters Match unified academic data",
+  "type": "object",
+  "required": [
+    "schemaVersion",
+    "datasets",
+    "sourceRecords",
+    "institutions",
+    "adminUnits",
+    "programs",
+    "tracks",
+    "credentials",
+    "programCredentials",
+    "intakes",
+    "admissionRoutes",
+    "admissionEvents",
+    "admissionRules",
+    "costs",
+    "sources",
+    "evidence",
+    "analyses",
+    "caseRecords",
+    "archivedRecords",
+    "reviewItems"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "schemaVersion": {"const": "1.0.0"},
+    "datasets": {"type": "array", "items": {"$ref": "#/$defs/dataset"}},
+    "sourceRecords": {"type": "array", "items": {"$ref": "#/$defs/sourceRecord"}},
+    "institutions": {"type": "array", "items": {"$ref": "#/$defs/institution"}},
+    "adminUnits": {"type": "array", "items": {"$ref": "#/$defs/adminUnit"}},
+    "programs": {"type": "array", "items": {"$ref": "#/$defs/program"}},
+    "tracks": {"type": "array", "items": {"$ref": "#/$defs/track"}},
+    "credentials": {"type": "array", "items": {"$ref": "#/$defs/credential"}},
+    "programCredentials": {"type": "array", "items": {"$ref": "#/$defs/programCredential"}},
+    "intakes": {"type": "array", "items": {"$ref": "#/$defs/intake"}},
+    "admissionRoutes": {"type": "array", "items": {"$ref": "#/$defs/admissionRoute"}},
+    "admissionEvents": {"type": "array", "items": {"$ref": "#/$defs/admissionEvent"}},
+    "admissionRules": {"type": "array", "items": {"$ref": "#/$defs/admissionRule"}},
+    "costs": {"type": "array", "items": {"$ref": "#/$defs/cost"}},
+    "sources": {"type": "array", "items": {"$ref": "#/$defs/source"}},
+    "evidence": {"type": "array", "items": {"$ref": "#/$defs/evidence"}},
+    "analyses": {"type": "array", "items": {"$ref": "#/$defs/analysis"}},
+    "caseRecords": {"type": "array", "items": {"$ref": "#/$defs/caseRecord"}},
+    "archivedRecords": {"type": "array", "items": {"$ref": "#/$defs/archivedRecord"}},
+    "reviewItems": {"type": "array", "items": {"$ref": "#/$defs/reviewItem"}}
+  },
+  "$defs": {
+    "uuid": {"type": "string", "format": "uuid", "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$"},
+    "nullableUuid": {"anyOf": [{"$ref": "#/$defs/uuid"}, {"type": "null"}]},
+    "uuids": {"type": "array", "items": {"$ref": "#/$defs/uuid"}, "uniqueItems": true},
+    "nullableString": {"type": ["string", "null"]},
+    "verificationStatus": {"enum": ["verified", "pending", "conflict", "unknown"]},
+    "degreeLevel": {"enum": ["master", "doctorate", "other", "unknown"]},
+    "cultivationPath": {"enum": ["standard_master", "direct_bachelor_doctorate", "integrated_master_doctorate", "master_to_doctorate", "other", "unknown"]},
+    "details": {"type": "object"},
+    "alias": {
+      "type": "object",
+      "required": ["name", "nameType", "language", "sourceRecordIds"],
+      "additionalProperties": false,
+      "properties": {
+        "name": {"type": "string", "minLength": 1},
+        "nameType": {"enum": ["official", "abbreviation", "translation", "search", "misspelling"]},
+        "language": {"$ref": "#/$defs/nullableString"},
+        "sourceRecordIds": {"$ref": "#/$defs/uuids"}
+      }
+    },
+    "aliases": {"type": "array", "items": {"$ref": "#/$defs/alias"}},
+    "canonicalLink": {
+      "type": "object",
+      "required": ["entityType", "entityId"],
+      "additionalProperties": false,
+      "properties": {
+        "entityType": {"type": "string", "minLength": 1},
+        "entityId": {"$ref": "#/$defs/uuid"}
+      }
+    },
+    "canonicalLinks": {"type": "array", "items": {"$ref": "#/$defs/canonicalLink"}},
+    "dataset": {
+      "type": "object",
+      "required": ["id", "regionCode", "sourceBranch", "sourceCommit", "sourceSystem", "schemaVersion", "counts"],
+      "additionalProperties": false,
+      "properties": {
+        "id": {"enum": ["north-america", "europe", "asia-oceania"]},
+        "regionCode": {"enum": ["north_america", "europe", "asia_oceania"]},
+        "sourceBranch": {"type": "string", "minLength": 1},
+        "sourceCommit": {"type": "string", "pattern": "^[0-9a-f]{40}$"},
+        "sourceSystem": {"type": "string", "minLength": 1},
+        "schemaVersion": {"type": "string", "minLength": 1},
+        "counts": {"type": "object", "additionalProperties": {"type": "integer", "minimum": 0}}
+      }
+    },
+    "sourceRecord": {
+      "type": "object",
+      "required": ["id", "datasetId", "collection", "externalType", "externalKey", "rawPayload", "contentHash", "canonicalLinks", "publicationStatus"],
+      "additionalProperties": false,
+      "properties": {
+        "id": {"$ref": "#/$defs/uuid"},
+        "datasetId": {"enum": ["north-america", "europe", "asia-oceania"]},
+        "collection": {"type": "string", "minLength": 1},
+        "externalType": {"type": "string", "minLength": 1},
+        "externalKey": {"type": "string", "minLength": 1},
+        "rawPayload": {"type": "object"},
+        "contentHash": {"type": "string", "pattern": "^[0-9a-f]{64}$"},
+        "canonicalLinks": {"$ref": "#/$defs/canonicalLinks"},
+        "publicationStatus": {"enum": ["formal", "analysis", "review", "archive", "derived_only"]}
+      }
+    },
+    "institution": {
+      "type": "object",
+      "required": ["id", "officialName", "nameZh", "countryOrRegion", "regionCodes", "aliases", "rankings", "details", "sourceRecordIds"],
+      "additionalProperties": false,
+      "properties": {
+        "id": {"$ref": "#/$defs/uuid"},
+        "officialName": {"type": "string", "minLength": 1},
+        "nameZh": {"$ref": "#/$defs/nullableString"},
+        "countryOrRegion": {"type": "string", "minLength": 1},
+        "regionCodes": {"type": "array", "items": {"enum": ["north_america", "europe", "asia_oceania"]}, "uniqueItems": true, "minItems": 1},
+        "aliases": {"$ref": "#/$defs/aliases"},
+        "rankings": {"type": "array", "items": {"$ref": "#/$defs/ranking"}},
+        "details": {"$ref": "#/$defs/details"},
+        "sourceRecordIds": {"$ref": "#/$defs/uuids"}
+      }
+    },
+    "ranking": {
+      "type": "object",
+      "required": ["listName", "year", "rank", "displayRank", "tied", "listed", "sourceRecordIds"],
+      "additionalProperties": false,
+      "properties": {
+        "listName": {"type": "string", "minLength": 1},
+        "year": {"type": "integer"},
+        "rank": {"type": ["integer", "null"], "minimum": 1},
+        "displayRank": {"$ref": "#/$defs/nullableString"},
+        "tied": {"type": "boolean"},
+        "listed": {"type": "boolean"},
+        "sourceRecordIds": {"$ref": "#/$defs/uuids"}
+      }
+    },
+    "adminUnit": {
+      "type": "object",
+      "required": ["id", "institutionId", "parentUnitId", "officialName", "unitType", "validYear", "details", "sourceRecordIds"],
+      "additionalProperties": false,
+      "properties": {
+        "id": {"$ref": "#/$defs/uuid"},
+        "institutionId": {"$ref": "#/$defs/uuid"},
+        "parentUnitId": {"$ref": "#/$defs/nullableUuid"},
+        "officialName": {"type": "string", "minLength": 1},
+        "unitType": {"enum": ["school", "college", "department", "institute", "center", "partner", "other", "unknown"]},
+        "validYear": {"type": ["integer", "null"]},
+        "details": {"$ref": "#/$defs/details"},
+        "sourceRecordIds": {"$ref": "#/$defs/uuids"}
+      }
+    },
+    "institutionRole": {
+      "type": "object",
+      "required": ["institutionId", "role", "sourceRecordIds"],
+      "additionalProperties": false,
+      "properties": {
+        "institutionId": {"$ref": "#/$defs/uuid"},
+        "role": {"enum": ["primary", "administering", "teaching", "partner", "degree_awarding", "host"]},
+        "sourceRecordIds": {"$ref": "#/$defs/uuids"}
+      }
+    },
+    "unitRole": {
+      "type": "object",
+      "required": ["unitId", "role", "validYear", "sourceRecordIds"],
+      "additionalProperties": false,
+      "properties": {
+        "unitId": {"$ref": "#/$defs/uuid"},
+        "role": {"enum": ["admissions", "teaching", "administering", "partner", "degree_awarding"]},
+        "validYear": {"type": ["integer", "null"]},
+        "sourceRecordIds": {"$ref": "#/$defs/uuids"}
+      }
+    },
+    "major": {
+      "type": "object",
+      "required": ["name", "code", "catalogScheme", "validYear"],
+      "additionalProperties": false,
+      "properties": {
+        "name": {"type": "string", "minLength": 1},
+        "code": {"$ref": "#/$defs/nullableString"},
+        "catalogScheme": {"enum": ["china_catalog", "international_field", "other", "unknown"]},
+        "validYear": {"type": ["integer", "null"]}
+      }
+    },
+    "program": {
+      "type": "object",
+      "required": ["id", "officialName", "degreeLevel", "programType", "cultivationPath", "primaryInstitutionId", "institutionRoles", "unitRoles", "majors", "discipline", "careerTracks", "aliases", "verificationStatus", "officialUrl", "regionalDetails", "sourceRecordIds"],
+      "additionalProperties": false,
+      "properties": {
+        "id": {"$ref": "#/$defs/uuid"},
+        "officialName": {"type": "string", "minLength": 1},
+        "degreeLevel": {"$ref": "#/$defs/degreeLevel"},
+        "programType": {"enum": ["taught", "research", "taught_with_research", "integrated", "other", "unknown"]},
+        "cultivationPath": {"$ref": "#/$defs/cultivationPath"},
+        "primaryInstitutionId": {"$ref": "#/$defs/nullableUuid"},
+        "institutionRoles": {"type": "array", "items": {"$ref": "#/$defs/institutionRole"}},
+        "unitRoles": {"type": "array", "items": {"$ref": "#/$defs/unitRole"}},
+        "majors": {"type": "array", "items": {"$ref": "#/$defs/major"}},
+        "discipline": {"$ref": "#/$defs/nullableString"},
+        "careerTracks": {"type": "array", "items": {"type": "string"}, "uniqueItems": true},
+        "aliases": {"$ref": "#/$defs/aliases"},
+        "verificationStatus": {"$ref": "#/$defs/verificationStatus"},
+        "officialUrl": {"$ref": "#/$defs/nullableString"},
+        "regionalDetails": {"$ref": "#/$defs/details"},
+        "sourceRecordIds": {"$ref": "#/$defs/uuids"}
+      }
+    },
+    "track": {
+      "type": "object",
+      "required": ["id", "programId", "officialName", "trackType", "separateApplication", "selectionStage", "validYear", "aliases", "sourceRecordIds"],
+      "additionalProperties": false,
+      "properties": {
+        "id": {"$ref": "#/$defs/uuid"},
+        "programId": {"$ref": "#/$defs/uuid"},
+        "officialName": {"type": "string", "minLength": 1},
+        "trackType": {"enum": ["track", "stream", "concentration", "research_area", "study_option", "joint_degree", "other"]},
+        "separateApplication": {"enum": ["yes", "no", "unknown"]},
+        "selectionStage": {"$ref": "#/$defs/nullableString"},
+        "validYear": {"type": ["integer", "null"]},
+        "aliases": {"$ref": "#/$defs/aliases"},
+        "sourceRecordIds": {"$ref": "#/$defs/uuids"}
+      }
+    },
+    "credential": {
+      "type": "object",
+      "required": ["id", "officialName", "degreeLevel", "degreeCategory", "awardingInstitutionId", "sourceRecordIds"],
+      "additionalProperties": false,
+      "properties": {
+        "id": {"$ref": "#/$defs/uuid"},
+        "officialName": {"type": "string", "minLength": 1},
+        "degreeLevel": {"$ref": "#/$defs/degreeLevel"},
+        "degreeCategory": {"enum": ["academic", "professional", "other", "unknown"]},
+        "awardingInstitutionId": {"$ref": "#/$defs/nullableUuid"},
+        "sourceRecordIds": {"$ref": "#/$defs/uuids"}
+      }
+    },
+    "programCredential": {
+      "type": "object",
+      "required": ["id", "programId", "credentialId", "intakeId", "awardType", "conditions", "sourceRecordIds"],
+      "additionalProperties": false,
+      "properties": {
+        "id": {"$ref": "#/$defs/uuid"},
+        "programId": {"$ref": "#/$defs/uuid"},
+        "credentialId": {"$ref": "#/$defs/uuid"},
+        "intakeId": {"$ref": "#/$defs/nullableUuid"},
+        "awardType": {"enum": ["single", "double", "joint", "certificate", "unknown"]},
+        "conditions": {"$ref": "#/$defs/nullableString"},
+        "sourceRecordIds": {"$ref": "#/$defs/uuids"}
+      }
+    },
+    "intake": {
+      "type": "object",
+      "required": ["id", "programId", "intakeLabel", "academicYear", "startDate", "availabilityStatus", "durationMonths", "attendanceMode", "teachingLanguage", "campusText", "curriculum", "outcomes", "funding", "regionalDetails", "sourceRecordIds"],
+      "additionalProperties": false,
+      "properties": {
+        "id": {"$ref": "#/$defs/uuid"},
+        "programId": {"$ref": "#/$defs/uuid"},
+        "intakeLabel": {"type": "string", "minLength": 1},
+        "academicYear": {"type": ["integer", "null"]},
+        "startDate": {"$ref": "#/$defs/nullableString"},
+        "availabilityStatus": {"enum": ["open", "closed", "not_published", "verify_current_portal", "unknown"]},
+        "durationMonths": {"type": ["number", "null"], "exclusiveMinimum": 0},
+        "attendanceMode": {"$ref": "#/$defs/nullableString"},
+        "teachingLanguage": {"$ref": "#/$defs/nullableString"},
+        "campusText": {"$ref": "#/$defs/nullableString"},
+        "curriculum": {"$ref": "#/$defs/details"},
+        "outcomes": {"$ref": "#/$defs/details"},
+        "funding": {"type": "array", "items": {"$ref": "#/$defs/funding"}},
+        "regionalDetails": {"$ref": "#/$defs/details"},
+        "sourceRecordIds": {"$ref": "#/$defs/uuids"}
+      }
+    },
+    "funding": {
+      "type": "object",
+      "required": ["fundingType", "summary", "amount", "currency", "duration", "conditions", "sourceRecordIds"],
+      "additionalProperties": false,
+      "properties": {
+        "fundingType": {"enum": ["scholarship", "fellowship", "assistantship", "tuition_waiver", "stipend", "other", "unknown"]},
+        "summary": {"type": "string"},
+        "amount": {"type": ["number", "null"]},
+        "currency": {"$ref": "#/$defs/nullableString"},
+        "duration": {"$ref": "#/$defs/nullableString"},
+        "conditions": {"$ref": "#/$defs/nullableString"},
+        "sourceRecordIds": {"$ref": "#/$defs/uuids"}
+      }
+    },
+    "applicantGroup": {
+      "type": "object",
+      "required": ["label", "conditions", "sourceRecordIds"],
+      "additionalProperties": false,
+      "properties": {
+        "label": {"type": "string", "minLength": 1},
+        "conditions": {"$ref": "#/$defs/details"},
+        "sourceRecordIds": {"$ref": "#/$defs/uuids"}
+      }
+    },
+    "admissionRoute": {
+      "type": "object",
+      "required": ["id", "intakeId", "routeType", "officialName", "cultivationPath", "bachelorEntryStatus", "applicantGroups", "trackIds", "verificationStatus", "details", "sourceRecordIds"],
+      "additionalProperties": false,
+      "properties": {
+        "id": {"$ref": "#/$defs/uuid"},
+        "intakeId": {"$ref": "#/$defs/uuid"},
+        "routeType": {"enum": ["recommendation_exemption", "national_exam", "application_assessment", "direct_application", "international_application", "other", "unknown"]},
+        "officialName": {"type": "string", "minLength": 1},
+        "cultivationPath": {"$ref": "#/$defs/cultivationPath"},
+        "bachelorEntryStatus": {"enum": ["explicit", "exception", "not_allowed", "unknown", "not_applicable"]},
+        "applicantGroups": {"type": "array", "items": {"$ref": "#/$defs/applicantGroup"}},
+        "trackIds": {"$ref": "#/$defs/uuids"},
+        "verificationStatus": {"$ref": "#/$defs/verificationStatus"},
+        "details": {"$ref": "#/$defs/details"},
+        "sourceRecordIds": {"$ref": "#/$defs/uuids"}
+      }
+    },
+    "admissionEvent": {
+      "type": "object",
+      "required": ["id", "routeId", "eventType", "label", "startsAt", "deadlineAt", "datePrecision", "timeZone", "selectionEffect", "sourceRecordIds"],
+      "additionalProperties": false,
+      "properties": {
+        "id": {"$ref": "#/$defs/uuid"},
+        "routeId": {"$ref": "#/$defs/uuid"},
+        "eventType": {"enum": ["application_round", "summer_camp", "pre_recommendation", "written_exam", "interview", "material_submission", "deposit", "enrollment", "other"]},
+        "label": {"type": "string", "minLength": 1},
+        "startsAt": {"$ref": "#/$defs/nullableString"},
+        "deadlineAt": {"$ref": "#/$defs/nullableString"},
+        "datePrecision": {"enum": ["date", "minute", "unknown"]},
+        "timeZone": {"$ref": "#/$defs/nullableString"},
+        "selectionEffect": {"$ref": "#/$defs/nullableString"},
+        "sourceRecordIds": {"$ref": "#/$defs/uuids"}
+      }
+    },
+    "admissionRule": {
+      "type": "object",
+      "required": ["id", "intakeId", "routeId", "trackId", "applicantGroup", "category", "studentField", "ruleStrength", "valueStatus", "operator", "valueNumber", "valueText", "valueUnit", "scale", "alternativeGroup", "alternativeOption", "exceptions", "applicability", "stage", "systemAction", "provisional", "reconciliationStatus", "reviewStatus", "executable", "narrative", "sourceRecordIds", "evidenceIds"],
+      "additionalProperties": false,
+      "properties": {
+        "id": {"$ref": "#/$defs/uuid"},
+        "intakeId": {"$ref": "#/$defs/uuid"},
+        "routeId": {"$ref": "#/$defs/nullableUuid"},
+        "trackId": {"$ref": "#/$defs/nullableUuid"},
+        "applicantGroup": {"$ref": "#/$defs/nullableString"},
+        "category": {"type": "string", "minLength": 1},
+        "studentField": {"$ref": "#/$defs/nullableString"},
+        "ruleStrength": {"enum": ["official_hard", "official_preference", "official_history", "third_party_case", "insider", "informational"]},
+        "valueStatus": {"enum": ["published", "published_minimum", "qualitative_only", "not_published", "not_applicable", "none_required", "missing", "pending_verification", "unknown"]},
+        "operator": {"$ref": "#/$defs/nullableString"},
+        "valueNumber": {"type": ["number", "null"]},
+        "valueText": {"$ref": "#/$defs/nullableString"},
+        "valueUnit": {"$ref": "#/$defs/nullableString"},
+        "scale": {"$ref": "#/$defs/nullableString"},
+        "alternativeGroup": {"$ref": "#/$defs/nullableString"},
+        "alternativeOption": {"$ref": "#/$defs/nullableString"},
+        "exceptions": {"type": "string"},
+        "applicability": {"type": "string"},
+        "stage": {"type": "string"},
+        "systemAction": {"type": "string"},
+        "provisional": {"type": "boolean"},
+        "reconciliationStatus": {"enum": ["consistent", "conflict", "snapshot_review", "retained", "not_applicable", "unknown"]},
+        "reviewStatus": {"enum": ["approved", "pending", "rejected"]},
+        "executable": {"type": "boolean"},
+        "narrative": {"type": "string"},
+        "sourceRecordIds": {"$ref": "#/$defs/uuids"},
+        "evidenceIds": {"$ref": "#/$defs/uuids"}
+      },
+      "allOf": [
+        {
+          "if": {"properties": {"provisional": {"const": true}}},
+          "then": {"properties": {"executable": {"const": false}}}
+        },
+        {
+          "if": {"properties": {"reconciliationStatus": {"enum": ["conflict", "snapshot_review"]}}},
+          "then": {"properties": {"executable": {"const": false}}}
+        },
+        {
+          "if": {"properties": {"reviewStatus": {"enum": ["pending", "rejected"]}}},
+          "then": {"properties": {"executable": {"const": false}}}
+        }
+      ]
+    },
+    "cost": {
+      "type": "object",
+      "required": ["id", "intakeId", "costType", "amountMin", "amountMax", "currency", "period", "academicYear", "isEstimate", "originalText", "fx", "sourceRecordIds"],
+      "additionalProperties": false,
+      "properties": {
+        "id": {"$ref": "#/$defs/uuid"},
+        "intakeId": {"$ref": "#/$defs/uuid"},
+        "costType": {"enum": ["tuition", "application_fee", "living", "deposit", "scholarship", "stipend", "other"]},
+        "amountMin": {"type": ["number", "null"]},
+        "amountMax": {"type": ["number", "null"]},
+        "currency": {"$ref": "#/$defs/nullableString"},
+        "period": {"enum": ["total", "year", "term", "month", "credit", "course", "one_off", "unknown"]},
+        "academicYear": {"$ref": "#/$defs/nullableString"},
+        "isEstimate": {"type": "boolean"},
+        "originalText": {"type": "string"},
+        "fx": {
+          "type": ["object", "null"],
+          "required": ["rateToCny", "date", "sourceText"],
+          "additionalProperties": false,
+          "properties": {
+            "rateToCny": {"type": ["number", "null"]},
+            "date": {"$ref": "#/$defs/nullableString"},
+            "sourceText": {"type": "string"}
+          }
+        },
+        "sourceRecordIds": {"$ref": "#/$defs/uuids"}
+      }
+    },
+    "source": {
+      "type": "object",
+      "required": ["id", "url", "host", "externalIds", "title", "sourceType", "publishedAt", "checkedAt", "details"],
+      "additionalProperties": false,
+      "properties": {
+        "id": {"$ref": "#/$defs/uuid"},
+        "url": {"type": "string", "pattern": "^https?://"},
+        "host": {"type": "string"},
+        "externalIds": {"type": "array", "items": {"type": "string"}, "uniqueItems": true},
+        "title": {"$ref": "#/$defs/nullableString"},
+        "sourceType": {"enum": ["official", "third_party", "insider", "ranking", "other"]},
+        "publishedAt": {"$ref": "#/$defs/nullableString"},
+        "checkedAt": {"$ref": "#/$defs/nullableString"},
+        "details": {"$ref": "#/$defs/details"}
+      }
+    },
+    "evidence": {
+      "type": "object",
+      "required": ["id", "sourceId", "excerpt", "locator", "originalLanguage", "verificationStatus", "checkedAt", "sourceRecordIds"],
+      "additionalProperties": false,
+      "properties": {
+        "id": {"$ref": "#/$defs/uuid"},
+        "sourceId": {"$ref": "#/$defs/uuid"},
+        "excerpt": {"type": "string", "minLength": 1},
+        "locator": {"$ref": "#/$defs/nullableString"},
+        "originalLanguage": {"$ref": "#/$defs/nullableString"},
+        "verificationStatus": {"$ref": "#/$defs/verificationStatus"},
+        "checkedAt": {"$ref": "#/$defs/nullableString"},
+        "sourceRecordIds": {"$ref": "#/$defs/uuids"}
+      }
+    },
+    "analysis": {
+      "type": "object",
+      "required": ["id", "programId", "intakeId", "analysisType", "content", "basis", "authorType", "reviewStatus", "sourceRecordIds"],
+      "additionalProperties": false,
+      "properties": {
+        "id": {"$ref": "#/$defs/uuid"},
+        "programId": {"$ref": "#/$defs/uuid"},
+        "intakeId": {"$ref": "#/$defs/nullableUuid"},
+        "analysisType": {"enum": ["lingnan_fit", "preparation", "risk", "recommendation", "other"]},
+        "content": {"type": "string"},
+        "basis": {"type": "string"},
+        "authorType": {"enum": ["human", "rule", "ai", "source"]},
+        "reviewStatus": {"enum": ["approved", "pending", "rejected"]},
+        "sourceRecordIds": {"$ref": "#/$defs/uuids"}
+      }
+    },
+    "caseRecord": {
+      "type": "object",
+      "required": ["id", "institutionId", "programId", "candidateProgramId", "evidenceType", "evidenceClass", "verificationStatus", "summary", "backgroundDetails", "overlapCaseIds", "sourceRecordIds", "sourceIds"],
+      "additionalProperties": false,
+      "properties": {
+        "id": {"$ref": "#/$defs/uuid"},
+        "institutionId": {"$ref": "#/$defs/nullableUuid"},
+        "programId": {"$ref": "#/$defs/nullableUuid"},
+        "candidateProgramId": {"$ref": "#/$defs/nullableUuid"},
+        "evidenceType": {"type": "string"},
+        "evidenceClass": {"enum": ["official_history", "public_progression", "third_party_case", "partnership", "insider", "other"]},
+        "verificationStatus": {"$ref": "#/$defs/verificationStatus"},
+        "summary": {"type": "string"},
+        "backgroundDetails": {"$ref": "#/$defs/details"},
+        "overlapCaseIds": {"$ref": "#/$defs/uuids"},
+        "sourceRecordIds": {"$ref": "#/$defs/uuids"},
+        "sourceIds": {"$ref": "#/$defs/uuids"}
+      },
+      "allOf": [
+        {
+          "if": {"properties": {"candidateProgramId": {"type": "string"}}},
+          "then": {"properties": {"programId": {"type": "null"}}}
+        }
+      ]
+    },
+    "archivedRecord": {
+      "type": "object",
+      "required": ["id", "datasetId", "category", "reason", "schoolName", "programName", "replacementProgramId", "sourceRecordIds", "sourceIds", "rawStatus"],
+      "additionalProperties": false,
+      "properties": {
+        "id": {"$ref": "#/$defs/uuid"},
+        "datasetId": {"enum": ["north-america", "europe", "asia-oceania"]},
+        "category": {"type": "string"},
+        "reason": {"type": "string"},
+        "schoolName": {"type": "string"},
+        "programName": {"type": "string"},
+        "replacementProgramId": {"$ref": "#/$defs/nullableUuid"},
+        "sourceRecordIds": {"$ref": "#/$defs/uuids"},
+        "sourceIds": {"$ref": "#/$defs/uuids"},
+        "rawStatus": {"type": "string"}
+      }
+    },
+    "reviewItem": {
+      "type": "object",
+      "required": ["id", "datasetId", "category", "reason", "sourceRecordIds", "candidateEntityLinks", "status", "details"],
+      "additionalProperties": false,
+      "properties": {
+        "id": {"$ref": "#/$defs/uuid"},
+        "datasetId": {"enum": ["north-america", "europe", "asia-oceania"]},
+        "category": {"type": "string"},
+        "reason": {"type": "string"},
+        "sourceRecordIds": {"$ref": "#/$defs/uuids"},
+        "candidateEntityLinks": {"$ref": "#/$defs/canonicalLinks"},
+        "status": {"enum": ["open", "resolved"]},
+        "details": {"$ref": "#/$defs/details"}
+      }
+    }
+  }
+}

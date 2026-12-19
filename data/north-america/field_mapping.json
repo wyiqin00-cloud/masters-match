@@ -1,0 +1,705 @@
+{
+  "baseToken": "Ie8AbzpRfahIarsFU0Xc5p3tnTb",
+  "tables": [
+    {
+      "logicalName": "schools",
+      "baseTableName": "University of British Columbia",
+      "baseTableId": "tbl6TkAvNmzlMEZJ",
+      "fields": [
+        {
+          "sourceField": "序号",
+          "targetPath": "sequence",
+          "type": "number",
+          "notes": "原表顺序"
+        },
+        {
+          "sourceField": "学校标准名",
+          "targetPath": "name",
+          "type": "string",
+          "notes": "唯一学校名称，亦用于生成 schoolId"
+        },
+        {
+          "sourceField": "国家／地区",
+          "targetPath": "country",
+          "type": "string",
+          "notes": "美国或加拿大"
+        },
+        {
+          "sourceField": "商学院／相关院系",
+          "targetPath": "businessSchoolOrDepartments",
+          "type": "string",
+          "notes": "商学院或相关院系"
+        },
+        {
+          "sourceField": "QS 2027 世界排名",
+          "targetPath": "rankings.qs2027World.rank",
+          "type": "string|null",
+          "notes": "保留 = 并列标记"
+        },
+        {
+          "sourceField": "US News 2027 美国综合排名",
+          "targetPath": "rankings.usNews2027National.rank",
+          "type": "string|null",
+          "notes": "美国综合大学榜"
+        },
+        {
+          "sourceField": "FT 2026 MiM 名次",
+          "targetPath": "rankings.ft2026MiM.rank",
+          "type": "string|null",
+          "notes": "仅 FT 2026 MiM"
+        },
+        {
+          "sourceField": "FT 2026 MiF pre-experience 名次",
+          "targetPath": "rankings.ft2026MiFPreExperience.rank",
+          "type": "string|null",
+          "notes": "仅 FT 2026 MiF 职前榜"
+        },
+        {
+          "sourceField": "入池依据",
+          "targetPath": "qualification.basis",
+          "type": "string[]",
+          "notes": "满足的排名条件"
+        },
+        {
+          "sourceField": "院校资格状态",
+          "targetPath": "qualification.status",
+          "type": "string",
+          "notes": "符合／不符合／待核验"
+        },
+        {
+          "sourceField": "资格核验日期",
+          "targetPath": "qualification.verifiedAt",
+          "type": "string",
+          "notes": "ISO 日期"
+        },
+        {
+          "sourceField": "资格备注",
+          "targetPath": "qualification.notes",
+          "type": "string",
+          "notes": "口径与例外说明"
+        },
+        {
+          "sourceField": "QS 2027 官方来源",
+          "targetPath": "rankings.qs2027World.source",
+          "type": "string",
+          "notes": "官方排名 URL"
+        },
+        {
+          "sourceField": "US News 2027 官方来源",
+          "targetPath": "rankings.usNews2027National.source",
+          "type": "string",
+          "notes": "官方排名 URL"
+        },
+        {
+          "sourceField": "FT 2026 MiM 官方来源",
+          "targetPath": "rankings.ft2026MiM.source",
+          "type": "string",
+          "notes": "官方排名 URL 与学校交叉核验"
+        },
+        {
+          "sourceField": "FT 2026 MiF 官方来源",
+          "targetPath": "rankings.ft2026MiFPreExperience.source",
+          "type": "string",
+          "notes": "官方排名 URL 与学校交叉核验"
+        },
+        {
+          "sourceField": "FT 2026 MiM 上榜项目",
+          "targetPath": "rankings.ft2026MiM.program",
+          "type": "string",
+          "notes": "FT 上榜项目"
+        },
+        {
+          "sourceField": "FT 2026 MiF 上榜项目",
+          "targetPath": "rankings.ft2026MiFPreExperience.program",
+          "type": "string",
+          "notes": "FT 上榜项目"
+        },
+        {
+          "sourceField": "项目总条目",
+          "targetPath": "counts.programsTotal",
+          "type": "number",
+          "notes": "有效硕士＋本科直博"
+        },
+        {
+          "sourceField": "授课型硕士（含可选研究）",
+          "targetPath": "counts.masterTaughtIncludingOptionalResearch",
+          "type": "number",
+          "notes": "院校池快照"
+        },
+        {
+          "sourceField": "独立研究型硕士",
+          "targetPath": "counts.masterResearch",
+          "type": "number",
+          "notes": "院校池快照"
+        },
+        {
+          "sourceField": "博士（PhD）",
+          "targetPath": "counts.directPhD",
+          "type": "number",
+          "notes": "本科直博表数量"
+        }
+      ]
+    },
+    {
+      "logicalName": "programs",
+      "baseTableName": "University of British Columbia",
+      "baseTableId": "tbl4YiZdQE58Bvek",
+      "fields": [
+        {
+          "sourceField": "学校",
+          "targetPath": "schoolId",
+          "type": "string",
+          "notes": "经院校标准名映射到 schools[].id"
+        },
+        {
+          "sourceField": "项目",
+          "targetPath": "identity.name",
+          "type": "string",
+          "notes": "官方英文项目名称"
+        },
+        {
+          "sourceField": "学院",
+          "targetPath": "identity.college",
+          "type": "string",
+          "notes": "学院／系"
+        },
+        {
+          "sourceField": "学位层次",
+          "targetPath": "identity.degreeType",
+          "type": "string",
+          "notes": "原表学位分类"
+        },
+        {
+          "sourceField": "培养类型",
+          "targetPath": "identity.cultivationType",
+          "type": "string",
+          "notes": "授课型／研究型／可选研究"
+        },
+        {
+          "sourceField": "专业领域",
+          "targetPath": "identity.discipline",
+          "type": "string",
+          "notes": "专业领域"
+        },
+        {
+          "sourceField": "职业方向标签",
+          "targetPath": "identity.careerTracks",
+          "type": "string[]",
+          "notes": "规则筛选标签"
+        },
+        {
+          "sourceField": "校区",
+          "targetPath": "delivery.campus",
+          "type": "string",
+          "notes": "校区与城市"
+        },
+        {
+          "sourceField": "授课形式",
+          "targetPath": "delivery.format",
+          "type": "string",
+          "notes": "全日制、线上线下等"
+        },
+        {
+          "sourceField": "项目时长",
+          "targetPath": "delivery.duration",
+          "type": "string",
+          "notes": "学制"
+        },
+        {
+          "sourceField": "开学季",
+          "targetPath": "delivery.intake",
+          "type": "string",
+          "notes": "入学季"
+        },
+        {
+          "sourceField": "STEM",
+          "targetPath": "delivery.stem",
+          "type": "string",
+          "notes": "STEM 认定及 OPT 口径"
+        },
+        {
+          "sourceField": "2027学费与费用",
+          "targetPath": "delivery.tuitionAndCosts2027",
+          "type": "string",
+          "notes": "年份、币种和费用口径"
+        },
+        {
+          "sourceField": "授课方式／申请限制",
+          "targetPath": "delivery.legacySummary",
+          "type": "string",
+          "notes": "旧表合并说明，保留作兼容"
+        },
+        {
+          "sourceField": "课程设置与量化强度",
+          "targetPath": "curriculum.courseworkAndQuantIntensity",
+          "type": "string",
+          "notes": "课程结构与量化要求"
+        },
+        {
+          "sourceField": "实践／Capstone",
+          "targetPath": "curriculum.practicumAndCapstone",
+          "type": "string",
+          "notes": "实践、实习或毕业项目"
+        },
+        {
+          "sourceField": "班级画像",
+          "targetPath": "curriculum.classProfile",
+          "type": "string",
+          "notes": "班级规模与背景"
+        },
+        {
+          "sourceField": "GPA硬性要求",
+          "targetPath": "admissions.gpa.hardRequirement",
+          "type": "string",
+          "notes": "最低 GPA 或明确无最低要求"
+        },
+        {
+          "sourceField": "GPA竞争参考",
+          "targetPath": "admissions.gpa.competitiveReference",
+          "type": "string",
+          "notes": "官方班级画像，不是硬门槛"
+        },
+        {
+          "sourceField": "论文／科研",
+          "targetPath": "admissions.researchAndThesis",
+          "type": "string",
+          "notes": "论文、科研或 writing sample"
+        },
+        {
+          "sourceField": "实习／工作经验",
+          "targetPath": "admissions.internshipAndWorkExperience",
+          "type": "string",
+          "notes": "硬门槛与建议分开"
+        },
+        {
+          "sourceField": "推荐信",
+          "targetPath": "admissions.recommendations",
+          "type": "string",
+          "notes": "数量与推荐人要求"
+        },
+        {
+          "sourceField": "先修课",
+          "targetPath": "admissions.prerequisites",
+          "type": "string",
+          "notes": "课程、成绩与完成时间"
+        },
+        {
+          "sourceField": "岭南适配与补课",
+          "targetPath": "admissions.lingnanFitAndPreparation",
+          "type": "string",
+          "notes": "按背景给出补课建议"
+        },
+        {
+          "sourceField": "本科专业限制",
+          "targetPath": "admissions.undergraduateMajorRestriction",
+          "type": "string",
+          "notes": "专业背景限制"
+        },
+        {
+          "sourceField": "GRE／GMAT",
+          "targetPath": "admissions.standardizedTests",
+          "type": "string",
+          "notes": "标化要求及豁免"
+        },
+        {
+          "sourceField": "英语要求与豁免",
+          "targetPath": "admissions.englishProficiency",
+          "type": "string",
+          "notes": "语言要求及豁免"
+        },
+        {
+          "sourceField": "国际生资格",
+          "targetPath": "admissions.internationalStudentEligibility",
+          "type": "string",
+          "notes": "签证与国际生路径"
+        },
+        {
+          "sourceField": "2027申请轮次与截止",
+          "targetPath": "admissions.applicationRoundsAndDeadlines2027",
+          "type": "string",
+          "notes": "目标申请季"
+        },
+        {
+          "sourceField": "其他申请材料",
+          "targetPath": "admissions.otherMaterials",
+          "type": "string",
+          "notes": "文书、面试等"
+        },
+        {
+          "sourceField": "录取要求官方来源",
+          "targetPath": "admissions.sources",
+          "type": "string[]",
+          "notes": "官方 URL 列表"
+        },
+        {
+          "sourceField": "关键规则原文摘录",
+          "targetPath": "admissions.evidenceExcerpt",
+          "type": "string",
+          "notes": "官方英文原文摘录"
+        },
+        {
+          "sourceField": "就业报告届别",
+          "targetPath": "outcomes.reportCohort",
+          "type": "string",
+          "notes": "就业数据届别"
+        },
+        {
+          "sourceField": "就业证据类型",
+          "targetPath": "outcomes.evidenceType",
+          "type": "string",
+          "notes": "项目独立／合并／官网就业页"
+        },
+        {
+          "sourceField": "重点行业",
+          "targetPath": "outcomes.industries",
+          "type": "string",
+          "notes": "行业去向"
+        },
+        {
+          "sourceField": "典型岗位",
+          "targetPath": "outcomes.roles",
+          "type": "string",
+          "notes": "岗位名称"
+        },
+        {
+          "sourceField": "代表性雇主",
+          "targetPath": "outcomes.employers",
+          "type": "string",
+          "notes": "雇主"
+        },
+        {
+          "sourceField": "主要就业地区",
+          "targetPath": "outcomes.regions",
+          "type": "string",
+          "notes": "地区分布"
+        },
+        {
+          "sourceField": "就业结果与口径",
+          "targetPath": "outcomes.employmentResults",
+          "type": "string",
+          "notes": "就业率、样本与时间点"
+        },
+        {
+          "sourceField": "薪资与口径",
+          "targetPath": "outcomes.salaryAndBasis",
+          "type": "string",
+          "notes": "币种与统计口径"
+        },
+        {
+          "sourceField": "国际生就业证据",
+          "targetPath": "outcomes.internationalStudentEvidence",
+          "type": "string",
+          "notes": "国际生专项证据"
+        },
+        {
+          "sourceField": "重点就业去向",
+          "targetPath": "outcomes.summary",
+          "type": "string",
+          "notes": " concise 摘要"
+        },
+        {
+          "sourceField": "就业官方来源",
+          "targetPath": "outcomes.sources",
+          "type": "string[]",
+          "notes": "官方 URL 列表"
+        },
+        {
+          "sourceField": "推荐级别",
+          "targetPath": "recommendation.level",
+          "type": "string",
+          "notes": "重点关注／有条件关注／待核验"
+        },
+        {
+          "sourceField": "信息状态",
+          "targetPath": "recommendation.infoStatus",
+          "type": "string",
+          "notes": "已核验／待核验"
+        },
+        {
+          "sourceField": "风险与注意事项",
+          "targetPath": "recommendation.riskNotes",
+          "type": "string",
+          "notes": "限制与缺口"
+        },
+        {
+          "sourceField": "官网链接",
+          "targetPath": "provenance.sourceUrl",
+          "type": "string",
+          "notes": "项目官网"
+        },
+        {
+          "sourceField": "官网来源",
+          "targetPath": "provenance.sourceDescription",
+          "type": "string",
+          "notes": "来源描述"
+        },
+        {
+          "sourceField": "核验日期",
+          "targetPath": "provenance.pageVerifiedAt",
+          "type": "string",
+          "notes": "页面核验日期"
+        },
+        {
+          "sourceField": "信息核验日期",
+          "targetPath": "provenance.fieldsVerifiedAt",
+          "type": "string",
+          "notes": "字段核验日期"
+        },
+        {
+          "sourceField": "原record_id谱系",
+          "targetPath": "provenance.lineageId",
+          "type": "string",
+          "notes": "原始或新增谱系键"
+        },
+        {
+          "sourceField": "新增／拆分说明",
+          "targetPath": "provenance.changeNote",
+          "type": "string",
+          "notes": "记录来源说明"
+        },
+        {
+          "sourceField": "关联院校",
+          "targetPath": "provenance.schoolSourceRecordId",
+          "type": "string",
+          "notes": "飞书院校池 record_id"
+        }
+      ]
+    },
+    {
+      "logicalName": "phd",
+      "baseTableName": "University of British Columbia",
+      "baseTableId": "tblIDCZKkysZsvvD",
+      "fields": [
+        {
+          "sourceField": "项目官方名称",
+          "targetPath": "name",
+          "type": "string",
+          "notes": "PhD 项目名称"
+        },
+        {
+          "sourceField": "关联院校",
+          "targetPath": "schoolId",
+          "type": "string",
+          "notes": "映射到 schools[].id"
+        },
+        {
+          "sourceField": "培养类型",
+          "targetPath": "cultivationType",
+          "type": "string",
+          "notes": "本科直博（PhD）"
+        },
+        {
+          "sourceField": "学院",
+          "targetPath": "college",
+          "type": "string",
+          "notes": "学院／系"
+        },
+        {
+          "sourceField": "专业领域",
+          "targetPath": "discipline",
+          "type": "string",
+          "notes": "领域"
+        },
+        {
+          "sourceField": "研究方向",
+          "targetPath": "researchAreas",
+          "type": "string",
+          "notes": "细分研究方向"
+        },
+        {
+          "sourceField": "本科直博资格",
+          "targetPath": "admission.directBachelorEligibility",
+          "type": "string",
+          "notes": "本科直博硬资格"
+        },
+        {
+          "sourceField": "GPA硬性要求",
+          "targetPath": "admission.gpaRequirement",
+          "type": "string",
+          "notes": "GPA 要求"
+        },
+        {
+          "sourceField": "科研／论文要求",
+          "targetPath": "admission.researchAndWriting",
+          "type": "string",
+          "notes": "科研、论文与写作样本"
+        },
+        {
+          "sourceField": "先修课",
+          "targetPath": "admission.prerequisites",
+          "type": "string",
+          "notes": "数学、统计等先修"
+        },
+        {
+          "sourceField": "学术推荐信",
+          "targetPath": "admission.academicRecommendations",
+          "type": "string",
+          "notes": "推荐信数量与来源"
+        },
+        {
+          "sourceField": "GRE／GMAT",
+          "targetPath": "admission.standardizedTests",
+          "type": "string",
+          "notes": "标化要求"
+        },
+        {
+          "sourceField": "英语要求与豁免",
+          "targetPath": "admission.englishProficiency",
+          "type": "string",
+          "notes": "语言要求"
+        },
+        {
+          "sourceField": "导师／套磁规则",
+          "targetPath": "admission.supervisorContactPolicy",
+          "type": "string",
+          "notes": "导师联系与轮转"
+        },
+        {
+          "sourceField": "2027申请截止",
+          "targetPath": "admission.deadline2027",
+          "type": "string",
+          "notes": "申请截止"
+        },
+        {
+          "sourceField": "岭南科研适配",
+          "targetPath": "admission.lingnanResearchFit",
+          "type": "string",
+          "notes": "岭南科研背景适配"
+        },
+        {
+          "sourceField": "funding保证与年限",
+          "targetPath": "funding.guaranteeAndDuration",
+          "type": "string",
+          "notes": "资助保证与年限"
+        },
+        {
+          "sourceField": "学费减免与stipend",
+          "targetPath": "funding.tuitionWaiverAndStipend",
+          "type": "string",
+          "notes": "学费与生活资助"
+        },
+        {
+          "sourceField": "学术placement与去向",
+          "targetPath": "outcomes.academicPlacement",
+          "type": "string",
+          "notes": "博士／学术与行业去向"
+        },
+        {
+          "sourceField": "官方来源",
+          "targetPath": "provenance.sources",
+          "type": "string[]",
+          "notes": "官方 URL 列表"
+        },
+        {
+          "sourceField": "关键规则原文摘录",
+          "targetPath": "provenance.evidenceExcerpt",
+          "type": "string",
+          "notes": "原文摘录"
+        },
+        {
+          "sourceField": "官网链接",
+          "targetPath": "provenance.sourceUrl",
+          "type": "string",
+          "notes": "项目官网"
+        },
+        {
+          "sourceField": "信息状态",
+          "targetPath": "provenance.infoStatus",
+          "type": "string",
+          "notes": "已核验／待核验"
+        },
+        {
+          "sourceField": "风险与注意事项",
+          "targetPath": "provenance.riskNotes",
+          "type": "string",
+          "notes": "风险与未知项"
+        },
+        {
+          "sourceField": "信息核验日期",
+          "targetPath": "provenance.fieldsVerifiedAt",
+          "type": "string",
+          "notes": "核验日期"
+        },
+        {
+          "sourceField": "原record_id谱系",
+          "targetPath": "provenance.lineageId",
+          "type": "string",
+          "notes": "原始 record_id"
+        }
+      ]
+    },
+    {
+      "logicalName": "archive",
+      "baseTableName": "University of British Columbia",
+      "baseTableId": "tblpYka0n8xN1uhI",
+      "fields": [
+        {
+          "sourceField": "原项目",
+          "targetPath": "programName",
+          "type": "string",
+          "notes": "被剔除项目"
+        },
+        {
+          "sourceField": "原学校",
+          "targetPath": "schoolName",
+          "type": "string",
+          "notes": "原学校"
+        },
+        {
+          "sourceField": "原学位层次",
+          "targetPath": "originalDegreeLevel",
+          "type": "string",
+          "notes": "原学位层次"
+        },
+        {
+          "sourceField": "标准剔除类别",
+          "targetPath": "category",
+          "type": "string",
+          "notes": "标准化剔除理由"
+        },
+        {
+          "sourceField": "具体理由",
+          "targetPath": "reason",
+          "type": "string",
+          "notes": "证据化理由"
+        },
+        {
+          "sourceField": "合并至／新去向",
+          "targetPath": "replacement",
+          "type": "string|null",
+          "notes": "合并去向"
+        },
+        {
+          "sourceField": "官方证据",
+          "targetPath": "evidenceUrls",
+          "type": "string[]",
+          "notes": "官方 URL"
+        },
+        {
+          "sourceField": "原链接",
+          "targetPath": "sourceUrl",
+          "type": "string",
+          "notes": "原链接"
+        },
+        {
+          "sourceField": "原record_id",
+          "targetPath": "originalRecordId",
+          "type": "string",
+          "notes": "原始 record_id"
+        },
+        {
+          "sourceField": "核验日期",
+          "targetPath": "verifiedAt",
+          "type": "string",
+          "notes": "核验日期"
+        },
+        {
+          "sourceField": "来源分组",
+          "targetPath": "sourceGroup",
+          "type": "string",
+          "notes": "审核来源"
+        }
+      ]
+    }
+  ]
+}

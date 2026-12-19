@@ -1,0 +1,62 @@
+[
+  {
+    "metric": "schools",
+    "value": 59
+  },
+  {
+    "metric": "masters",
+    "value": 234
+  },
+  {
+    "metric": "doctoralPrograms",
+    "value": 16
+  },
+  {
+    "metric": "archivedPrograms",
+    "value": 51
+  },
+  {
+    "metric": "sources",
+    "value": 602
+  },
+  {
+    "metric": "applicationRules",
+    "value": 885
+  },
+  {
+    "metric": "casesAndPartnerships",
+    "value": 213
+  },
+  {
+    "metric": "originalDoctoralPaths",
+    "value": 67
+  },
+  {
+    "metric": "legacyPrograms",
+    "value": 26
+  },
+  {
+    "metric": "legacyRules",
+    "value": 885
+  },
+  {
+    "metric": "legacyCases",
+    "value": 62
+  },
+  {
+    "metric": "doctoralExplicit",
+    "value": 10
+  },
+  {
+    "metric": "doctoralException",
+    "value": 6
+  },
+  {
+    "metric": "masterUnclassified",
+    "value": 153
+  },
+  {
+    "metric": "catalogueOnlyMasters",
+    "value": 141
+  }
+]
