@@ -1,0 +1,491 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "Masters Match Unified Data API",
+    "version": "1.0.0",
+    "description": "三地统一院校、硕博项目、年度路径、来源与可解释匹配评估契约。申请资格与项目适配分开，不生成录取率。当前为接口设计，尚未实现 Next.js 服务。"
+  },
+  "servers": [{"url": "http://localhost:3000", "description": "后续本地 WebApp"}],
+  "paths": {
+    "/api/v1/datasets/current": {
+      "get": {
+        "operationId": "getCurrentDatasets",
+        "responses": {
+          "200": {"description": "当前发布版本与对账计数", "content": {"application/json": {"schema": {"$ref": "#/components/schemas/DatasetResponse"}}}},
+          "default": {"$ref": "#/components/responses/Error"}
+        }
+      }
+    },
+    "/api/v1/institutions": {
+      "get": {
+        "operationId": "listInstitutions",
+        "parameters": [
+          {"name": "region", "in": "query", "schema": {"$ref": "#/components/schemas/Region"}},
+          {"name": "country", "in": "query", "schema": {"type": "string"}},
+          {"name": "q", "in": "query", "schema": {"type": "string"}},
+          {"name": "cursor", "in": "query", "schema": {"type": "string"}},
+          {"name": "limit", "in": "query", "schema": {"type": "integer", "minimum": 1, "maximum": 100, "default": 20}}
+        ],
+        "responses": {
+          "200": {"description": "院校列表", "content": {"application/json": {"schema": {"$ref": "#/components/schemas/InstitutionListResponse"}}}},
+          "default": {"$ref": "#/components/responses/Error"}
+        }
+      }
+    },
+    "/api/v1/institutions/{institutionId}": {
+      "get": {
+        "operationId": "getInstitution",
+        "parameters": [{"name": "institutionId", "in": "path", "required": true, "schema": {"$ref": "#/components/schemas/Uuid"}}],
+        "responses": {
+          "200": {"description": "院校、单位、排名与来源", "content": {"application/json": {"schema": {"$ref": "#/components/schemas/InstitutionResponse"}}}},
+          "default": {"$ref": "#/components/responses/Error"}
+        }
+      }
+    },
+    "/api/v1/programs": {
+      "get": {
+        "operationId": "listPrograms",
+        "parameters": [
+          {"name": "region", "in": "query", "schema": {"$ref": "#/components/schemas/Region"}},
+          {"name": "country", "in": "query", "schema": {"type": "string"}},
+          {"name": "degreeLevel", "in": "query", "schema": {"$ref": "#/components/schemas/DegreeLevel"}},
+          {"name": "programType", "in": "query", "schema": {"$ref": "#/components/schemas/ProgramType"}},
+          {"name": "cultivationPath", "in": "query", "schema": {"$ref": "#/components/schemas/CultivationPath"}},
+          {"name": "discipline", "in": "query", "schema": {"type": "string"}},
+          {"name": "careerTrack", "in": "query", "schema": {"type": "string"}},
+          {"name": "intakeYear", "in": "query", "schema": {"type": "integer"}},
+          {"name": "routeType", "in": "query", "schema": {"type": "string"}},
+          {"name": "bachelorEntryStatus", "in": "query", "schema": {"type": "string", "enum": ["explicit", "exception", "not_allowed", "unknown", "not_applicable"]}},
+          {"name": "budgetMaxCny", "in": "query", "description": "仅在有可靠汇率口径时比较；未知预算默认保留并标 unknown", "schema": {"type": "number", "minimum": 0}},
+          {"name": "includeUnknownBudget", "in": "query", "schema": {"type": "boolean", "default": true}},
+          {"name": "q", "in": "query", "schema": {"type": "string"}},
+          {"name": "cursor", "in": "query", "schema": {"type": "string"}},
+          {"name": "limit", "in": "query", "schema": {"type": "integer", "minimum": 1, "maximum": 100, "default": 20}}
+        ],
+        "responses": {
+          "200": {
+            "description": "硕士、博士与本科直博统一列表，包含匹配到的 intake/route 上下文",
+            "content": {"application/json": {"schema": {"$ref": "#/components/schemas/ProgramListResponse"}, "examples": {"northAmerica": {"$ref": "#/components/examples/NorthAmericaProgramsExample"}}}}
+          },
+          "default": {"$ref": "#/components/responses/Error"}
+        }
+      }
+    },
+    "/api/v1/programs/{programId}": {
+      "get": {
+        "operationId": "getProgram",
+        "parameters": [{"name": "programId", "in": "path", "required": true, "schema": {"$ref": "#/components/schemas/Uuid"}}],
+        "responses": {
+          "200": {"description": "项目、合作方、方向、学位与年度列表", "content": {"application/json": {"schema": {"$ref": "#/components/schemas/ProgramResponse"}}}},
+          "default": {"$ref": "#/components/responses/Error"}
+        }
+      }
+    },
+    "/api/v1/intakes/{intakeId}": {
+      "get": {
+        "operationId": "getIntake",
+        "parameters": [{"name": "intakeId", "in": "path", "required": true, "schema": {"$ref": "#/components/schemas/Uuid"}}],
+        "responses": {
+          "200": {
+            "description": "年度交付、费用、资助、路径、事件、规则、课程、结果与证据",
+            "content": {"application/json": {"schema": {"$ref": "#/components/schemas/IntakeResponse"}, "examples": {"europeBudget": {"$ref": "#/components/examples/EuropeBudgetIntakeExample"}}}}
+          },
+          "default": {"$ref": "#/components/responses/Error"}
+        }
+      }
+    },
+    "/api/v1/sources/{sourceId}": {
+      "get": {
+        "operationId": "getSource",
+        "parameters": [{"name": "sourceId", "in": "path", "required": true, "schema": {"$ref": "#/components/schemas/Uuid"}}],
+        "responses": {
+          "200": {
+            "description": "来源、证据摘录与反向引用",
+            "content": {"application/json": {"schema": {"$ref": "#/components/schemas/SourceResponse"}, "examples": {"lse": {"$ref": "#/components/examples/LseSourceTraceExample"}}}}
+          },
+          "default": {"$ref": "#/components/responses/Error"}
+        }
+      }
+    },
+    "/api/v1/taxonomies": {
+      "get": {
+        "operationId": "getTaxonomies",
+        "responses": {
+          "200": {"description": "筛选项与版本化字典", "content": {"application/json": {"schema": {"$ref": "#/components/schemas/TaxonomyResponse"}}}},
+          "default": {"$ref": "#/components/responses/Error"}
+        }
+      }
+    },
+    "/api/v1/matches:evaluate": {
+      "post": {
+        "operationId": "evaluateMatches",
+        "requestBody": {"required": true, "content": {"application/json": {"schema": {"$ref": "#/components/schemas/MatchRequest"}}}},
+        "responses": {
+          "200": {
+            "description": "无状态、可解释的匹配评估；不含录取率",
+            "content": {"application/json": {"schema": {"$ref": "#/components/schemas/MatchResponse"}, "examples": {"asiaRouteUnknown": {"$ref": "#/components/examples/AsiaRouteUnknownMatchExample"}}}}
+          },
+          "default": {"$ref": "#/components/responses/Error"}
+        }
+      }
+    }
+  },
+  "components": {
+    "responses": {
+      "Error": {
+        "description": "标准错误",
+        "content": {"application/json": {"schema": {"$ref": "#/components/schemas/ErrorResponse"}}}
+      }
+    },
+    "schemas": {
+      "Uuid": {"type": "string", "format": "uuid"},
+      "Region": {"type": "string", "enum": ["north_america", "europe", "asia_oceania"]},
+      "DegreeLevel": {"type": "string", "enum": ["master", "doctorate", "other", "unknown"]},
+      "CultivationPath": {"type": "string", "enum": ["standard_master", "direct_bachelor_doctorate", "integrated_master_doctorate", "master_to_doctorate", "other", "unknown"]},
+      "ProgramType": {"type": "string", "enum": ["taught", "research", "taught_with_research", "integrated", "other", "unknown"]},
+      "VerificationStatus": {"type": "string", "enum": ["verified", "pending", "conflict", "unknown"]},
+      "ValueStatus": {"type": "string", "enum": ["published", "published_minimum", "qualitative_only", "not_published", "not_applicable", "none_required", "missing", "pending_verification", "unknown"]},
+      "Eligibility": {"type": "string", "enum": ["eligible", "ineligible", "unknown"]},
+      "RuleResult": {"type": "string", "enum": ["met", "not_met", "unknown"]},
+      "BudgetStatus": {"type": "string", "enum": ["within", "above", "unknown"]},
+      "DatasetRelease": {
+        "type": "object",
+        "required": ["id", "regionCode", "sourceCommit"],
+        "properties": {
+          "id": {"type": "string"},
+          "regionCode": {"$ref": "#/components/schemas/Region"},
+          "sourceCommit": {"type": "string", "pattern": "^[0-9a-f]{40}$"},
+          "counts": {"type": "object", "additionalProperties": {"type": "integer"}}
+        }
+      },
+      "Meta": {
+        "type": "object",
+        "required": ["schemaVersion", "datasetReleases", "requestId"],
+        "properties": {
+          "schemaVersion": {"type": "string"},
+          "datasetReleases": {"type": "array", "items": {"$ref": "#/components/schemas/DatasetRelease"}},
+          "requestId": {"type": "string"}
+        }
+      },
+      "Page": {
+        "type": "object",
+        "required": ["nextCursor", "limit"],
+        "properties": {"nextCursor": {"type": ["string", "null"]}, "limit": {"type": "integer"}}
+      },
+      "InstitutionSummary": {
+        "type": "object",
+        "required": ["id", "officialName", "nameZh", "countryOrRegion", "regionCodes"],
+        "properties": {
+          "id": {"$ref": "#/components/schemas/Uuid"},
+          "officialName": {"type": "string"},
+          "nameZh": {"type": ["string", "null"]},
+          "countryOrRegion": {"type": "string"},
+          "regionCodes": {"type": "array", "items": {"$ref": "#/components/schemas/Region"}}
+        }
+      },
+      "InstitutionDetail": {
+        "allOf": [
+          {"$ref": "#/components/schemas/InstitutionSummary"},
+          {"type": "object", "required": ["aliases", "rankings", "details", "sourceRecordIds"], "properties": {"aliases": {"type": "array", "items": {"type": "object"}}, "rankings": {"type": "array", "items": {"type": "object"}}, "details": {"type": "object"}, "sourceRecordIds": {"type": "array", "items": {"$ref": "#/components/schemas/Uuid"}}}}
+        ]
+      },
+      "InstitutionListResponse": {
+        "type": "object",
+        "required": ["meta", "data", "page"],
+        "properties": {"meta": {"$ref": "#/components/schemas/Meta"}, "data": {"type": "array", "items": {"$ref": "#/components/schemas/InstitutionSummary"}}, "page": {"$ref": "#/components/schemas/Page"}}
+      },
+      "InstitutionResponse": {
+        "type": "object",
+        "required": ["meta", "data"],
+        "properties": {"meta": {"$ref": "#/components/schemas/Meta"}, "data": {"$ref": "#/components/schemas/InstitutionDetail"}}
+      },
+      "RouteSummary": {
+        "type": "object",
+        "required": ["id", "routeType", "officialName", "cultivationPath", "bachelorEntryStatus", "verificationStatus"],
+        "properties": {
+          "id": {"$ref": "#/components/schemas/Uuid"},
+          "routeType": {"type": "string"},
+          "officialName": {"type": "string"},
+          "cultivationPath": {"$ref": "#/components/schemas/CultivationPath"},
+          "bachelorEntryStatus": {"type": "string", "enum": ["explicit", "exception", "not_allowed", "unknown", "not_applicable"]},
+          "verificationStatus": {"$ref": "#/components/schemas/VerificationStatus"}
+        }
+      },
+      "MatchedIntake": {
+        "type": "object",
+        "required": ["intakeId", "intakeLabel", "academicYear", "availabilityStatus", "durationMonths", "routes", "budgetStatus"],
+        "properties": {
+          "intakeId": {"$ref": "#/components/schemas/Uuid"},
+          "intakeLabel": {"type": "string"},
+          "academicYear": {"type": ["integer", "null"]},
+          "availabilityStatus": {"type": "string"},
+          "durationMonths": {"type": ["number", "null"]},
+          "routes": {"type": "array", "items": {"$ref": "#/components/schemas/RouteSummary"}},
+          "budgetStatus": {"$ref": "#/components/schemas/BudgetStatus"}
+        }
+      },
+      "ProgramSummary": {
+        "type": "object",
+        "required": ["id", "officialName", "degreeLevel", "programType", "cultivationPath", "primaryInstitution", "discipline", "careerTracks", "verificationStatus", "matchedIntakes"],
+        "properties": {
+          "id": {"$ref": "#/components/schemas/Uuid"},
+          "officialName": {"type": "string"},
+          "degreeLevel": {"$ref": "#/components/schemas/DegreeLevel"},
+          "programType": {"$ref": "#/components/schemas/ProgramType"},
+          "cultivationPath": {"$ref": "#/components/schemas/CultivationPath"},
+          "primaryInstitution": {"$ref": "#/components/schemas/InstitutionSummary"},
+          "discipline": {"type": ["string", "null"]},
+          "careerTracks": {"type": "array", "items": {"type": "string"}},
+          "verificationStatus": {"$ref": "#/components/schemas/VerificationStatus"},
+          "matchedIntakes": {"type": "array", "items": {"$ref": "#/components/schemas/MatchedIntake"}}
+        }
+      },
+      "ProgramDetail": {
+        "allOf": [
+          {"$ref": "#/components/schemas/ProgramSummary"},
+          {"type": "object", "required": ["institutionRoles", "unitRoles", "majors", "tracks", "credentials", "sourceRecordIds"], "properties": {"institutionRoles": {"type": "array", "items": {"type": "object"}}, "unitRoles": {"type": "array", "items": {"type": "object"}}, "majors": {"type": "array", "items": {"type": "object"}}, "tracks": {"type": "array", "items": {"type": "object"}}, "credentials": {"type": "array", "items": {"type": "object"}}, "sourceRecordIds": {"type": "array", "items": {"$ref": "#/components/schemas/Uuid"}}}}
+        ]
+      },
+      "ProgramListResponse": {
+        "type": "object",
+        "required": ["meta", "data", "page"],
+        "properties": {"meta": {"$ref": "#/components/schemas/Meta"}, "data": {"type": "array", "items": {"$ref": "#/components/schemas/ProgramSummary"}}, "page": {"$ref": "#/components/schemas/Page"}}
+      },
+      "ProgramResponse": {
+        "type": "object",
+        "required": ["meta", "data"],
+        "properties": {"meta": {"$ref": "#/components/schemas/Meta"}, "data": {"$ref": "#/components/schemas/ProgramDetail"}}
+      },
+      "Cost": {
+        "type": "object",
+        "required": ["id", "costType", "amountMin", "amountMax", "currency", "period", "academicYear", "isEstimate", "originalText", "fx"],
+        "properties": {
+          "id": {"$ref": "#/components/schemas/Uuid"},
+          "costType": {"type": "string"},
+          "amountMin": {"type": ["number", "null"]},
+          "amountMax": {"type": ["number", "null"]},
+          "currency": {"type": ["string", "null"]},
+          "period": {"type": "string"},
+          "academicYear": {"type": ["string", "null"]},
+          "isEstimate": {"type": "boolean"},
+          "originalText": {"type": "string"},
+          "fx": {"type": ["object", "null"], "required": ["rateToCny", "date", "sourceText"], "properties": {"rateToCny": {"type": ["number", "null"]}, "date": {"type": ["string", "null"]}, "sourceText": {"type": "string"}}}
+        }
+      },
+      "IntakeDetail": {
+        "type": "object",
+        "required": ["id", "programId", "intakeLabel", "academicYear", "availabilityStatus", "durationMonths", "costs", "routes", "sourceRecordIds"],
+        "properties": {
+          "id": {"$ref": "#/components/schemas/Uuid"},
+          "programId": {"$ref": "#/components/schemas/Uuid"},
+          "intakeLabel": {"type": "string"},
+          "academicYear": {"type": ["integer", "null"]},
+          "availabilityStatus": {"type": "string"},
+          "durationMonths": {"type": ["number", "null"]},
+          "costs": {"type": "array", "items": {"$ref": "#/components/schemas/Cost"}},
+          "routes": {"type": "array", "items": {"type": "object"}},
+          "curriculum": {"type": "object"},
+          "outcomes": {"type": "object"},
+          "funding": {"type": "array", "items": {"type": "object"}},
+          "regionalDetails": {"type": "object"},
+          "sourceRecordIds": {"type": "array", "items": {"$ref": "#/components/schemas/Uuid"}}
+        }
+      },
+      "IntakeResponse": {
+        "type": "object",
+        "required": ["meta", "data"],
+        "properties": {"meta": {"$ref": "#/components/schemas/Meta"}, "data": {"$ref": "#/components/schemas/IntakeDetail"}}
+      },
+      "Evidence": {
+        "type": "object",
+        "required": ["id", "excerpt", "locator", "verificationStatus", "checkedAt"],
+        "properties": {"id": {"$ref": "#/components/schemas/Uuid"}, "excerpt": {"type": "string"}, "locator": {"type": ["string", "null"]}, "verificationStatus": {"$ref": "#/components/schemas/VerificationStatus"}, "checkedAt": {"type": ["string", "null"]}}
+      },
+      "CanonicalLink": {
+        "type": "object",
+        "required": ["entityType", "entityId"],
+        "properties": {"entityType": {"type": "string"}, "entityId": {"$ref": "#/components/schemas/Uuid"}}
+      },
+      "SourceDetail": {
+        "type": "object",
+        "required": ["id", "url", "host", "externalIds", "title", "sourceType", "publishedAt", "checkedAt", "evidence", "references"],
+        "properties": {
+          "id": {"$ref": "#/components/schemas/Uuid"},
+          "url": {"type": "string", "format": "uri"},
+          "host": {"type": "string"},
+          "externalIds": {"type": "array", "items": {"type": "string"}},
+          "title": {"type": ["string", "null"]},
+          "sourceType": {"type": "string"},
+          "publishedAt": {"type": ["string", "null"]},
+          "checkedAt": {"type": ["string", "null"]},
+          "evidence": {"type": "array", "items": {"$ref": "#/components/schemas/Evidence"}},
+          "references": {"type": "array", "items": {"$ref": "#/components/schemas/CanonicalLink"}}
+        }
+      },
+      "SourceResponse": {
+        "type": "object",
+        "required": ["meta", "data"],
+        "properties": {"meta": {"$ref": "#/components/schemas/Meta"}, "data": {"$ref": "#/components/schemas/SourceDetail"}}
+      },
+      "DatasetResponse": {
+        "type": "object",
+        "required": ["meta", "data"],
+        "properties": {"meta": {"$ref": "#/components/schemas/Meta"}, "data": {"type": "array", "items": {"$ref": "#/components/schemas/DatasetRelease"}}}
+      },
+      "TaxonomyResponse": {
+        "type": "object",
+        "required": ["meta", "terms"],
+        "properties": {"meta": {"$ref": "#/components/schemas/Meta"}, "terms": {"type": "object", "additionalProperties": {"type": "array", "items": {"type": "object"}}}}
+      },
+      "StudentProfile": {
+        "type": "object",
+        "required": ["undergraduate"],
+        "properties": {
+          "undergraduate": {"type": "object", "required": ["institutionName", "majorName", "graduationYear"], "properties": {"institutionName": {"type": "string"}, "collegeName": {"type": "string"}, "majorName": {"type": "string"}, "graduationYear": {"type": "integer"}}},
+          "gpa": {"type": "object", "properties": {"value": {"type": "number"}, "scale": {"type": "string"}}},
+          "rank": {"type": "object", "properties": {"position": {"type": "integer"}, "cohortSize": {"type": "integer"}, "termCoverage": {"type": "string"}}},
+          "tests": {"type": "array", "items": {"type": "object"}},
+          "research": {"type": "array", "items": {"type": "object"}},
+          "workExperience": {"type": "array", "items": {"type": "object"}},
+          "preferences": {"type": "object"}
+        }
+      },
+      "MatchRequest": {
+        "type": "object",
+        "required": ["profile", "targetIntake"],
+        "properties": {"profile": {"$ref": "#/components/schemas/StudentProfile"}, "targetIntake": {"type": "object", "properties": {"academicYear": {"type": "integer"}, "label": {"type": "string"}}}, "filters": {"type": "object"}}
+      },
+      "RuleEvaluation": {
+        "type": "object",
+        "required": ["ruleId", "result", "reason", "evidenceIds"],
+        "properties": {"ruleId": {"$ref": "#/components/schemas/Uuid"}, "result": {"$ref": "#/components/schemas/RuleResult"}, "reason": {"type": "string"}, "unknownCode": {"type": "string"}, "evidenceIds": {"type": "array", "items": {"$ref": "#/components/schemas/Uuid"}}}
+      },
+      "FitAssessment": {
+        "type": "object",
+        "required": ["reasons"],
+        "properties": {"label": {"type": "string"}, "reasons": {"type": "array", "items": {"type": "string"}}}
+      },
+      "MatchResult": {
+        "type": "object",
+        "required": ["programId", "intakeId", "routeId", "eligibility", "fitAssessment", "ruleResults", "missingProfileFields", "informationGaps", "nextActions", "budgetStatus"],
+        "properties": {
+          "programId": {"$ref": "#/components/schemas/Uuid"},
+          "intakeId": {"$ref": "#/components/schemas/Uuid"},
+          "routeId": {"$ref": "#/components/schemas/Uuid"},
+          "eligibility": {"$ref": "#/components/schemas/Eligibility"},
+          "fitAssessment": {"$ref": "#/components/schemas/FitAssessment"},
+          "ruleResults": {"type": "array", "items": {"$ref": "#/components/schemas/RuleEvaluation"}},
+          "missingProfileFields": {"type": "array", "items": {"type": "string"}},
+          "informationGaps": {"type": "array", "items": {"type": "string"}},
+          "nextActions": {"type": "array", "items": {"type": "string"}},
+          "budgetStatus": {"$ref": "#/components/schemas/BudgetStatus"}
+        }
+      },
+      "MatchResponse": {
+        "type": "object",
+        "required": ["meta", "results", "summary"],
+        "properties": {
+          "meta": {"$ref": "#/components/schemas/Meta"},
+          "results": {"type": "array", "items": {"$ref": "#/components/schemas/MatchResult"}},
+          "summary": {"type": "object", "required": ["eligible", "ineligible", "unknown"], "properties": {"eligible": {"type": "integer"}, "ineligible": {"type": "integer"}, "unknown": {"type": "integer"}}}
+        }
+      },
+      "ErrorResponse": {
+        "type": "object",
+        "required": ["error", "requestId"],
+        "properties": {"error": {"type": "object", "required": ["code", "message"], "properties": {"code": {"type": "string"}, "message": {"type": "string"}, "details": {}}}, "requestId": {"type": "string"}}
+      }
+    },
+    "examples": {
+      "NorthAmericaProgramsExample": {
+        "summary": "Bentley 硕士与博士使用同一列表结构",
+        "value": {
+          "meta": {"schemaVersion": "1.0.0", "datasetReleases": [{"id": "north-america", "regionCode": "north_america", "sourceCommit": "0c3ca4266ab12bc16918db71d5c99ad60eb47dd9"}], "requestId": "req-example-na"},
+          "data": [
+            {
+              "id": "dd781261-244d-52d7-8e29-756e819006ee",
+              "officialName": "Master of Science in Accounting (MSA)",
+              "degreeLevel": "master",
+              "programType": "taught",
+              "cultivationPath": "standard_master",
+              "primaryInstitution": {"id": "1f1dacd6-d887-52ec-94b4-73bcc8c658f8", "officialName": "Bentley University", "nameZh": null, "countryOrRegion": "美国", "regionCodes": ["north_america"]},
+              "discipline": "会计／税务",
+              "careerTracks": ["金融／会计"],
+              "verificationStatus": "verified",
+              "matchedIntakes": [{"intakeId": "17a47358-bba4-5dfd-95c9-df58e1626c4f", "intakeLabel": "2027 Fall", "academicYear": 2027, "availabilityStatus": "unknown", "durationMonths": 11, "routes": [], "budgetStatus": "unknown"}]
+            },
+            {
+              "id": "ab908c31-0dd2-5f27-92fa-a5e6fce61097",
+              "officialName": "PhD in Accounting（The Bentley Accounting PhD）",
+              "degreeLevel": "doctorate",
+              "programType": "research",
+              "cultivationPath": "direct_bachelor_doctorate",
+              "primaryInstitution": {"id": "1f1dacd6-d887-52ec-94b4-73bcc8c658f8", "officialName": "Bentley University", "nameZh": null, "countryOrRegion": "美国", "regionCodes": ["north_america"]},
+              "discipline": "会计／税务",
+              "careerTracks": ["科研升学"],
+              "verificationStatus": "pending",
+              "matchedIntakes": [{"intakeId": "353bab28-942a-50ec-b6b5-d12381090a60", "intakeLabel": "2027 Fall", "academicYear": 2027, "availabilityStatus": "unknown", "durationMonths": null, "routes": [{"id": "d1808e44-2637-53fe-9c3f-56bce2b7b84f", "routeType": "unknown", "officialName": "本科直申路径（正式申请途径按原记录待核）", "cultivationPath": "direct_bachelor_doctorate", "bachelorEntryStatus": "unknown", "verificationStatus": "pending"}], "budgetStatus": "unknown"}]
+            }
+          ],
+          "page": {"nextCursor": null, "limit": 20}
+        }
+      },
+      "EuropeBudgetIntakeExample": {
+        "summary": "LSE 原币学费与汇率口径",
+        "value": {
+          "meta": {"schemaVersion": "1.0.0", "datasetReleases": [{"id": "europe", "regionCode": "europe", "sourceCommit": "8763ca6ef3687d7bca9ad9fd920bf76884f0198e"}], "requestId": "req-example-budget"},
+          "data": {
+            "id": "c9a696dd-6ad0-5294-b35f-8e4e6b1ecce0",
+            "programId": "82146d6a-9246-5796-8e51-98fce03905db",
+            "intakeLabel": "2027/28",
+            "academicYear": 2027,
+            "availabilityStatus": "verify_current_portal",
+            "durationMonths": 12,
+            "costs": [{"id": "3013080d-efe8-5329-b78c-d9311213ba1e", "costType": "tuition", "amountMin": 48500, "amountMax": null, "currency": "GBP", "period": "total", "academicYear": "2027/28", "isEstimate": false, "originalText": "GBP 48500（总学费；第二年状态 不适用/未记载）", "fx": {"rateToCny": 8.6496, "date": "2026-12-14", "sourceText": "2026-12-14 GBP/CNY 8.6496；原始汇率来源保留在地区记录"}}],
+            "routes": [],
+            "sourceRecordIds": []
+          }
+        }
+      },
+      "AsiaRouteUnknownMatchExample": {
+        "summary": "央财统考只使用统考方向规则，待审核时返回未知与下一步",
+        "value": {
+          "meta": {"schemaVersion": "1.0.0", "datasetReleases": [{"id": "asia-oceania", "regionCode": "asia_oceania", "sourceCommit": "3b206e640fa0f3072907eb86f2f3e42afa8f5f58"}], "requestId": "req-example-match"},
+          "results": [
+            {
+              "programId": "2fe22e79-6604-5268-bb7a-46058245c541",
+              "intakeId": "8e728540-b69e-5dbc-aaf9-683492757617",
+              "routeId": "476ebd4d-cad0-5250-81e5-8d3d2666bce7",
+              "eligibility": "unknown",
+              "fitAssessment": {"label": "方向相关", "reasons": ["金融本科背景与项目领域相关；该适配不代表申请资格或录取概率。"]},
+              "ruleResults": [{"ruleId": "604f0127-77b4-5c51-ab56-53381fb8cc0f", "result": "unknown", "reason": "方向规则是统考路径特定的待审核叙事信息，不能据此自动判定申请资格。", "unknownCode": "rule_pending_review", "evidenceIds": ["0ee0e8e9-b79a-5c7a-83c9-a9e32060787c"]}],
+              "missingProfileFields": ["rank.position"],
+              "informationGaps": ["01–04方向规则需按当年统考目录复核。", "英语与先修要求尚未形成已审核原子规则。"],
+              "nextActions": ["核对2027年金融学院统考目录，仅使用01–04方向规则，不套用推免的05–06条款。", "补充官方排名证明及英语成绩信息。"],
+              "budgetStatus": "unknown"
+            }
+          ],
+          "summary": {"eligible": 0, "ineligible": 0, "unknown": 1}
+        }
+      },
+      "LseSourceTraceExample": {
+        "summary": "LSE 项目来源、规则证据与项目反链",
+        "value": {
+          "meta": {"schemaVersion": "1.0.0", "datasetReleases": [{"id": "europe", "regionCode": "europe", "sourceCommit": "8763ca6ef3687d7bca9ad9fd920bf76884f0198e"}], "requestId": "req-example-source"},
+          "data": {
+            "id": "7b4c437f-0ab9-53d0-8ba7-a5abe9ee91ed",
+            "url": "https://www.lse.ac.uk/study-at-lse/graduate/msc-finance-and-risk",
+            "host": "www.lse.ac.uk",
+            "externalIds": ["src.7cc29cd1872f"],
+            "title": null,
+            "sourceType": "official",
+            "publishedAt": null,
+            "checkedAt": null,
+            "evidence": [{"id": "1ba15fda-7c2c-5963-a437-82c2fc76063c", "excerpt": "两类考试可按要求提交，项目强烈优先 GMAT。", "locator": "Additional tests", "verificationStatus": "pending", "checkedAt": "2026-12-14"}],
+            "references": [{"entityType": "program", "entityId": "82146d6a-9246-5796-8e51-98fce03905db"}]
+          }
+        }
+      }
+    }
+  }
+}
