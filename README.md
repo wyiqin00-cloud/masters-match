@@ -34,6 +34,7 @@
 - [统一数据库设计](docs/data/unified-database-design.md)
 - [三地字段映射与发布规则](docs/data/region-field-mapping.md)
 - [真实对账报告与可靠性缺口](docs/data/reconciliation-report.md)
+- [数据缺失 Checklist（费用、预算、生活配套与亚太详版）](docs/data/missing-data-checklist.md)
 - [PostgreSQL 建库说明](db/README.md) · [DDL](db/migrations/001_unified_core.sql)
 - [OpenAPI 使用说明](docs/api/README.md) · [OpenAPI 3.1 契约](docs/api/unified-data-api.openapi.json)
 
