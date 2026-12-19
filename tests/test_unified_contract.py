@@ -140,6 +140,16 @@ class UnifiedContractTest(unittest.TestCase):
             unified["$defs"]["admissionRule"]["properties"]["valueStatus"]["enum"],
         )
 
+    def test_cost_contract_exposes_route_amount_status_and_applicant_group(self):
+        schema = resolve_local_refs(self.spec["components"]["schemas"]["Cost"], self.spec)
+        self.assertTrue(
+            {"routeId", "applicantGroup", "amountStatus", "label"} <= set(schema["required"])
+        )
+        value_status = resolve_local_refs(
+            self.spec["components"]["schemas"]["ValueStatus"], self.spec
+        )
+        self.assertEqual(schema["properties"]["amountStatus"]["enum"], value_status["enum"])
+
     def test_match_response_separates_eligibility_fit_unknown_and_actions(self):
         result_schema = resolve_local_refs(
             self.spec["components"]["schemas"]["MatchResult"], self.spec
