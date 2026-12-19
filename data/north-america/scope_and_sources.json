@@ -1,0 +1,80 @@
+[
+  {
+    "topic": "院校范围",
+    "verifiedAt": "2026-12-15",
+    "note": "2027 Fall；以官方来源和项目级适配为准",
+    "description": "覆盖美国＋加拿大59所候选院校：QS 2027世界综合前50、US News 2027美国综合前50、FT 2026 MiM或MiF pre-experience上榜商学院任一条件。FT仅授予候选资格，不代表学院全部项目自动保留。"
+  },
+  {
+    "topic": "项目范围",
+    "verifiedAt": "2026-12-15",
+    "note": "2027 Fall；以官方来源和项目级适配为准",
+    "description": "商业、管理、经济学及其实质交叉方向的独立硕士，以及另表管理的本科直博PhD。硕士一行对应一个官方项目＋招生路径＋校区＋授课形式；本科直博另表评价科研、导师与funding。"
+  },
+  {
+    "topic": "明确排除",
+    "verifiedAt": "2026-12-15",
+    "note": "2027 Fall；以官方来源和项目级适配为准",
+    "description": "MBA、EMBA、Executive Education、全职工作经验硬门槛、非本科直博PhD、纯线上／在职或无全日制北美线下国际生路径、仅限本校4+1或partner school、学科范围外、停招或重复项目。"
+  },
+  {
+    "topic": "特殊项目",
+    "verifiedAt": "2026-12-15",
+    "note": "2027 Fall；以官方来源和项目级适配为准",
+    "description": "混合制、全球多校区、SPS／Extension和新项目逐案核验，不按名称一刀切。须确认2027 Fall全日制北美线下路径、国际生资格、课程与就业证据；高学费或无独立就业报告只降级，不单独删除。"
+  },
+  {
+    "topic": "项目合并",
+    "verifiedAt": "2026-12-15",
+    "note": "2027 Fall；以官方来源和项目级适配为准",
+    "description": "不同校区、线上／线下、不同招生入口、先修课或职业方向显著不同的track分别列示。只有招生要求与就业口径完全相同时才合并；重复记录保留合并至映射。"
+  },
+  {
+    "topic": "研究型硕士",
+    "verifiedAt": "2026-12-15",
+    "note": "2027 Fall；以官方来源和项目级适配为准",
+    "description": "独立研究型硕士保留在硕士表，重点记录科研、writing sample、学术推荐信和PhD placement；本科直博PhD单独建表，不与授课硕士混用就业口径。"
+  },
+  {
+    "topic": "招生状态",
+    "verifiedAt": "2026-12-15",
+    "note": "2027 Fall；以官方来源和项目级适配为准",
+    "description": "目标入学季为2027 Fall。项目开设、校区、授课形式、申请资格和截止日期按2026-12-15官网状态记录；未发布2027信息时标未公布，旧季只带年份参考。"
+  },
+  {
+    "topic": "官网来源",
+    "verifiedAt": "2026-12-15",
+    "note": "2027 Fall；以官方来源和项目级适配为准",
+    "description": "优先项目官网、招生FAQ、curriculum、class profile、官方bulletin、项目独立或官方合并就业报告。二手网页仅作发现线索；未公开与不适用分开填写，不猜GPA、薪资或就业数据。"
+  },
+  {
+    "topic": "排名来源",
+    "verifiedAt": "2026-12-15",
+    "note": "2027 Fall；以官方来源和项目级适配为准",
+    "description": "QS 2027：https://www.topuniversities.com/world-university-rankings ；US News 2027：https://www.usnews.com/best-colleges/rankings/national-universities ；FT MiM：https://rankings.ft.com/rankings/3047/masters-in-management-2026 ；FT MiF：https://rankings.ft.com/rankings/3045/masters-in-finance-pre-experience-2026 。FT域名本轮连接超时，辅以学校官方排名公告交叉核验。"
+  },
+  {
+    "topic": "无项目院校",
+    "verifiedAt": "2026-12-15",
+    "note": "2027 Fall；以官方来源和项目级适配为准",
+    "description": "院校池保留所有候选学校。若逐目录核查后无符合学科边界与申请条件的项目，在资格备注中写明原因，不用MBA或博士过程学位凑数。"
+  },
+  {
+    "topic": "岭南适配",
+    "verifiedAt": "2026-12-15",
+    "note": "按专业与成绩单分层",
+    "description": "分别评价金融学、经济学、数字经济、金融学＋计算机、经济学拔尖背景。非商科项目按学校官方专业定义判断；无个体成绩单时不生成冲刺／匹配／保底。"
+  },
+  {
+    "topic": "就业证据",
+    "verifiedAt": "2026-12-15",
+    "note": "项目级或官方合并口径",
+    "description": "重点就业去向拆为行业、岗位、雇主、地区、就业率与薪资口径。优先项目独立报告；官方合并专业硕士报告须标覆盖范围；不得套用MBA、全校或不相关项目数据。"
+  },
+  {
+    "topic": "信息状态",
+    "verifiedAt": "2026-12-15",
+    "note": "主视图只显示已核验",
+    "description": "推荐级别分重点关注、有条件关注、待核验。主决策视图仅显示已核验的重点／有条件关注项目；剔除记录进入03_剔除归档并保留原record_id、理由和官方证据。"
+  }
+]

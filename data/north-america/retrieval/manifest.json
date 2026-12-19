@@ -1,0 +1,29 @@
+{
+  "format": "jsonl",
+  "description": "从规范化 JSON 派生的只读检索分块；归档项目不进入索引。",
+  "files": [
+    {
+      "path": "school_chunks.jsonl",
+      "chunks": 59,
+      "bytes": 64611,
+      "sha256": "4dedbb564db3f02b4a0e4b8551001233abb89dba5ddd80b7fe3b98f1b5d9da42"
+    },
+    {
+      "path": "master_chunks.jsonl",
+      "chunks": 918,
+      "bytes": 2584690,
+      "sha256": "b7c7a5a6d4aec13ffc7747979b08aa31afdb85bbb6bc2fcb1cc90116e46e1266"
+    },
+    {
+      "path": "doctoral_chunks.jsonl",
+      "chunks": 264,
+      "bytes": 916851,
+      "sha256": "313d5a1d270668494e47765a247e44d1f64c7cefb363cffbda3a8ef9c1c1bbc8"
+    }
+  ],
+  "totalChunks": 1241,
+  "usage": {
+    "keywordSearch": "对 title/text 建全文索引或按 schoolId、recommendationLevel、infoStatus 过滤",
+    "vectorSearch": "对 text 做 embedding，metadata 一并入库，过滤 isActive=true"
+  }
+}

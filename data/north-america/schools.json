@@ -1,0 +1,3620 @@
+[
+  {
+    "id": "bentley-university",
+    "name": "Bentley University",
+    "sequence": 54,
+    "country": "美国",
+    "businessSchoolOrDepartments": "McCallum Graduate School of Business",
+    "rankings": {
+      "qs2027World": {
+        "list": "QS World University Rankings 2027",
+        "listed": false,
+        "rank": null,
+        "displayRank": "未入前50",
+        "tied": false,
+        "program": null,
+        "source": null
+      },
+      "usNews2027National": {
+        "list": "U.S. News Best National Universities 2027",
+        "listed": false,
+        "rank": null,
+        "displayRank": "未入前50",
+        "tied": false,
+        "program": null,
+        "source": null
+      },
+      "ft2026MiM": {
+        "list": "Financial Times Masters in Management 2026",
+        "listed": false,
+        "rank": null,
+        "displayRank": "未上榜",
+        "tied": false,
+        "program": null,
+        "source": null
+      },
+      "ft2026MiFPreExperience": {
+        "list": "Financial Times Masters in Finance pre-experience 2026",
+        "listed": true,
+        "rank": 53,
+        "displayRank": "53",
+        "tied": false,
+        "program": "Master of Science in Finance",
+        "source": "https://rankings.ft.com/rankings/3045/masters-in-finance-pre-experience-2026\n学校交叉核验：https://www.bentley.edu/academics/graduate-programs/masters-finance"
+      }
+    },
+    "qualification": {
+      "basis": [
+        "FT 2026 MiF pre-experience"
+      ],
+      "status": "符合",
+      "verifiedAt": "2026-12-15",
+      "notes": "名次按所选2026/2027版本；QS/USN为综合榜，FT仅限MiM/MiF pre-experience。 FT原榜URL与学校官方排名页交叉核验；FT域名本轮连接超时。"
+    },
+    "counts": {
+      "programsTotal": 7,
+      "masterTaughtIncludingOptionalResearch": 5,
+      "masterResearch": 0,
+      "directPhD": 2
+    },
+    "sourceRecordId": "reczz28lQgITnaY6",
+    "sourceTable": "00_院校池"
+  },
+  {
+    "id": "boston-college",
+    "name": "Boston College",
+    "sequence": 31,
+    "country": "美国",
+    "businessSchoolOrDepartments": "Carroll School of Management",
+    "rankings": {
+      "qs2027World": {
+        "list": "QS World University Rankings 2027",
+        "listed": false,
+        "rank": null,
+        "displayRank": "未入前50",
+        "tied": false,
+        "program": null,
+        "source": null
+      },
+      "usNews2027National": {
+        "list": "U.S. News Best National Universities 2027",
+        "listed": true,
+        "rank": 31,
+        "displayRank": "=31",
+        "tied": true,
+        "program": null,
+        "source": "https://www.usnews.com/best-colleges/rankings/national-universities"
+      },
+      "ft2026MiM": {
+        "list": "Financial Times Masters in Management 2026",
+        "listed": false,
+        "rank": null,
+        "displayRank": "未上榜",
+        "tied": false,
+        "program": null,
+        "source": null
+      },
+      "ft2026MiFPreExperience": {
+        "list": "Financial Times Masters in Finance pre-experience 2026",
+        "listed": false,
+        "rank": null,
+        "displayRank": "未上榜",
+        "tied": false,
+        "program": null,
+        "source": null
+      }
+    },
+    "qualification": {
+      "basis": [
+        "US News 2027 美国综合前50"
+      ],
+      "status": "符合",
+      "verifiedAt": "2026-12-15",
+      "notes": "名次按所选2026/2027版本；QS/USN为综合榜，FT仅限MiM/MiF pre-experience。"
+    },
+    "counts": {
+      "programsTotal": 7,
+      "masterTaughtIncludingOptionalResearch": 3,
+      "masterResearch": 0,
+      "directPhD": 4
+    },
+    "sourceRecordId": "reczz28lQgITnZof",
+    "sourceTable": "00_院校池"
+  },
+  {
+    "id": "boston-university",
+    "name": "Boston University",
+    "sequence": 34,
+    "country": "美国",
+    "businessSchoolOrDepartments": "Questrom School of Business",
+    "rankings": {
+      "qs2027World": {
+        "list": "QS World University Rankings 2027",
+        "listed": false,
+        "rank": null,
+        "displayRank": "未入前50",
+        "tied": false,
+        "program": null,
+        "source": null
+      },
+      "usNews2027National": {
+        "list": "U.S. News Best National Universities 2027",
+        "listed": true,
+        "rank": 34,
+        "displayRank": "=34",
+        "tied": true,
+        "program": null,
+        "source": "https://www.usnews.com/best-colleges/rankings/national-universities"
+      },
+      "ft2026MiM": {
+        "list": "Financial Times Masters in Management 2026",
+        "listed": false,
+        "rank": null,
+        "displayRank": "未上榜",
+        "tied": false,
+        "program": null,
+        "source": null
+      },
+      "ft2026MiFPreExperience": {
+        "list": "Financial Times Masters in Finance pre-experience 2026",
+        "listed": false,
+        "rank": null,
+        "displayRank": "未上榜",
+        "tied": false,
+        "program": null,
+        "source": null
+      }
+    },
+    "qualification": {
+      "basis": [
+        "US News 2027 美国综合前50"
+      ],
+      "status": "符合",
+      "verifiedAt": "2026-12-15",
+      "notes": "名次按所选2026/2027版本；QS/USN为综合榜，FT仅限MiM/MiF pre-experience。"
+    },
+    "counts": {
+      "programsTotal": 12,
+      "masterTaughtIncludingOptionalResearch": 8,
+      "masterResearch": 0,
+      "directPhD": 4
+    },
+    "sourceRecordId": "reczz28lQgITnZun",
+    "sourceTable": "00_院校池"
+  },
+  {
+    "id": "brandeis-university",
+    "name": "Brandeis University",
+    "sequence": 56,
+    "country": "美国",
+    "businessSchoolOrDepartments": "Brandeis University School of Business and Economics",
+    "rankings": {
+      "qs2027World": {
+        "list": "QS World University Rankings 2027",
+        "listed": false,
+        "rank": null,
+        "displayRank": "未入前50",
+        "tied": false,
+        "program": null,
+        "source": null
+      },
+      "usNews2027National": {
+        "list": "U.S. News Best National Universities 2027",
+        "listed": false,
+        "rank": null,
+        "displayRank": "未入前50",
+        "tied": false,
+        "program": null,
+        "source": null
+      },
+      "ft2026MiM": {
+        "list": "Financial Times Masters in Management 2026",
+        "listed": false,
+        "rank": null,
+        "displayRank": "未上榜",
+        "tied": false,
+        "program": null,
+        "source": null
+      },
+      "ft2026MiFPreExperience": {
+        "list": "Financial Times Masters in Finance pre-experience 2026",
+        "listed": true,
+        "rank": 67,
+        "displayRank": "=67",
+        "tied": true,
+        "program": "Master of Science in Finance",
+        "source": "https://rankings.ft.com/rankings/3045/masters-in-finance-pre-experience-2026\n学校交叉核验：https://www.brandeis.edu/stories/2026/june/of-note/msf-financial-times-ranking.html"
+      }
+    },
+    "qualification": {
+      "basis": [
+        "FT 2026 MiF pre-experience"
+      ],
+      "status": "符合",
+      "verifiedAt": "2026-12-15",
+      "notes": "名次按所选2026/2027版本；QS/USN为综合榜，FT仅限MiM/MiF pre-experience。 FT原榜URL与学校官方排名页交叉核验；FT域名本轮连接超时。"
+    },
+    "counts": {
+      "programsTotal": 4,
+      "masterTaughtIncludingOptionalResearch": 3,
+      "masterResearch": 0,
+      "directPhD": 1
+    },
+    "sourceRecordId": "reczz28lQgITnabh",
+    "sourceTable": "00_院校池"
+  },
+  {
+    "id": "brown-university",
+    "name": "Brown University",
+    "sequence": 17,
+    "country": "美国",
+    "businessSchoolOrDepartments": "Department of Economics／School of Professional Studies",
+    "rankings": {
+      "qs2027World": {
+        "list": "QS World University Rankings 2027",
+        "listed": false,
+        "rank": null,
+        "displayRank": "未入前50",
+        "tied": false,
+        "program": null,
+        "source": null
+      },
+      "usNews2027National": {
+        "list": "U.S. News Best National Universities 2027",
+        "listed": true,
+        "rank": 16,
+        "displayRank": "=16",
+        "tied": true,
+        "program": null,
+        "source": "https://www.usnews.com/best-colleges/rankings/national-universities"
+      },
+      "ft2026MiM": {
+        "list": "Financial Times Masters in Management 2026",
+        "listed": false,
+        "rank": null,
+        "displayRank": "未上榜",
+        "tied": false,
+        "program": null,
+        "source": null
+      },
+      "ft2026MiFPreExperience": {
+        "list": "Financial Times Masters in Finance pre-experience 2026",
+        "listed": false,
+        "rank": null,
+        "displayRank": "未上榜",
+        "tied": false,
+        "program": null,
+        "source": null
+      }
+    },
+    "qualification": {
+      "basis": [
+        "US News 2027 美国综合前50"
+      ],
+      "status": "符合",
+      "verifiedAt": "2026-12-15",
+      "notes": "名次按所选2026/2027版本；QS/USN为综合榜，FT仅限MiM/MiF pre-experience。"
+    },
+    "counts": {
+      "programsTotal": 2,
+      "masterTaughtIncludingOptionalResearch": 1,
+      "masterResearch": 0,
+      "directPhD": 1
+    },
+    "sourceRecordId": "reczz28lQgITnZFk",
+    "sourceTable": "00_院校池"
+  },
+  {
+    "id": "california-institute-of-technology",
+    "name": "California Institute of Technology",
+    "sequence": 5,
+    "country": "美国",
+    "businessSchoolOrDepartments": "Division of the Humanities and Social Sciences（相关经济学科）",
+    "rankings": {
+      "qs2027World": {
+        "list": "QS World University Rankings 2027",
+        "listed": true,
+        "rank": 7,
+        "displayRank": "7",
+        "tied": false,
+        "program": null,
+        "source": "https://www.topuniversities.com/world-university-rankings?items_per_page=50&order_by=asc&sort_by=rank"
+      },
+      "usNews2027National": {
+        "list": "U.S. News Best National Universities 2027",
+        "listed": true,
+        "rank": 5,
+        "displayRank": "=5",
+        "tied": true,
+        "program": null,
+        "source": "https://www.usnews.com/best-colleges/rankings/national-universities"
+      },
+      "ft2026MiM": {
+        "list": "Financial Times Masters in Management 2026",
+        "listed": false,
+        "rank": null,
+        "displayRank": "未上榜",
+        "tied": false,
+        "program": null,
+        "source": null
+      },
+      "ft2026MiFPreExperience": {
+        "list": "Financial Times Masters in Finance pre-experience 2026",
+        "listed": false,
+        "rank": null,
+        "displayRank": "未上榜",
+        "tied": false,
+        "program": null,
+        "source": null
+      }
+    },
+    "qualification": {
+      "basis": [
+        "QS 2027 世界前50",
+        "US News 2027 美国综合前50"
+      ],
+      "status": "符合",
+      "verifiedAt": "2026-12-15",
+      "notes": "名次按所选2026/2027版本；QS/USN为综合榜，FT仅限MiM/MiF pre-experience。；2027目录复核：无符合本清单学科与申请条件的独立硕士项目（仅PhD路径）"
+    },
+    "counts": {
+      "programsTotal": 1,
+      "masterTaughtIncludingOptionalResearch": 0,
+      "masterResearch": 0,
+      "directPhD": 1
+    },
+    "sourceRecordId": "reczz28lQgITnYqN",
+    "sourceTable": "00_院校池"
+  },
+  {
+    "id": "carnegie-mellon-university",
+    "name": "Carnegie Mellon University",
+    "sequence": 14,
+    "country": "美国",
+    "businessSchoolOrDepartments": "Tepper School of Business",
+    "rankings": {
+      "qs2027World": {
+        "list": "QS World University Rankings 2027",
+        "listed": false,
+        "rank": null,
+        "displayRank": "未入前50",
+        "tied": false,
+        "program": null,
+        "source": null
+      },
+      "usNews2027National": {
+        "list": "U.S. News Best National Universities 2027",
+        "listed": true,
+        "rank": 14,
+        "displayRank": "=14",
+        "tied": true,
+        "program": null,
+        "source": "https://www.usnews.com/best-colleges/rankings/national-universities"
+      },
+      "ft2026MiM": {
+        "list": "Financial Times Masters in Management 2026",
+        "listed": false,
+        "rank": null,
+        "displayRank": "未上榜",
+        "tied": false,
+        "program": null,
+        "source": null
+      },
+      "ft2026MiFPreExperience": {
+        "list": "Financial Times Masters in Finance pre-experience 2026",
+        "listed": false,
+        "rank": null,
+        "displayRank": "未上榜",
+        "tied": false,
+        "program": null,
+        "source": null
+      }
+    },
+    "qualification": {
+      "basis": [
+        "US News 2027 美国综合前50"
+      ],
+      "status": "符合",
+      "verifiedAt": "2026-12-15",
+      "notes": "名次按所选2026/2027版本；QS/USN为综合榜，FT仅限MiM/MiF pre-experience。"
+    },
+    "counts": {
+      "programsTotal": 18,
+      "masterTaughtIncludingOptionalResearch": 10,
+      "masterResearch": 0,
+      "directPhD": 8
+    },
+    "sourceRecordId": "reczz28lQgITnZA8",
+    "sourceTable": "00_院校池"
+  },
+  {
+    "id": "case-western-reserve-university",
+    "name": "Case Western Reserve University",
+    "sequence": 44,
+    "country": "美国",
+    "businessSchoolOrDepartments": "Weatherhead School of Management",
+    "rankings": {
+      "qs2027World": {
+        "list": "QS World University Rankings 2027",
+        "listed": false,
+        "rank": null,
+        "displayRank": "未入前50",
+        "tied": false,
+        "program": null,
+        "source": null
+      },
+      "usNews2027National": {
+        "list": "U.S. News Best National Universities 2027",
+        "listed": true,
+        "rank": 44,
+        "displayRank": "=44",
+        "tied": true,
+        "program": null,
+        "source": "https://www.usnews.com/best-colleges/rankings/national-universities"
+      },
+      "ft2026MiM": {
+        "list": "Financial Times Masters in Management 2026",
+        "listed": false,
+        "rank": null,
+        "displayRank": "未上榜",
+        "tied": false,
+        "program": null,
+        "source": null
+      },
+      "ft2026MiFPreExperience": {
+        "list": "Financial Times Masters in Finance pre-experience 2026",
+        "listed": false,
+        "rank": null,
+        "displayRank": "未上榜",
+        "tied": false,
+        "program": null,
+        "source": null
+      }
+    },
+    "qualification": {
+      "basis": [
+        "US News 2027 美国综合前50"
+      ],
+      "status": "符合",
+      "verifiedAt": "2026-12-15",
+      "notes": "名次按所选2026/2027版本；QS/USN为综合榜，FT仅限MiM/MiF pre-experience。"
+    },
+    "counts": {
+      "programsTotal": 6,
+      "masterTaughtIncludingOptionalResearch": 4,
+      "masterResearch": 0,
+      "directPhD": 2
+    },
+    "sourceRecordId": "reczz28lQgITnaFR",
+    "sourceTable": "00_院校池"
+  },
+  {
+    "id": "columbia-university",
+    "name": "Columbia University",
+    "sequence": 12,
+    "country": "美国",
+    "businessSchoolOrDepartments": "Columbia Business School",
+    "rankings": {
+      "qs2027World": {
+        "list": "QS World University Rankings 2027",
+        "listed": true,
+        "rank": 43,
+        "displayRank": "=43",
+        "tied": true,
+        "program": null,
+        "source": "https://www.topuniversities.com/world-university-rankings?items_per_page=50&order_by=asc&sort_by=rank"
+      },
+      "usNews2027National": {
+        "list": "U.S. News Best National Universities 2027",
+        "listed": true,
+        "rank": 12,
+        "displayRank": "=12",
+        "tied": true,
+        "program": null,
+        "source": "https://www.usnews.com/best-colleges/rankings/national-universities"
+      },
+      "ft2026MiM": {
+        "list": "Financial Times Masters in Management 2026",
+        "listed": false,
+        "rank": null,
+        "displayRank": "未上榜",
+        "tied": false,
+        "program": null,
+        "source": null
+      },
+      "ft2026MiFPreExperience": {
+        "list": "Financial Times Masters in Finance pre-experience 2026",
+        "listed": false,
+        "rank": null,
+        "displayRank": "未上榜",
+        "tied": false,
+        "program": null,
+        "source": null
+      }
+    },
+    "qualification": {
+      "basis": [
+        "QS 2027 世界前50",
+        "US News 2027 美国综合前50"
+      ],
+      "status": "符合",
+      "verifiedAt": "2026-12-15",
+      "notes": "名次按所选2026/2027版本；QS/USN为综合榜，FT仅限MiM/MiF pre-experience。"
+    },
+    "counts": {
+      "programsTotal": 9,
+      "masterTaughtIncludingOptionalResearch": 7,
+      "masterResearch": 0,
+      "directPhD": 2
+    },
+    "sourceRecordId": "reczz28lQgITnZ6R",
+    "sourceTable": "00_院校池"
+  },
+  {
+    "id": "cornell-university",
+    "name": "Cornell University",
+    "sequence": 15,
+    "country": "美国",
+    "businessSchoolOrDepartments": "Cornell SC Johnson College of Business",
+    "rankings": {
+      "qs2027World": {
+        "list": "QS World University Rankings 2027",
+        "listed": true,
+        "rank": 16,
+        "displayRank": "=16",
+        "tied": true,
+        "program": null,
+        "source": "https://www.topuniversities.com/world-university-rankings?items_per_page=50&order_by=asc&sort_by=rank"
+      },
+      "usNews2027National": {
+        "list": "U.S. News Best National Universities 2027",
+        "listed": true,
+        "rank": 14,
+        "displayRank": "=14",
+        "tied": true,
+        "program": null,
+        "source": "https://www.usnews.com/best-colleges/rankings/national-universities"
+      },
+      "ft2026MiM": {
+        "list": "Financial Times Masters in Management 2026",
+        "listed": false,
+        "rank": null,
+        "displayRank": "未上榜",
+        "tied": false,
+        "program": null,
+        "source": null
+      },
+      "ft2026MiFPreExperience": {
+        "list": "Financial Times Masters in Finance pre-experience 2026",
+        "listed": false,
+        "rank": null,
+        "displayRank": "未上榜",
+        "tied": false,
+        "program": null,
+        "source": null
+      }
+    },
+    "qualification": {
+      "basis": [
+        "QS 2027 世界前50",
+        "US News 2027 美国综合前50"
+      ],
+      "status": "符合",
+      "verifiedAt": "2026-12-15",
+      "notes": "名次按所选2026/2027版本；QS/USN为综合榜，FT仅限MiM/MiF pre-experience。"
+    },
+    "counts": {
+      "programsTotal": 13,
+      "masterTaughtIncludingOptionalResearch": 7,
+      "masterResearch": 2,
+      "directPhD": 4
+    },
+    "sourceRecordId": "reczz28lQgITnZC1",
+    "sourceTable": "00_院校池"
+  },
+  {
+    "id": "dartmouth-college",
+    "name": "Dartmouth College",
+    "sequence": 13,
+    "country": "美国",
+    "businessSchoolOrDepartments": "Tuck School of Business",
+    "rankings": {
+      "qs2027World": {
+        "list": "QS World University Rankings 2027",
+        "listed": false,
+        "rank": null,
+        "displayRank": "未入前50",
+        "tied": false,
+        "program": null,
+        "source": null
+      },
+      "usNews2027National": {
+        "list": "U.S. News Best National Universities 2027",
+        "listed": true,
+        "rank": 12,
+        "displayRank": "=12",
+        "tied": true,
+        "program": null,
+        "source": "https://www.usnews.com/best-colleges/rankings/national-universities"
+      },
+      "ft2026MiM": {
+        "list": "Financial Times Masters in Management 2026",
+        "listed": false,
+        "rank": null,
+        "displayRank": "未上榜",
+        "tied": false,
+        "program": null,
+        "source": null
+      },
+      "ft2026MiFPreExperience": {
+        "list": "Financial Times Masters in Finance pre-experience 2026",
+        "listed": false,
+        "rank": null,
+        "displayRank": "未上榜",
+        "tied": false,
+        "program": null,
+        "source": null
+      }
+    },
+    "qualification": {
+      "basis": [
+        "US News 2027 美国综合前50"
+      ],
+      "status": "符合",
+      "verifiedAt": "2026-12-15",
+      "notes": "名次按所选2026/2027版本；QS/USN为综合榜，FT仅限MiM/MiF pre-experience。"
+    },
+    "counts": {
+      "programsTotal": 1,
+      "masterTaughtIncludingOptionalResearch": 1,
+      "masterResearch": 0,
+      "directPhD": 0
+    },
+    "sourceRecordId": "reczz28lQgITnZ8I",
+    "sourceTable": "00_院校池"
+  },
+  {
+    "id": "duke-university",
+    "name": "Duke University",
+    "sequence": 8,
+    "country": "美国",
+    "businessSchoolOrDepartments": "Fuqua School of Business",
+    "rankings": {
+      "qs2027World": {
+        "list": "QS World University Rankings 2027",
+        "listed": false,
+        "rank": null,
+        "displayRank": "未入前50",
+        "tied": false,
+        "program": null,
+        "source": null
+      },
+      "usNews2027National": {
+        "list": "U.S. News Best National Universities 2027",
+        "listed": true,
+        "rank": 8,
+        "displayRank": "8",
+        "tied": false,
+        "program": null,
+        "source": "https://www.usnews.com/best-colleges/rankings/national-universities"
+      },
+      "ft2026MiM": {
+        "list": "Financial Times Masters in Management 2026",
+        "listed": false,
+        "rank": null,
+        "displayRank": "未上榜",
+        "tied": false,
+        "program": null,
+        "source": null
+      },
+      "ft2026MiFPreExperience": {
+        "list": "Financial Times Masters in Finance pre-experience 2026",
+        "listed": false,
+        "rank": null,
+        "displayRank": "未上榜",
+        "tied": false,
+        "program": null,
+        "source": null
+      }
+    },
+    "qualification": {
+      "basis": [
+        "US News 2027 美国综合前50"
+      ],
+      "status": "符合",
+      "verifiedAt": "2026-12-15",
+      "notes": "名次按所选2026/2027版本；QS/USN为综合榜，FT仅限MiM/MiF pre-experience。"
+    },
+    "counts": {
+      "programsTotal": 9,
+      "masterTaughtIncludingOptionalResearch": 7,
+      "masterResearch": 0,
+      "directPhD": 2
+    },
+    "sourceRecordId": "reczz28lQgITnYxy",
+    "sourceTable": "00_院校池"
+  },
+  {
+    "id": "emory-university",
+    "name": "Emory University",
+    "sequence": 23,
+    "country": "美国",
+    "businessSchoolOrDepartments": "Goizueta Business School",
+    "rankings": {
+      "qs2027World": {
+        "list": "QS World University Rankings 2027",
+        "listed": false,
+        "rank": null,
+        "displayRank": "未入前50",
+        "tied": false,
+        "program": null,
+        "source": null
+      },
+      "usNews2027National": {
+        "list": "U.S. News Best National Universities 2027",
+        "listed": true,
+        "rank": 23,
+        "displayRank": "=23",
+        "tied": true,
+        "program": null,
+        "source": "https://www.usnews.com/best-colleges/rankings/national-universities"
+      },
+      "ft2026MiM": {
+        "list": "Financial Times Masters in Management 2026",
+        "listed": false,
+        "rank": null,
+        "displayRank": "未上榜",
+        "tied": false,
+        "program": null,
+        "source": null
+      },
+      "ft2026MiFPreExperience": {
+        "list": "Financial Times Masters in Finance pre-experience 2026",
+        "listed": false,
+        "rank": null,
+        "displayRank": "未上榜",
+        "tied": false,
+        "program": null,
+        "source": null
+      }
+    },
+    "qualification": {
+      "basis": [
+        "US News 2027 美国综合前50"
+      ],
+      "status": "符合",
+      "verifiedAt": "2026-12-15",
+      "notes": "名次按所选2026/2027版本；QS/USN为综合榜，FT仅限MiM/MiF pre-experience。"
+    },
+    "counts": {
+      "programsTotal": 5,
+      "masterTaughtIncludingOptionalResearch": 3,
+      "masterResearch": 0,
+      "directPhD": 2
+    },
+    "sourceRecordId": "reczz28lQgITnZZ1",
+    "sourceTable": "00_院校池"
+  },
+  {
+    "id": "fordham-university",
+    "name": "Fordham University",
+    "sequence": 53,
+    "country": "美国",
+    "businessSchoolOrDepartments": "Gabelli School of Business",
+    "rankings": {
+      "qs2027World": {
+        "list": "QS World University Rankings 2027",
+        "listed": false,
+        "rank": null,
+        "displayRank": "未入前50",
+        "tied": false,
+        "program": null,
+        "source": null
+      },
+      "usNews2027National": {
+        "list": "U.S. News Best National Universities 2027",
+        "listed": false,
+        "rank": null,
+        "displayRank": "未入前50",
+        "tied": false,
+        "program": null,
+        "source": null
+      },
+      "ft2026MiM": {
+        "list": "Financial Times Masters in Management 2026",
+        "listed": false,
+        "rank": null,
+        "displayRank": "未上榜",
+        "tied": false,
+        "program": null,
+        "source": null
+      },
+      "ft2026MiFPreExperience": {
+        "list": "Financial Times Masters in Finance pre-experience 2026",
+        "listed": true,
+        "rank": 40,
+        "displayRank": "40",
+        "tied": false,
+        "program": "MS in Finance",
+        "source": "https://rankings.ft.com/rankings/3045/masters-in-finance-pre-experience-2026\n学校交叉核验：https://www.fordham.edu/gabelli-school-of-business/"
+      }
+    },
+    "qualification": {
+      "basis": [
+        "FT 2026 MiF pre-experience"
+      ],
+      "status": "符合",
+      "verifiedAt": "2026-12-15",
+      "notes": "名次按所选2026/2027版本；QS/USN为综合榜，FT仅限MiM/MiF pre-experience。 FT原榜URL与学校官方排名页交叉核验；FT域名本轮连接超时。"
+    },
+    "counts": {
+      "programsTotal": 14,
+      "masterTaughtIncludingOptionalResearch": 12,
+      "masterResearch": 0,
+      "directPhD": 2
+    },
+    "sourceRecordId": "reczz28lQgITnaVx",
+    "sourceTable": "00_院校池"
+  },
+  {
+    "id": "georgetown-university",
+    "name": "Georgetown University",
+    "sequence": 24,
+    "country": "美国",
+    "businessSchoolOrDepartments": "McDonough School of Business",
+    "rankings": {
+      "qs2027World": {
+        "list": "QS World University Rankings 2027",
+        "listed": false,
+        "rank": null,
+        "displayRank": "未入前50",
+        "tied": false,
+        "program": null,
+        "source": null
+      },
+      "usNews2027National": {
+        "list": "U.S. News Best National Universities 2027",
+        "listed": true,
+        "rank": 23,
+        "displayRank": "=23",
+        "tied": true,
+        "program": null,
+        "source": "https://www.usnews.com/best-colleges/rankings/national-universities"
+      },
+      "ft2026MiM": {
+        "list": "Financial Times Masters in Management 2026",
+        "listed": true,
+        "rank": 92,
+        "displayRank": "=92",
+        "tied": true,
+        "program": "Master's in Management",
+        "source": "https://rankings.ft.com/rankings/3047/masters-in-management-2026"
+      },
+      "ft2026MiFPreExperience": {
+        "list": "Financial Times Masters in Finance pre-experience 2026",
+        "listed": false,
+        "rank": null,
+        "displayRank": "未上榜",
+        "tied": false,
+        "program": null,
+        "source": null
+      }
+    },
+    "qualification": {
+      "basis": [
+        "US News 2027 美国综合前50",
+        "FT 2026 MiM"
+      ],
+      "status": "符合",
+      "verifiedAt": "2026-12-15",
+      "notes": "名次按所选2026/2027版本；QS/USN为综合榜，FT仅限MiM/MiF pre-experience。"
+    },
+    "counts": {
+      "programsTotal": 8,
+      "masterTaughtIncludingOptionalResearch": 7,
+      "masterResearch": 0,
+      "directPhD": 1
+    },
+    "sourceRecordId": "reczz28lQgITnZbU",
+    "sourceTable": "00_院校池"
+  },
+  {
+    "id": "georgia-institute-of-technology",
+    "name": "Georgia Institute of Technology",
+    "sequence": 29,
+    "country": "美国",
+    "businessSchoolOrDepartments": "Scheller College of Business",
+    "rankings": {
+      "qs2027World": {
+        "list": "QS World University Rankings 2027",
+        "listed": false,
+        "rank": null,
+        "displayRank": "未入前50",
+        "tied": false,
+        "program": null,
+        "source": null
+      },
+      "usNews2027National": {
+        "list": "U.S. News Best National Universities 2027",
+        "listed": true,
+        "rank": 29,
+        "displayRank": "=29",
+        "tied": true,
+        "program": null,
+        "source": "https://www.usnews.com/best-colleges/rankings/national-universities"
+      },
+      "ft2026MiM": {
+        "list": "Financial Times Masters in Management 2026",
+        "listed": false,
+        "rank": null,
+        "displayRank": "未上榜",
+        "tied": false,
+        "program": null,
+        "source": null
+      },
+      "ft2026MiFPreExperience": {
+        "list": "Financial Times Masters in Finance pre-experience 2026",
+        "listed": false,
+        "rank": null,
+        "displayRank": "未上榜",
+        "tied": false,
+        "program": null,
+        "source": null
+      }
+    },
+    "qualification": {
+      "basis": [
+        "US News 2027 美国综合前50"
+      ],
+      "status": "符合",
+      "verifiedAt": "2026-12-15",
+      "notes": "名次按所选2026/2027版本；QS/USN为综合榜，FT仅限MiM/MiF pre-experience。"
+    },
+    "counts": {
+      "programsTotal": 5,
+      "masterTaughtIncludingOptionalResearch": 3,
+      "masterResearch": 0,
+      "directPhD": 2
+    },
+    "sourceRecordId": "reczz28lQgITnZl4",
+    "sourceTable": "00_院校池"
+  },
+  {
+    "id": "harvard-university",
+    "name": "Harvard University",
+    "sequence": 3,
+    "country": "美国",
+    "businessSchoolOrDepartments": "Harvard Business School／Department of Economics",
+    "rankings": {
+      "qs2027World": {
+        "list": "QS World University Rankings 2027",
+        "listed": true,
+        "rank": 5,
+        "displayRank": "5",
+        "tied": false,
+        "program": null,
+        "source": "https://www.topuniversities.com/world-university-rankings?items_per_page=50&order_by=asc&sort_by=rank"
+      },
+      "usNews2027National": {
+        "list": "U.S. News Best National Universities 2027",
+        "listed": true,
+        "rank": 3,
+        "displayRank": "3",
+        "tied": false,
+        "program": null,
+        "source": "https://www.usnews.com/best-colleges/rankings/national-universities"
+      },
+      "ft2026MiM": {
+        "list": "Financial Times Masters in Management 2026",
+        "listed": false,
+        "rank": null,
+        "displayRank": "未上榜",
+        "tied": false,
+        "program": null,
+        "source": null
+      },
+      "ft2026MiFPreExperience": {
+        "list": "Financial Times Masters in Finance pre-experience 2026",
+        "listed": false,
+        "rank": null,
+        "displayRank": "未上榜",
+        "tied": false,
+        "program": null,
+        "source": null
+      }
+    },
+    "qualification": {
+      "basis": [
+        "QS 2027 世界前50",
+        "US News 2027 美国综合前50"
+      ],
+      "status": "符合",
+      "verifiedAt": "2026-12-15",
+      "notes": "名次按所选2026/2027版本；QS/USN为综合榜，FT仅限MiM/MiF pre-experience。；2027目录复核：无符合本清单学科与申请条件的独立硕士项目（仅MBA/Executive/PhD路径）"
+    },
+    "counts": {
+      "programsTotal": 3,
+      "masterTaughtIncludingOptionalResearch": 0,
+      "masterResearch": 0,
+      "directPhD": 3
+    },
+    "sourceRecordId": "reczz28lQgITnYlz",
+    "sourceTable": "00_院校池"
+  },
+  {
+    "id": "hult-international-business-school",
+    "name": "Hult International Business School",
+    "sequence": 52,
+    "country": "美国",
+    "businessSchoolOrDepartments": "Hult International Business School",
+    "rankings": {
+      "qs2027World": {
+        "list": "QS World University Rankings 2027",
+        "listed": false,
+        "rank": null,
+        "displayRank": "未入前50",
+        "tied": false,
+        "program": null,
+        "source": null
+      },
+      "usNews2027National": {
+        "list": "U.S. News Best National Universities 2027",
+        "listed": false,
+        "rank": null,
+        "displayRank": "未入前50",
+        "tied": false,
+        "program": null,
+        "source": null
+      },
+      "ft2026MiM": {
+        "list": "Financial Times Masters in Management 2026",
+        "listed": true,
+        "rank": 48,
+        "displayRank": "=48",
+        "tied": true,
+        "program": "Master's in Management",
+        "source": "https://rankings.ft.com/rankings/3047/masters-in-management-2026"
+      },
+      "ft2026MiFPreExperience": {
+        "list": "Financial Times Masters in Finance pre-experience 2026",
+        "listed": true,
+        "rank": 39,
+        "displayRank": "39",
+        "tied": false,
+        "program": "Master's in Finance",
+        "source": "https://rankings.ft.com/rankings/3045/masters-in-finance-pre-experience-2026\n学校交叉核验：https://www.hult.edu/rankings/"
+      }
+    },
+    "qualification": {
+      "basis": [
+        "FT 2026 MiM",
+        "FT 2026 MiF pre-experience"
+      ],
+      "status": "符合",
+      "verifiedAt": "2026-12-15",
+      "notes": "名次按所选2026/2027版本；QS/USN为综合榜，FT仅限MiM/MiF pre-experience。 FT原榜URL与学校官方排名页交叉核验；FT域名本轮连接超时。"
+    },
+    "counts": {
+      "programsTotal": 2,
+      "masterTaughtIncludingOptionalResearch": 2,
+      "masterResearch": 0,
+      "directPhD": 0
+    },
+    "sourceRecordId": "reczz28lQgITnaUA",
+    "sourceTable": "00_院校池"
+  },
+  {
+    "id": "johns-hopkins-university",
+    "name": "Johns Hopkins University",
+    "sequence": 9,
+    "country": "美国",
+    "businessSchoolOrDepartments": "Carey Business School",
+    "rankings": {
+      "qs2027World": {
+        "list": "QS World University Rankings 2027",
+        "listed": true,
+        "rank": 20,
+        "displayRank": "=20",
+        "tied": true,
+        "program": null,
+        "source": "https://www.topuniversities.com/world-university-rankings?items_per_page=50&order_by=asc&sort_by=rank"
+      },
+      "usNews2027National": {
+        "list": "U.S. News Best National Universities 2027",
+        "listed": true,
+        "rank": 9,
+        "displayRank": "=9",
+        "tied": true,
+        "program": null,
+        "source": "https://www.usnews.com/best-colleges/rankings/national-universities"
+      },
+      "ft2026MiM": {
+        "list": "Financial Times Masters in Management 2026",
+        "listed": false,
+        "rank": null,
+        "displayRank": "未上榜",
+        "tied": false,
+        "program": null,
+        "source": null
+      },
+      "ft2026MiFPreExperience": {
+        "list": "Financial Times Masters in Finance pre-experience 2026",
+        "listed": false,
+        "rank": null,
+        "displayRank": "未上榜",
+        "tied": false,
+        "program": null,
+        "source": null
+      }
+    },
+    "qualification": {
+      "basis": [
+        "QS 2027 世界前50",
+        "US News 2027 美国综合前50"
+      ],
+      "status": "符合",
+      "verifiedAt": "2026-12-15",
+      "notes": "名次按所选2026/2027版本；QS/USN为综合榜，FT仅限MiM/MiF pre-experience。"
+    },
+    "counts": {
+      "programsTotal": 12,
+      "masterTaughtIncludingOptionalResearch": 10,
+      "masterResearch": 1,
+      "directPhD": 1
+    },
+    "sourceRecordId": "reczz28lQgITnZ0E",
+    "sourceTable": "00_院校池"
+  },
+  {
+    "id": "lehigh-university",
+    "name": "Lehigh University",
+    "sequence": 45,
+    "country": "美国",
+    "businessSchoolOrDepartments": "Lehigh University College of Business",
+    "rankings": {
+      "qs2027World": {
+        "list": "QS World University Rankings 2027",
+        "listed": false,
+        "rank": null,
+        "displayRank": "未入前50",
+        "tied": false,
+        "program": null,
+        "source": null
+      },
+      "usNews2027National": {
+        "list": "U.S. News Best National Universities 2027",
+        "listed": true,
+        "rank": 44,
+        "displayRank": "=44",
+        "tied": true,
+        "program": null,
+        "source": "https://www.usnews.com/best-colleges/rankings/national-universities"
+      },
+      "ft2026MiM": {
+        "list": "Financial Times Masters in Management 2026",
+        "listed": false,
+        "rank": null,
+        "displayRank": "未上榜",
+        "tied": false,
+        "program": null,
+        "source": null
+      },
+      "ft2026MiFPreExperience": {
+        "list": "Financial Times Masters in Finance pre-experience 2026",
+        "listed": false,
+        "rank": null,
+        "displayRank": "未上榜",
+        "tied": false,
+        "program": null,
+        "source": null
+      }
+    },
+    "qualification": {
+      "basis": [
+        "US News 2027 美国综合前50"
+      ],
+      "status": "符合",
+      "verifiedAt": "2026-12-15",
+      "notes": "名次按所选2026/2027版本；QS/USN为综合榜，FT仅限MiM/MiF pre-experience。"
+    },
+    "counts": {
+      "programsTotal": 5,
+      "masterTaughtIncludingOptionalResearch": 4,
+      "masterResearch": 0,
+      "directPhD": 1
+    },
+    "sourceRecordId": "reczz28lQgITnaHG",
+    "sourceTable": "00_院校池"
+  },
+  {
+    "id": "massachusetts-institute-of-technology",
+    "name": "Massachusetts Institute of Technology",
+    "sequence": 1,
+    "country": "美国",
+    "businessSchoolOrDepartments": "MIT Sloan School of Management",
+    "rankings": {
+      "qs2027World": {
+        "list": "QS World University Rankings 2027",
+        "listed": true,
+        "rank": 1,
+        "displayRank": "1",
+        "tied": false,
+        "program": null,
+        "source": "https://www.topuniversities.com/world-university-rankings?items_per_page=50&order_by=asc&sort_by=rank"
+      },
+      "usNews2027National": {
+        "list": "U.S. News Best National Universities 2027",
+        "listed": true,
+        "rank": 1,
+        "displayRank": "1",
+        "tied": false,
+        "program": null,
+        "source": "https://www.usnews.com/best-colleges/rankings/national-universities"
+      },
+      "ft2026MiM": {
+        "list": "Financial Times Masters in Management 2026",
+        "listed": false,
+        "rank": null,
+        "displayRank": "未上榜",
+        "tied": false,
+        "program": null,
+        "source": null
+      },
+      "ft2026MiFPreExperience": {
+        "list": "Financial Times Masters in Finance pre-experience 2026",
+        "listed": true,
+        "rank": 25,
+        "displayRank": "25",
+        "tied": false,
+        "program": "Master of Finance",
+        "source": "https://rankings.ft.com/rankings/3045/masters-in-finance-pre-experience-2026"
+      }
+    },
+    "qualification": {
+      "basis": [
+        "QS 2027 世界前50",
+        "US News 2027 美国综合前50",
+        "FT 2026 MiF pre-experience"
+      ],
+      "status": "符合",
+      "verifiedAt": "2026-12-15",
+      "notes": "名次按所选2026/2027版本；QS/USN为综合榜，FT仅限MiM/MiF pre-experience。"
+    },
+    "counts": {
+      "programsTotal": 6,
+      "masterTaughtIncludingOptionalResearch": 4,
+      "masterResearch": 0,
+      "directPhD": 2
+    },
+    "sourceRecordId": "reczz28lQgITnYUh",
+    "sourceTable": "00_院校池"
+  },
+  {
+    "id": "mcgill-university",
+    "name": "McGill University",
+    "sequence": 57,
+    "country": "加拿大",
+    "businessSchoolOrDepartments": "Desautels Faculty of Management",
+    "rankings": {
+      "qs2027World": {
+        "list": "QS World University Rankings 2027",
+        "listed": true,
+        "rank": 30,
+        "displayRank": "30",
+        "tied": false,
+        "program": null,
+        "source": "https://www.topuniversities.com/world-university-rankings?items_per_page=50&order_by=asc&sort_by=rank"
+      },
+      "usNews2027National": {
+        "list": "U.S. News Best National Universities 2027",
+        "listed": false,
+        "rank": null,
+        "displayRank": "不适用",
+        "tied": false,
+        "program": null,
+        "source": null
+      },
+      "ft2026MiM": {
+        "list": "Financial Times Masters in Management 2026",
+        "listed": false,
+        "rank": null,
+        "displayRank": "未上榜",
+        "tied": false,
+        "program": null,
+        "source": null
+      },
+      "ft2026MiFPreExperience": {
+        "list": "Financial Times Masters in Finance pre-experience 2026",
+        "listed": true,
+        "rank": 43,
+        "displayRank": "=43",
+        "tied": true,
+        "program": "Master of Management in Finance (MMF)",
+        "source": "https://rankings.ft.com/rankings/3045/masters-in-finance-pre-experience-2026\n学校交叉核验：https://www.mcgill.ca/desautels/channels/news/mmf-ranked-top-5-north-america-financial-times-masters-finance-pre-experience-ranking-373316"
+      }
+    },
+    "qualification": {
+      "basis": [
+        "QS 2027 世界前50",
+        "FT 2026 MiF pre-experience"
+      ],
+      "status": "符合",
+      "verifiedAt": "2026-12-15",
+      "notes": "名次按所选2026/2027版本；QS/USN为综合榜，FT仅限MiM/MiF pre-experience。 FT原榜URL与学校官方排名页交叉核验；FT域名本轮连接超时。"
+    },
+    "counts": {
+      "programsTotal": 4,
+      "masterTaughtIncludingOptionalResearch": 3,
+      "masterResearch": 1,
+      "directPhD": 0
+    },
+    "sourceRecordId": "reczz28lq8VDyENz",
+    "sourceTable": "00_院校池"
+  },
+  {
+    "id": "new-york-university",
+    "name": "New York University",
+    "sequence": 32,
+    "country": "美国",
+    "businessSchoolOrDepartments": "NYU Stern School of Business",
+    "rankings": {
+      "qs2027World": {
+        "list": "QS World University Rankings 2027",
+        "listed": false,
+        "rank": null,
+        "displayRank": "未入前50",
+        "tied": false,
+        "program": null,
+        "source": null
+      },
+      "usNews2027National": {
+        "list": "U.S. News Best National Universities 2027",
+        "listed": true,
+        "rank": 31,
+        "displayRank": "=31",
+        "tied": true,
+        "program": null,
+        "source": "https://www.usnews.com/best-colleges/rankings/national-universities"
+      },
+      "ft2026MiM": {
+        "list": "Financial Times Masters in Management 2026",
+        "listed": false,
+        "rank": null,
+        "displayRank": "未上榜",
+        "tied": false,
+        "program": null,
+        "source": null
+      },
+      "ft2026MiFPreExperience": {
+        "list": "Financial Times Masters in Finance pre-experience 2026",
+        "listed": false,
+        "rank": null,
+        "displayRank": "未上榜",
+        "tied": false,
+        "program": null,
+        "source": null
+      }
+    },
+    "qualification": {
+      "basis": [
+        "US News 2027 美国综合前50"
+      ],
+      "status": "符合",
+      "verifiedAt": "2026-12-15",
+      "notes": "名次按所选2026/2027版本；QS/USN为综合榜，FT仅限MiM/MiF pre-experience。"
+    },
+    "counts": {
+      "programsTotal": 9,
+      "masterTaughtIncludingOptionalResearch": 8,
+      "masterResearch": 0,
+      "directPhD": 1
+    },
+    "sourceRecordId": "reczz28lQgITnZqj",
+    "sourceTable": "00_院校池"
+  },
+  {
+    "id": "northeastern-university",
+    "name": "Northeastern University",
+    "sequence": 42,
+    "country": "美国",
+    "businessSchoolOrDepartments": "D'Amore-McKim School of Business",
+    "rankings": {
+      "qs2027World": {
+        "list": "QS World University Rankings 2027",
+        "listed": false,
+        "rank": null,
+        "displayRank": "未入前50",
+        "tied": false,
+        "program": null,
+        "source": null
+      },
+      "usNews2027National": {
+        "list": "U.S. News Best National Universities 2027",
+        "listed": true,
+        "rank": 42,
+        "displayRank": "=42",
+        "tied": true,
+        "program": null,
+        "source": "https://www.usnews.com/best-colleges/rankings/national-universities"
+      },
+      "ft2026MiM": {
+        "list": "Financial Times Masters in Management 2026",
+        "listed": false,
+        "rank": null,
+        "displayRank": "未上榜",
+        "tied": false,
+        "program": null,
+        "source": null
+      },
+      "ft2026MiFPreExperience": {
+        "list": "Financial Times Masters in Finance pre-experience 2026",
+        "listed": false,
+        "rank": null,
+        "displayRank": "未上榜",
+        "tied": false,
+        "program": null,
+        "source": null
+      }
+    },
+    "qualification": {
+      "basis": [
+        "US News 2027 美国综合前50"
+      ],
+      "status": "符合",
+      "verifiedAt": "2026-12-15",
+      "notes": "名次按所选2026/2027版本；QS/USN为综合榜，FT仅限MiM/MiF pre-experience。"
+    },
+    "counts": {
+      "programsTotal": 10,
+      "masterTaughtIncludingOptionalResearch": 9,
+      "masterResearch": 0,
+      "directPhD": 1
+    },
+    "sourceRecordId": "reczz28lQgITnaBW",
+    "sourceTable": "00_院校池"
+  },
+  {
+    "id": "northwestern-university",
+    "name": "Northwestern University",
+    "sequence": 10,
+    "country": "美国",
+    "businessSchoolOrDepartments": "Kellogg School of Management",
+    "rankings": {
+      "qs2027World": {
+        "list": "QS World University Rankings 2027",
+        "listed": true,
+        "rank": 45,
+        "displayRank": "=45",
+        "tied": true,
+        "program": null,
+        "source": "https://www.topuniversities.com/world-university-rankings?items_per_page=50&order_by=asc&sort_by=rank"
+      },
+      "usNews2027National": {
+        "list": "U.S. News Best National Universities 2027",
+        "listed": true,
+        "rank": 9,
+        "displayRank": "=9",
+        "tied": true,
+        "program": null,
+        "source": "https://www.usnews.com/best-colleges/rankings/national-universities"
+      },
+      "ft2026MiM": {
+        "list": "Financial Times Masters in Management 2026",
+        "listed": false,
+        "rank": null,
+        "displayRank": "未上榜",
+        "tied": false,
+        "program": null,
+        "source": null
+      },
+      "ft2026MiFPreExperience": {
+        "list": "Financial Times Masters in Finance pre-experience 2026",
+        "listed": false,
+        "rank": null,
+        "displayRank": "未上榜",
+        "tied": false,
+        "program": null,
+        "source": null
+      }
+    },
+    "qualification": {
+      "basis": [
+        "QS 2027 世界前50",
+        "US News 2027 美国综合前50"
+      ],
+      "status": "符合",
+      "verifiedAt": "2026-12-15",
+      "notes": "名次按所选2026/2027版本；QS/USN为综合榜，FT仅限MiM/MiF pre-experience。"
+    },
+    "counts": {
+      "programsTotal": 12,
+      "masterTaughtIncludingOptionalResearch": 3,
+      "masterResearch": 0,
+      "directPhD": 9
+    },
+    "sourceRecordId": "reczz28lQgITnZ2b",
+    "sourceTable": "00_院校池"
+  },
+  {
+    "id": "princeton-university",
+    "name": "Princeton University",
+    "sequence": 2,
+    "country": "美国",
+    "businessSchoolOrDepartments": "Department of Economics／Bendheim Center for Finance",
+    "rankings": {
+      "qs2027World": {
+        "list": "QS World University Rankings 2027",
+        "listed": true,
+        "rank": 27,
+        "displayRank": "27",
+        "tied": false,
+        "program": null,
+        "source": "https://www.topuniversities.com/world-university-rankings?items_per_page=50&order_by=asc&sort_by=rank"
+      },
+      "usNews2027National": {
+        "list": "U.S. News Best National Universities 2027",
+        "listed": true,
+        "rank": 2,
+        "displayRank": "2",
+        "tied": false,
+        "program": null,
+        "source": "https://www.usnews.com/best-colleges/rankings/national-universities"
+      },
+      "ft2026MiM": {
+        "list": "Financial Times Masters in Management 2026",
+        "listed": false,
+        "rank": null,
+        "displayRank": "未上榜",
+        "tied": false,
+        "program": null,
+        "source": null
+      },
+      "ft2026MiFPreExperience": {
+        "list": "Financial Times Masters in Finance pre-experience 2026",
+        "listed": false,
+        "rank": null,
+        "displayRank": "未上榜",
+        "tied": false,
+        "program": null,
+        "source": null
+      }
+    },
+    "qualification": {
+      "basis": [
+        "QS 2027 世界前50",
+        "US News 2027 美国综合前50"
+      ],
+      "status": "符合",
+      "verifiedAt": "2026-12-15",
+      "notes": "名次按所选2026/2027版本；QS/USN为综合榜，FT仅限MiM/MiF pre-experience。"
+    },
+    "counts": {
+      "programsTotal": 3,
+      "masterTaughtIncludingOptionalResearch": 1,
+      "masterResearch": 0,
+      "directPhD": 2
+    },
+    "sourceRecordId": "reczz28lQgITnYgc",
+    "sourceTable": "00_院校池"
+  },
+  {
+    "id": "rice-university",
+    "name": "Rice University",
+    "sequence": 18,
+    "country": "美国",
+    "businessSchoolOrDepartments": "Jones Graduate School of Business",
+    "rankings": {
+      "qs2027World": {
+        "list": "QS World University Rankings 2027",
+        "listed": false,
+        "rank": null,
+        "displayRank": "未入前50",
+        "tied": false,
+        "program": null,
+        "source": null
+      },
+      "usNews2027National": {
+        "list": "U.S. News Best National Universities 2027",
+        "listed": true,
+        "rank": 16,
+        "displayRank": "=16",
+        "tied": true,
+        "program": null,
+        "source": "https://www.usnews.com/best-colleges/rankings/national-universities"
+      },
+      "ft2026MiM": {
+        "list": "Financial Times Masters in Management 2026",
+        "listed": false,
+        "rank": null,
+        "displayRank": "未上榜",
+        "tied": false,
+        "program": null,
+        "source": null
+      },
+      "ft2026MiFPreExperience": {
+        "list": "Financial Times Masters in Finance pre-experience 2026",
+        "listed": false,
+        "rank": null,
+        "displayRank": "未上榜",
+        "tied": false,
+        "program": null,
+        "source": null
+      }
+    },
+    "qualification": {
+      "basis": [
+        "US News 2027 美国综合前50"
+      ],
+      "status": "符合",
+      "verifiedAt": "2026-12-15",
+      "notes": "名次按所选2026/2027版本；QS/USN为综合榜，FT仅限MiM/MiF pre-experience。"
+    },
+    "counts": {
+      "programsTotal": 6,
+      "masterTaughtIncludingOptionalResearch": 4,
+      "masterResearch": 0,
+      "directPhD": 2
+    },
+    "sourceRecordId": "reczz28lQgITnZHa",
+    "sourceTable": "00_院校池"
+  },
+  {
+    "id": "rutgers-university-new-brunswick",
+    "name": "Rutgers University–New Brunswick",
+    "sequence": 47,
+    "country": "美国",
+    "businessSchoolOrDepartments": "Rutgers Business School",
+    "rankings": {
+      "qs2027World": {
+        "list": "QS World University Rankings 2027",
+        "listed": false,
+        "rank": null,
+        "displayRank": "未入前50",
+        "tied": false,
+        "program": null,
+        "source": null
+      },
+      "usNews2027National": {
+        "list": "U.S. News Best National Universities 2027",
+        "listed": true,
+        "rank": 44,
+        "displayRank": "=44",
+        "tied": true,
+        "program": null,
+        "source": "https://www.usnews.com/best-colleges/rankings/national-universities"
+      },
+      "ft2026MiM": {
+        "list": "Financial Times Masters in Management 2026",
+        "listed": false,
+        "rank": null,
+        "displayRank": "未上榜",
+        "tied": false,
+        "program": null,
+        "source": null
+      },
+      "ft2026MiFPreExperience": {
+        "list": "Financial Times Masters in Finance pre-experience 2026",
+        "listed": false,
+        "rank": null,
+        "displayRank": "未上榜",
+        "tied": false,
+        "program": null,
+        "source": null
+      }
+    },
+    "qualification": {
+      "basis": [
+        "US News 2027 美国综合前50"
+      ],
+      "status": "符合",
+      "verifiedAt": "2026-12-15",
+      "notes": "名次按所选2026/2027版本；QS/USN为综合榜，FT仅限MiM/MiF pre-experience。"
+    },
+    "counts": {
+      "programsTotal": 12,
+      "masterTaughtIncludingOptionalResearch": 10,
+      "masterResearch": 0,
+      "directPhD": 2
+    },
+    "sourceRecordId": "reczz28lQgITnaKr",
+    "sourceTable": "00_院校池"
+  },
+  {
+    "id": "stanford-university",
+    "name": "Stanford University",
+    "sequence": 6,
+    "country": "美国",
+    "businessSchoolOrDepartments": "Stanford Graduate School of Business",
+    "rankings": {
+      "qs2027World": {
+        "list": "QS World University Rankings 2027",
+        "listed": true,
+        "rank": 2,
+        "displayRank": "=2",
+        "tied": true,
+        "program": null,
+        "source": "https://www.topuniversities.com/world-university-rankings?items_per_page=50&order_by=asc&sort_by=rank"
+      },
+      "usNews2027National": {
+        "list": "U.S. News Best National Universities 2027",
+        "listed": true,
+        "rank": 5,
+        "displayRank": "=5",
+        "tied": true,
+        "program": null,
+        "source": "https://www.usnews.com/best-colleges/rankings/national-universities"
+      },
+      "ft2026MiM": {
+        "list": "Financial Times Masters in Management 2026",
+        "listed": false,
+        "rank": null,
+        "displayRank": "未上榜",
+        "tied": false,
+        "program": null,
+        "source": null
+      },
+      "ft2026MiFPreExperience": {
+        "list": "Financial Times Masters in Finance pre-experience 2026",
+        "listed": false,
+        "rank": null,
+        "displayRank": "未上榜",
+        "tied": false,
+        "program": null,
+        "source": null
+      }
+    },
+    "qualification": {
+      "basis": [
+        "QS 2027 世界前50",
+        "US News 2027 美国综合前50"
+      ],
+      "status": "符合",
+      "verifiedAt": "2026-12-15",
+      "notes": "名次按所选2026/2027版本；QS/USN为综合榜，FT仅限MiM/MiF pre-experience。；2027目录复核：无符合本清单应届生申请条件的商管经独立硕士（MSx要求8年经验，MBA/Executive/PhD另列）"
+    },
+    "counts": {
+      "programsTotal": 2,
+      "masterTaughtIncludingOptionalResearch": 0,
+      "masterResearch": 0,
+      "directPhD": 2
+    },
+    "sourceRecordId": "reczz28lQgITnYsN",
+    "sourceTable": "00_院校池"
+  },
+  {
+    "id": "texas-a-and-m-university",
+    "name": "Texas A&M University",
+    "sequence": 55,
+    "country": "美国",
+    "businessSchoolOrDepartments": "Mays Business School",
+    "rankings": {
+      "qs2027World": {
+        "list": "QS World University Rankings 2027",
+        "listed": false,
+        "rank": null,
+        "displayRank": "未入前50",
+        "tied": false,
+        "program": null,
+        "source": null
+      },
+      "usNews2027National": {
+        "list": "U.S. News Best National Universities 2027",
+        "listed": false,
+        "rank": null,
+        "displayRank": "未入前50",
+        "tied": false,
+        "program": null,
+        "source": null
+      },
+      "ft2026MiM": {
+        "list": "Financial Times Masters in Management 2026",
+        "listed": false,
+        "rank": null,
+        "displayRank": "未上榜",
+        "tied": false,
+        "program": null,
+        "source": null
+      },
+      "ft2026MiFPreExperience": {
+        "list": "Financial Times Masters in Finance pre-experience 2026",
+        "listed": true,
+        "rank": 65,
+        "displayRank": "65",
+        "tied": false,
+        "program": "MS in Finance",
+        "source": "https://rankings.ft.com/rankings/3045/masters-in-finance-pre-experience-2026\n学校交叉核验：https://mays.tamu.edu/news/2026/06/22/mays-ms-finance-ft-2026-ranking/"
+      }
+    },
+    "qualification": {
+      "basis": [
+        "FT 2026 MiF pre-experience"
+      ],
+      "status": "符合",
+      "verifiedAt": "2026-12-15",
+      "notes": "名次按所选2026/2027版本；QS/USN为综合榜，FT仅限MiM/MiF pre-experience。 FT原榜URL与学校官方排名页交叉核验；FT域名本轮连接超时。"
+    },
+    "counts": {
+      "programsTotal": 14,
+      "masterTaughtIncludingOptionalResearch": 12,
+      "masterResearch": 0,
+      "directPhD": 2
+    },
+    "sourceRecordId": "reczz28lQgITnaZt",
+    "sourceTable": "00_院校池"
+  },
+  {
+    "id": "the-ohio-state-university",
+    "name": "The Ohio State University",
+    "sequence": 46,
+    "country": "美国",
+    "businessSchoolOrDepartments": "Fisher College of Business",
+    "rankings": {
+      "qs2027World": {
+        "list": "QS World University Rankings 2027",
+        "listed": false,
+        "rank": null,
+        "displayRank": "未入前50",
+        "tied": false,
+        "program": null,
+        "source": null
+      },
+      "usNews2027National": {
+        "list": "U.S. News Best National Universities 2027",
+        "listed": true,
+        "rank": 44,
+        "displayRank": "=44",
+        "tied": true,
+        "program": null,
+        "source": "https://www.usnews.com/best-colleges/rankings/national-universities"
+      },
+      "ft2026MiM": {
+        "list": "Financial Times Masters in Management 2026",
+        "listed": false,
+        "rank": null,
+        "displayRank": "未上榜",
+        "tied": false,
+        "program": null,
+        "source": null
+      },
+      "ft2026MiFPreExperience": {
+        "list": "Financial Times Masters in Finance pre-experience 2026",
+        "listed": false,
+        "rank": null,
+        "displayRank": "未上榜",
+        "tied": false,
+        "program": null,
+        "source": null
+      }
+    },
+    "qualification": {
+      "basis": [
+        "US News 2027 美国综合前50"
+      ],
+      "status": "符合",
+      "verifiedAt": "2026-12-15",
+      "notes": "名次按所选2026/2027版本；QS/USN为综合榜，FT仅限MiM/MiF pre-experience。"
+    },
+    "counts": {
+      "programsTotal": 7,
+      "masterTaughtIncludingOptionalResearch": 4,
+      "masterResearch": 0,
+      "directPhD": 3
+    },
+    "sourceRecordId": "reczz28lQgITnaJ2",
+    "sourceTable": "00_院校池"
+  },
+  {
+    "id": "tufts-university",
+    "name": "Tufts University",
+    "sequence": 33,
+    "country": "美国",
+    "businessSchoolOrDepartments": "Department of Economics／Fletcher School／Gordon Institute",
+    "rankings": {
+      "qs2027World": {
+        "list": "QS World University Rankings 2027",
+        "listed": false,
+        "rank": null,
+        "displayRank": "未入前50",
+        "tied": false,
+        "program": null,
+        "source": null
+      },
+      "usNews2027National": {
+        "list": "U.S. News Best National Universities 2027",
+        "listed": true,
+        "rank": 31,
+        "displayRank": "=31",
+        "tied": true,
+        "program": null,
+        "source": "https://www.usnews.com/best-colleges/rankings/national-universities"
+      },
+      "ft2026MiM": {
+        "list": "Financial Times Masters in Management 2026",
+        "listed": false,
+        "rank": null,
+        "displayRank": "未上榜",
+        "tied": false,
+        "program": null,
+        "source": null
+      },
+      "ft2026MiFPreExperience": {
+        "list": "Financial Times Masters in Finance pre-experience 2026",
+        "listed": false,
+        "rank": null,
+        "displayRank": "未上榜",
+        "tied": false,
+        "program": null,
+        "source": null
+      }
+    },
+    "qualification": {
+      "basis": [
+        "US News 2027 美国综合前50"
+      ],
+      "status": "符合",
+      "verifiedAt": "2026-12-15",
+      "notes": "名次按所选2026/2027版本；QS/USN为综合榜，FT仅限MiM/MiF pre-experience。"
+    },
+    "counts": {
+      "programsTotal": 8,
+      "masterTaughtIncludingOptionalResearch": 6,
+      "masterResearch": 0,
+      "directPhD": 2
+    },
+    "sourceRecordId": "reczz28lQgITnZsl",
+    "sourceTable": "00_院校池"
+  },
+  {
+    "id": "university-of-british-columbia",
+    "name": "University of British Columbia",
+    "sequence": 59,
+    "country": "加拿大",
+    "businessSchoolOrDepartments": "UBC Sauder School of Business",
+    "rankings": {
+      "qs2027World": {
+        "list": "QS World University Rankings 2027",
+        "listed": true,
+        "rank": 45,
+        "displayRank": "=45",
+        "tied": true,
+        "program": null,
+        "source": "https://www.topuniversities.com/world-university-rankings?items_per_page=50&order_by=asc&sort_by=rank"
+      },
+      "usNews2027National": {
+        "list": "U.S. News Best National Universities 2027",
+        "listed": false,
+        "rank": null,
+        "displayRank": "不适用",
+        "tied": false,
+        "program": null,
+        "source": null
+      },
+      "ft2026MiM": {
+        "list": "Financial Times Masters in Management 2026",
+        "listed": false,
+        "rank": null,
+        "displayRank": "未上榜",
+        "tied": false,
+        "program": null,
+        "source": null
+      },
+      "ft2026MiFPreExperience": {
+        "list": "Financial Times Masters in Finance pre-experience 2026",
+        "listed": false,
+        "rank": null,
+        "displayRank": "未上榜",
+        "tied": false,
+        "program": null,
+        "source": null
+      }
+    },
+    "qualification": {
+      "basis": [
+        "QS 2027 世界前50"
+      ],
+      "status": "符合",
+      "verifiedAt": "2026-12-15",
+      "notes": "名次按所选2026/2027版本；QS/USN为综合榜，FT仅限MiM/MiF pre-experience。"
+    },
+    "counts": {
+      "programsTotal": 5,
+      "masterTaughtIncludingOptionalResearch": 4,
+      "masterResearch": 1,
+      "directPhD": 0
+    },
+    "sourceRecordId": "reczz28lq8VDyil8",
+    "sourceTable": "00_院校池"
+  },
+  {
+    "id": "university-of-california-berkeley",
+    "name": "University of California, Berkeley",
+    "sequence": 20,
+    "country": "美国",
+    "businessSchoolOrDepartments": "Haas School of Business",
+    "rankings": {
+      "qs2027World": {
+        "list": "QS World University Rankings 2027",
+        "listed": true,
+        "rank": 20,
+        "displayRank": "=20",
+        "tied": true,
+        "program": null,
+        "source": "https://www.topuniversities.com/world-university-rankings?items_per_page=50&order_by=asc&sort_by=rank"
+      },
+      "usNews2027National": {
+        "list": "U.S. News Best National Universities 2027",
+        "listed": true,
+        "rank": 20,
+        "displayRank": "=20",
+        "tied": true,
+        "program": null,
+        "source": "https://www.usnews.com/best-colleges/rankings/national-universities"
+      },
+      "ft2026MiM": {
+        "list": "Financial Times Masters in Management 2026",
+        "listed": false,
+        "rank": null,
+        "displayRank": "未上榜",
+        "tied": false,
+        "program": null,
+        "source": null
+      },
+      "ft2026MiFPreExperience": {
+        "list": "Financial Times Masters in Finance pre-experience 2026",
+        "listed": false,
+        "rank": null,
+        "displayRank": "未上榜",
+        "tied": false,
+        "program": null,
+        "source": null
+      }
+    },
+    "qualification": {
+      "basis": [
+        "QS 2027 世界前50",
+        "US News 2027 美国综合前50"
+      ],
+      "status": "符合",
+      "verifiedAt": "2026-12-15",
+      "notes": "名次按所选2026/2027版本；QS/USN为综合榜，FT仅限MiM/MiF pre-experience。"
+    },
+    "counts": {
+      "programsTotal": 4,
+      "masterTaughtIncludingOptionalResearch": 1,
+      "masterResearch": 0,
+      "directPhD": 3
+    },
+    "sourceRecordId": "reczz28lQgITnZLT",
+    "sourceTable": "00_院校池"
+  },
+  {
+    "id": "university-of-california-davis",
+    "name": "University of California, Davis",
+    "sequence": 35,
+    "country": "美国",
+    "businessSchoolOrDepartments": "Graduate School of Management",
+    "rankings": {
+      "qs2027World": {
+        "list": "QS World University Rankings 2027",
+        "listed": false,
+        "rank": null,
+        "displayRank": "未入前50",
+        "tied": false,
+        "program": null,
+        "source": null
+      },
+      "usNews2027National": {
+        "list": "U.S. News Best National Universities 2027",
+        "listed": true,
+        "rank": 34,
+        "displayRank": "=34",
+        "tied": true,
+        "program": null,
+        "source": "https://www.usnews.com/best-colleges/rankings/national-universities"
+      },
+      "ft2026MiM": {
+        "list": "Financial Times Masters in Management 2026",
+        "listed": false,
+        "rank": null,
+        "displayRank": "未上榜",
+        "tied": false,
+        "program": null,
+        "source": null
+      },
+      "ft2026MiFPreExperience": {
+        "list": "Financial Times Masters in Finance pre-experience 2026",
+        "listed": false,
+        "rank": null,
+        "displayRank": "未上榜",
+        "tied": false,
+        "program": null,
+        "source": null
+      }
+    },
+    "qualification": {
+      "basis": [
+        "US News 2027 美国综合前50"
+      ],
+      "status": "符合",
+      "verifiedAt": "2026-12-15",
+      "notes": "名次按所选2026/2027版本；QS/USN为综合榜，FT仅限MiM/MiF pre-experience。"
+    },
+    "counts": {
+      "programsTotal": 5,
+      "masterTaughtIncludingOptionalResearch": 3,
+      "masterResearch": 0,
+      "directPhD": 2
+    },
+    "sourceRecordId": "reczz28lQgITnZwj",
+    "sourceTable": "00_院校池"
+  },
+  {
+    "id": "university-of-california-irvine",
+    "name": "University of California, Irvine",
+    "sequence": 36,
+    "country": "美国",
+    "businessSchoolOrDepartments": "Paul Merage School of Business",
+    "rankings": {
+      "qs2027World": {
+        "list": "QS World University Rankings 2027",
+        "listed": false,
+        "rank": null,
+        "displayRank": "未入前50",
+        "tied": false,
+        "program": null,
+        "source": null
+      },
+      "usNews2027National": {
+        "list": "U.S. News Best National Universities 2027",
+        "listed": true,
+        "rank": 34,
+        "displayRank": "=34",
+        "tied": true,
+        "program": null,
+        "source": "https://www.usnews.com/best-colleges/rankings/national-universities"
+      },
+      "ft2026MiM": {
+        "list": "Financial Times Masters in Management 2026",
+        "listed": false,
+        "rank": null,
+        "displayRank": "未上榜",
+        "tied": false,
+        "program": null,
+        "source": null
+      },
+      "ft2026MiFPreExperience": {
+        "list": "Financial Times Masters in Finance pre-experience 2026",
+        "listed": false,
+        "rank": null,
+        "displayRank": "未上榜",
+        "tied": false,
+        "program": null,
+        "source": null
+      }
+    },
+    "qualification": {
+      "basis": [
+        "US News 2027 美国综合前50"
+      ],
+      "status": "符合",
+      "verifiedAt": "2026-12-15",
+      "notes": "名次按所选2026/2027版本；QS/USN为综合榜，FT仅限MiM/MiF pre-experience。"
+    },
+    "counts": {
+      "programsTotal": 8,
+      "masterTaughtIncludingOptionalResearch": 6,
+      "masterResearch": 0,
+      "directPhD": 2
+    },
+    "sourceRecordId": "reczz28lQgITnZyY",
+    "sourceTable": "00_院校池"
+  },
+  {
+    "id": "university-of-california-los-angeles",
+    "name": "University of California, Los Angeles",
+    "sequence": 21,
+    "country": "美国",
+    "businessSchoolOrDepartments": "UCLA Anderson School of Management",
+    "rankings": {
+      "qs2027World": {
+        "list": "QS World University Rankings 2027",
+        "listed": true,
+        "rank": 49,
+        "displayRank": "49",
+        "tied": false,
+        "program": null,
+        "source": "https://www.topuniversities.com/world-university-rankings?items_per_page=50&order_by=asc&sort_by=rank"
+      },
+      "usNews2027National": {
+        "list": "U.S. News Best National Universities 2027",
+        "listed": true,
+        "rank": 20,
+        "displayRank": "=20",
+        "tied": true,
+        "program": null,
+        "source": "https://www.usnews.com/best-colleges/rankings/national-universities"
+      },
+      "ft2026MiM": {
+        "list": "Financial Times Masters in Management 2026",
+        "listed": false,
+        "rank": null,
+        "displayRank": "未上榜",
+        "tied": false,
+        "program": null,
+        "source": null
+      },
+      "ft2026MiFPreExperience": {
+        "list": "Financial Times Masters in Finance pre-experience 2026",
+        "listed": false,
+        "rank": null,
+        "displayRank": "未上榜",
+        "tied": false,
+        "program": null,
+        "source": null
+      }
+    },
+    "qualification": {
+      "basis": [
+        "QS 2027 世界前50",
+        "US News 2027 美国综合前50"
+      ],
+      "status": "符合",
+      "verifiedAt": "2026-12-15",
+      "notes": "名次按所选2026/2027版本；QS/USN为综合榜，FT仅限MiM/MiF pre-experience。"
+    },
+    "counts": {
+      "programsTotal": 5,
+      "masterTaughtIncludingOptionalResearch": 3,
+      "masterResearch": 0,
+      "directPhD": 2
+    },
+    "sourceRecordId": "reczz28lQgITnZOa",
+    "sourceTable": "00_院校池"
+  },
+  {
+    "id": "university-of-california-san-diego",
+    "name": "University of California, San Diego",
+    "sequence": 30,
+    "country": "美国",
+    "businessSchoolOrDepartments": "Rady School of Management",
+    "rankings": {
+      "qs2027World": {
+        "list": "QS World University Rankings 2027",
+        "listed": false,
+        "rank": null,
+        "displayRank": "未入前50",
+        "tied": false,
+        "program": null,
+        "source": null
+      },
+      "usNews2027National": {
+        "list": "U.S. News Best National Universities 2027",
+        "listed": true,
+        "rank": 29,
+        "displayRank": "=29",
+        "tied": true,
+        "program": null,
+        "source": "https://www.usnews.com/best-colleges/rankings/national-universities"
+      },
+      "ft2026MiM": {
+        "list": "Financial Times Masters in Management 2026",
+        "listed": false,
+        "rank": null,
+        "displayRank": "未上榜",
+        "tied": false,
+        "program": null,
+        "source": null
+      },
+      "ft2026MiFPreExperience": {
+        "list": "Financial Times Masters in Finance pre-experience 2026",
+        "listed": false,
+        "rank": null,
+        "displayRank": "未上榜",
+        "tied": false,
+        "program": null,
+        "source": null
+      }
+    },
+    "qualification": {
+      "basis": [
+        "US News 2027 美国综合前50"
+      ],
+      "status": "符合",
+      "verifiedAt": "2026-12-15",
+      "notes": "名次按所选2026/2027版本；QS/USN为综合榜，FT仅限MiM/MiF pre-experience。"
+    },
+    "counts": {
+      "programsTotal": 5,
+      "masterTaughtIncludingOptionalResearch": 3,
+      "masterResearch": 0,
+      "directPhD": 2
+    },
+    "sourceRecordId": "reczz28lQgITnZmr",
+    "sourceTable": "00_院校池"
+  },
+  {
+    "id": "university-of-california-santa-barbara",
+    "name": "University of California, Santa Barbara",
+    "sequence": 48,
+    "country": "美国",
+    "businessSchoolOrDepartments": "Department of Economics／Technology Management Program",
+    "rankings": {
+      "qs2027World": {
+        "list": "QS World University Rankings 2027",
+        "listed": false,
+        "rank": null,
+        "displayRank": "未入前50",
+        "tied": false,
+        "program": null,
+        "source": null
+      },
+      "usNews2027National": {
+        "list": "U.S. News Best National Universities 2027",
+        "listed": true,
+        "rank": 44,
+        "displayRank": "=44",
+        "tied": true,
+        "program": null,
+        "source": "https://www.usnews.com/best-colleges/rankings/national-universities"
+      },
+      "ft2026MiM": {
+        "list": "Financial Times Masters in Management 2026",
+        "listed": false,
+        "rank": null,
+        "displayRank": "未上榜",
+        "tied": false,
+        "program": null,
+        "source": null
+      },
+      "ft2026MiFPreExperience": {
+        "list": "Financial Times Masters in Finance pre-experience 2026",
+        "listed": false,
+        "rank": null,
+        "displayRank": "未上榜",
+        "tied": false,
+        "program": null,
+        "source": null
+      }
+    },
+    "qualification": {
+      "basis": [
+        "US News 2027 美国综合前50"
+      ],
+      "status": "符合",
+      "verifiedAt": "2026-12-15",
+      "notes": "名次按所选2026/2027版本；QS/USN为综合榜，FT仅限MiM/MiF pre-experience。"
+    },
+    "counts": {
+      "programsTotal": 3,
+      "masterTaughtIncludingOptionalResearch": 1,
+      "masterResearch": 0,
+      "directPhD": 2
+    },
+    "sourceRecordId": "reczz28lQgITnaMe",
+    "sourceTable": "00_院校池"
+  },
+  {
+    "id": "university-of-chicago",
+    "name": "University of Chicago",
+    "sequence": 11,
+    "country": "美国",
+    "businessSchoolOrDepartments": "Booth School of Business",
+    "rankings": {
+      "qs2027World": {
+        "list": "QS World University Rankings 2027",
+        "listed": true,
+        "rank": 24,
+        "displayRank": "24",
+        "tied": false,
+        "program": null,
+        "source": "https://www.topuniversities.com/world-university-rankings?items_per_page=50&order_by=asc&sort_by=rank"
+      },
+      "usNews2027National": {
+        "list": "U.S. News Best National Universities 2027",
+        "listed": true,
+        "rank": 9,
+        "displayRank": "=9",
+        "tied": true,
+        "program": null,
+        "source": "https://www.usnews.com/best-colleges/rankings/national-universities"
+      },
+      "ft2026MiM": {
+        "list": "Financial Times Masters in Management 2026",
+        "listed": false,
+        "rank": null,
+        "displayRank": "未上榜",
+        "tied": false,
+        "program": null,
+        "source": null
+      },
+      "ft2026MiFPreExperience": {
+        "list": "Financial Times Masters in Finance pre-experience 2026",
+        "listed": false,
+        "rank": null,
+        "displayRank": "未上榜",
+        "tied": false,
+        "program": null,
+        "source": null
+      }
+    },
+    "qualification": {
+      "basis": [
+        "QS 2027 世界前50",
+        "US News 2027 美国综合前50"
+      ],
+      "status": "符合",
+      "verifiedAt": "2026-12-15",
+      "notes": "名次按所选2026/2027版本；QS/USN为综合榜，FT仅限MiM/MiF pre-experience。"
+    },
+    "counts": {
+      "programsTotal": 6,
+      "masterTaughtIncludingOptionalResearch": 2,
+      "masterResearch": 1,
+      "directPhD": 3
+    },
+    "sourceRecordId": "reczz28lQgITnZ4X",
+    "sourceTable": "00_院校池"
+  },
+  {
+    "id": "university-of-florida",
+    "name": "University of Florida",
+    "sequence": 37,
+    "country": "美国",
+    "businessSchoolOrDepartments": "Warrington College of Business",
+    "rankings": {
+      "qs2027World": {
+        "list": "QS World University Rankings 2027",
+        "listed": false,
+        "rank": null,
+        "displayRank": "未入前50",
+        "tied": false,
+        "program": null,
+        "source": null
+      },
+      "usNews2027National": {
+        "list": "U.S. News Best National Universities 2027",
+        "listed": true,
+        "rank": 34,
+        "displayRank": "=34",
+        "tied": true,
+        "program": null,
+        "source": "https://www.usnews.com/best-colleges/rankings/national-universities"
+      },
+      "ft2026MiM": {
+        "list": "Financial Times Masters in Management 2026",
+        "listed": false,
+        "rank": null,
+        "displayRank": "未上榜",
+        "tied": false,
+        "program": null,
+        "source": null
+      },
+      "ft2026MiFPreExperience": {
+        "list": "Financial Times Masters in Finance pre-experience 2026",
+        "listed": false,
+        "rank": null,
+        "displayRank": "未上榜",
+        "tied": false,
+        "program": null,
+        "source": null
+      }
+    },
+    "qualification": {
+      "basis": [
+        "US News 2027 美国综合前50"
+      ],
+      "status": "符合",
+      "verifiedAt": "2026-12-15",
+      "notes": "名次按所选2026/2027版本；QS/USN为综合榜，FT仅限MiM/MiF pre-experience。"
+    },
+    "counts": {
+      "programsTotal": 15,
+      "masterTaughtIncludingOptionalResearch": 9,
+      "masterResearch": 0,
+      "directPhD": 6
+    },
+    "sourceRecordId": "reczz28lQgITna0L",
+    "sourceTable": "00_院校池"
+  },
+  {
+    "id": "university-of-illinois-urbana-champaign",
+    "name": "University of Illinois Urbana-Champaign",
+    "sequence": 38,
+    "country": "美国",
+    "businessSchoolOrDepartments": "Gies College of Business",
+    "rankings": {
+      "qs2027World": {
+        "list": "QS World University Rankings 2027",
+        "listed": false,
+        "rank": null,
+        "displayRank": "未入前50",
+        "tied": false,
+        "program": null,
+        "source": null
+      },
+      "usNews2027National": {
+        "list": "U.S. News Best National Universities 2027",
+        "listed": true,
+        "rank": 34,
+        "displayRank": "=34",
+        "tied": true,
+        "program": null,
+        "source": "https://www.usnews.com/best-colleges/rankings/national-universities"
+      },
+      "ft2026MiM": {
+        "list": "Financial Times Masters in Management 2026",
+        "listed": false,
+        "rank": null,
+        "displayRank": "未上榜",
+        "tied": false,
+        "program": null,
+        "source": null
+      },
+      "ft2026MiFPreExperience": {
+        "list": "Financial Times Masters in Finance pre-experience 2026",
+        "listed": false,
+        "rank": null,
+        "displayRank": "未上榜",
+        "tied": false,
+        "program": null,
+        "source": null
+      }
+    },
+    "qualification": {
+      "basis": [
+        "US News 2027 美国综合前50"
+      ],
+      "status": "符合",
+      "verifiedAt": "2026-12-15",
+      "notes": "名次按所选2026/2027版本；QS/USN为综合榜，FT仅限MiM/MiF pre-experience。"
+    },
+    "counts": {
+      "programsTotal": 14,
+      "masterTaughtIncludingOptionalResearch": 10,
+      "masterResearch": 0,
+      "directPhD": 4
+    },
+    "sourceRecordId": "reczz28lQgITna2A",
+    "sourceTable": "00_院校池"
+  },
+  {
+    "id": "university-of-maryland-college-park",
+    "name": "University of Maryland, College Park",
+    "sequence": 49,
+    "country": "美国",
+    "businessSchoolOrDepartments": "Robert H. Smith School of Business",
+    "rankings": {
+      "qs2027World": {
+        "list": "QS World University Rankings 2027",
+        "listed": false,
+        "rank": null,
+        "displayRank": "未入前50",
+        "tied": false,
+        "program": null,
+        "source": null
+      },
+      "usNews2027National": {
+        "list": "U.S. News Best National Universities 2027",
+        "listed": true,
+        "rank": 49,
+        "displayRank": "=49",
+        "tied": true,
+        "program": null,
+        "source": "https://www.usnews.com/best-colleges/rankings/national-universities"
+      },
+      "ft2026MiM": {
+        "list": "Financial Times Masters in Management 2026",
+        "listed": false,
+        "rank": null,
+        "displayRank": "未上榜",
+        "tied": false,
+        "program": null,
+        "source": null
+      },
+      "ft2026MiFPreExperience": {
+        "list": "Financial Times Masters in Finance pre-experience 2026",
+        "listed": false,
+        "rank": null,
+        "displayRank": "未上榜",
+        "tied": false,
+        "program": null,
+        "source": null
+      }
+    },
+    "qualification": {
+      "basis": [
+        "US News 2027 美国综合前50"
+      ],
+      "status": "符合",
+      "verifiedAt": "2026-12-15",
+      "notes": "名次按所选2026/2027版本；QS/USN为综合榜，FT仅限MiM/MiF pre-experience。"
+    },
+    "counts": {
+      "programsTotal": 11,
+      "masterTaughtIncludingOptionalResearch": 9,
+      "masterResearch": 0,
+      "directPhD": 2
+    },
+    "sourceRecordId": "reczz28lQgITnaOR",
+    "sourceTable": "00_院校池"
+  },
+  {
+    "id": "university-of-michigan-ann-arbor",
+    "name": "University of Michigan Ann Arbor",
+    "sequence": 25,
+    "country": "美国",
+    "businessSchoolOrDepartments": "Stephen M. Ross School of Business",
+    "rankings": {
+      "qs2027World": {
+        "list": "QS World University Rankings 2027",
+        "listed": false,
+        "rank": null,
+        "displayRank": "未入前50",
+        "tied": false,
+        "program": null,
+        "source": null
+      },
+      "usNews2027National": {
+        "list": "U.S. News Best National Universities 2027",
+        "listed": true,
+        "rank": 25,
+        "displayRank": "25",
+        "tied": false,
+        "program": null,
+        "source": "https://www.usnews.com/best-colleges/rankings/national-universities"
+      },
+      "ft2026MiM": {
+        "list": "Financial Times Masters in Management 2026",
+        "listed": false,
+        "rank": null,
+        "displayRank": "未上榜",
+        "tied": false,
+        "program": null,
+        "source": null
+      },
+      "ft2026MiFPreExperience": {
+        "list": "Financial Times Masters in Finance pre-experience 2026",
+        "listed": false,
+        "rank": null,
+        "displayRank": "未上榜",
+        "tied": false,
+        "program": null,
+        "source": null
+      }
+    },
+    "qualification": {
+      "basis": [
+        "US News 2027 美国综合前50"
+      ],
+      "status": "符合",
+      "verifiedAt": "2026-12-15",
+      "notes": "名次按所选2026/2027版本；QS/USN为综合榜，FT仅限MiM/MiF pre-experience。"
+    },
+    "counts": {
+      "programsTotal": 7,
+      "masterTaughtIncludingOptionalResearch": 5,
+      "masterResearch": 0,
+      "directPhD": 2
+    },
+    "sourceRecordId": "reczz28lQgITnZdd",
+    "sourceTable": "00_院校池"
+  },
+  {
+    "id": "university-of-north-carolina-at-chapel-hill",
+    "name": "University of North Carolina at Chapel Hill",
+    "sequence": 27,
+    "country": "美国",
+    "businessSchoolOrDepartments": "Kenan-Flagler Business School",
+    "rankings": {
+      "qs2027World": {
+        "list": "QS World University Rankings 2027",
+        "listed": false,
+        "rank": null,
+        "displayRank": "未入前50",
+        "tied": false,
+        "program": null,
+        "source": null
+      },
+      "usNews2027National": {
+        "list": "U.S. News Best National Universities 2027",
+        "listed": true,
+        "rank": 27,
+        "displayRank": "=27",
+        "tied": true,
+        "program": null,
+        "source": "https://www.usnews.com/best-colleges/rankings/national-universities"
+      },
+      "ft2026MiM": {
+        "list": "Financial Times Masters in Management 2026",
+        "listed": false,
+        "rank": null,
+        "displayRank": "未上榜",
+        "tied": false,
+        "program": null,
+        "source": null
+      },
+      "ft2026MiFPreExperience": {
+        "list": "Financial Times Masters in Finance pre-experience 2026",
+        "listed": false,
+        "rank": null,
+        "displayRank": "未上榜",
+        "tied": false,
+        "program": null,
+        "source": null
+      }
+    },
+    "qualification": {
+      "basis": [
+        "US News 2027 美国综合前50"
+      ],
+      "status": "符合",
+      "verifiedAt": "2026-12-15",
+      "notes": "名次按所选2026/2027版本；QS/USN为综合榜，FT仅限MiM/MiF pre-experience。"
+    },
+    "counts": {
+      "programsTotal": 4,
+      "masterTaughtIncludingOptionalResearch": 2,
+      "masterResearch": 0,
+      "directPhD": 2
+    },
+    "sourceRecordId": "reczz28lQgITnZhP",
+    "sourceTable": "00_院校池"
+  },
+  {
+    "id": "university-of-notre-dame",
+    "name": "University of Notre Dame",
+    "sequence": 22,
+    "country": "美国",
+    "businessSchoolOrDepartments": "Mendoza College of Business",
+    "rankings": {
+      "qs2027World": {
+        "list": "QS World University Rankings 2027",
+        "listed": false,
+        "rank": null,
+        "displayRank": "未入前50",
+        "tied": false,
+        "program": null,
+        "source": null
+      },
+      "usNews2027National": {
+        "list": "U.S. News Best National Universities 2027",
+        "listed": true,
+        "rank": 20,
+        "displayRank": "=20",
+        "tied": true,
+        "program": null,
+        "source": "https://www.usnews.com/best-colleges/rankings/national-universities"
+      },
+      "ft2026MiM": {
+        "list": "Financial Times Masters in Management 2026",
+        "listed": false,
+        "rank": null,
+        "displayRank": "未上榜",
+        "tied": false,
+        "program": null,
+        "source": null
+      },
+      "ft2026MiFPreExperience": {
+        "list": "Financial Times Masters in Finance pre-experience 2026",
+        "listed": false,
+        "rank": null,
+        "displayRank": "未上榜",
+        "tied": false,
+        "program": null,
+        "source": null
+      }
+    },
+    "qualification": {
+      "basis": [
+        "US News 2027 美国综合前50"
+      ],
+      "status": "符合",
+      "verifiedAt": "2026-12-15",
+      "notes": "名次按所选2026/2027版本；QS/USN为综合榜，FT仅限MiM/MiF pre-experience。"
+    },
+    "counts": {
+      "programsTotal": 8,
+      "masterTaughtIncludingOptionalResearch": 5,
+      "masterResearch": 0,
+      "directPhD": 3
+    },
+    "sourceRecordId": "reczz28lQgITnZVi",
+    "sourceTable": "00_院校池"
+  },
+  {
+    "id": "university-of-pennsylvania",
+    "name": "University of Pennsylvania",
+    "sequence": 7,
+    "country": "美国",
+    "businessSchoolOrDepartments": "The Wharton School",
+    "rankings": {
+      "qs2027World": {
+        "list": "QS World University Rankings 2027",
+        "listed": true,
+        "rank": 15,
+        "displayRank": "15",
+        "tied": false,
+        "program": null,
+        "source": "https://www.topuniversities.com/world-university-rankings?items_per_page=50&order_by=asc&sort_by=rank"
+      },
+      "usNews2027National": {
+        "list": "U.S. News Best National Universities 2027",
+        "listed": true,
+        "rank": 7,
+        "displayRank": "7",
+        "tied": false,
+        "program": null,
+        "source": "https://www.usnews.com/best-colleges/rankings/national-universities"
+      },
+      "ft2026MiM": {
+        "list": "Financial Times Masters in Management 2026",
+        "listed": false,
+        "rank": null,
+        "displayRank": "未上榜",
+        "tied": false,
+        "program": null,
+        "source": null
+      },
+      "ft2026MiFPreExperience": {
+        "list": "Financial Times Masters in Finance pre-experience 2026",
+        "listed": false,
+        "rank": null,
+        "displayRank": "未上榜",
+        "tied": false,
+        "program": null,
+        "source": null
+      }
+    },
+    "qualification": {
+      "basis": [
+        "QS 2027 世界前50",
+        "US News 2027 美国综合前50"
+      ],
+      "status": "符合",
+      "verifiedAt": "2026-12-15",
+      "notes": "名次按所选2026/2027版本；QS/USN为综合榜，FT仅限MiM/MiF pre-experience。"
+    },
+    "counts": {
+      "programsTotal": 11,
+      "masterTaughtIncludingOptionalResearch": 1,
+      "masterResearch": 0,
+      "directPhD": 10
+    },
+    "sourceRecordId": "reczz28lQgITnYvg",
+    "sourceTable": "00_院校池"
+  },
+  {
+    "id": "university-of-rochester",
+    "name": "University of Rochester",
+    "sequence": 50,
+    "country": "美国",
+    "businessSchoolOrDepartments": "Simon Business School",
+    "rankings": {
+      "qs2027World": {
+        "list": "QS World University Rankings 2027",
+        "listed": false,
+        "rank": null,
+        "displayRank": "未入前50",
+        "tied": false,
+        "program": null,
+        "source": null
+      },
+      "usNews2027National": {
+        "list": "U.S. News Best National Universities 2027",
+        "listed": true,
+        "rank": 49,
+        "displayRank": "=49",
+        "tied": true,
+        "program": null,
+        "source": "https://www.usnews.com/best-colleges/rankings/national-universities"
+      },
+      "ft2026MiM": {
+        "list": "Financial Times Masters in Management 2026",
+        "listed": false,
+        "rank": null,
+        "displayRank": "未上榜",
+        "tied": false,
+        "program": null,
+        "source": null
+      },
+      "ft2026MiFPreExperience": {
+        "list": "Financial Times Masters in Finance pre-experience 2026",
+        "listed": false,
+        "rank": null,
+        "displayRank": "未上榜",
+        "tied": false,
+        "program": null,
+        "source": null
+      }
+    },
+    "qualification": {
+      "basis": [
+        "US News 2027 美国综合前50"
+      ],
+      "status": "符合",
+      "verifiedAt": "2026-12-15",
+      "notes": "名次按所选2026/2027版本；QS/USN为综合榜，FT仅限MiM/MiF pre-experience。"
+    },
+    "counts": {
+      "programsTotal": 7,
+      "masterTaughtIncludingOptionalResearch": 5,
+      "masterResearch": 0,
+      "directPhD": 2
+    },
+    "sourceRecordId": "reczz28lQgITnaQF",
+    "sourceTable": "00_院校池"
+  },
+  {
+    "id": "university-of-southern-california",
+    "name": "University of Southern California",
+    "sequence": 28,
+    "country": "美国",
+    "businessSchoolOrDepartments": "Marshall School of Business",
+    "rankings": {
+      "qs2027World": {
+        "list": "QS World University Rankings 2027",
+        "listed": false,
+        "rank": null,
+        "displayRank": "未入前50",
+        "tied": false,
+        "program": null,
+        "source": null
+      },
+      "usNews2027National": {
+        "list": "U.S. News Best National Universities 2027",
+        "listed": true,
+        "rank": 27,
+        "displayRank": "=27",
+        "tied": true,
+        "program": null,
+        "source": "https://www.usnews.com/best-colleges/rankings/national-universities"
+      },
+      "ft2026MiM": {
+        "list": "Financial Times Masters in Management 2026",
+        "listed": false,
+        "rank": null,
+        "displayRank": "未上榜",
+        "tied": false,
+        "program": null,
+        "source": null
+      },
+      "ft2026MiFPreExperience": {
+        "list": "Financial Times Masters in Finance pre-experience 2026",
+        "listed": false,
+        "rank": null,
+        "displayRank": "未上榜",
+        "tied": false,
+        "program": null,
+        "source": null
+      }
+    },
+    "qualification": {
+      "basis": [
+        "US News 2027 美国综合前50"
+      ],
+      "status": "符合",
+      "verifiedAt": "2026-12-15",
+      "notes": "名次按所选2026/2027版本；QS/USN为综合榜，FT仅限MiM/MiF pre-experience。"
+    },
+    "counts": {
+      "programsTotal": 12,
+      "masterTaughtIncludingOptionalResearch": 10,
+      "masterResearch": 0,
+      "directPhD": 2
+    },
+    "sourceRecordId": "reczz28lQgITnZjE",
+    "sourceTable": "00_院校池"
+  },
+  {
+    "id": "university-of-texas-at-austin",
+    "name": "University of Texas at Austin",
+    "sequence": 39,
+    "country": "美国",
+    "businessSchoolOrDepartments": "McCombs School of Business",
+    "rankings": {
+      "qs2027World": {
+        "list": "QS World University Rankings 2027",
+        "listed": false,
+        "rank": null,
+        "displayRank": "未入前50",
+        "tied": false,
+        "program": null,
+        "source": null
+      },
+      "usNews2027National": {
+        "list": "U.S. News Best National Universities 2027",
+        "listed": true,
+        "rank": 34,
+        "displayRank": "=34",
+        "tied": true,
+        "program": null,
+        "source": "https://www.usnews.com/best-colleges/rankings/national-universities"
+      },
+      "ft2026MiM": {
+        "list": "Financial Times Masters in Management 2026",
+        "listed": false,
+        "rank": null,
+        "displayRank": "未上榜",
+        "tied": false,
+        "program": null,
+        "source": null
+      },
+      "ft2026MiFPreExperience": {
+        "list": "Financial Times Masters in Finance pre-experience 2026",
+        "listed": true,
+        "rank": 49,
+        "displayRank": "=49",
+        "tied": true,
+        "program": "MS in Finance",
+        "source": "https://rankings.ft.com/rankings/3045/masters-in-finance-pre-experience-2026"
+      }
+    },
+    "qualification": {
+      "basis": [
+        "US News 2027 美国综合前50",
+        "FT 2026 MiF pre-experience"
+      ],
+      "status": "符合",
+      "verifiedAt": "2026-12-15",
+      "notes": "名次按所选2026/2027版本；QS/USN为综合榜，FT仅限MiM/MiF pre-experience。"
+    },
+    "counts": {
+      "programsTotal": 9,
+      "masterTaughtIncludingOptionalResearch": 7,
+      "masterResearch": 0,
+      "directPhD": 2
+    },
+    "sourceRecordId": "reczz28lQgITna4k",
+    "sourceTable": "00_院校池"
+  },
+  {
+    "id": "university-of-toronto",
+    "name": "University of Toronto",
+    "sequence": 58,
+    "country": "加拿大",
+    "businessSchoolOrDepartments": "Rotman School of Management",
+    "rankings": {
+      "qs2027World": {
+        "list": "QS World University Rankings 2027",
+        "listed": true,
+        "rank": 32,
+        "displayRank": "32",
+        "tied": false,
+        "program": null,
+        "source": "https://www.topuniversities.com/world-university-rankings?items_per_page=50&order_by=asc&sort_by=rank"
+      },
+      "usNews2027National": {
+        "list": "U.S. News Best National Universities 2027",
+        "listed": false,
+        "rank": null,
+        "displayRank": "不适用",
+        "tied": false,
+        "program": null,
+        "source": null
+      },
+      "ft2026MiM": {
+        "list": "Financial Times Masters in Management 2026",
+        "listed": false,
+        "rank": null,
+        "displayRank": "未上榜",
+        "tied": false,
+        "program": null,
+        "source": null
+      },
+      "ft2026MiFPreExperience": {
+        "list": "Financial Times Masters in Finance pre-experience 2026",
+        "listed": false,
+        "rank": null,
+        "displayRank": "未上榜",
+        "tied": false,
+        "program": null,
+        "source": null
+      }
+    },
+    "qualification": {
+      "basis": [
+        "QS 2027 世界前50"
+      ],
+      "status": "符合",
+      "verifiedAt": "2026-12-15",
+      "notes": "名次按所选2026/2027版本；QS/USN为综合榜，FT仅限MiM/MiF pre-experience。"
+    },
+    "counts": {
+      "programsTotal": 8,
+      "masterTaughtIncludingOptionalResearch": 8,
+      "masterResearch": 0,
+      "directPhD": 0
+    },
+    "sourceRecordId": "reczz28lq8VDyRQi",
+    "sourceTable": "00_院校池"
+  },
+  {
+    "id": "university-of-virginia",
+    "name": "University of Virginia",
+    "sequence": 26,
+    "country": "美国",
+    "businessSchoolOrDepartments": "Darden School of Business／McIntire School of Commerce",
+    "rankings": {
+      "qs2027World": {
+        "list": "QS World University Rankings 2027",
+        "listed": false,
+        "rank": null,
+        "displayRank": "未入前50",
+        "tied": false,
+        "program": null,
+        "source": null
+      },
+      "usNews2027National": {
+        "list": "U.S. News Best National Universities 2027",
+        "listed": true,
+        "rank": 26,
+        "displayRank": "26",
+        "tied": false,
+        "program": null,
+        "source": "https://www.usnews.com/best-colleges/rankings/national-universities"
+      },
+      "ft2026MiM": {
+        "list": "Financial Times Masters in Management 2026",
+        "listed": false,
+        "rank": null,
+        "displayRank": "未上榜",
+        "tied": false,
+        "program": null,
+        "source": null
+      },
+      "ft2026MiFPreExperience": {
+        "list": "Financial Times Masters in Finance pre-experience 2026",
+        "listed": false,
+        "rank": null,
+        "displayRank": "未上榜",
+        "tied": false,
+        "program": null,
+        "source": null
+      }
+    },
+    "qualification": {
+      "basis": [
+        "US News 2027 美国综合前50"
+      ],
+      "status": "符合",
+      "verifiedAt": "2026-12-15",
+      "notes": "名次按所选2026/2027版本；QS/USN为综合榜，FT仅限MiM/MiF pre-experience。"
+    },
+    "counts": {
+      "programsTotal": 5,
+      "masterTaughtIncludingOptionalResearch": 3,
+      "masterResearch": 0,
+      "directPhD": 2
+    },
+    "sourceRecordId": "reczz28lQgITnZfa",
+    "sourceTable": "00_院校池"
+  },
+  {
+    "id": "university-of-washington",
+    "name": "University of Washington",
+    "sequence": 51,
+    "country": "美国",
+    "businessSchoolOrDepartments": "Foster School of Business",
+    "rankings": {
+      "qs2027World": {
+        "list": "QS World University Rankings 2027",
+        "listed": false,
+        "rank": null,
+        "displayRank": "未入前50",
+        "tied": false,
+        "program": null,
+        "source": null
+      },
+      "usNews2027National": {
+        "list": "U.S. News Best National Universities 2027",
+        "listed": true,
+        "rank": 49,
+        "displayRank": "=49",
+        "tied": true,
+        "program": null,
+        "source": "https://www.usnews.com/best-colleges/rankings/national-universities"
+      },
+      "ft2026MiM": {
+        "list": "Financial Times Masters in Management 2026",
+        "listed": false,
+        "rank": null,
+        "displayRank": "未上榜",
+        "tied": false,
+        "program": null,
+        "source": null
+      },
+      "ft2026MiFPreExperience": {
+        "list": "Financial Times Masters in Finance pre-experience 2026",
+        "listed": false,
+        "rank": null,
+        "displayRank": "未上榜",
+        "tied": false,
+        "program": null,
+        "source": null
+      }
+    },
+    "qualification": {
+      "basis": [
+        "US News 2027 美国综合前50"
+      ],
+      "status": "符合",
+      "verifiedAt": "2026-12-15",
+      "notes": "名次按所选2026/2027版本；QS/USN为综合榜，FT仅限MiM/MiF pre-experience。"
+    },
+    "counts": {
+      "programsTotal": 10,
+      "masterTaughtIncludingOptionalResearch": 8,
+      "masterResearch": 0,
+      "directPhD": 2
+    },
+    "sourceRecordId": "reczz28lQgITnaSM",
+    "sourceTable": "00_院校池"
+  },
+  {
+    "id": "university-of-wisconsin-madison",
+    "name": "University of Wisconsin–Madison",
+    "sequence": 40,
+    "country": "美国",
+    "businessSchoolOrDepartments": "Wisconsin School of Business",
+    "rankings": {
+      "qs2027World": {
+        "list": "QS World University Rankings 2027",
+        "listed": false,
+        "rank": null,
+        "displayRank": "未入前50",
+        "tied": false,
+        "program": null,
+        "source": null
+      },
+      "usNews2027National": {
+        "list": "U.S. News Best National Universities 2027",
+        "listed": true,
+        "rank": 34,
+        "displayRank": "=34",
+        "tied": true,
+        "program": null,
+        "source": "https://www.usnews.com/best-colleges/rankings/national-universities"
+      },
+      "ft2026MiM": {
+        "list": "Financial Times Masters in Management 2026",
+        "listed": false,
+        "rank": null,
+        "displayRank": "未上榜",
+        "tied": false,
+        "program": null,
+        "source": null
+      },
+      "ft2026MiFPreExperience": {
+        "list": "Financial Times Masters in Finance pre-experience 2026",
+        "listed": false,
+        "rank": null,
+        "displayRank": "未上榜",
+        "tied": false,
+        "program": null,
+        "source": null
+      }
+    },
+    "qualification": {
+      "basis": [
+        "US News 2027 美国综合前50"
+      ],
+      "status": "符合",
+      "verifiedAt": "2026-12-15",
+      "notes": "名次按所选2026/2027版本；QS/USN为综合榜，FT仅限MiM/MiF pre-experience。"
+    },
+    "counts": {
+      "programsTotal": 12,
+      "masterTaughtIncludingOptionalResearch": 10,
+      "masterResearch": 0,
+      "directPhD": 2
+    },
+    "sourceRecordId": "reczz28lQgITna6a",
+    "sourceTable": "00_院校池"
+  },
+  {
+    "id": "vanderbilt-university",
+    "name": "Vanderbilt University",
+    "sequence": 16,
+    "country": "美国",
+    "businessSchoolOrDepartments": "Owen Graduate School of Management",
+    "rankings": {
+      "qs2027World": {
+        "list": "QS World University Rankings 2027",
+        "listed": false,
+        "rank": null,
+        "displayRank": "未入前50",
+        "tied": false,
+        "program": null,
+        "source": null
+      },
+      "usNews2027National": {
+        "list": "U.S. News Best National Universities 2027",
+        "listed": true,
+        "rank": 16,
+        "displayRank": "=16",
+        "tied": true,
+        "program": null,
+        "source": "https://www.usnews.com/best-colleges/rankings/national-universities"
+      },
+      "ft2026MiM": {
+        "list": "Financial Times Masters in Management 2026",
+        "listed": false,
+        "rank": null,
+        "displayRank": "未上榜",
+        "tied": false,
+        "program": null,
+        "source": null
+      },
+      "ft2026MiFPreExperience": {
+        "list": "Financial Times Masters in Finance pre-experience 2026",
+        "listed": false,
+        "rank": null,
+        "displayRank": "未上榜",
+        "tied": false,
+        "program": null,
+        "source": null
+      }
+    },
+    "qualification": {
+      "basis": [
+        "US News 2027 美国综合前50"
+      ],
+      "status": "符合",
+      "verifiedAt": "2026-12-15",
+      "notes": "名次按所选2026/2027版本；QS/USN为综合榜，FT仅限MiM/MiF pre-experience。"
+    },
+    "counts": {
+      "programsTotal": 7,
+      "masterTaughtIncludingOptionalResearch": 6,
+      "masterResearch": 0,
+      "directPhD": 1
+    },
+    "sourceRecordId": "reczz28lQgITnZDt",
+    "sourceTable": "00_院校池"
+  },
+  {
+    "id": "villanova-university",
+    "name": "Villanova University",
+    "sequence": 43,
+    "country": "美国",
+    "businessSchoolOrDepartments": "Villanova School of Business",
+    "rankings": {
+      "qs2027World": {
+        "list": "QS World University Rankings 2027",
+        "listed": false,
+        "rank": null,
+        "displayRank": "未入前50",
+        "tied": false,
+        "program": null,
+        "source": null
+      },
+      "usNews2027National": {
+        "list": "U.S. News Best National Universities 2027",
+        "listed": true,
+        "rank": 42,
+        "displayRank": "=42",
+        "tied": true,
+        "program": null,
+        "source": "https://www.usnews.com/best-colleges/rankings/national-universities"
+      },
+      "ft2026MiM": {
+        "list": "Financial Times Masters in Management 2026",
+        "listed": false,
+        "rank": null,
+        "displayRank": "未上榜",
+        "tied": false,
+        "program": null,
+        "source": null
+      },
+      "ft2026MiFPreExperience": {
+        "list": "Financial Times Masters in Finance pre-experience 2026",
+        "listed": false,
+        "rank": null,
+        "displayRank": "未上榜",
+        "tied": false,
+        "program": null,
+        "source": null
+      }
+    },
+    "qualification": {
+      "basis": [
+        "US News 2027 美国综合前50"
+      ],
+      "status": "符合",
+      "verifiedAt": "2026-12-15",
+      "notes": "名次按所选2026/2027版本；QS/USN为综合榜，FT仅限MiM/MiF pre-experience。"
+    },
+    "counts": {
+      "programsTotal": 4,
+      "masterTaughtIncludingOptionalResearch": 4,
+      "masterResearch": 0,
+      "directPhD": 0
+    },
+    "sourceRecordId": "reczz28lQgITnaDe",
+    "sourceTable": "00_院校池"
+  },
+  {
+    "id": "wake-forest-university",
+    "name": "Wake Forest University",
+    "sequence": 41,
+    "country": "美国",
+    "businessSchoolOrDepartments": "Wake Forest University School of Business",
+    "rankings": {
+      "qs2027World": {
+        "list": "QS World University Rankings 2027",
+        "listed": false,
+        "rank": null,
+        "displayRank": "未入前50",
+        "tied": false,
+        "program": null,
+        "source": null
+      },
+      "usNews2027National": {
+        "list": "U.S. News Best National Universities 2027",
+        "listed": true,
+        "rank": 34,
+        "displayRank": "=34",
+        "tied": true,
+        "program": null,
+        "source": "https://www.usnews.com/best-colleges/rankings/national-universities"
+      },
+      "ft2026MiM": {
+        "list": "Financial Times Masters in Management 2026",
+        "listed": false,
+        "rank": null,
+        "displayRank": "未上榜",
+        "tied": false,
+        "program": null,
+        "source": null
+      },
+      "ft2026MiFPreExperience": {
+        "list": "Financial Times Masters in Finance pre-experience 2026",
+        "listed": false,
+        "rank": null,
+        "displayRank": "未上榜",
+        "tied": false,
+        "program": null,
+        "source": null
+      }
+    },
+    "qualification": {
+      "basis": [
+        "US News 2027 美国综合前50"
+      ],
+      "status": "符合",
+      "verifiedAt": "2026-12-15",
+      "notes": "名次按所选2026/2027版本；QS/USN为综合榜，FT仅限MiM/MiF pre-experience。"
+    },
+    "counts": {
+      "programsTotal": 3,
+      "masterTaughtIncludingOptionalResearch": 3,
+      "masterResearch": 0,
+      "directPhD": 0
+    },
+    "sourceRecordId": "reczz28lQgITna98",
+    "sourceTable": "00_院校池"
+  },
+  {
+    "id": "washington-university-in-st-louis",
+    "name": "Washington University in St. Louis",
+    "sequence": 19,
+    "country": "美国",
+    "businessSchoolOrDepartments": "Olin Business School",
+    "rankings": {
+      "qs2027World": {
+        "list": "QS World University Rankings 2027",
+        "listed": false,
+        "rank": null,
+        "displayRank": "未入前50",
+        "tied": false,
+        "program": null,
+        "source": null
+      },
+      "usNews2027National": {
+        "list": "U.S. News Best National Universities 2027",
+        "listed": true,
+        "rank": 16,
+        "displayRank": "=16",
+        "tied": true,
+        "program": null,
+        "source": "https://www.usnews.com/best-colleges/rankings/national-universities"
+      },
+      "ft2026MiM": {
+        "list": "Financial Times Masters in Management 2026",
+        "listed": false,
+        "rank": null,
+        "displayRank": "未上榜",
+        "tied": false,
+        "program": null,
+        "source": null
+      },
+      "ft2026MiFPreExperience": {
+        "list": "Financial Times Masters in Finance pre-experience 2026",
+        "listed": false,
+        "rank": null,
+        "displayRank": "未上榜",
+        "tied": false,
+        "program": null,
+        "source": null
+      }
+    },
+    "qualification": {
+      "basis": [
+        "US News 2027 美国综合前50"
+      ],
+      "status": "符合",
+      "verifiedAt": "2026-12-15",
+      "notes": "名次按所选2026/2027版本；QS/USN为综合榜，FT仅限MiM/MiF pre-experience。"
+    },
+    "counts": {
+      "programsTotal": 11,
+      "masterTaughtIncludingOptionalResearch": 10,
+      "masterResearch": 0,
+      "directPhD": 1
+    },
+    "sourceRecordId": "reczz28lQgITnZJc",
+    "sourceTable": "00_院校池"
+  },
+  {
+    "id": "yale-university",
+    "name": "Yale University",
+    "sequence": 4,
+    "country": "美国",
+    "businessSchoolOrDepartments": "Yale School of Management",
+    "rankings": {
+      "qs2027World": {
+        "list": "QS World University Rankings 2027",
+        "listed": true,
+        "rank": 16,
+        "displayRank": "=16",
+        "tied": true,
+        "program": null,
+        "source": "https://www.topuniversities.com/world-university-rankings?items_per_page=50&order_by=asc&sort_by=rank"
+      },
+      "usNews2027National": {
+        "list": "U.S. News Best National Universities 2027",
+        "listed": true,
+        "rank": 4,
+        "displayRank": "4",
+        "tied": false,
+        "program": null,
+        "source": "https://www.usnews.com/best-colleges/rankings/national-universities"
+      },
+      "ft2026MiM": {
+        "list": "Financial Times Masters in Management 2026",
+        "listed": false,
+        "rank": null,
+        "displayRank": "未上榜",
+        "tied": false,
+        "program": null,
+        "source": null
+      },
+      "ft2026MiFPreExperience": {
+        "list": "Financial Times Masters in Finance pre-experience 2026",
+        "listed": false,
+        "rank": null,
+        "displayRank": "未上榜",
+        "tied": false,
+        "program": null,
+        "source": null
+      }
+    },
+    "qualification": {
+      "basis": [
+        "QS 2027 世界前50",
+        "US News 2027 美国综合前50"
+      ],
+      "status": "符合",
+      "verifiedAt": "2026-12-15",
+      "notes": "名次按所选2026/2027版本；QS/USN为综合榜，FT仅限MiM/MiF pre-experience。"
+    },
+    "counts": {
+      "programsTotal": 3,
+      "masterTaughtIncludingOptionalResearch": 1,
+      "masterResearch": 0,
+      "directPhD": 2
+    },
+    "sourceRecordId": "reczz28lQgITnYoC",
+    "sourceTable": "00_院校池"
+  }
+]
