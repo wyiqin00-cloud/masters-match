@@ -29,7 +29,7 @@ def has_any(text: str, markers) -> bool:
     return any(marker in text for marker in markers)
 
 
-def build_checklist(root: Path):
+def build_checklist(root: Path, cost_coverage=None):
     root = Path(root).resolve()
     entry = read_csv(root / "data/entry/programs.csv")
     evidence = read_json(root / "data/details/evidence.json")
@@ -209,21 +209,43 @@ def build_checklist(root: Path):
             f"生活/住宿缺失 {stats['livingMissing']}/{stats['programs']}。"
         )
 
+    if cost_coverage:
+        by_dataset = cost_coverage["byDataset"]
+        na_costs = by_dataset["north-america"]
+        eu_costs = by_dataset["europe"]
+        asia_costs = by_dataset["asia-oceania"]
+        lines.extend(
+            [
+                "",
+                "## 已有原文，不是缺失（已完成本轮结构化解析）",
+                "",
+                f"- [x] 北美 {na_summary['feeTextPresent']} 条项目费用原文已处理：生成 {na_costs['rows']} 条费用记录，{na_costs['numeric']} 条含数值、{na_costs['textOnly']} 条仅文本/待核。",
+                f"- [x] 北美 {na_summary['livingTextPresent']} 条含生活/住宿信息的原文已纳入同一解析流程，按生活、住宿、保险等类型保留。",
+                f"- [x] 欧洲 {eu_summary['tuitionTextPresent']} 条明确金额文本及现有预算字段已处理：生成 {eu_costs['rows']} 条费用记录，{eu_costs['numeric']} 条含数值、{eu_costs['textOnly']} 条仅文本/待核。",
+                f"- [x] 亚太 {asia_summary['feeTextPresent']} 条学费文本已处理：生成 {asia_costs['numeric']} 条路径级数值记录，其中 {cost_coverage['pendingNumeric']} 条仍待批/待核。",
+                "",
+            ]
+        )
+    else:
+        lines.extend(
+            [
+                "",
+                "## 已有原文，不是缺失（后续结构化解析）",
+                "",
+                f"- [ ] 北美 {na_summary['feeTextPresent']} 条项目费用原文：保留原币、周期、学年、适用人群和估算状态后解析。",
+                f"- [ ] 北美 {na_summary['livingTextPresent']} 条含生活/住宿信息的原文：拆分为生活、住宿、保险等费用类型。",
+                f"- [ ] 欧洲 {eu_summary['tuitionTextPresent']} 条已带明确币种金额的学费文本，以及现有总预算字段：校验后结构化。",
+                f"- [ ] 亚太 {asia_summary['feeTextPresent']} 条已有币种金额的学费文本：按原路径关联，不跨路径套用。",
+                "",
+            ]
+        )
     lines.extend(
         [
-            "",
-            "## 已有原文，不是缺失（后续结构化解析）",
-            "",
-            f"- [ ] 北美 {na_summary['feeTextPresent']} 条项目费用原文：保留原币、周期、学年、适用人群和估算状态后解析。",
-            f"- [ ] 北美 {na_summary['livingTextPresent']} 条含生活/住宿信息的原文：拆分为生活、住宿、保险等费用类型。",
-            f"- [ ] 欧洲 {eu_summary['tuitionTextPresent']} 条已带明确币种金额的学费文本，以及现有总预算字段：校验后结构化。",
-            f"- [ ] 亚太 {asia_summary['feeTextPresent']} 条已有币种金额的学费文本：按原路径关联，不跨路径套用。",
-            "",
             "## 完成口径",
             "",
             "- 有金额但标注“拟定、待批、待最终审批”的记录仍需核验，不能视为当届正式费用。",
             "- 生活/住宿缺失表示当前原始详版未记录，不推断官网一定未公布。",
-            "- 已有原文但尚未进入统一数值字段的，只进入待解析清单，不重复补采。",
+            "- 已有原文但无法可靠提取数值的，保留原文和状态，不重复补采或强行猜值。",
             "- 每个补采结论必须带官方 URL、适用年度、申请路径、查阅日和原文口径。",
             "",
         ]
@@ -241,8 +263,12 @@ def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("--root", type=Path, default=ROOT)
     parser.add_argument("--output", type=Path, default=ROOT / "docs/data/missing-data-checklist.md")
+    parser.add_argument("--unified-input", type=Path)
     args = parser.parse_args()
-    markdown, summary = build_checklist(args.root)
+    cost_coverage = None
+    if args.unified_input:
+        cost_coverage = read_json(args.unified_input)["summary"]["costCoverage"]
+    markdown, summary = build_checklist(args.root, cost_coverage)
     args.output.parent.mkdir(parents=True, exist_ok=True)
     args.output.write_text(markdown, encoding="utf-8")
     print(json.dumps({"output": str(args.output), "summary": summary}, ensure_ascii=False, indent=2))

@@ -35,6 +35,25 @@ class MissingDataChecklistTest(unittest.TestCase):
         self.assertIn("- [ ] **北美｜Bentley University**", self.markdown)
         self.assertIn("- [ ] **欧洲｜", self.markdown)
 
+    def test_structured_summary_marks_existing_text_as_processed(self):
+        from scripts.build_missing_data_checklist import build_checklist
+
+        markdown, _ = build_checklist(
+            ROOT,
+            {
+                "pendingNumeric": 14,
+                "byDataset": {
+                    "north-america": {"rows": 995, "numeric": 767, "textOnly": 228},
+                    "europe": {"rows": 602, "numeric": 235, "textOnly": 367},
+                    "asia-oceania": {"rows": 35, "numeric": 35},
+                },
+            },
+        )
+        self.assertIn("已完成本轮结构化解析", markdown)
+        self.assertIn("- [x] 北美 306", markdown)
+        self.assertIn("767", markdown)
+        self.assertIn("- [x] 亚太 35", markdown)
+
     def test_existing_text_is_not_reclassified_as_missing(self):
         self.assertIn("已有原文，不是缺失", self.markdown)
         self.assertIn("306", self.markdown)
