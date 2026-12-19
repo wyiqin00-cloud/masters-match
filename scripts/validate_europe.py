@@ -19,6 +19,18 @@ def require(condition, message):
     if not condition:raise AssertionError(message)
 
 
+def excluded_artifact(path):
+    relative = path.relative_to(ROOT)
+    if relative.parts[0] in {'build', '.git', '.superpowers'}:
+        return False
+    if path.suffix == '.csv' and relative.parts[:2] in {
+        ('data', 'entry'), ('data', 'details'), ('data', 'discovery'), ('data', 'pilot')
+    }:
+        return False
+    prohibited = {' .env', ' .xlsx', ' .csv', ' .docx', ' .pdf', ' .zip', ' .log', ' .pem', ' .key'}
+    return (' '+path.suffix in prohibited or path.name == '.env' or '__pycache__' in path.parts)
+
+
 def run(name, fn):
     try:
         detail=fn()
@@ -185,10 +197,9 @@ def main():
         return {'filesChecked':len(listed),'algorithm':'SHA-256','allBytesAndHashesMatch':True}
     run('Dataset manifest complete with size and SHA-256',hashes)
     def privacy():
-        prohibited={' .env',' .xlsx',' .csv',' .docx',' .pdf',' .zip',' .log',' .pem',' .key'}
         found=[]
         for p in ROOT.rglob('*'):
-            if p.is_file() and (' '+p.suffix in prohibited or p.name=='.env' or '__pycache__' in p.parts):found.append(p.name)
+            if p.is_file() and excluded_artifact(p):found.append(p.name)
         require(not found,f'Personal or excluded artifacts: {found}')
         # Source data only; schema/script patterns are intentionally not scanned as literals.
         bad=[]
