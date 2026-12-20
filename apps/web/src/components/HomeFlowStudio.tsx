@@ -1,0 +1,1726 @@
+"use client";
+
+import React, { useEffect, useMemo, useState } from "react";
+import Link from "next/link";
+import {
+  AlertCircle,
+  ArrowLeft,
+  ArrowRight,
+  Check,
+  ChevronDown,
+  ChevronUp,
+  Edit3,
+  ExternalLink,
+  MessageSquare,
+  RefreshCw,
+  RotateCcw,
+  Send,
+  ThumbsDown,
+  ThumbsUp,
+} from "lucide-react";
+import { useApp } from "./AppContext";
+import { normalizeStudentProfile } from "@/lib/client-profile";
+import type { AtlasSchoolItem } from "@/lib/geo";
+import type {
+  AcademicStage,
+  BudgetScope,
+  BudgetStrictness,
+  GpaBand,
+  PrimaryGoal,
+  StudentProfile,
+  TargetDegree,
+} from "@/lib/types";
+import type {
+  FollowUpOption,
+  HomeEvaluation,
+  HomeTurnResponse,
+  RouteOption,
+} from "@/lib/home-flow/types";
+import { cn } from "@/lib/utils";
+
+interface Props {
+  atlasSchools: AtlasSchoolItem[];
+}
+
+const MAJOR_PRESETS = [
+  "金融学",
+  "经济学",
+  "数字经济",
+  "会计学",
+  "工商管理 / 管理学",
+  "商业分析 / 数据科学",
+  "国际商务 / 市场营销",
+  "其他经管 / 跨专业",
+];
+
+const STAGE_OPTIONS: AcademicStage[] = [
+  "大一",
+  "大二",
+  "大三",
+  "大四",
+  "已毕业/在职",
+];
+
+const GPA_BAND_OPTIONS: { value: GpaBand; label: string }[] = [
+  { value: "90+", label: "90+ / 3.8+" },
+  { value: "85-90", label: "85–90 / 3.5–3.8" },
+  { value: "80-85", label: "80–85 / 3.2–3.5" },
+  { value: "<80", label: "80 以下 / 3.2 以下" },
+];
+
+const BUDGET_PRESETS = [
+  { wan: 25, label: "25 万以内" },
+  { wan: 30, label: "约 30 万" },
+  { wan: 45, label: "约 45 万" },
+  { wan: 60, label: "约 60 万" },
+  { wan: 80, label: "80 万及以上" },
+];
+
+const INTAKE_OPTIONS = ["2027 秋", "2028 秋", "毕业后一年内", "暂未确定"];
+
+const PRIMARY_GOAL_OPTIONS: {
+  id: PrimaryGoal;
+  label: string;
+  desc: string;
+  defaultDegree: TargetDegree;
+}[] = [
+  {
+    id: "deepen_major",
+    label: "沿着现在的专业继续深入",
+    desc: "巩固现有学科优势，衔接对应硕士项目",
+    defaultDegree: "master",
+  },
+  {
+    id: "pivot_direction",
+    label: "转向一个新的专业或职业方向",
+    desc: "看重转专业友好度与跨背景课程设置",
+    defaultDegree: "master",
+  },
+  {
+    id: "career_boost",
+    label: "增加相关工作机会",
+    desc: "优先考虑实践导向、实习资源与求职认可度",
+    defaultDegree: "master",
+  },
+  {
+    id: "future_phd",
+    label: "为研究或未来读博做准备",
+    desc: "本次先申请硕士积累研究基础（若本次直接申博可在下方切换）",
+    defaultDegree: "master_then_phd",
+  },
+  {
+    id: "explore",
+    label: "还没想清楚，想先看看可能性",
+    desc: "保留开放选项，先看不同方向的可行路径与代价",
+    defaultDegree: "undecided",
+  },
+];
+
+export function HomeFlowStudio({ atlasSchools }: Props) {
+  const {
+    profile,
+    setProfile,
+    resetProfile,
+    homeFlow,
+    setHomeFlow,
+    resetHomeFlow,
+    openEvidence,
+    hydrated,
+  } = useApp();
+
+  const [evaluation, setEvaluation] = useState<HomeEvaluation | null>(null);
+  const [loadingEval, setLoadingEval] = useState(false);
+  const [evalError, setEvalError] = useState<string | null>(null);
+
+  // Edit profile modal (on-demand only, never permanently beside results)
+  const [editModalOpen, setEditModalOpen] = useState(false);
+
+  // State A local inputs
+  const [schoolQuery, setSchoolQuery] = useState("");
+  const [majorInput, setMajorInput] = useState("");
+  const [gpaInput, setGpaInput] = useState("");
+  const [gpaScaleInput, setGpaScaleInput] = useState<4 | 5 | 100 | null>(null);
+  const [budgetCustomInput, setBudgetCustomInput] = useState("");
+
+  // State C dialogue state
+  const [freeText, setFreeText] = useState("");
+  const [turnBusy, setTurnBusy] = useState(false);
+  const [turnError, setTurnError] = useState<string | null>(null);
+  const [lastTurnFailedPayload, setLastTurnFailedPayload] = useState<{
+    selectedOption?: FollowUpOption | null;
+    freeText?: string;
+  } | null>(null);
+  const [prefPrompt, setPrefPrompt] = useState<
+    HomeTurnResponse["preferenceConfirmationPrompt"]
+  >(null);
+
+  // Sync local input helpers when profile hydrates
+  useEffect(() => {
+    if (!hydrated) return;
+    setSchoolQuery(profile.eligibility.undergradSchool ?? "");
+    setMajorInput(profile.eligibility.major ?? "");
+    setGpaInput(
+      profile.competitiveness.gpa !== null
+        ? String(profile.competitiveness.gpa)
+        : ""
+    );
+    setGpaScaleInput(
+      (profile.competitiveness.gpaScale as 4 | 5 | 100 | null) ?? null
+    );
+    const b = profile.constraints?.budgetWan ?? profile.preferences.budgetMaxWan;
+    setBudgetCustomInput(b !== null ? String(b) : "");
+  }, [hydrated, profile.eligibility.undergradSchool, profile.eligibility.major, profile.competitiveness.gpa, profile.competitiveness.gpaScale, profile.constraints?.budgetWan, profile.preferences.budgetMaxWan]);
+
+  const schoolMatches = useMemo(() => {
+    const q = schoolQuery.trim().toLowerCase();
+    if (!q) return atlasSchools.slice(0, 8);
+    return atlasSchools
+      .filter(
+        (s) =>
+          s.nameZh.toLowerCase().includes(q) ||
+          s.nameEn.toLowerCase().includes(q)
+      )
+      .slice(0, 8);
+  }, [atlasSchools, schoolQuery]);
+
+  const runEvaluate = async (
+    targetProfile: StudentProfile,
+    askedKeys: string[] = homeFlow.askedKeys
+  ) => {
+    setLoadingEval(true);
+    setEvalError(null);
+    try {
+      const res = await fetch("/api/home/evaluate", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ profile: targetProfile, askedKeys }),
+      });
+      if (!res.ok) throw new Error("服务器暂时无法计算路线");
+      const data = (await res.json()) as HomeEvaluation;
+      setEvaluation(data);
+      setHomeFlow((prev) => ({
+        ...prev,
+        selectedRouteId:
+          prev.selectedRouteId &&
+          data.routes.some((r) => r.id === prev.selectedRouteId)
+            ? prev.selectedRouteId
+            : null,
+      }));
+    } catch (err) {
+      setEvalError(
+        err instanceof Error ? err.message : "评估路线失败，你的已填信息已保留。"
+      );
+    } finally {
+      setLoadingEval(false);
+    }
+  };
+
+  // On page load / reload in State B or C, re-evaluate using persisted profile
+  useEffect(() => {
+    if (!hydrated) return;
+    if ((homeFlow.stage === "B" || homeFlow.stage === "C") && !evaluation) {
+      void runEvaluate(profile, homeFlow.askedKeys);
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [hydrated, homeFlow.stage]);
+
+  const updateProfileFields = (mutator: (draft: StudentProfile) => void) => {
+    const next = normalizeStudentProfile(profile);
+    mutator(next);
+    setProfile(next);
+    return next;
+  };
+
+  const finishStateA = async () => {
+    const next = updateProfileFields((d) => {
+      d.confirmed = true;
+    });
+    setHomeFlow((prev) => ({
+      ...prev,
+      stage: "B",
+      selectedRouteId: null,
+    }));
+    await runEvaluate(next, homeFlow.askedKeys);
+  };
+
+  const handleTurnSubmit = async (payload: {
+    selectedOption?: FollowUpOption | null;
+    freeText?: string;
+  }) => {
+    if (turnBusy) return;
+    const currentQ = evaluation?.nextQuestion ?? null;
+    setTurnBusy(true);
+    setTurnError(null);
+    setLastTurnFailedPayload(null);
+
+    try {
+      const res = await fetch("/api/home/turn", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          profile,
+          previousEvaluation: evaluation,
+          askedKeys: homeFlow.askedKeys,
+          currentQuestion: currentQ,
+          selectedOption: payload.selectedOption ?? null,
+          freeText: payload.freeText ?? "",
+          action: "answer",
+        }),
+      });
+      if (!res.ok) {
+        throw new Error("请求失败，你的已选信息已保留，可点击重试。");
+      }
+      const data = (await res.json()) as HomeTurnResponse;
+      setProfile(data.profile);
+      setEvaluation(data.evaluation);
+      setPrefPrompt(data.preferenceConfirmationPrompt);
+      setFreeText("");
+
+      const userLabel =
+        payload.selectedOption?.label ?? payload.freeText?.trim() ?? "";
+      const nextAsked =
+        currentQ && !homeFlow.askedKeys.includes(currentQ.key)
+          ? [...homeFlow.askedKeys, currentQ.key]
+          : homeFlow.askedKeys;
+
+      setHomeFlow((prev) => ({
+        ...prev,
+        askedKeys: nextAsked,
+        lastChangeSummary: data.changeSummary,
+        dialogueLog: [
+          ...prev.dialogueLog,
+          ...(userLabel
+            ? [
+                {
+                  id: `u-${Date.now()}`,
+                  role: "user" as const,
+                  text: userLabel,
+                  createdAt: Date.now(),
+                },
+              ]
+            : []),
+          {
+            id: `a-${Date.now() + 1}`,
+            role: "agent" as const,
+            text: data.changeSummary,
+            createdAt: Date.now() + 1,
+          },
+        ],
+      }));
+    } catch (err) {
+      setTurnError(
+        err instanceof Error
+          ? err.message
+          : "网络或模型服务异常，你的输入已保留。"
+      );
+      setLastTurnFailedPayload(payload);
+    } finally {
+      setTurnBusy(false);
+    }
+  };
+
+  const handleSignalConfirm = async (
+    signalId: string,
+    action: "confirm_signal" | "reject_signal"
+  ) => {
+    setTurnBusy(true);
+    try {
+      const res = await fetch("/api/home/turn", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          profile,
+          askedKeys: homeFlow.askedKeys,
+          action,
+          signalId,
+        }),
+      });
+      if (!res.ok) throw new Error("操作失败");
+      const data = (await res.json()) as HomeTurnResponse;
+      setProfile(data.profile);
+      setEvaluation(data.evaluation);
+      setPrefPrompt(null);
+      setHomeFlow((prev) => ({
+        ...prev,
+        lastChangeSummary: data.changeSummary,
+      }));
+    } catch {
+      setTurnError("偏好确认未成功同步，请重试。");
+    } finally {
+      setTurnBusy(false);
+    }
+  };
+
+  const handleRestartAll = () => {
+    resetProfile();
+    resetHomeFlow();
+    setEvaluation(null);
+    setPrefPrompt(null);
+    setTurnError(null);
+    setEvalError(null);
+    setSchoolQuery("");
+    setMajorInput("");
+    setGpaInput("");
+    setGpaScaleInput(null);
+    setBudgetCustomInput("");
+  };
+
+  const openRouteSources = (route: RouteOption) => {
+    openEvidence({
+      title: `${route.title} · 官方参考信源`,
+      kind: "官网",
+      excerpt: route.programs
+        .map((p) => `${p.schoolName} — ${p.programNameZh}`)
+        .join("；"),
+      sourceIds: route.sourceIds,
+      sources: route.programs
+        .filter((p) => p.sourceUrl)
+        .map((p) => ({
+          id: p.sourceIds[0] ?? p.id,
+          url: p.sourceUrl,
+          host: (() => {
+            try {
+              return new URL(p.sourceUrl).host;
+            } catch {
+              return "official";
+            }
+          })(),
+          title: `${p.schoolName} · ${p.programNameZh}`,
+          checkedAt: "2026-12",
+          evidenceClass: "official" as const,
+        })),
+      note: "展开右侧信源列表可逐一核对项目官网要求与当届费用。",
+    });
+  };
+
+  if (!hydrated) {
+    return (
+      <div className="max-w-3xl mx-auto px-5 py-12">
+        <div className="h-40 rounded-xl bg-paper-card border border-rule animate-pulse" />
+      </div>
+    );
+  }
+
+  const budgetVal =
+    profile.constraints?.budgetWan ?? profile.preferences.budgetMaxWan;
+  const budgetScope = profile.constraints?.budgetScope ?? "total";
+  const budgetStrictness = profile.constraints?.budgetStrictness ?? "approx";
+
+  return (
+    <div className="max-w-3xl mx-auto px-4 sm:px-6 py-7 sm:py-10 pb-28 sm:pb-16">
+      {/* ────────────────────────── STATE A: 3-Step Minimal Profile ────────────────────────── */}
+      {homeFlow.stage === "A" && (
+        <section className="space-y-6">
+          <div className="flex items-center justify-between gap-3">
+            <div>
+              <p className="text-[12px] tracking-wider uppercase text-ink-muted">
+                第 {homeFlow.stepA} / 3 步
+              </p>
+              <h1 className="font-display text-2xl sm:text-[26px] font-bold text-oxford mt-1">
+                {homeFlow.stepA === 1 && "目前的学业背景"}
+                {homeFlow.stepA === 2 && "现实边界"}
+                {homeFlow.stepA === 3 && "主要目标"}
+              </h1>
+            </div>
+            <div className="flex items-center gap-1.5" aria-label="进度">
+              {[1, 2, 3].map((step) => (
+                <span
+                  key={step}
+                  className={cn(
+                    "h-1.5 rounded-full transition-all",
+                    step === homeFlow.stepA
+                      ? "w-8 bg-oxford"
+                      : step < homeFlow.stepA
+                        ? "w-4 bg-oxford/50"
+                        : "w-4 bg-rule-strong"
+                  )}
+                />
+              ))}
+            </div>
+          </div>
+
+          <div className="bg-paper-card border border-rule rounded-2xl p-5 sm:p-7 shadow-sm space-y-6">
+            {/* STEP 1: Academic Background */}
+            {homeFlow.stepA === 1 && (
+              <>
+                <p className="text-[14px] text-ink-secondary leading-relaxed">
+                  先确认你的基本学业情况。不确定的项可以直接「暂不填写」，不会强迫补充。
+                </p>
+
+                {/* School */}
+                <div className="space-y-2">
+                  <div className="flex items-center justify-between">
+                    <label className="text-[13.5px] font-semibold text-oxford">
+                      本科院校
+                    </label>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setSchoolQuery("");
+                        updateProfileFields((d) => {
+                          d.eligibility.undergradSchool = null;
+                          d.fieldStatus!["eligibility.undergradSchool"] = "unknown";
+                        });
+                      }}
+                      className="text-[12px] text-ink-muted hover:text-oxford underline-offset-2 hover:underline"
+                    >
+                      暂不填写
+                    </button>
+                  </div>
+                  <input
+                    type="text"
+                    value={schoolQuery}
+                    onChange={(e) => {
+                      const val = e.target.value;
+                      setSchoolQuery(val);
+                      updateProfileFields((d) => {
+                        d.eligibility.undergradSchool = val.trim() || null;
+                        d.fieldStatus!["eligibility.undergradSchool"] = val.trim()
+                          ? "confirmed"
+                          : "unknown";
+                      });
+                    }}
+                    placeholder="输入学校名称搜索，或直接填写（如：中山大学）"
+                    className="w-full h-11 px-3.5 rounded-xl bg-paper border border-rule text-[14px] text-ink placeholder:text-ink-muted focus:outline-none focus:border-oxford"
+                  />
+                  {schoolQuery.trim().length > 0 && schoolMatches.length > 0 && (
+                    <div className="flex flex-wrap gap-1.5 pt-1">
+                      {schoolMatches.slice(0, 5).map((s) => (
+                        <button
+                          key={s.id}
+                          type="button"
+                          onClick={() => {
+                            const name = s.nameZh || s.nameEn;
+                            setSchoolQuery(name);
+                            updateProfileFields((d) => {
+                              d.eligibility.undergradSchool = name;
+                              d.fieldStatus!["eligibility.undergradSchool"] =
+                                "confirmed";
+                            });
+                          }}
+                          className={cn(
+                            "px-2.5 py-1 rounded-lg text-[12px] border transition-colors",
+                            profile.eligibility.undergradSchool ===
+                              (s.nameZh || s.nameEn)
+                              ? "bg-oxford text-paper-light border-oxford"
+                              : "bg-paper border-rule text-ink-secondary hover:border-oxford"
+                          )}
+                        >
+                          {s.nameZh || s.nameEn}
+                        </button>
+                      ))}
+                    </div>
+                  )}
+                </div>
+
+                {/* Undergrad Major */}
+                <div className="space-y-2">
+                  <div className="flex items-center justify-between">
+                    <label className="text-[13.5px] font-semibold text-oxford">
+                      本科专业
+                    </label>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setMajorInput("");
+                        updateProfileFields((d) => {
+                          d.eligibility.major = null;
+                          d.fieldStatus!["eligibility.major"] = "unknown";
+                        });
+                      }}
+                      className="text-[12px] text-ink-muted hover:text-oxford underline-offset-2 hover:underline"
+                    >
+                      暂不填写
+                    </button>
+                  </div>
+                  <input
+                    type="text"
+                    value={majorInput}
+                    onChange={(e) => {
+                      const val = e.target.value;
+                      setMajorInput(val);
+                      updateProfileFields((d) => {
+                        d.eligibility.major = val.trim() || null;
+                        d.fieldStatus!["eligibility.major"] = val.trim()
+                          ? "confirmed"
+                          : "unknown";
+                      });
+                    }}
+                    placeholder="填写专业名称，或点击下方常见类别"
+                    className="w-full h-11 px-3.5 rounded-xl bg-paper border border-rule text-[14px] text-ink placeholder:text-ink-muted focus:outline-none focus:border-oxford"
+                  />
+                  <div className="flex flex-wrap gap-1.5 pt-1">
+                    {MAJOR_PRESETS.map((m) => (
+                      <button
+                        key={m}
+                        type="button"
+                        onClick={() => {
+                          setMajorInput(m);
+                          updateProfileFields((d) => {
+                            d.eligibility.major = m;
+                            d.fieldStatus!["eligibility.major"] = "confirmed";
+                          });
+                        }}
+                        className={cn(
+                          "px-2.5 py-1.5 rounded-lg text-[12.5px] border transition-colors",
+                          profile.eligibility.major === m
+                            ? "bg-oxford text-paper-light border-oxford"
+                            : "bg-paper border-rule text-ink-secondary hover:border-oxford"
+                        )}
+                      >
+                        {m}
+                      </button>
+                    ))}
+                  </div>
+                </div>
+
+                {/* Academic Stage */}
+                <div className="space-y-2">
+                  <div className="flex items-center justify-between">
+                    <label className="text-[13.5px] font-semibold text-oxford">
+                      当前学业阶段
+                    </label>
+                    <button
+                      type="button"
+                      onClick={() =>
+                        updateProfileFields((d) => {
+                          d.eligibility.academicStage = null;
+                        })
+                      }
+                      className="text-[12px] text-ink-muted hover:text-oxford underline-offset-2 hover:underline"
+                    >
+                      暂不填写
+                    </button>
+                  </div>
+                  <div className="flex flex-wrap gap-2">
+                    {STAGE_OPTIONS.map((st) => (
+                      <button
+                        key={st}
+                        type="button"
+                        onClick={() =>
+                          updateProfileFields((d) => {
+                            d.eligibility.academicStage = st;
+                            d.fieldStatus!["eligibility.academicStage"] =
+                              "confirmed";
+                          })
+                        }
+                        className={cn(
+                          "px-3.5 py-2 rounded-xl text-[13px] border transition-colors",
+                          profile.eligibility.academicStage === st
+                            ? "bg-oxford text-paper-light border-oxford font-medium"
+                            : "bg-paper border-rule text-ink-secondary hover:border-oxford"
+                        )}
+                      >
+                        {st}
+                      </button>
+                    ))}
+                  </div>
+                </div>
+
+                {/* GPA / Band */}
+                <div className="space-y-2.5">
+                  <div className="flex items-center justify-between">
+                    <label className="text-[13.5px] font-semibold text-oxford">
+                      成绩（先选计分体系或直接选区间）
+                    </label>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setGpaInput("");
+                        setGpaScaleInput(null);
+                        updateProfileFields((d) => {
+                          d.competitiveness.gpa = null;
+                          d.competitiveness.gpaScale = null;
+                          d.competitiveness.gpaBand = null;
+                          d.fieldStatus!["competitiveness.gpa"] = "unknown";
+                        });
+                      }}
+                      className="text-[12px] text-ink-muted hover:text-oxford underline-offset-2 hover:underline"
+                    >
+                      暂不填写
+                    </button>
+                  </div>
+
+                  <div className="flex flex-wrap items-center gap-2">
+                    {([100, 4, 5] as const).map((sc) => (
+                      <button
+                        key={sc}
+                        type="button"
+                        onClick={() => {
+                          setGpaScaleInput(sc);
+                          updateProfileFields((d) => {
+                            d.competitiveness.gpaScale = sc;
+                          });
+                        }}
+                        className={cn(
+                          "px-3 py-1.5 rounded-lg text-[12.5px] border transition-colors",
+                          gpaScaleInput === sc
+                            ? "bg-oxford text-paper-light border-oxford"
+                            : "bg-paper border-rule text-ink-secondary hover:border-oxford"
+                        )}
+                      >
+                        {sc === 100 ? "百分制（/100）" : `${sc}.0 制`}
+                      </button>
+                    ))}
+                    {gpaScaleInput && (
+                      <input
+                        type="number"
+                        step="0.01"
+                        value={gpaInput}
+                        onChange={(e) => {
+                          const raw = e.target.value;
+                          setGpaInput(raw);
+                          const num = parseFloat(raw);
+                          updateProfileFields((d) => {
+                            d.competitiveness.gpaScale = gpaScaleInput;
+                            d.competitiveness.gpa = Number.isNaN(num)
+                              ? null
+                              : num;
+                            d.competitiveness.gpaBand = null;
+                            d.fieldStatus!["competitiveness.gpa"] =
+                              Number.isNaN(num) ? "unknown" : "confirmed";
+                          });
+                        }}
+                        placeholder={
+                          gpaScaleInput === 100 ? "例如 83" : "例如 3.6"
+                        }
+                        className="w-32 h-9 px-3 rounded-lg bg-paper border border-rule text-[13.5px] text-ink focus:outline-none focus:border-oxford"
+                      />
+                    )}
+                  </div>
+
+                  <div className="flex flex-wrap gap-1.5 pt-1">
+                    <span className="text-[12px] text-ink-muted self-center mr-1">
+                      或选大致区间：
+                    </span>
+                    {GPA_BAND_OPTIONS.map((b) => (
+                      <button
+                        key={b.value}
+                        type="button"
+                        onClick={() => {
+                          setGpaInput("");
+                          updateProfileFields((d) => {
+                            d.competitiveness.gpa = null;
+                            d.competitiveness.gpaBand = b.value;
+                            d.fieldStatus!["competitiveness.gpa"] = "confirmed";
+                          });
+                        }}
+                        className={cn(
+                          "px-2.5 py-1 rounded-lg text-[12px] border transition-colors",
+                          profile.competitiveness.gpaBand === b.value &&
+                            profile.competitiveness.gpa === null
+                            ? "bg-oxford text-paper-light border-oxford"
+                            : "bg-paper border-rule text-ink-secondary hover:border-oxford"
+                        )}
+                      >
+                        {b.label}
+                      </button>
+                    ))}
+                  </div>
+                </div>
+              </>
+            )}
+
+            {/* STEP 2: Realistic Constraints */}
+            {homeFlow.stepA === 2 && (
+              <>
+                <p className="text-[14px] text-ink-secondary leading-relaxed">
+                  明确你目前能承受的现实边界。预算默认按「学费 + 生活费」全程合计理解，并会区分参考值与硬上限。
+                </p>
+
+                {/* Budget */}
+                <div className="space-y-3">
+                  <div className="flex items-center justify-between">
+                    <label className="text-[13.5px] font-semibold text-oxford">
+                      预算范围（人民币 / 万元）
+                    </label>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setBudgetCustomInput("");
+                        updateProfileFields((d) => {
+                          d.constraints!.budgetWan = null;
+                          d.constraints!.budgetScope = null;
+                          d.constraints!.budgetStrictness = null;
+                          d.preferences.budgetMaxWan = null;
+                        });
+                      }}
+                      className="text-[12px] text-ink-muted hover:text-oxford underline-offset-2 hover:underline"
+                    >
+                      暂不确定
+                    </button>
+                  </div>
+
+                  <div className="flex flex-wrap gap-2">
+                    {BUDGET_PRESETS.map((p) => (
+                      <button
+                        key={p.wan}
+                        type="button"
+                        onClick={() => {
+                          setBudgetCustomInput(String(p.wan));
+                          updateProfileFields((d) => {
+                            d.constraints!.budgetWan = p.wan;
+                            d.constraints!.budgetScope =
+                              d.constraints!.budgetScope ?? "total";
+                            d.preferences.budgetMaxWan = p.wan;
+                            d.fieldStatus!["constraints.budgetWan"] =
+                              "confirmed";
+                          });
+                        }}
+                        className={cn(
+                          "px-3 py-2 rounded-xl text-[13px] border transition-colors",
+                          budgetVal === p.wan
+                            ? "bg-oxford text-paper-light border-oxford font-medium"
+                            : "bg-paper border-rule text-ink-secondary hover:border-oxford"
+                        )}
+                      >
+                        {p.label}
+                      </button>
+                    ))}
+                    <div className="flex items-center gap-1.5">
+                      <input
+                        type="number"
+                        value={budgetCustomInput}
+                        onChange={(e) => {
+                          const raw = e.target.value;
+                          setBudgetCustomInput(raw);
+                          const num = parseInt(raw, 10);
+                          updateProfileFields((d) => {
+                            d.constraints!.budgetWan = Number.isNaN(num)
+                              ? null
+                              : num;
+                            d.constraints!.budgetScope =
+                              d.constraints!.budgetScope ?? "total";
+                            d.preferences.budgetMaxWan = Number.isNaN(num)
+                              ? null
+                              : num;
+                          });
+                        }}
+                        placeholder="自填万元"
+                        className="w-24 h-9 px-2.5 rounded-xl bg-paper border border-rule text-[13px] text-ink focus:outline-none focus:border-oxford"
+                      />
+                      <span className="text-[12.5px] text-ink-muted">万</span>
+                    </div>
+                  </div>
+
+                  {budgetVal !== null && (
+                    <div className="grid sm:grid-cols-2 gap-3 pt-2 border-t border-rule/60">
+                      <div className="space-y-1.5">
+                        <span className="text-[12px] text-ink-muted">
+                          预算口径
+                        </span>
+                        <div className="flex gap-2">
+                          {(
+                            [
+                              { id: "total", label: "学费 + 生活费全程" },
+                              { id: "tuition_only", label: "仅指学费" },
+                            ] as { id: BudgetScope; label: string }[]
+                          ).map((opt) => (
+                            <button
+                              key={opt.id}
+                              type="button"
+                              onClick={() =>
+                                updateProfileFields((d) => {
+                                  d.constraints!.budgetScope = opt.id;
+                                })
+                              }
+                              className={cn(
+                                "flex-1 py-1.5 px-2.5 rounded-lg text-[12.5px] border transition-colors",
+                                budgetScope === opt.id
+                                  ? "bg-oxford text-paper-light border-oxford"
+                                  : "bg-paper border-rule text-ink-secondary hover:border-oxford"
+                              )}
+                            >
+                              {opt.label}
+                            </button>
+                          ))}
+                        </div>
+                      </div>
+
+                      <div className="space-y-1.5">
+                        <span className="text-[12px] text-ink-muted">
+                          约束严格程度
+                        </span>
+                        <div className="flex gap-2">
+                          {(
+                            [
+                              { id: "approx", label: "约为这个预算" },
+                              { id: "hard_cap", label: "不能超过这个上限" },
+                            ] as { id: BudgetStrictness; label: string }[]
+                          ).map((opt) => (
+                            <button
+                              key={opt.id}
+                              type="button"
+                              onClick={() =>
+                                updateProfileFields((d) => {
+                                  d.constraints!.budgetStrictness = opt.id;
+                                })
+                              }
+                              className={cn(
+                                "flex-1 py-1.5 px-2.5 rounded-lg text-[12.5px] border transition-colors",
+                                budgetStrictness === opt.id
+                                  ? "bg-vermilion text-paper-light border-vermilion"
+                                  : "bg-paper border-rule text-ink-secondary hover:border-oxford"
+                              )}
+                            >
+                              {opt.label}
+                            </button>
+                          ))}
+                        </div>
+                      </div>
+                    </div>
+                  )}
+                </div>
+
+                {/* Intake */}
+                <div className="space-y-2">
+                  <label className="text-[13.5px] font-semibold text-oxford">
+                    计划入学时间
+                  </label>
+                  <div className="flex flex-wrap gap-2">
+                    {INTAKE_OPTIONS.map((opt) => (
+                      <button
+                        key={opt}
+                        type="button"
+                        onClick={() =>
+                          updateProfileFields((d) => {
+                            d.constraints!.intake = opt;
+                          })
+                        }
+                        className={cn(
+                          "px-3.5 py-2 rounded-xl text-[13px] border transition-colors",
+                          profile.constraints?.intake === opt
+                            ? "bg-oxford text-paper-light border-oxford font-medium"
+                            : "bg-paper border-rule text-ink-secondary hover:border-oxford"
+                        )}
+                      >
+                        {opt}
+                      </button>
+                    ))}
+                  </div>
+                </div>
+              </>
+            )}
+
+            {/* STEP 3: Primary Goal */}
+            {homeFlow.stepA === 3 && (
+              <>
+                <p className="text-[14px] text-ink-secondary leading-relaxed">
+                  选一个最接近你当前想法的主要目标，还不确定也可以直接选最后一项。
+                </p>
+
+                <div className="space-y-2">
+                  {PRIMARY_GOAL_OPTIONS.map((opt) => {
+                    const active = profile.goals?.primaryGoal === opt.id;
+                    return (
+                      <button
+                        key={opt.id}
+                        type="button"
+                        onClick={() =>
+                          updateProfileFields((d) => {
+                            d.goals!.primaryGoal = opt.id;
+                            d.goals!.targetDegree = opt.defaultDegree;
+                            d.fieldStatus!["goals.primaryGoal"] = "confirmed";
+                          })
+                        }
+                        className={cn(
+                          "w-full text-left p-3.5 rounded-xl border transition-colors flex items-start justify-between gap-3",
+                          active
+                            ? "bg-oxford/5 border-oxford"
+                            : "bg-paper border-rule hover:border-oxford/60"
+                        )}
+                      >
+                        <div>
+                          <div className="text-[14px] font-semibold text-oxford">
+                            {opt.label}
+                          </div>
+                          <div className="text-[12.5px] text-ink-muted mt-0.5">
+                            {opt.desc}
+                          </div>
+                        </div>
+                        {active && (
+                          <Check className="w-4 h-4 text-oxford shrink-0 mt-1" />
+                        )}
+                      </button>
+                    );
+                  })}
+                </div>
+
+                {/* Explicit degree toggle when future_phd or user wants direct_phd */}
+                <div className="space-y-2 pt-2 border-t border-rule/60">
+                  <label className="text-[12.5px] font-medium text-ink-secondary">
+                    本次申请学位层级确认
+                  </label>
+                  <div className="flex flex-wrap gap-2">
+                    {(
+                      [
+                        { id: "master", label: "本次申请硕士" },
+                        {
+                          id: "master_then_phd",
+                          label: "本次先申硕士，为未来读博做准备",
+                        },
+                        { id: "direct_phd", label: "本次直接申请博士" },
+                        { id: "undecided", label: "暂未确定" },
+                      ] as { id: TargetDegree; label: string }[]
+                    ).map((deg) => (
+                      <button
+                        key={deg.id}
+                        type="button"
+                        onClick={() =>
+                          updateProfileFields((d) => {
+                            d.goals!.targetDegree = deg.id;
+                          })
+                        }
+                        className={cn(
+                          "px-3 py-1.5 rounded-lg text-[12.5px] border transition-colors",
+                          profile.goals?.targetDegree === deg.id
+                            ? "bg-oxford text-paper-light border-oxford"
+                            : "bg-paper border-rule text-ink-secondary hover:border-oxford"
+                        )}
+                      >
+                        {deg.label}
+                      </button>
+                    ))}
+                  </div>
+                </div>
+
+                {/* Optional note */}
+                <div className="space-y-1.5">
+                  <label className="text-[12.5px] font-medium text-ink-secondary">
+                    补充说明（选填，例如：想探索数据相关工作、希望多一点实习）
+                  </label>
+                  <input
+                    type="text"
+                    value={profile.goals?.goalNote ?? ""}
+                    onChange={(e) => {
+                      const val = e.target.value;
+                      updateProfileFields((d) => {
+                        d.goals!.goalNote = val || null;
+                      });
+                    }}
+                    placeholder="可留空，不影响继续"
+                    className="w-full h-10 px-3.5 rounded-xl bg-paper border border-rule text-[13.5px] text-ink placeholder:text-ink-muted focus:outline-none focus:border-oxford"
+                  />
+                </div>
+              </>
+            )}
+
+            {/* Step A Navigation */}
+            <div className="flex items-center justify-between pt-3 border-t border-rule/70">
+              {homeFlow.stepA > 1 ? (
+                <button
+                  type="button"
+                  onClick={() =>
+                    setHomeFlow((prev) => ({
+                      ...prev,
+                      stepA: (prev.stepA - 1) as 1 | 2 | 3,
+                    }))
+                  }
+                  className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl border border-rule text-[13.5px] text-ink-secondary hover:border-oxford hover:text-oxford"
+                >
+                  <ArrowLeft className="w-4 h-4" />
+                  上一步
+                </button>
+              ) : (
+                <span className="text-[12px] text-ink-muted">
+                  信息仅保存在本地浏览器
+                </span>
+              )}
+
+              {homeFlow.stepA < 3 ? (
+                <button
+                  type="button"
+                  onClick={() =>
+                    setHomeFlow((prev) => ({
+                      ...prev,
+                      stepA: (prev.stepA + 1) as 1 | 2 | 3,
+                    }))
+                  }
+                  className="inline-flex items-center gap-1.5 px-5 py-2.5 rounded-xl bg-oxford text-paper-light text-[14px] font-medium hover:bg-oxford/90"
+                >
+                  继续下一步
+                  <ArrowRight className="w-4 h-4" />
+                </button>
+              ) : (
+                <button
+                  type="button"
+                  onClick={() => void finishStateA()}
+                  className="inline-flex items-center gap-1.5 px-5 py-2.5 rounded-xl bg-oxford text-paper-light text-[14px] font-medium hover:bg-oxford/90"
+                >
+                  查看第一轮画像与路线
+                  <ArrowRight className="w-4 h-4" />
+                </button>
+              )}
+            </div>
+          </div>
+        </section>
+      )}
+
+      {/* ────────────────────────── STATE B: Profile Summary + Route Map ────────────────────────── */}
+      {homeFlow.stage === "B" && (
+        <section className="space-y-6">
+          {/* 1. Short Profile Summary */}
+          <div className="bg-paper-card border border-rule rounded-2xl p-5 sm:p-6 shadow-sm space-y-3">
+            <div className="flex items-center justify-between gap-3">
+              <span className="text-[12px] font-semibold tracking-wide text-ochre uppercase">
+                当前画像理解
+              </span>
+              <div className="flex items-center gap-2">
+                <button
+                  type="button"
+                  onClick={() => setEditModalOpen(true)}
+                  className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg border border-rule text-[12.5px] text-ink-secondary hover:border-oxford hover:text-oxford"
+                >
+                  <Edit3 className="w-3.5 h-3.5" />
+                  修改我的情况
+                </button>
+                <button
+                  type="button"
+                  onClick={handleRestartAll}
+                  className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg text-[12px] text-ink-muted hover:text-vermilion"
+                  title="清空重填"
+                >
+                  <RotateCcw className="w-3.5 h-3.5" />
+                  重置
+                </button>
+              </div>
+            </div>
+
+            {loadingEval && !evaluation ? (
+              <div className="h-16 rounded-xl bg-paper animate-pulse" />
+            ) : evalError ? (
+              <div className="p-3 rounded-xl bg-status-failBg border border-status-fail/20 text-[13px] text-status-fail flex items-center justify-between gap-3">
+                <span>{evalError}</span>
+                <button
+                  type="button"
+                  onClick={() => void runEvaluate(profile, homeFlow.askedKeys)}
+                  className="px-3 py-1 rounded-lg bg-paper border border-rule text-oxford text-[12.5px]"
+                >
+                  重试
+                </button>
+              </div>
+            ) : (
+              <p className="text-[15px] text-ink leading-relaxed">
+                {evaluation?.profileSummary}
+              </p>
+            )}
+
+            {homeFlow.lastChangeSummary && (
+              <div className="text-[13px] text-oxford bg-oxford/5 border border-oxford/15 rounded-xl px-3.5 py-2">
+                {homeFlow.lastChangeSummary}
+              </div>
+            )}
+          </div>
+
+          {/* 2. Compact Route Map (Max 2-3 routes, expand one in place) */}
+          {evaluation && (
+            <div className="space-y-3">
+              <div className="flex items-center justify-between px-1">
+                <h2 className="font-display text-[19px] font-bold text-oxford">
+                  值得先看的路线
+                </h2>
+                <span className="text-[12px] text-ink-muted">
+                  点击路线展开真实项目与门槛核对
+                </span>
+              </div>
+
+              {evaluation.conflictNotice && (
+                <div className="bg-status-failBg border border-status-fail/25 rounded-2xl p-5 space-y-3">
+                  <div className="flex items-start gap-2.5 text-status-fail">
+                    <AlertCircle className="w-5 h-5 shrink-0 mt-0.5" />
+                    <p className="text-[14px] leading-relaxed">
+                      {evaluation.conflictNotice}
+                    </p>
+                  </div>
+                  <button
+                    type="button"
+                    onClick={() => setEditModalOpen(true)}
+                    className="px-3.5 py-1.5 rounded-xl bg-paper border border-rule text-[13px] text-oxford hover:border-oxford"
+                  >
+                    调整预算或学制限制
+                  </button>
+                </div>
+              )}
+
+              <div className="space-y-3">
+                {evaluation.routes.map((route) => {
+                  const isExpanded = homeFlow.selectedRouteId === route.id;
+                  const anotherExpanded =
+                    homeFlow.selectedRouteId !== null && !isExpanded;
+
+                  if (anotherExpanded) {
+                    return (
+                      <button
+                        key={route.id}
+                        type="button"
+                        onClick={() =>
+                          setHomeFlow((prev) => ({
+                            ...prev,
+                            selectedRouteId: route.id,
+                          }))
+                        }
+                        className="w-full text-left px-4 py-2.5 rounded-xl bg-paper-card/70 border border-rule text-[13px] text-ink-secondary hover:border-oxford flex items-center justify-between"
+                      >
+                        <span>切换到路线：{route.title}</span>
+                        <ChevronDown className="w-4 h-4 text-ink-muted" />
+                      </button>
+                    );
+                  }
+
+                  return (
+                    <div
+                      key={route.id}
+                      className={cn(
+                        "bg-paper-card border rounded-2xl transition-all",
+                        isExpanded
+                          ? "border-oxford shadow-sm"
+                          : "border-rule hover:border-oxford/60"
+                      )}
+                    >
+                      <button
+                        type="button"
+                        onClick={() =>
+                          setHomeFlow((prev) => ({
+                            ...prev,
+                            selectedRouteId: isExpanded ? null : route.id,
+                          }))
+                        }
+                        className="w-full text-left p-5 flex items-start justify-between gap-4"
+                      >
+                        <div className="space-y-1.5">
+                          <div className="flex items-center gap-2 flex-wrap">
+                            <h3 className="font-display text-[17px] font-bold text-oxford">
+                              {route.title}
+                            </h3>
+                            <span className="text-[11.5px] px-2 py-0.5 rounded-md bg-paper border border-rule text-ink-muted">
+                              {route.totalMatchedCount} 个相关项目
+                            </span>
+                          </div>
+                          <p className="text-[13.5px] text-ink leading-relaxed">
+                            {route.whyForUser}
+                          </p>
+                          <p className="text-[12.5px] text-ochre leading-relaxed">
+                            {route.keyTradeoffOrGap}
+                          </p>
+                        </div>
+                        <span className="shrink-0 mt-1 text-ink-muted">
+                          {isExpanded ? (
+                            <ChevronUp className="w-5 h-5" />
+                          ) : (
+                            <ChevronDown className="w-5 h-5" />
+                          )}
+                        </span>
+                      </button>
+
+                      {isExpanded && (
+                        <div className="px-5 pb-5 pt-2 border-t border-rule/70 space-y-5">
+                          {/* Representative real programs */}
+                          <div className="space-y-2.5">
+                            <div className="text-[12.5px] font-semibold text-oxford">
+                              代表项目（先看 {route.programs.length} 个）
+                            </div>
+                            <div className="space-y-2.5">
+                              {route.programs.map((item) => (
+                                <div
+                                  key={item.id}
+                                  className="p-3.5 rounded-xl bg-paper border border-rule space-y-2"
+                                >
+                                  <div className="flex items-start justify-between gap-3">
+                                    <div>
+                                      <Link
+                                        href={`/programs/${item.id}`}
+                                        className="text-[14.5px] font-semibold text-oxford hover:underline inline-flex items-center gap-1"
+                                      >
+                                        {item.schoolName} · {item.programNameZh}
+                                        <ExternalLink className="w-3.5 h-3.5 opacity-60" />
+                                      </Link>
+                                      <div className="text-[12px] text-ink-muted mt-0.5">
+                                        {item.country} · {item.durationText} ·{" "}
+                                        {item.fee.tuitionDisplay}
+                                        {item.fee.totalEstimateWan !== null &&
+                                          `（估算全程约 ¥${item.fee.totalEstimateWan} 万）`}
+                                      </div>
+                                    </div>
+                                    <span
+                                      className={cn(
+                                        "text-[11px] px-2 py-0.5 rounded-md border shrink-0",
+                                        item.feasibility ===
+                                          "已提供的信息满足已核对要求"
+                                          ? "bg-status-passBg text-status-pass border-status-pass/25"
+                                          : item.feasibility ===
+                                              "有明确需要补足的条件"
+                                            ? "bg-status-failBg text-status-fail border-status-fail/25"
+                                            : "bg-status-pendingBg text-status-pending border-status-pending/30"
+                                      )}
+                                    >
+                                      {item.feasibility}
+                                    </span>
+                                  </div>
+                                  <p className="text-[12.5px] text-ink-secondary">
+                                    {item.relationToUser}
+                                  </p>
+                                  {item.missingFromUser.length > 0 && (
+                                    <p className="text-[12px] text-ochre">
+                                      仍需补充：{item.missingFromUser[0]}
+                                    </p>
+                                  )}
+                                </div>
+                              ))}
+                            </div>
+                          </div>
+
+                          {/* Checked & Missing Info + Fee Breakdown */}
+                          <div className="grid sm:grid-cols-2 gap-3 text-[12.5px]">
+                            <div className="p-3.5 rounded-xl bg-paper border border-rule space-y-1.5">
+                              <div className="font-semibold text-oxford">
+                                已核对与待补充
+                              </div>
+                              {route.checkedRequirementsSummary.map((c, idx) => (
+                                <div key={idx} className="text-ink-secondary">
+                                  · {c}
+                                </div>
+                              ))}
+                              {route.missingStudentInfo.map((m, idx) => (
+                                <div key={`u-${idx}`} className="text-ochre">
+                                  · 你未填写：{m}
+                                </div>
+                              ))}
+                              {route.missingProgramInfo.map((m, idx) => (
+                                <div key={`p-${idx}`} className="text-ink-muted">
+                                  · 资料待核：{m}
+                                </div>
+                              ))}
+                            </div>
+
+                            <div className="p-3.5 rounded-xl bg-paper border border-rule space-y-1.5">
+                              <div className="font-semibold text-oxford">
+                                费用口径与信源
+                              </div>
+                              <div className="text-ink-secondary">
+                                · 学费区间：{route.feeSummary.tuitionRange}
+                              </div>
+                              <div className="text-ink-secondary">
+                                · 生活费估算：{route.feeSummary.livingEstimate}
+                              </div>
+                              <div className="text-ink-secondary">
+                                · 全程估算：{route.feeSummary.totalRange}
+                              </div>
+                              {route.feeSummary.unverifiedNote && (
+                                <div className="text-ink-muted">
+                                  · {route.feeSummary.unverifiedNote}
+                                </div>
+                              )}
+                              <div className="pt-1">
+                                <button
+                                  type="button"
+                                  onClick={() => openRouteSources(route)}
+                                  className="text-oxford underline underline-offset-2 text-[12px]"
+                                >
+                                  查看官方参考信源（{route.sourceIds.length}）
+                                </button>
+                              </div>
+                            </div>
+                          </div>
+
+                          <div className="text-[13px] text-oxford bg-oxford/5 rounded-xl px-3.5 py-2.5">
+                            下一步建议：{route.nextStep}
+                          </div>
+                        </div>
+                      )}
+                    </div>
+                  );
+                })}
+              </div>
+            </div>
+          )}
+
+          {/* 3. Single Primary Next Action */}
+          {evaluation && (
+            <div className="bg-paper-card border border-rule rounded-2xl p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+              <div>
+                <div className="text-[14px] font-semibold text-oxford">
+                  {evaluation.nextQuestion
+                    ? `最影响当前判断的下一步：确认「${evaluation.nextQuestion.slotLabel}」`
+                    : "核心分歧已基本核对完成"}
+                </div>
+                <p className="text-[12.5px] text-ink-muted mt-0.5">
+                  {evaluation.nextQuestion
+                    ? evaluation.nextQuestion.whyAsking
+                    : "你可以点开上方项目进入专页核对详情，或随时修改条件。"}
+                </p>
+              </div>
+              {evaluation.nextQuestion ? (
+                <button
+                  type="button"
+                  onClick={() =>
+                    setHomeFlow((prev) => ({ ...prev, stage: "C" }))
+                  }
+                  className="shrink-0 inline-flex items-center justify-center gap-1.5 px-5 py-2.5 rounded-xl bg-oxford text-paper-light text-[14px] font-medium hover:bg-oxford/90"
+                >
+                  <MessageSquare className="w-4 h-4" />
+                  继续确认这一步
+                </button>
+              ) : (
+                <button
+                  type="button"
+                  onClick={() => setEditModalOpen(true)}
+                  className="shrink-0 inline-flex items-center justify-center gap-1.5 px-4 py-2 rounded-xl border border-oxford text-oxford text-[13.5px] font-medium hover:bg-oxford/5"
+                >
+                  调整个人条件
+                </button>
+              )}
+            </div>
+          )}
+        </section>
+      )}
+
+      {/* ────────────────────────── STATE C: Single-Question Refinement ────────────────────────── */}
+      {homeFlow.stage === "C" && (
+        <section className="space-y-5">
+          <div className="flex items-center justify-between gap-3">
+            <button
+              type="button"
+              onClick={() => setHomeFlow((prev) => ({ ...prev, stage: "B" }))}
+              className="inline-flex items-center gap-1.5 text-[13.5px] text-oxford hover:underline"
+            >
+              <ArrowLeft className="w-4 h-4" />
+              返回路线图
+            </button>
+            <button
+              type="button"
+              onClick={() => setEditModalOpen(true)}
+              className="text-[12.5px] text-ink-muted hover:text-oxford"
+            >
+              修改我的情况
+            </button>
+          </div>
+
+          {/* Latest honest change feedback */}
+          {homeFlow.lastChangeSummary && (
+            <div className="bg-paper-card border border-rule rounded-2xl p-4 text-[13.5px] text-ink leading-relaxed">
+              <span className="font-semibold text-oxford">上次更新：</span>
+              {homeFlow.lastChangeSummary}
+            </div>
+          )}
+
+          {/* Traceable preference confirmation banner */}
+          {prefPrompt && (
+            <div className="bg-oxford/5 border border-oxford/20 rounded-2xl p-4 space-y-2.5">
+              <p className="text-[13.5px] text-oxford leading-relaxed">
+                {prefPrompt.summary}
+              </p>
+              <div className="flex flex-wrap items-center gap-2">
+                <button
+                  type="button"
+                  disabled={turnBusy}
+                  onClick={() =>
+                    void handleSignalConfirm(prefPrompt.signalId, "confirm_signal")
+                  }
+                  className="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg bg-oxford text-paper-light text-[12.5px]"
+                >
+                  <ThumbsUp className="w-3.5 h-3.5" />
+                  理解得对
+                </button>
+                <button
+                  type="button"
+                  disabled={turnBusy}
+                  onClick={() =>
+                    void handleSignalConfirm(prefPrompt.signalId, "reject_signal")
+                  }
+                  className="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg bg-paper border border-rule text-ink-secondary hover:border-vermilion hover:text-vermilion text-[12.5px]"
+                >
+                  <ThumbsDown className="w-3.5 h-3.5" />
+                  这里理解错了
+                </button>
+              </div>
+            </div>
+          )}
+
+          {/* Error banner with retry */}
+          {turnError && (
+            <div className="bg-status-failBg border border-status-fail/25 rounded-2xl p-4 flex items-center justify-between gap-3 text-[13px] text-status-fail">
+              <span>{turnError}</span>
+              {lastTurnFailedPayload && (
+                <button
+                  type="button"
+                  onClick={() => void handleTurnSubmit(lastTurnFailedPayload)}
+                  className="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg bg-paper border border-rule text-oxford shrink-0"
+                >
+                  <RefreshCw className="w-3.5 h-3.5" />
+                  重试
+                </button>
+              )}
+            </div>
+          )}
+
+          {/* Focused Single Question Card */}
+          <div className="bg-paper-card border border-rule rounded-2xl p-5 sm:p-7 shadow-sm space-y-5">
+            {evaluation?.nextQuestion ? (
+              <>
+                <div className="space-y-1.5">
+                  <span className="text-[12px] font-semibold text-ochre uppercase">
+                    当前确认 · {evaluation.nextQuestion.slotLabel}
+                  </span>
+                  <h2 className="font-display text-xl font-bold text-oxford leading-snug">
+                    {evaluation.nextQuestion.question}
+                  </h2>
+                  <p className="text-[13px] text-ink-muted">
+                    {evaluation.nextQuestion.whyAsking}
+                  </p>
+                </div>
+
+                <div className="space-y-2">
+                  {evaluation.nextQuestion.options.map((opt) => (
+                    <button
+                      key={opt.id}
+                      type="button"
+                      disabled={turnBusy}
+                      onClick={() =>
+                        void handleTurnSubmit({ selectedOption: opt })
+                      }
+                      className="w-full text-left px-4 py-3 rounded-xl bg-paper border border-rule hover:border-oxford text-[14px] text-ink transition-colors disabled:opacity-50"
+                    >
+                      {opt.label}
+                    </button>
+                  ))}
+                </div>
+
+                <form
+                  onSubmit={(e) => {
+                    e.preventDefault();
+                    if (!freeText.trim() || turnBusy) return;
+                    void handleTurnSubmit({ freeText });
+                  }}
+                  className="pt-2 border-t border-rule/70 flex gap-2"
+                >
+                  <input
+                    type="text"
+                    value={freeText}
+                    onChange={(e) => setFreeText(e.target.value)}
+                    placeholder="也可以直接输入补充或纠正（例如：我修过 Python 和计量）"
+                    className="flex-1 h-11 px-3.5 rounded-xl bg-paper border border-rule text-[13.5px] text-ink placeholder:text-ink-muted focus:outline-none focus:border-oxford"
+                  />
+                  <button
+                    type="submit"
+                    disabled={turnBusy || !freeText.trim()}
+                    className="h-11 px-4 rounded-xl bg-oxford text-paper-light text-[13.5px] font-medium disabled:opacity-40 inline-flex items-center gap-1.5 shrink-0"
+                  >
+                    <Send className="w-3.5 h-3.5" />
+                    发送
+                  </button>
+                </form>
+              </>
+            ) : (
+              <div className="space-y-4">
+                <h2 className="font-display text-xl font-bold text-oxford">
+                  关键分歧已基本确认完毕
+                </h2>
+                <p className="text-[14px] text-ink-secondary">
+                  你可以回到路线图查看更新后的路线与代表项目，或直接在下方输入任何补充信息。
+                </p>
+                <div className="flex flex-wrap gap-2">
+                  <button
+                    type="button"
+                    onClick={() =>
+                      setHomeFlow((prev) => ({ ...prev, stage: "B" }))
+                    }
+                    className="px-4 py-2 rounded-xl bg-oxford text-paper-light text-[13.5px] font-medium"
+                  >
+                    查看更新后的路线图
+                  </button>
+                </div>
+                <form
+                  onSubmit={(e) => {
+                    e.preventDefault();
+                    if (!freeText.trim() || turnBusy) return;
+                    void handleTurnSubmit({ freeText });
+                  }}
+                  className="pt-2 border-t border-rule/70 flex gap-2"
+                >
+                  <input
+                    type="text"
+                    value={freeText}
+                    onChange={(e) => setFreeText(e.target.value)}
+                    placeholder="还有其他想补充或纠正的条件？直接输入..."
+                    className="flex-1 h-11 px-3.5 rounded-xl bg-paper border border-rule text-[13.5px] text-ink placeholder:text-ink-muted focus:outline-none focus:border-oxford"
+                  />
+                  <button
+                    type="submit"
+                    disabled={turnBusy || !freeText.trim()}
+                    className="h-11 px-4 rounded-xl bg-oxford text-paper-light text-[13.5px] font-medium disabled:opacity-40 shrink-0"
+                  >
+                    更新
+                  </button>
+                </form>
+              </div>
+            )}
+          </div>
+        </section>
+      )}
+
+      {/* ────────────────────────── ON-DEMAND PROFILE EDITOR MODAL ────────────────────────── */}
+      {editModalOpen && (
+        <div
+          className="fixed inset-0 z-50 bg-ink/40 backdrop-blur-xs flex items-center justify-center p-4"
+          role="dialog"
+          aria-modal="true"
+        >
+          <div className="bg-paper-card border border-rule rounded-2xl max-w-lg w-full max-h-[85vh] overflow-y-auto p-5 sm:p-6 space-y-5 shadow-xl">
+            <div className="flex items-center justify-between border-b border-rule pb-3">
+              <h3 className="font-display text-lg font-bold text-oxford">
+                修改当前档案与边界
+              </h3>
+              <button
+                type="button"
+                onClick={() => setEditModalOpen(false)}
+                className="text-[13px] text-ink-muted hover:text-oxford"
+              >
+                关闭
+              </button>
+            </div>
+
+            <div className="space-y-4 text-[13.5px]">
+              <div className="space-y-1.5">
+                <label className="font-semibold text-oxford">本科院校</label>
+                <input
+                  type="text"
+                  value={profile.eligibility.undergradSchool ?? ""}
+                  onChange={(e) => {
+                    const v = e.target.value;
+                    updateProfileFields((d) => {
+                      d.eligibility.undergradSchool = v.trim() || null;
+                    });
+                  }}
+                  placeholder="留空表示暂不确定"
+                  className="w-full h-10 px-3 rounded-xl bg-paper border border-rule"
+                />
+              </div>
+
+              <div className="space-y-1.5">
+                <label className="font-semibold text-oxford">本科专业</label>
+                <input
+                  type="text"
+                  value={profile.eligibility.major ?? ""}
+                  onChange={(e) => {
+                    const v = e.target.value;
+                    updateProfileFields((d) => {
+                      d.eligibility.major = v.trim() || null;
+                    });
+                  }}
+                  placeholder="留空表示暂不确定"
+                  className="w-full h-10 px-3 rounded-xl bg-paper border border-rule"
+                />
+              </div>
+
+              <div className="grid grid-cols-2 gap-3">
+                <div className="space-y-1.5">
+                  <label className="font-semibold text-oxford">
+                    预算（万元）
+                  </label>
+                  <input
+                    type="number"
+                    value={budgetVal ?? ""}
+                    onChange={(e) => {
+                      const n = parseInt(e.target.value, 10);
+                      updateProfileFields((d) => {
+                        d.constraints!.budgetWan = Number.isNaN(n) ? null : n;
+                        d.preferences.budgetMaxWan = Number.isNaN(n) ? null : n;
+                      });
+                    }}
+                    placeholder="留空为不限"
+                    className="w-full h-10 px-3 rounded-xl bg-paper border border-rule"
+                  />
+                </div>
+                <div className="space-y-1.5">
+                  <label className="font-semibold text-oxford">预算约束</label>
+                  <select
+                    value={budgetStrictness}
+                    onChange={(e) =>
+                      updateProfileFields((d) => {
+                        d.constraints!.budgetStrictness = e.target
+                          .value as BudgetStrictness;
+                      })
+                    }
+                    className="w-full h-10 px-2.5 rounded-xl bg-paper border border-rule"
+                  >
+                    <option value="approx">约为这个预算</option>
+                    <option value="hard_cap">不能超过这个上限</option>
+                  </select>
+                </div>
+              </div>
+
+              <div className="grid grid-cols-2 gap-3">
+                <div className="space-y-1.5">
+                  <label className="font-semibold text-oxford">入学时间</label>
+                  <select
+                    value={profile.constraints?.intake ?? "暂未确定"}
+                    onChange={(e) =>
+                      updateProfileFields((d) => {
+                        d.constraints!.intake = e.target.value;
+                      })
+                    }
+                    className="w-full h-10 px-2.5 rounded-xl bg-paper border border-rule"
+                  >
+                    {INTAKE_OPTIONS.map((i) => (
+                      <option key={i} value={i}>
+                        {i}
+                      </option>
+                    ))}
+                  </select>
+                </div>
+
+                <div className="space-y-1.5">
+                  <label className="font-semibold text-oxford">申请学位</label>
+                  <select
+                    value={profile.goals?.targetDegree ?? "undecided"}
+                    onChange={(e) =>
+                      updateProfileFields((d) => {
+                        d.goals!.targetDegree = e.target.value as TargetDegree;
+                      })
+                    }
+                    className="w-full h-10 px-2.5 rounded-xl bg-paper border border-rule"
+                  >
+                    <option value="master">本次申请硕士</option>
+                    <option value="master_then_phd">
+                      本次申硕士（为未来读博准备）
+                    </option>
+                    <option value="direct_phd">本次直接申请博士</option>
+                    <option value="undecided">暂未确定</option>
+                  </select>
+                </div>
+              </div>
+            </div>
+
+            <div className="flex items-center justify-between pt-3 border-t border-rule">
+              <button
+                type="button"
+                onClick={() => {
+                  setEditModalOpen(false);
+                  setHomeFlow((prev) => ({ ...prev, stage: "A", stepA: 1 }));
+                }}
+                className="text-[12.5px] text-ink-muted hover:text-oxford underline underline-offset-2"
+              >
+                回到三步引导重新填写
+              </button>
+              <button
+                type="button"
+                onClick={async () => {
+                  setEditModalOpen(false);
+                  await runEvaluate(profile, homeFlow.askedKeys);
+                  setHomeFlow((prev) => ({
+                    ...prev,
+                    lastChangeSummary:
+                      "已按你修改后的条件重新核对路线与项目顺序。",
+                  }));
+                }}
+                className="px-4 py-2 rounded-xl bg-oxford text-paper-light text-[13.5px] font-medium"
+              >
+                保存并重算路线
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+    </div>
+  );
+}

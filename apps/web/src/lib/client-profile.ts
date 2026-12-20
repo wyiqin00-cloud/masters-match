@@ -6,6 +6,7 @@ export function createEmptyProfile(): StudentProfile {
     eligibility: {
       undergradSchool: null,
       major: null,
+      academicStage: null,
       rankScope: null,
       rankPercent: null,
       baoyanStatus: null,
@@ -25,7 +26,8 @@ export function createEmptyProfile(): StudentProfile {
     },
     competitiveness: {
       gpa: null,
-      gpaScale: 4.0,
+      gpaScale: null,
+      gpaBand: null,
       internships: [],
       research: [],
       competitions: [],
@@ -38,7 +40,105 @@ export function createEmptyProfile(): StudentProfile {
       preferredDurationMaxMonths: null,
       degreePreference: null,
     },
+    goals: {
+      targetDegree: null,
+      primaryGoal: null,
+      targetDisciplines: [],
+      goalNote: null,
+    },
+    constraints: {
+      budgetWan: null,
+      budgetScope: null,
+      budgetStrictness: null,
+      intake: null,
+      excludedRegions: [],
+      durationLimit: null,
+    },
+    negotiablePreferences: {
+      priorityFocus: null,
+      preferenceSignals: [],
+    },
+    fieldStatus: {},
+    pendingConfirmations: [],
   };
+}
+
+/**
+ * Safely migrate older saved profiles into the unified 5-category StudentProfile.
+ * Never invents values or marks unconfirmed demo fields as confirmed.
+ */
+export function normalizeStudentProfile(raw: unknown): StudentProfile {
+  const base = createEmptyProfile();
+  if (!raw || typeof raw !== "object") return base;
+  const src = raw as Partial<StudentProfile>;
+
+  const merged: StudentProfile = {
+    ...base,
+    ...src,
+    eligibility: {
+      ...base.eligibility,
+      ...(src.eligibility ?? {}),
+      prerequisites: Array.isArray(src.eligibility?.prerequisites)
+        ? src.eligibility.prerequisites
+        : [],
+    },
+    competitiveness: {
+      ...base.competitiveness,
+      ...(src.competitiveness ?? {}),
+      internships: Array.isArray(src.competitiveness?.internships)
+        ? src.competitiveness.internships
+        : [],
+      research: Array.isArray(src.competitiveness?.research)
+        ? src.competitiveness.research
+        : [],
+      competitions: Array.isArray(src.competitiveness?.competitions)
+        ? src.competitiveness.competitions
+        : [],
+    },
+    preferences: {
+      ...base.preferences,
+      ...(src.preferences ?? {}),
+      careerDirections: Array.isArray(src.preferences?.careerDirections)
+        ? src.preferences.careerDirections
+        : [],
+      targetRegions: Array.isArray(src.preferences?.targetRegions)
+        ? src.preferences.targetRegions
+        : [],
+    },
+    goals: {
+      ...base.goals!,
+      ...(src.goals ?? {}),
+      targetDisciplines: Array.isArray(src.goals?.targetDisciplines)
+        ? src.goals.targetDisciplines
+        : [],
+    },
+    constraints: {
+      ...base.constraints!,
+      ...(src.constraints ?? {}),
+      budgetWan:
+        src.constraints?.budgetWan ?? src.preferences?.budgetMaxWan ?? null,
+      excludedRegions: Array.isArray(src.constraints?.excludedRegions)
+        ? src.constraints.excludedRegions
+        : [],
+    },
+    negotiablePreferences: {
+      ...base.negotiablePreferences!,
+      ...(src.negotiablePreferences ?? {}),
+      preferenceSignals: Array.isArray(
+        src.negotiablePreferences?.preferenceSignals
+      )
+        ? src.negotiablePreferences.preferenceSignals
+        : [],
+    },
+    fieldStatus: {
+      ...(src.fieldStatus ?? {}),
+    },
+    pendingConfirmations: Array.isArray(src.pendingConfirmations)
+      ? src.pendingConfirmations
+      : [],
+  };
+
+  return merged;
 }
 
 /** Realistic Lingnan University demo profile for quick exploration */

@@ -20,9 +20,6 @@ export function FontSwitcher() {
   const isProfile = pathname === "/profile";
   const isHome = pathname === "/";
 
-  // Keep the homepage chat composer completely clear of floating buttons
-  if (isHome) return null;
-
   useEffect(() => {
     try {
       const saved = localStorage.getItem("xunjin_font_preset_v2") as FontPreset | null;
@@ -37,6 +34,9 @@ export function FontSwitcher() {
       // ignore
     }
   }, []);
+
+  // Keep the homepage composer completely clear of floating buttons
+  if (isHome) return null;
 
   const choose = (next: FontPreset) => {
     setPreset(next);

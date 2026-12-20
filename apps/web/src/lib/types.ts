@@ -243,6 +243,50 @@ export interface InternshipItem {
   quality?: "头部机构" | "知名企业" | "常规实习" | "待评估" | null;
 }
 
+export type FieldConfirmStatus = "confirmed" | "inferred" | "unknown";
+
+export type AcademicStage =
+  | "大一"
+  | "大二"
+  | "大三"
+  | "大四"
+  | "已毕业/在职";
+
+export type GpaBand = "<80" | "80-85" | "85-90" | "90+";
+
+export type TargetDegree =
+  | "master"
+  | "master_then_phd"
+  | "direct_phd"
+  | "undecided";
+
+export type PrimaryGoal =
+  | "deepen_major"
+  | "pivot_direction"
+  | "career_boost"
+  | "future_phd"
+  | "explore";
+
+export type BudgetScope = "total" | "tuition_only";
+export type BudgetStrictness = "approx" | "hard_cap";
+export type DurationLimit = "prefer_1yr" | "max_1yr" | "prefer_2yr" | "any";
+
+export interface PreferenceSignal {
+  id: string;
+  dimension: string;
+  preferredLabel: string;
+  summary: string;
+  sourceQuestion: string;
+  status: "inferred" | "confirmed" | "rejected";
+}
+
+export interface PendingConfirmation {
+  field: string;
+  label: string;
+  proposedValue: string;
+  reason: string;
+}
+
 export interface StudentProfile {
   confirmed: boolean;
   updatedAt?: string;
@@ -250,6 +294,7 @@ export interface StudentProfile {
   eligibility: {
     undergradSchool: string | null;
     major: string | null;
+    academicStage?: AcademicStage | null;
     rankScope: "专业" | "年级" | "未知" | null;
     rankPercent: number | null; // e.g., 15 means top 15%
     baoyanStatus: "已获推免" | "有望推免" | "走统考/境外" | "不确定" | null;
@@ -271,19 +316,41 @@ export interface StudentProfile {
   competitiveness: {
     gpa: number | null;
     gpaScale: number | null; // 4.0, 5.0, or 100
+    gpaBand?: GpaBand | null;
     internships: InternshipItem[];
     research: string[];
     competitions: string[];
     overseasExperience: string | null;
   };
-  // L3: 个人偏好 (Preferences)
+  // L3: 个人偏好与目标 (Preferences & Goals)
   preferences: {
     careerDirections: string[];
     targetRegions: string[]; // e.g., ["北美", "欧洲", "大陆", "香港", "新加坡", "澳洲"]
-    budgetMaxWan: number | null; // total tuition budget in 10k CNY
+    budgetMaxWan: number | null; // budget in 10k CNY
     preferredDurationMaxMonths: number | null;
     degreePreference: ("授课型" | "研究型" | "直博")[] | null;
   };
+  // Extended unified fields for Home Flow (5-category model)
+  goals?: {
+    targetDegree: TargetDegree | null;
+    primaryGoal: PrimaryGoal | null;
+    targetDisciplines: string[];
+    goalNote: string | null;
+  };
+  constraints?: {
+    budgetWan: number | null;
+    budgetScope: BudgetScope | null;
+    budgetStrictness: BudgetStrictness | null;
+    intake: string | null;
+    excludedRegions: string[];
+    durationLimit: DurationLimit | null;
+  };
+  negotiablePreferences?: {
+    priorityFocus: "curriculum" | "prestige" | "career" | "research" | "balanced" | null;
+    preferenceSignals: PreferenceSignal[];
+  };
+  fieldStatus?: Record<string, FieldConfirmStatus>;
+  pendingConfirmations?: PendingConfirmation[];
   // Optional provenance highlights from resume extraction
   extractionMeta?: {
     sourceType: "resume_pdf" | "resume_text" | "manual";

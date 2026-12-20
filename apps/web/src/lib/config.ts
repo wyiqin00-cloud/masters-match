@@ -1,5 +1,5 @@
 export const SITE = {
-  nameZh: "寻津",
+  nameZh: "问津",
   nameEn: "Masters Index",
   taglineZh: "往来东西，知所去向",
   taglineEn: "Global Graduate Admissions Monograph · 2027 Edition",
@@ -23,3 +23,4 @@ export const DISCIPLINES = [
 
 export const DEFAULT_PROFILE_STORAGE_KEY = "wenjin_student_profile_v1";
 export const COMPARE_STORAGE_KEY = "wenjin_compare_ids_v1";
+export const HOME_FLOW_STORAGE_KEY = "wenjin_home_flow_v1";

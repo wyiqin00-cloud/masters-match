@@ -17,7 +17,7 @@ export function SiteHeader() {
       <div className="max-w-[1400px] w-full h-full mx-auto px-5 sm:px-6 flex items-center justify-between gap-4">
         <Link href="/" className="flex items-center gap-2.5 group shrink-0">
           <span className="w-7 h-7 rounded-[6px] bg-vermilion text-paper-light flex items-center justify-center font-display text-[13.5px] font-bold shadow-sm">
-            寻
+            问
           </span>
           <span className="font-display text-[19px] font-bold tracking-wide text-oxford leading-none">
             {SITE.nameZh}
