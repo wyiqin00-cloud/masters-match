@@ -456,59 +456,95 @@ export function HomeFlowStudio({ atlasSchools }: Props) {
     homeFlow.stage === "A" && !introEntered && !hasStartedFilling;
 
   return (
-    <div className="max-w-3xl mx-auto px-4 sm:px-6 py-7 sm:py-10 pb-28 sm:pb-16">
+    <div className="max-w-4xl mx-auto px-4 sm:px-8 py-8 sm:py-12 pb-28 sm:pb-16">
       <AnimatePresence mode="wait">
-        {/* ────────────────────────── INTERACTIVE WELCOME BEAT (after OpeningCurtain) ────────────────────────── */}
+        {/* ────────────────────────── INTERACTIVE WELCOME BEAT (Paper Folio) ────────────────────────── */}
         {showInteractiveIntro && curtainRevealed && (
           <motion.section
             key="interactive-intro"
-            initial={{ opacity: 0, y: 20, scale: 0.985 }}
+            initial={{ opacity: 0, y: 20, scale: 0.988 }}
             animate={{ opacity: 1, y: 0, scale: 1 }}
-            exit={{ opacity: 0, y: -16, scale: 0.985 }}
+            exit={{ opacity: 0, y: -16, scale: 0.988 }}
             transition={{ duration: 0.48, ease: [0.22, 1, 0.36, 1] }}
-            className="bg-paper-card border border-rule rounded-2xl p-6 sm:p-9 shadow-sm space-y-6 text-center"
+            className="relative"
           >
-            <motion.div
-              initial={{ scale: 0.88, opacity: 0 }}
-              animate={{ scale: 1, opacity: 1 }}
-              transition={{ duration: 0.45, delay: 0.08, ease: [0.22, 1, 0.36, 1] }}
-              className="mx-auto w-16 h-16 rounded-full overflow-hidden bg-vermilion-soft border border-vermilion/50 shadow-paper"
-            >
-              <img
-                src="/images/lingnan-lion.jpg"
-                alt="岭南红灰小狮子"
-                className="w-[122%] h-[122%] object-cover object-center mix-blend-multiply"
-                style={{ filter: "brightness(1.06) contrast(1.05)" }}
-              />
-            </motion.div>
+            {/* Stacked paper backing sheets */}
+            <div
+              aria-hidden="true"
+              className="absolute inset-0 translate-x-2 translate-y-2 rounded-[6px] bg-paper-well/80 border border-rule pointer-events-none"
+            />
+            <div
+              aria-hidden="true"
+              className="absolute inset-0 translate-x-1 translate-y-1 rounded-[6px] bg-paper-light/90 border border-rule pointer-events-none"
+            />
 
-            <div className="space-y-2.5 max-w-lg mx-auto">
-              <p className="text-[11.5px] tracking-[0.18em] text-ochre uppercase font-medium">
-                146 所院校 · 1,051 条硕博路径 · 2,518 官方信源
-              </p>
-              <h1 className="font-display text-2xl sm:text-[30px] font-bold text-oxford leading-snug">
-                往来东西，知所去向
-              </h1>
-              <p className="text-[14.5px] text-ink-secondary leading-relaxed">
-                填几个基本情况，帮你核对全球经管硕博项目的真实门槛与费用，挑出值得先看的方向。
-              </p>
+            {/* Main paper folio */}
+            <div className="relative paper-cover border border-rule-strong/70 rounded-[6px] px-7 py-7 sm:px-14 sm:py-10 shadow-paper min-h-[480px] sm:min-h-[540px] flex flex-col justify-between">
+              {/* Folio top bar */}
+              <div className="flex items-center justify-between border-b border-rule pb-4 text-[10.5px] sm:text-[11px] tracking-[0.24em] text-ink-muted uppercase font-mono">
+                <span>问津 · ED. 2027 / 28</span>
+                <span className="hidden sm:inline">
+                  Global Graduate Admissions Index
+                </span>
+              </div>
+
+              {/* Centerpiece */}
+              <div className="py-10 sm:py-12 flex flex-col items-center text-center space-y-6">
+                <motion.div
+                  initial={{ scale: 0.88, opacity: 0 }}
+                  animate={{ scale: 1, opacity: 1 }}
+                  transition={{
+                    duration: 0.45,
+                    delay: 0.08,
+                    ease: [0.22, 1, 0.36, 1],
+                  }}
+                  className="w-20 h-20 sm:w-24 sm:h-24 rounded-full overflow-hidden bg-vermilion-soft border-[1.5px] border-vermilion/55 shadow-paper"
+                >
+                  <img
+                    src="/images/lingnan-lion.jpg"
+                    alt="岭南红灰小狮子"
+                    className="w-[122%] h-[122%] object-cover object-center mix-blend-multiply"
+                    style={{ filter: "brightness(1.06) contrast(1.05)" }}
+                  />
+                </motion.div>
+
+                <div className="space-y-4 max-w-xl">
+                  <h1 className="font-display text-3xl sm:text-[42px] font-bold text-oxford tracking-[0.1em] leading-tight">
+                    往来东西，知所去向
+                  </h1>
+                  <div className="mx-auto w-28 h-px bg-brass/60" />
+                  <p className="text-[15.5px] sm:text-[17px] text-ink-secondary leading-relaxed">
+                    填几个基本情况，帮你核对全球经管硕博项目的真实门槛与费用，挑出值得先看的方向。
+                  </p>
+                </div>
+
+                <motion.div
+                  initial={{ opacity: 0, y: 10 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  transition={{
+                    duration: 0.4,
+                    delay: 0.22,
+                    ease: [0.22, 1, 0.36, 1],
+                  }}
+                  className="pt-2"
+                >
+                  <button
+                    type="button"
+                    onClick={() => setIntroEntered(true)}
+                    className="inline-flex items-center justify-center gap-2.5 px-9 py-3.5 rounded-lg bg-oxford text-paper-light text-[16px] font-medium hover:bg-oxford/90 active:scale-[0.99] transition-all shadow-sm"
+                  >
+                    开始
+                    <ArrowRight className="w-4 h-4" />
+                  </button>
+                </motion.div>
+              </div>
+
+              {/* Folio footer */}
+              <div className="border-t border-rule pt-4 flex flex-wrap items-center justify-between gap-2 text-[11.5px] sm:text-[12px] tracking-[0.14em] text-ink-muted">
+                <span>146 所院校 · 1,051 条硕博路径</span>
+                <span>2,518 条官方信源</span>
+              </div>
             </div>
-
-            <motion.div
-              initial={{ opacity: 0, y: 10 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.4, delay: 0.22, ease: [0.22, 1, 0.36, 1] }}
-              className="pt-2"
-            >
-              <button
-                type="button"
-                onClick={() => setIntroEntered(true)}
-                className="inline-flex items-center justify-center gap-2 px-8 py-3 rounded-xl bg-oxford text-paper-light text-[15px] font-medium hover:bg-oxford/90 active:scale-[0.99] transition-all shadow-sm"
-              >
-                开始
-                <ArrowRight className="w-4 h-4" />
-              </button>
-            </motion.div>
           </motion.section>
         )}
       </AnimatePresence>
