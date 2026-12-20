@@ -29,6 +29,10 @@
 | `taxonomies.json` | 国家、学位、培养类型、专业方向等枚举 | — |
 | `data_quality.json` | 待核验清单、统计与不确定字段计数 | — |
 | `field_mapping.json` | 飞书字段到 JSON 路径的映射说明 | — |
+| `us_benchmark_alignment.json` | 美国硕士对欧洲首批 26 项目的通用字段对齐、状态与缺失列表 | 289 |
+| `application_rules.json` | 与欧洲基准同构的美国申请规则，全部 provisional 且不可自动淘汰 | 5528 |
+| `us_benchmark_summary.json` | 对齐范围、规则类别与缺失字段统计 | — |
+| `us_benchmark_schema.json` | 美国基准对齐与申请规则的独立 JSON Schema | — |
 | `retrieval/manifest.json` | 检索分块清单、块数与哈希 | — |
 | `retrieval/school_chunks.jsonl` | 院校资格分块 | 59 |
 | `retrieval/master_chunks.jsonl` | 硕士项目分块（每项目 3 块：定位/录取/就业） | 918 |
@@ -190,6 +194,19 @@ chunks = [
 
 每个检索块包含 `chunkId`、`documentId`、`entityType`、`entityId`、`section`、`title`、`text`、`sourceIds` 和用于过滤的 `metadata`。归档数据不会出现在检索层。
 
+## 美国硕士欧洲首批基准对齐
+
+`us_benchmark_alignment.json` 仅覆盖美国 289 个硕士项目，17 个加拿大硕士和 132 个博士不纳入。基准为欧洲最初 26 个带 `legacyProgram` 和 `application_rules` 的项目，只复用通用字段与规则语义，不照搬 GBP、GSS 等英国专属内容。
+
+每条对齐记录包含完整字段包、逐字段状态、缺失列表、原费用解析项和原始谱系。`application_rules.json` 使用欧洲基准的规则结构与类别，从现有美国原文提取英语替代、GPA、材料、日期和费用等信息；全部 `provisional=true`、`isAdmissionGate=false`，不能据此自动淘汰学生。
+
+```bash
+python scripts/align_us_to_europe_benchmark.py
+python scripts/validate_us_benchmark.py
+```
+
+未从现有数据确认的字段保持 null，并在 `missingFields` 和 `us_benchmark_summary.json` 中列明；不会用项目名称推断学位、用历史日期补当前截止或把多轮日期压成单日。
+
 ## 更新与验证
 
 导出依赖本机已登录的 `lark-cli`，飞书 Base 与表 ID 在 `scripts/export_north_america.py` 中配置：
@@ -197,6 +214,7 @@ chunks = [
 ```bash
 python scripts/export_north_america.py
 python scripts/build_retrieval_index.py
+python scripts/align_us_to_europe_benchmark.py
 python scripts/validate_north_america.py
 ```
 
