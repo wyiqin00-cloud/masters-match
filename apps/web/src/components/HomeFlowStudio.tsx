@@ -81,6 +81,15 @@ const BUDGET_PRESETS = [
 
 const INTAKE_OPTIONS = ["2027 秋", "2028 秋", "毕业后一年内", "暂未确定"];
 
+const FOLIO_VERSES = [
+  { line: "长风破浪会有时，直挂云帆济沧海。", source: "李白 ·《行路难》" },
+  { line: "博观而约取，厚积而薄发。", source: "苏轼 ·《稼说送张琥》" },
+  { line: "欲穷千里目，更上一层楼。", source: "王之涣 ·《登鹳雀楼》" },
+  { line: "路漫漫其修远兮，吾将上下而求索。", source: "屈原 ·《离骚》" },
+  { line: "男儿何不带吴钩，收取关山五十州。", source: "李贺 ·《南园十三首》" },
+  { line: "莫愁前路无知己，天下谁人不识君。", source: "高适 ·《别董大》" },
+];
+
 const PRIMARY_GOAL_OPTIONS: {
   id: PrimaryGoal;
   label: string;
@@ -243,6 +252,7 @@ export function HomeFlowStudio({ atlasSchools }: Props) {
   const [expandedProgramId, setExpandedProgramId] = useState<string | null>(null);
   const [hoveredRouteId, setHoveredRouteId] = useState<string | null>(null);
   const [cityNotesOpen, setCityNotesOpen] = useState(false);
+  const [verseIdx, setVerseIdx] = useState(() => new Date().getDate() % FOLIO_VERSES.length);
 
   // State A local inputs
   const [schoolQuery, setSchoolQuery] = useState("");
@@ -570,105 +580,127 @@ export function HomeFlowStudio({ atlasSchools }: Props) {
               className="absolute inset-0 translate-x-1.5 translate-y-1.5 rounded-[6px] bg-paper-light/90 border border-rule pointer-events-none"
             />
 
-            {/* Main paper folio */}
-            <div className="relative paper-cover border border-rule-strong/70 rounded-[6px] px-7 py-8 sm:px-16 sm:py-12 shadow-paper min-h-[540px] sm:min-h-[640px] flex flex-col justify-between">
-              {/* Folio top bar */}
-              <div className="flex items-center justify-between border-b border-rule pb-4 text-[11.5px] sm:text-[12px] tracking-[0.24em] text-ink-muted uppercase font-mono">
-                <span>问津 · ED. 2027 / 28</span>
-                <span className="hidden sm:inline">
-                  Global Graduate Admissions Index
-                </span>
-              </div>
-
-              {/* Centerpiece */}
-              <div className="py-10 sm:py-14 flex flex-col items-center text-center space-y-7">
-                <motion.div
-                  initial={{ scale: 0.88, opacity: 0 }}
-                  animate={{ scale: 1, opacity: 1 }}
-                  transition={{
-                    duration: 0.45,
-                    delay: 0.08,
-                    ease: [0.22, 1, 0.36, 1],
-                  }}
-                  className="w-24 h-24 sm:w-28 sm:h-28 rounded-full overflow-hidden bg-vermilion-soft border-[1.5px] border-vermilion/55 shadow-paper"
-                >
-                  <img
-                    src="/images/lingnan-lion.jpg"
-                    alt="岭南红灰小狮子"
-                    className="w-[122%] h-[122%] object-cover object-center mix-blend-multiply"
-                    style={{ filter: "brightness(1.06) contrast(1.05)" }}
-                  />
-                </motion.div>
-
-                <div className="space-y-4 max-w-3xl">
-                  <h1 className="font-display text-4xl sm:text-5xl font-bold text-oxford tracking-[0.1em] leading-tight">
-                    往来东西，知所去向
-                  </h1>
-                  <div className="mx-auto w-32 h-px bg-brass/60" />
-                  <p className="text-[16px] sm:text-[18px] text-ink-secondary leading-relaxed text-balance">
-                    填几个基本情况，帮你核对真实门槛与费用。
-                  </p>
+            {/* Main paper folio with 民国书籍装帧 double-line frame */}
+            <div className="relative paper-cover border border-rule-strong/80 rounded-[4px] p-2.5 sm:p-3.5 shadow-paper">
+              <div className="border border-brass/35 rounded-[2px] px-6 py-7 sm:px-14 sm:py-10 min-h-[540px] sm:min-h-[620px] flex flex-col justify-between">
+                {/* Folio top bar */}
+                <div className="flex items-center justify-between border-b border-rule pb-4 text-[11.5px] sm:text-[12px] tracking-[0.24em] text-ink-muted uppercase">
+                  <span className="font-mono">问津 · ED. 2027 / 28</span>
+                  <span className="hidden sm:inline font-serif italic tracking-[0.14em] normal-case text-[13.5px]">
+                    Global Graduate Admissions Index
+                  </span>
                 </div>
 
-                <motion.div
-                  initial={{ opacity: 0, y: 10 }}
-                  animate={{ opacity: 1, y: 0 }}
-                  transition={{
-                    duration: 0.4,
-                    delay: 0.22,
-                    ease: [0.22, 1, 0.36, 1],
-                  }}
-                  className="pt-2 flex flex-wrap items-center justify-center gap-3.5"
-                >
-                  {hasSavedRoutes ? (
-                    <>
-                      <button
-                        type="button"
-                        onClick={() => {
-                          setManualWelcome(false);
-                          setHomeFlow((prev) => ({ ...prev, stage: "B" }));
-                        }}
-                        className="inline-flex items-center justify-center gap-2.5 px-9 py-4 rounded-xl bg-oxford text-paper-light text-[17px] font-medium hover:bg-oxford/90 active:scale-[0.99] transition-all shadow-sm"
-                      >
-                        继续看我的路线
-                        <ArrowRight className="w-5 h-5" />
-                      </button>
+                {/* Centerpiece */}
+                <div className="py-8 sm:py-12 flex flex-col items-center text-center space-y-7">
+                  <motion.div
+                    initial={{ scale: 0.88, opacity: 0 }}
+                    animate={{ scale: 1, opacity: 1 }}
+                    transition={{
+                      duration: 0.45,
+                      delay: 0.08,
+                      ease: [0.22, 1, 0.36, 1],
+                    }}
+                    className="w-24 h-24 sm:w-28 sm:h-28 rounded-full overflow-hidden bg-vermilion-soft border-[1.5px] border-vermilion/55 shadow-paper"
+                  >
+                    <img
+                      src="/images/lingnan-lion.jpg"
+                      alt="岭南红灰小狮子"
+                      className="w-[122%] h-[122%] object-cover object-center mix-blend-multiply"
+                      style={{ filter: "brightness(1.06) contrast(1.05)" }}
+                    />
+                  </motion.div>
+
+                  <div className="space-y-4 max-w-3xl">
+                    <h1 className="font-display text-4xl sm:text-5xl font-bold text-oxford tracking-[0.12em] leading-tight">
+                      往来东西，知所去向
+                    </h1>
+                    <div className="mx-auto w-32 h-px bg-brass/60" />
+                    <p className="text-[16px] sm:text-[18px] text-ink-secondary leading-relaxed text-balance">
+                      填几个基本情况，帮你核对真实门槛与费用。
+                    </p>
+                  </div>
+
+                  <motion.div
+                    initial={{ opacity: 0, y: 10 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    transition={{
+                      duration: 0.4,
+                      delay: 0.22,
+                      ease: [0.22, 1, 0.36, 1],
+                    }}
+                    className="pt-1 flex flex-wrap items-center justify-center gap-3.5"
+                  >
+                    {hasSavedRoutes ? (
+                      <>
+                        <button
+                          type="button"
+                          onClick={() => {
+                            setManualWelcome(false);
+                            setHomeFlow((prev) => ({ ...prev, stage: "B" }));
+                          }}
+                          className="inline-flex items-center justify-center gap-2.5 px-9 py-4 rounded-xl bg-oxford text-paper-light text-[17px] font-medium hover:bg-oxford/90 active:scale-[0.99] transition-all shadow-sm"
+                        >
+                          继续看我的路线
+                          <ArrowRight className="w-5 h-5" />
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => {
+                            setManualWelcome(false);
+                            setIntroEntered(true);
+                            setHomeFlow((prev) => ({
+                              ...prev,
+                              stage: "A",
+                              stepA: 1,
+                            }));
+                          }}
+                          className="inline-flex items-center justify-center gap-2 px-7 py-4 rounded-xl border border-rule-strong bg-paper text-oxford text-[16px] font-medium hover:border-oxford transition-all"
+                        >
+                          修改我的背景
+                        </button>
+                      </>
+                    ) : (
                       <button
                         type="button"
                         onClick={() => {
                           setManualWelcome(false);
                           setIntroEntered(true);
-                          setHomeFlow((prev) => ({
-                            ...prev,
-                            stage: "A",
-                            stepA: 1,
-                          }));
                         }}
-                        className="inline-flex items-center justify-center gap-2 px-7 py-4 rounded-xl border border-rule-strong bg-paper text-oxford text-[16px] font-medium hover:border-oxford transition-all"
+                        className="inline-flex items-center justify-center gap-2.5 px-10 py-4 rounded-xl bg-oxford text-paper-light text-[17px] font-medium hover:bg-oxford/90 active:scale-[0.99] transition-all shadow-sm"
                       >
-                        修改我的背景
+                        开始
+                        <ArrowRight className="w-5 h-5" />
                       </button>
-                    </>
-                  ) : (
-                    <button
-                      type="button"
-                      onClick={() => {
-                        setManualWelcome(false);
-                        setIntroEntered(true);
-                      }}
-                      className="inline-flex items-center justify-center gap-2.5 px-10 py-4 rounded-xl bg-oxford text-paper-light text-[17px] font-medium hover:bg-oxford/90 active:scale-[0.99] transition-all shadow-sm"
-                    >
-                      开始
-                      <ArrowRight className="w-5 h-5" />
-                    </button>
-                  )}
-                </motion.div>
-              </div>
+                    )}
+                  </motion.div>
 
-              {/* Folio footer */}
-              <div className="border-t border-rule pt-4 flex flex-wrap items-center justify-between gap-2 text-[12px] sm:text-[13px] tracking-[0.14em] text-ink-muted">
-                <span>146 所院校 · 1,051 条硕博路径</span>
-                <span>2,518 条官方信源</span>
+                  {/* 每日一句 · 留学题签 */}
+                  <button
+                    type="button"
+                    onClick={() =>
+                      setVerseIdx((i) => (i + 1) % FOLIO_VERSES.length)
+                    }
+                    title="点击换一句"
+                    className="pt-2 inline-flex items-center gap-2 text-[13px] text-ink-muted hover:text-oxford transition-colors"
+                  >
+                    <span className="px-1.5 py-0.5 border border-vermilion/50 text-vermilion text-[10.5px] rounded-[2px] leading-none">
+                      题签
+                    </span>
+                    <span className="font-display tracking-wide">
+                      「{FOLIO_VERSES[verseIdx].line}」
+                    </span>
+                    <span className="text-[11.5px] opacity-75">
+                      —— {FOLIO_VERSES[verseIdx].source}
+                    </span>
+                  </button>
+                </div>
+
+                {/* Folio footer */}
+                <div className="border-t border-rule pt-4 flex flex-wrap items-center justify-between gap-2 text-[12px] sm:text-[13px] tracking-[0.14em] text-ink-muted">
+                  <span>146 所院校 · 1,051 条硕博路径</span>
+                  <span>2,518 条官方信源</span>
+                </div>
               </div>
             </div>
           </motion.section>
