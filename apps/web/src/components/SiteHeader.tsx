@@ -15,7 +15,15 @@ export function SiteHeader() {
   return (
     <header className="sticky top-0 z-40 h-16 bg-paper/95 backdrop-blur-md border-b border-rule/80">
       <div className="max-w-[1400px] w-full h-full mx-auto px-5 sm:px-6 flex items-center justify-between gap-4">
-        <Link href="/" className="flex items-center gap-2.5 group shrink-0">
+        <Link
+          href="/"
+          onClick={() => {
+            if (isHome) {
+              window.dispatchEvent(new CustomEvent("wenjin:show-welcome"));
+            }
+          }}
+          className="flex items-center gap-2.5 group shrink-0"
+        >
           <span className="w-7 h-7 rounded-[6px] bg-vermilion text-paper-light flex items-center justify-center font-display text-[13.5px] font-bold shadow-sm">
             问
           </span>

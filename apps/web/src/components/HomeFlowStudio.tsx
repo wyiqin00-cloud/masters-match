@@ -153,11 +153,18 @@ export function HomeFlowStudio({ atlasSchools }: Props) {
   // Opening curtain + interactive welcome animation state
   const [curtainRevealed, setCurtainRevealed] = useState(false);
   const [introEntered, setIntroEntered] = useState(false);
+  const [manualWelcome, setManualWelcome] = useState(false);
 
   useEffect(() => {
     return onRevealed(() => {
       setCurtainRevealed(true);
     });
+  }, []);
+
+  useEffect(() => {
+    const onShowWelcome = () => setManualWelcome(true);
+    window.addEventListener("wenjin:show-welcome", onShowWelcome);
+    return () => window.removeEventListener("wenjin:show-welcome", onShowWelcome);
   }, []);
 
   // Edit profile modal (on-demand only, never permanently beside results)
@@ -453,7 +460,10 @@ export function HomeFlowStudio({ atlasSchools }: Props) {
     );
 
   const showInteractiveIntro =
-    homeFlow.stage === "A" && !introEntered && !hasStartedFilling;
+    manualWelcome ||
+    (homeFlow.stage === "A" && !introEntered && !hasStartedFilling);
+
+  const hasSavedRoutes = Boolean(profile.confirmed || homeFlow.stage !== "A");
 
   return (
     <div className="max-w-4xl mx-auto px-4 sm:px-8 py-8 sm:py-12 pb-28 sm:pb-16">
@@ -526,16 +536,50 @@ export function HomeFlowStudio({ atlasSchools }: Props) {
                     delay: 0.22,
                     ease: [0.22, 1, 0.36, 1],
                   }}
-                  className="pt-2"
+                  className="pt-2 flex flex-wrap items-center justify-center gap-3"
                 >
-                  <button
-                    type="button"
-                    onClick={() => setIntroEntered(true)}
-                    className="inline-flex items-center justify-center gap-2.5 px-9 py-3.5 rounded-lg bg-oxford text-paper-light text-[16px] font-medium hover:bg-oxford/90 active:scale-[0.99] transition-all shadow-sm"
-                  >
-                    开始
-                    <ArrowRight className="w-4 h-4" />
-                  </button>
+                  {hasSavedRoutes ? (
+                    <>
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setManualWelcome(false);
+                          setHomeFlow((prev) => ({ ...prev, stage: "B" }));
+                        }}
+                        className="inline-flex items-center justify-center gap-2.5 px-8 py-3.5 rounded-lg bg-oxford text-paper-light text-[16px] font-medium hover:bg-oxford/90 active:scale-[0.99] transition-all shadow-sm"
+                      >
+                        继续看我的路线
+                        <ArrowRight className="w-4 h-4" />
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setManualWelcome(false);
+                          setIntroEntered(true);
+                          setHomeFlow((prev) => ({
+                            ...prev,
+                            stage: "A",
+                            stepA: 1,
+                          }));
+                        }}
+                        className="inline-flex items-center justify-center gap-2 px-6 py-3.5 rounded-lg border border-rule-strong bg-paper text-oxford text-[15px] font-medium hover:border-oxford transition-all"
+                      >
+                        修改我的背景
+                      </button>
+                    </>
+                  ) : (
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setManualWelcome(false);
+                        setIntroEntered(true);
+                      }}
+                      className="inline-flex items-center justify-center gap-2.5 px-9 py-3.5 rounded-lg bg-oxford text-paper-light text-[16px] font-medium hover:bg-oxford/90 active:scale-[0.99] transition-all shadow-sm"
+                    >
+                      开始
+                      <ArrowRight className="w-4 h-4" />
+                    </button>
+                  )}
                 </motion.div>
               </div>
 
@@ -1204,7 +1248,7 @@ export function HomeFlowStudio({ atlasSchools }: Props) {
       )}
 
       {/* ────────────────────────── STATE B: Profile Summary + Route Map ────────────────────────── */}
-      {homeFlow.stage === "B" && (
+      {homeFlow.stage === "B" && !showInteractiveIntro && (
         <section className="space-y-6">
           {/* 1. Short Profile Summary */}
           <div className="bg-paper-card border border-rule rounded-2xl p-5 sm:p-6 shadow-sm space-y-3">
@@ -1213,6 +1257,14 @@ export function HomeFlowStudio({ atlasSchools }: Props) {
                 目前了解到的情况
               </span>
               <div className="flex items-center gap-2">
+                <button
+                  type="button"
+                  onClick={() => setManualWelcome(true)}
+                  className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg border border-rule text-[12.5px] text-ink-secondary hover:border-oxford hover:text-oxford"
+                >
+                  <ArrowLeft className="w-3.5 h-3.5" />
+                  返回封面
+                </button>
                 <button
                   type="button"
                   onClick={() => setEditModalOpen(true)}
@@ -1632,7 +1684,7 @@ export function HomeFlowStudio({ atlasSchools }: Props) {
       )}
 
       {/* ────────────────────────── STATE C: Single-Question Refinement ────────────────────────── */}
-      {homeFlow.stage === "C" && (
+      {homeFlow.stage === "C" && !showInteractiveIntro && (
         <section className="space-y-5">
           <div className="flex items-center justify-between gap-3">
             <button
