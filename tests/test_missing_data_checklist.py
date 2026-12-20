@@ -32,7 +32,7 @@ class MissingDataChecklistTest(unittest.TestCase):
         self.assertNotIn("待确认｜香港", self.markdown)
         self.assertNotIn("**欧洲｜London School of Economics and Political Science**", self.markdown)
         self.assertIn("- [ ] **澳洲｜", self.markdown)
-        self.assertIn("- [ ] **北美｜Bentley University**", self.markdown)
+        self.assertIn("- [x] **北美｜Bentley University**", self.markdown)
         self.assertIn("- [ ] **欧洲｜", self.markdown)
 
     def test_structured_summary_marks_existing_text_as_processed(self):
@@ -53,6 +53,21 @@ class MissingDataChecklistTest(unittest.TestCase):
         self.assertIn("- [x] 北美 306", markdown)
         self.assertIn("767", markdown)
         self.assertIn("- [x] 亚太 35", markdown)
+
+    def test_checklist_requires_evidence_for_every_original_target(self):
+        from scripts.build_missing_data_checklist import completed_north_america_schools
+
+        targets = {"example-university": {"currentFeeVerify": 2, "livingMissing": 1}}
+        records = [
+            {"rawPayload": {"schoolId": "example-university", "programId": "masters.one", "kind": "fee"}},
+            {"rawPayload": {"schoolId": "example-university", "programId": "masters.one", "kind": "living"}},
+        ]
+        self.assertEqual(completed_north_america_schools(targets, records), set())
+        records.extend([
+            {"rawPayload": {"schoolId": "example-university", "programId": "masters.two", "kind": "fee"}},
+            {"rawPayload": {"schoolId": "example-university", "programId": "masters.two", "kind": "living"}},
+        ])
+        self.assertEqual(completed_north_america_schools(targets, records), {"example-university"})
 
     def test_existing_text_is_not_reclassified_as_missing(self):
         self.assertIn("已有原文，不是缺失", self.markdown)

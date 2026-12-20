@@ -4,7 +4,7 @@
   "alignedPrograms": 289,
   "excludedCanadaPrograms": 17,
   "excludedDoctoralPrograms": 132,
-  "applicationRules": 5520,
+  "applicationRules": 7208,
   "missingFieldCounts": {
     "admissions_deadline_date": 268,
     "application_fee_original": 269,
@@ -20,7 +20,7 @@
     "tuition_total_original": 274
   },
   "ruleCategories": {
-    "住宿": 56,
+    "住宿": 345,
     "先修": 289,
     "学历": 867,
     "时间": 1211,
@@ -28,6 +28,6 @@
     "标化": 289,
     "背景": 578,
     "语言": 805,
-    "费用": 634
+    "费用": 2033
   }
 }

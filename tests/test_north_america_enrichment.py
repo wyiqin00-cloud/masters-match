@@ -77,13 +77,15 @@ class NorthAmericaEnrichmentTest(unittest.TestCase):
             }],
         }
 
-    def enrichment_fixture(self, programs, results):
+    def enrichment_fixture(self, programs, results, doctorates=()):
         data_dir = Path(self.enterContext(tempfile.TemporaryDirectory()))
         self.write_fixture(data_dir, "programs.json", programs)
+        self.write_fixture(data_dir, "doctoral_programs.json", list(doctorates))
         self.write_fixture(data_dir, "schools.json", [{"id": self.program["schoolId"], "country": "美国"}])
         aligned = [{"programId": item["id"], "costItems": []} for item in programs]
+        north_america_aligned = aligned + [{"programId": item["id"], "costItems": []} for item in doctorates]
         self.write_fixture(data_dir, "us_benchmark_alignment.json", aligned)
-        self.write_fixture(data_dir, "north_america_benchmark_alignment.json", aligned)
+        self.write_fixture(data_dir, "north_america_benchmark_alignment.json", north_america_aligned)
         self.write_fixture(data_dir, "application_rules.json", [])
         self.write_fixture(data_dir, "north_america_application_rules.json", [])
         self.write_fixture(data_dir, "sources.json", [])
@@ -93,6 +95,30 @@ class NorthAmericaEnrichmentTest(unittest.TestCase):
 
     def write_fixture(self, data_dir, name, value):
         (data_dir / name).write_text(json.dumps(value), encoding="utf-8")
+
+    def test_automatic_amount_requires_manual_review(self):
+        candidate = {
+            "id": "cost.automatic", "intakeId": self.program["id"], "routeId": None,
+            "costType": "tuition", "amountMin": 50000, "amountMax": None, "currency": "USD",
+            "period": "year", "academicYear": "2026-2027", "isEstimate": False,
+            "originalText": "$50,000 per year", "fx": None, "sourceRecordIds": [],
+            "applicantGroup": None, "amountStatus": "published", "label": "tuition",
+        }
+        check = {**self.base_check, "candidateCostCount": 1, "candidateCosts": [candidate]}
+        _, costs = record_for_check(self.program, check, "2026-12-20", False)
+        self.assertEqual(costs[0]["amountStatus"], "pending_verification")
+
+    def test_automatic_canadian_amount_uses_cad(self):
+        candidate = {
+            "id": "cost.automatic", "intakeId": self.program["id"], "routeId": None,
+            "costType": "tuition", "amountMin": 50000, "amountMax": None, "currency": "USD",
+            "period": "year", "academicYear": "2026-2027", "isEstimate": False,
+            "originalText": "$50,000 per year", "fx": None, "sourceRecordIds": [],
+            "applicantGroup": None, "amountStatus": "published", "label": "tuition",
+        }
+        check = {**self.base_check, "candidateCostCount": 1, "candidateCosts": [candidate]}
+        _, costs = record_for_check(self.program, check, "2026-12-20", False, default_currency="CAD")
+        self.assertEqual(costs[0]["currency"], "CAD")
 
     def test_fee_and_living_on_one_url_have_distinct_identities(self):
         fee_record, fee_costs = record_for_check(self.program, self.base_check, "2026-12-20", False)
@@ -147,6 +173,17 @@ class NorthAmericaEnrichmentTest(unittest.TestCase):
         data_dir, research_path = self.enrichment_fixture([self.program, second], results)
         result = enrich(data_dir, research_path)
         self.assertEqual(result["completedSchools"], [])
+
+    def test_doctoral_manual_evidence_is_included_in_north_america_alignment(self):
+        doctorate = json.loads((ROOT / "data/north-america/doctoral_programs.json").read_text(encoding="utf-8"))[0]
+        research = self.research_result(doctorate["id"])
+        research["schoolId"] = doctorate["schoolId"]
+        data_dir, research_path = self.enrichment_fixture([self.program], [research], [doctorate])
+        result = enrich(data_dir, research_path)
+        doctoral_item = next(item for item in result["northAmericaAligned"] if item["programId"] == doctorate["id"])
+        self.assertEqual(len(doctoral_item["costItems"]), 1)
+        self.assertEqual(doctoral_item["costItems"][0]["intakeId"], doctorate["id"])
+        self.assertEqual(result["aligned"][0]["costItems"], [])
 
     def test_regeneration_removes_retired_derived_records(self):
         data_dir, research_path = self.enrichment_fixture(

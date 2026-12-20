@@ -110,7 +110,8 @@ class UsBenchmarkAlignmentTest(unittest.TestCase):
         report = validate(ROOT / "data/north-america")
         self.assertTrue(report["ok"], report["errors"])
         self.assertEqual(report["usBenchmark"]["alignedPrograms"], 289)
-        self.assertEqual(report["usBenchmark"]["applicationRules"], 5520)
+        expected = len(json.loads((ROOT / "data/north-america/application_rules.json").read_text(encoding="utf-8")))
+        self.assertEqual(report["usBenchmark"]["applicationRules"], expected)
 
     def test_rules_use_benchmark_shape_sources_and_provisional_gate(self):
         benchmark_categories = {"语言", "材料", "时间", "标化", "学历", "先修", "奖学金", "费用", "志愿", "住宿", "背景", "课程", "资助专项"}

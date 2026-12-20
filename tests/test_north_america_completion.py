@@ -79,7 +79,8 @@ class NorthAmericaCompletionTest(unittest.TestCase):
         report = validate(ROOT / "data/north-america")
         self.assertTrue(report["ok"], report["errors"])
         self.assertEqual(report["northAmericaBenchmark"]["alignedPrograms"], 438)
-        self.assertEqual(report["northAmericaBenchmark"]["applicationRules"], 7197)
+        expected = len(json.loads((ROOT / "data/north-america/north_america_application_rules.json").read_text(encoding="utf-8")))
+        self.assertEqual(report["northAmericaBenchmark"]["applicationRules"], expected)
 
     def test_outputs_match_existing_benchmark_schema(self):
         from jsonschema import Draft202012Validator

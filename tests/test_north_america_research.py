@@ -67,6 +67,26 @@ class NorthAmericaResearchTest(unittest.TestCase):
         self.assertEqual(result["results"][0]["checks"][0]["title"], "Manually verified rate")
         self.assertEqual(result["results"][0]["checks"][0]["candidateCosts"][0]["amountMin"], 50000)
 
+    def test_failed_fetch_keeps_original_url_when_sorting(self):
+        failed = {
+            "programId": "masters.example",
+            "schoolId": "example-university",
+            "living": False,
+            "checks": [{
+                "url": "https://example.edu/tuition",
+                "status": "fetch_error",
+                "error": "HTTP Error 403: Forbidden",
+            }],
+        }
+        research_path = Path(self.enterContext(tempfile.TemporaryDirectory())) / "research.json"
+        research_path.write_text(json.dumps({"results": [failed], "summary": {}}), encoding="utf-8")
+        manual_path = research_path.with_name("manual.json")
+        manual_path.write_text("[]", encoding="utf-8")
+        result = augment(research_path, manual_path)
+        self.assertEqual(result["results"][0]["checks"][0]["status"], "fetch_error")
+        self.assertEqual(result["results"][0]["checks"][0]["url"], "https://example.edu/tuition")
+        self.assertEqual(result["summary"]["fetchErrors"], 1)
+
 
 if __name__ == "__main__":
     unittest.main()

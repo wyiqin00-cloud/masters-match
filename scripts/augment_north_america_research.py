@@ -84,7 +84,7 @@ def augment(research_path: Path, manual_path: Path):
             results.append(result)
             existing.add(key)
     payload["results"] = results
-    payload["results"].sort(key=lambda item: (item["programId"], item["living"], item["checks"][0]["finalUrl"]))
+    payload["results"].sort(key=lambda item: (item["programId"], item["living"], item["checks"][0].get("finalUrl") or item["checks"][0].get("url", "")))
     payload["summary"]["fetched"] = sum(
         check.get("status") == "fetched" for result in payload["results"] for check in result["checks"]
     )

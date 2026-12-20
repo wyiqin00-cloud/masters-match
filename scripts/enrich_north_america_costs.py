@@ -14,6 +14,7 @@ ROOT = Path(__file__).resolve().parents[1]
 if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 
+from scripts.align_north_america_to_europe_benchmark import doctoral_as_master
 from scripts.align_us_to_europe_benchmark import make_rule, write_json
 from scripts.research_north_america_costs import GAP_MARKERS
 from scripts.unified.common import stable_id
@@ -30,7 +31,7 @@ def source_id(url: str):
     return "src." + hashlib.sha1(url.encode("utf-8")).hexdigest()[:12]
 
 
-def record_for_check(program, check, checked_at, living):
+def record_for_check(program, check, checked_at, living, default_currency="USD"):
     kind = "living" if living else "fee"
     evidence_id = stable_id("source-record", f"cost-enrichment:{program['id']}:{kind}:{check['finalUrl']}")
     excerpt = check["textExcerpt"]
@@ -51,6 +52,11 @@ def record_for_check(program, check, checked_at, living):
         cost["intakeId"] = program["id"]
         cost["sourceRecordIds"] = [evidence_id]
         cost["originalText"] = excerpt
+        if candidate["id"] != "manual":
+            if cost["amountMin"] is not None:
+                cost["amountStatus"] = "pending_verification"
+            if default_currency == "CAD" and "USD" not in excerpt.upper() and "US$" not in excerpt:
+                cost["currency"] = "CAD"
         records.append(cost)
     if not records:
         records.append(
@@ -89,7 +95,11 @@ def record_for_check(program, check, checked_at, living):
 
 def enrich(data_dir: Path, research_path: Path):
     research = load(research_path)
-    programs = {item["id"]: item for item in load(data_dir / "programs.json")}
+    master_programs = {item["id"]: item for item in load(data_dir / "programs.json")}
+    programs = {
+        **master_programs,
+        **{item["id"]: doctoral_as_master(item) for item in load(data_dir / "doctoral_programs.json")},
+    }
     canada_school_ids = {
         item["id"] for item in load(data_dir / "schools.json") if item["country"] == "加拿大"
     }
@@ -119,7 +129,13 @@ def enrich(data_dir: Path, research_path: Path):
             if check_key in seen_checks:
                 continue
             seen_checks.add(check_key)
-            source_record, costs = record_for_check(program, check, research["checkedAt"], living)
+            source_record, costs = record_for_check(
+                program,
+                check,
+                research["checkedAt"],
+                living,
+                default_currency="CAD" if school in canada_school_ids else "USD",
+            )
             if not costs:
                 continue
             evidence_records.append(source_record)
@@ -217,7 +233,7 @@ def enrich(data_dir: Path, research_path: Path):
         new_rules_by_file[filename] = rules
 
     school_targets = defaultdict(Counter)
-    for program in programs.values():
+    for program in master_programs.values():
         text = program["delivery"]["tuitionAndCosts2027"]
         if any(marker in text for marker in GAP_MARKERS):
             school_targets[program["schoolId"]]["fee"] += 1

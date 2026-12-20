@@ -70,15 +70,17 @@
     "masters": 306,
     "doctoralPrograms": 132,
     "archivedPrograms": 76,
-    "sources": 1694,
+    "sources": 1761,
     "originalRetainedMasters": 284,
     "newMasters": 22,
     "originalRecordsReconciled": 492,
     "originalRecordsUnique": 492,
     "usBenchmarkPrograms": 289,
-    "applicationRules": 5520,
+    "applicationRules": 7208,
     "northAmericaBenchmarkPrograms": 438,
-    "northAmericaBenchmarkRules": 7197
+    "northAmericaBenchmarkRules": 8959,
+    "costEnrichmentRecords": 625,
+    "costEnrichmentCompletedSchools": 53
   },
   "files": [
     {
@@ -107,9 +109,9 @@
     },
     {
       "path": "sources.json",
-      "records": 1694,
-      "bytes": 517787,
-      "sha256": "2e92838f623e65821935a9460d21b96e7fea5e9294597d4df5d08c0d644f07d2"
+      "records": 1761,
+      "bytes": 736637,
+      "sha256": "13cd55fde7a4564e92cb32740a81eb9ecdedd7788fbfae01b93c22c795406078"
     },
     {
       "path": "scope_and_sources.json",
@@ -132,8 +134,8 @@
     {
       "path": "data_quality.json",
       "records": null,
-      "bytes": 40657,
-      "sha256": "19266327dba0e322225d2288490efff990c606cafef91226e194aee8b029b7f0"
+      "bytes": 41268,
+      "sha256": "530e02529100dfa3d7025df6eb16734a0ace492bbdedf05f1a422e5f590310cd"
     },
     {
       "path": "field_mapping.json",
@@ -144,38 +146,44 @@
     {
       "path": "us_benchmark_alignment.json",
       "records": 289,
-      "bytes": 2335183,
-      "sha256": "0eb72b2a3bdf8619feba754811a90828a54a3d70bdf34229c4f20e1e690c403d"
+      "bytes": 7709491,
+      "sha256": "6f6274405d746c0bf08c4a2963448c9668bfc46077b90e01a6a49cda2dde8b45"
     },
     {
       "path": "application_rules.json",
-      "records": 5520,
-      "bytes": 12197787,
-      "sha256": "bcc68afae2a44defa3d5206273fdb2fccf360e9132b31cd93742f26d9feffcc9"
+      "records": 7208,
+      "bytes": 26378618,
+      "sha256": "7120c330565f04d5211ebabacd0bef95764445b1feddc3e21cd437a2d803176b"
     },
     {
       "path": "us_benchmark_summary.json",
       "records": null,
-      "bytes": 815,
-      "sha256": "bfd0224d1f3b2528d463fd6d359c84694d2bcffbfa26db2465efb23074ad64ac"
+      "bytes": 817,
+      "sha256": "5d37ecb2f3240fa6667fc7227396cedd45cde419832c461c59e223346806cd3f"
     },
     {
       "path": "north_america_benchmark_alignment.json",
       "records": 438,
-      "bytes": 3503360,
-      "sha256": "bdc224a13510bfd33547da43544f5e7546307f3b18fb7631c1facbcf7ba533c3"
+      "bytes": 9016646,
+      "sha256": "e7791f9081a0c147d514ae953a5d3a66b2e9492c512937b86679968d2f05050e"
     },
     {
       "path": "north_america_application_rules.json",
-      "records": 7197,
-      "bytes": 16266895,
-      "sha256": "2e286f7d07b2e85aa580965f14ac76f95e92b3f1668a427dcc5d7dbd09ab18fc"
+      "records": 8959,
+      "bytes": 30731053,
+      "sha256": "902f2ce38e4e8ccf041a61ddee7d396dd48f698b1d0ae487809814b65173e9c8"
     },
     {
       "path": "north_america_benchmark_summary.json",
       "records": null,
-      "bytes": 865,
-      "sha256": "1147da2d17a27fed04c7fc5baea1ccb5c2e7aaa658906887ed4659e883cf3350"
+      "bytes": 867,
+      "sha256": "5b81b5559d7511bb01f341fc7be59a9a8cf655cef35e29bd1612fe0750c01090"
+    },
+    {
+      "path": "cost_enrichment.json",
+      "records": 625,
+      "bytes": 1769333,
+      "sha256": "bbe8f5d4295ed10c7a0877de2946b6bd09243b1c4f25ecf65a27283ec61319ef"
     }
   ],
   "integrity": {
@@ -204,5 +212,33 @@
     "canadaPrograms": 17,
     "doctoralPrograms": 132,
     "usAuditRetainedSeparately": true
+  },
+  "northAmericaCostEnrichment": {
+    "evidenceRecords": 625,
+    "costItems": 1943,
+    "schoolsCompleted": 53,
+    "schoolsWithEvidence": 58,
+    "usRuleCategories": {
+      "住宿": 345,
+      "先修": 289,
+      "学历": 867,
+      "时间": 1211,
+      "材料": 791,
+      "标化": 289,
+      "背景": 578,
+      "语言": 805,
+      "费用": 2033
+    },
+    "northAmericaRuleCategories": {
+      "住宿": 389,
+      "先修": 306,
+      "学历": 1050,
+      "时间": 1458,
+      "材料": 1230,
+      "标化": 438,
+      "背景": 612,
+      "语言": 1162,
+      "费用": 2314
+    }
   }
 }

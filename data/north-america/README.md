@@ -1,6 +1,6 @@
 # 北美硕士项目数据集（2027 Fall）
 
-本目录是从飞书多维表格导出的北美院校与硕士项目数据，面向“硕士项目定位与决策智能体”。当前数据覆盖 **59 所院校、306 个硕士项目、132 个本科直博项目、76 条剔除归档记录**，共 1694 个去重来源 URL。
+本目录是从飞书多维表格导出的北美院校与硕士项目数据，面向“硕士项目定位与决策智能体”。当前数据覆盖 **59 所院校、306 个硕士项目、132 个本科直博项目、76 条剔除归档记录**，共 1761 个去重来源 URL。
 
 ## 结构设计
 
@@ -23,19 +23,21 @@
 | `programs.json` | 硕士项目主数据 | 306 |
 | `doctoral_programs.json` | 本科直博项目主数据 | 132 |
 | `archived_programs.json` | 剔除归档项目及原因 | 76 |
-| `sources.json` | 去重 URL 来源及其引用实体 | 1694 |
+| `sources.json` | 去重 URL 来源及其引用实体 | 1761 |
 | `scope_and_sources.json` | 项目范围与排名/数据来源说明 | 13 |
 | `base_summary.json` | 飞书 Base 汇总页快照 | 12 |
 | `taxonomies.json` | 国家、学位、培养类型、专业方向等枚举 | — |
 | `data_quality.json` | 待核验清单、统计与不确定字段计数 | — |
 | `field_mapping.json` | 飞书字段到 JSON 路径的映射说明 | — |
 | `us_benchmark_alignment.json` | 美国硕士对欧洲首批 26 项目的通用字段对齐、状态与缺失列表 | 289 |
-| `application_rules.json` | 与欧洲基准同构的美国申请规则，全部 provisional 且不可自动淘汰 | 5520 |
+| `application_rules.json` | 与欧洲基准同构的美国申请规则，全部 provisional 且不可自动淘汰 | 7208 |
 | `us_benchmark_summary.json` | 对齐范围、规则类别与缺失字段统计 | — |
 | `us_benchmark_schema.json` | 美国基准对齐与申请规则的独立 JSON Schema | — |
 | `north_america_benchmark_alignment.json` | 全北美硕士与直博基准对齐，含美国 289、加拿大 17、博士 132 | 438 |
-| `north_america_application_rules.json` | 全北美同构申请规则，全部 provisional 且不可自动淘汰 | 7197 |
+| `north_america_application_rules.json` | 全北美同构申请规则，全部 provisional 且不可自动淘汰 | 8959 |
 | `north_america_benchmark_summary.json` | 全北美分区、规则类别与缺失字段统计 | — |
+| `manual_cost_checks.json` | 人工核对或定向补采的费用与生活/住宿检查，保留官方 URL、年度、状态和原文 | 266 |
+| `cost_enrichment.json` | 去重后的官方费用与生活/住宿证据及其 costItems 关联 | 625 |
 | `retrieval/manifest.json` | 检索分块清单、块数与哈希 | — |
 | `retrieval/school_chunks.jsonl` | 院校资格分块 | 59 |
 | `retrieval/master_chunks.jsonl` | 硕士项目分块（每项目 3 块：定位/录取/就业） | 918 |
@@ -219,6 +221,25 @@ python scripts/validate_us_benchmark.py
 ```bash
 python scripts/align_north_america_to_europe_benchmark.py
 python scripts/validate_north_america_benchmark.py
+```
+
+## 费用核验与生活/住宿补采
+
+对应 GitHub issue #5。`research_north_america_costs.py` 读取现有官方费用与项目页面，记录访问结果、页面年份、候选费用和原文；`augment_north_america_research.py` 合并人工核对与定向补采结果；`enrich_north_america_costs.py` 将有效结果写入现有 `costItems`、申请规则和 `cost_enrichment.json`，不改字段结构。
+
+当前生成 625 条去重证据，关联 1943 条 costItems；issue 清单中的 53 所学校均已逐项目补齐证据，58 所学校至少有一类补采证据。
+
+- 有明确金额时保留数值、币种、周期、学年和估算/待批状态；自动提取的金额在逐条人工复核前统一标为 `pending_verification`。
+- 官方费用页没有可提取金额时，仅记录 `pending_verification`，不推断未公布或无要求。历史费率保留原学年，不写成 2027–28 当届正式费率。
+- 生活/住宿只有官方指引时，保留指引，不补造预算；通用住宿信息不套用其他项目的专项生活预算。
+- 加拿大自动提取的 `$` 金额按 CAD 处理，人工记录中的明确 USD 保持不变；博士人工证据通过现有 `doctoral_as_master` 适配器接入全北美对齐。
+- `missing-data-checklist.md` 按学校每个原始缺口是否都有证据更新完成状态。重复生成会清理旧派生费用、规则和来源引用，避免重复累计。
+
+```bash
+python scripts/research_north_america_costs.py
+python scripts/augment_north_america_research.py
+python scripts/enrich_north_america_costs.py
+python scripts/build_missing_data_checklist.py --unified-input build/unified/validation.json
 ```
 
 ## 更新与验证

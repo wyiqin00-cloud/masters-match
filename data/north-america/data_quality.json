@@ -599,7 +599,7 @@
     "alignedPrograms": 289,
     "excludedCanadaPrograms": 17,
     "excludedDoctoralPrograms": 132,
-    "applicationRules": 5520,
+    "applicationRules": 7208,
     "missingFieldCounts": {
       "admissions_deadline_date": 268,
       "application_fee_original": 269,
@@ -615,7 +615,7 @@
       "tuition_total_original": 274
     },
     "ruleCategories": {
-      "住宿": 56,
+      "住宿": 345,
       "先修": 289,
       "学历": 867,
       "时间": 1211,
@@ -623,7 +623,7 @@
       "标化": 289,
       "背景": 578,
       "语言": 805,
-      "费用": 634
+      "费用": 2033
     }
   },
   "northAmericaBenchmarkAlignment": {
@@ -633,7 +633,7 @@
     "usPrograms": 289,
     "canadaPrograms": 17,
     "doctoralPrograms": 132,
-    "applicationRules": 7197,
+    "applicationRules": 8959,
     "missingFieldCounts": {
       "admissions_deadline_date": 382,
       "application_fee_original": 405,
@@ -651,7 +651,7 @@
       "tuition_total_original": 423
     },
     "ruleCategories": {
-      "住宿": 67,
+      "住宿": 389,
       "先修": 306,
       "学历": 1050,
       "时间": 1458,
@@ -659,7 +659,35 @@
       "标化": 438,
       "背景": 612,
       "语言": 1162,
-      "费用": 874
+      "费用": 2314
+    }
+  },
+  "northAmericaCostEnrichment": {
+    "evidenceRecords": 625,
+    "costItems": 1943,
+    "schoolsCompleted": 53,
+    "schoolsWithEvidence": 58,
+    "usRuleCategories": {
+      "住宿": 345,
+      "先修": 289,
+      "学历": 867,
+      "时间": 1211,
+      "材料": 791,
+      "标化": 289,
+      "背景": 578,
+      "语言": 805,
+      "费用": 2033
+    },
+    "northAmericaRuleCategories": {
+      "住宿": 389,
+      "先修": 306,
+      "学历": 1050,
+      "时间": 1458,
+      "材料": 1230,
+      "标化": 438,
+      "背景": 612,
+      "语言": 1162,
+      "费用": 2314
     }
   }
 }
