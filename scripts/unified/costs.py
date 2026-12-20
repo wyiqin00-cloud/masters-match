@@ -28,7 +28,7 @@ COST_KEYWORDS = [
     ("housing", ("住宿", "住房", "accommodation")),
     ("living", ("生活", "living")),
     ("deposit", ("留位费", "押金", "deposit")),
-    ("other", ("国际生费", "国际学生费", "学期杂费")),
+    ("other", ("国际生费", "国际学生费", "学期杂费", "杂费", "注册费")),
     ("tuition", ("学费", "费率", "tuition")),
 ]
 
@@ -49,17 +49,26 @@ def normalize_currency(value: str | None, default: str | None = None):
     return None
 
 
-def cost_type_for(clause: str, start: int, default_type: str):
-    prefix = clause[max(0, start - 50):start]
+def cost_type_for(clause: str, start: int, end: int, default_type: str):
+    window_start = max(0, start - 50)
+    before = clause[window_start:start]
+    after = clause[end:end + 16]
     matches = []
     for cost_type, keywords in COST_KEYWORDS:
         for keyword in keywords:
-            position = prefix.lower().rfind(keyword.lower())
-            if position >= 0:
-                matches.append((position, cost_type, keyword))
+            lower_keyword = keyword.lower()
+            for region, offset, side in ((before, window_start, 0), (after, end, 1)):
+                lower_region = region.lower()
+                position = lower_region.find(lower_keyword)
+                while position >= 0:
+                    keyword_start = offset + position
+                    keyword_end = keyword_start + len(keyword)
+                    gap = start - keyword_end if side == 0 else keyword_start - end
+                    matches.append((gap, side, keyword_start, cost_type, keyword))
+                    position = lower_region.find(lower_keyword, position + 1)
     if not matches:
         return default_type, default_type
-    _, cost_type, label = max(matches, key=lambda item: item[0])
+    _, _, _, cost_type, label = min(matches)
     return cost_type, label
 
 
@@ -79,8 +88,11 @@ def applicant_group_for(clause: str, start: int):
 
 
 def period_for(clause: str, start: int, end: int, cost_type: str):
-    after = clause[end:end + 18]
-    before = clause[max(0, start - 24):start]
+    matches = list(AMOUNT_RE.finditer(clause))
+    previous_end = max((match.end() for match in matches if match.end() <= start), default=0)
+    next_start = min((match.start() for match in matches if match.start() >= end), default=len(clause))
+    after = clause[end:min(next_start, end + 18)]
+    before = clause[max(previous_end, start - 24):start]
     combined = before + after
     if re.search(r"(?:/|／)\s*(?:项目|全程)|每项目|项目总|全程学费|总学费|两年四学期学费|(?:两|三|四)学期(?:总)?学费", combined):
         return "total"
@@ -132,7 +144,7 @@ def parse_cost_text(
             first = float(match.group("first").replace(",", ""))
             second = match.group("second")
             amount_max = float(second.replace(",", "")) if second else None
-            cost_type, label = cost_type_for(clause, match.start(), default_type)
+            cost_type, label = cost_type_for(clause, match.start(), match.end(), default_type)
             applicant_group = applicant_group_for(clause, match.start())
             period = period_for(clause, match.start(), match.end(), cost_type)
             status = "pending_verification" if has_pending(clause) else "published"

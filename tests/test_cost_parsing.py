@@ -159,6 +159,30 @@ class CostParsingTest(unittest.TestCase):
         self.assertEqual(rows[0]["currency"], "EUR")
         self.assertIsNone(rows[0]["academicYear"])
 
+    def test_post_modifier_misc_fee_and_enrollment_charge_are_not_tuition(self):
+        cmu_rows = self.parse(
+            "按2026-27标准，两年四学期学费约 $118,280（仅学费，未含约$520/学期杂费、保险与生活费用）。",
+            source_record_id="record",
+            intake_id="intake",
+            default_currency="USD",
+            id_prefix="cmu-fees",
+        )
+        cmu_by_amount = {row["amountMin"]: row for row in cmu_rows}
+        self.assertEqual(cmu_by_amount[118280]["costType"], "tuition")
+        self.assertEqual(cmu_by_amount[520]["costType"], "other")
+        self.assertEqual(cmu_by_amount[520]["period"], "term")
+
+        jhu_rows = self.parse(
+            "9个月全日制学费 USD $78,500，另加入学注册费 USD $1,000。",
+            source_record_id="record",
+            intake_id="intake",
+            default_currency="USD",
+            id_prefix="jhu-fees",
+        )
+        jhu_by_amount = {row["amountMin"]: row for row in jhu_rows}
+        self.assertEqual(jhu_by_amount[78500]["costType"], "tuition")
+        self.assertEqual(jhu_by_amount[1000]["costType"], "other")
+
 
 if __name__ == "__main__":
     unittest.main()
