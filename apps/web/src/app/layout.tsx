@@ -8,6 +8,7 @@ import { EvidenceDrawer } from "@/components/EvidenceDrawer";
 import { CompareDrawer } from "@/components/CompareDrawer";
 import { FontSwitcher } from "@/components/FontSwitcher";
 import { OpeningCurtain } from "@/components/OpeningCurtain";
+import { Toaster } from "sonner";
 import { SITE } from "@/lib/config";
 
 const jakarta = Plus_Jakarta_Sans({
@@ -70,6 +71,17 @@ export default function RootLayout({
           <EvidenceDrawer />
           <CompareDrawer />
           <FontSwitcher />
+          <Toaster
+            position="bottom-center"
+            toastOptions={{
+              style: {
+                background: "#FFFDF9",
+                border: "1px solid rgba(28, 53, 84, 0.16)",
+                color: "#1C3554",
+                fontFamily: "var(--font-sans)",
+              },
+            }}
+          />
         </AppProvider>
       </body>
     </html>

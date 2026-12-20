@@ -3,6 +3,7 @@
 import React, { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import { AnimatePresence, motion } from "framer-motion";
+import { toast } from "sonner";
 import {
   AlertCircle,
   ArrowLeft,
@@ -172,6 +173,7 @@ export function HomeFlowStudio({ atlasSchools }: Props) {
   // Progressive disclosure toggles inside State B expanded route
   const [routeMetaOpen, setRouteMetaOpen] = useState<Record<string, boolean>>({});
   const [expandedProgramId, setExpandedProgramId] = useState<string | null>(null);
+  const [hoveredRouteId, setHoveredRouteId] = useState<string | null>(null);
 
   // State A local inputs
   const [schoolQuery, setSchoolQuery] = useState("");
@@ -314,6 +316,9 @@ export function HomeFlowStudio({ atlasSchools }: Props) {
       setEvaluation(data.evaluation);
       setPrefPrompt(data.preferenceConfirmationPrompt);
       setFreeText("");
+      if (!payload.asOpenChat) {
+        toast.success(data.changeSummary);
+      }
 
       const userLabel =
         payload.selectedOption?.label ?? payload.freeText?.trim() ?? "";
@@ -380,6 +385,7 @@ export function HomeFlowStudio({ atlasSchools }: Props) {
       setProfile(data.profile);
       setEvaluation(data.evaluation);
       setPrefPrompt(null);
+      toast(data.changeSummary);
       setHomeFlow((prev) => ({
         ...prev,
         lastChangeSummary: data.changeSummary,
@@ -1281,47 +1287,72 @@ export function HomeFlowStudio({ atlasSchools }: Props) {
             </div>
           </div>
 
-          {/* 1. Short Profile Summary */}
-          <div className="bg-paper-card border border-rule rounded-2xl p-6 sm:p-7 shadow-sm space-y-3">
-            <span className="text-[13px] font-semibold tracking-wide text-ochre uppercase block">
-              目前了解到的情况
-            </span>
-
-            {loadingEval && !evaluation ? (
-              <div className="h-16 rounded-xl bg-paper animate-pulse" />
-            ) : evalError ? (
-              <div className="p-3 rounded-xl bg-status-failBg border border-status-fail/20 text-[13px] text-status-fail flex items-center justify-between gap-3">
-                <span>{evalError}</span>
-                <button
-                  type="button"
-                  onClick={() => void runEvaluate(profile, homeFlow.askedKeys)}
-                  className="px-3 py-1 rounded-lg bg-paper border border-rule text-oxford text-[12.5px]"
-                >
-                  重试
-                </button>
+          {/* 1. Archival Notebook / Dossier Sheet ("档案本 / 日记本纸") */}
+          <motion.div
+            initial={{ opacity: 0, y: 12, filter: "blur(6px)" }}
+            animate={{ opacity: 1, y: 0, filter: "blur(0px)" }}
+            transition={{ duration: 0.45, ease: [0.22, 1, 0.36, 1] }}
+            className="relative"
+          >
+            {/* Stacked paper backing edge */}
+            <div
+              aria-hidden="true"
+              className="absolute inset-0 translate-x-1.5 translate-y-1.5 rounded-[6px] bg-paper-well/80 border border-rule pointer-events-none"
+            />
+            <div className="relative paper-cover border border-rule-strong/70 rounded-[6px] px-6 py-6 sm:px-10 sm:py-8 shadow-paper space-y-5">
+              {/* Notebook folio header */}
+              <div className="flex items-center justify-between border-b border-rule pb-3 text-[11px] font-mono tracking-[0.2em] text-ink-muted uppercase">
+                <span>个人档案记录 · DOSSIER 2027</span>
+                <span>
+                  {evaluation
+                    ? `已确认 ${evaluation.knownFactsCount} 项`
+                    : "整理中"}
+                </span>
               </div>
-            ) : (
-              <p className="text-[15px] text-ink leading-relaxed">
-                {evaluation?.profileSummary}
-              </p>
-            )}
 
-            {homeFlow.lastChangeSummary && (
-              <div className="text-[13px] text-oxford bg-oxford/5 border border-oxford/15 rounded-xl px-3.5 py-2">
-                {homeFlow.lastChangeSummary}
+              {/* Ruled notebook body with vermilion margin line */}
+              <div className="border-l-2 border-vermilion/35 pl-5 sm:pl-6 py-1 bg-[linear-gradient(transparent_31px,rgba(28,53,84,0.055)_32px)] bg-[length:100%_32px]">
+                <div className="text-[12.5px] font-semibold tracking-wide text-ochre mb-2">
+                  目前了解到的情况
+                </div>
+
+                {loadingEval && !evaluation ? (
+                  <div className="h-16 rounded-xl bg-paper/60 animate-pulse" />
+                ) : evalError ? (
+                  <div className="p-3 rounded-xl bg-status-failBg border border-status-fail/20 text-[13.5px] text-status-fail flex items-center justify-between gap-3">
+                    <span>{evalError}</span>
+                    <button
+                      type="button"
+                      onClick={() => void runEvaluate(profile, homeFlow.askedKeys)}
+                      className="px-3 py-1 rounded-lg bg-paper border border-rule text-oxford text-[13px]"
+                    >
+                      重试
+                    </button>
+                  </div>
+                ) : (
+                  <p className="text-[16px] sm:text-[17px] text-ink leading-[32px]">
+                    {evaluation?.profileSummary}
+                  </p>
+                )}
+
+                {homeFlow.lastChangeSummary && (
+                  <div className="mt-3 text-[13.5px] text-oxford bg-oxford/5 border border-oxford/15 rounded-lg px-3.5 py-2">
+                    {homeFlow.lastChangeSummary}
+                  </div>
+                )}
               </div>
-            )}
-          </div>
+            </div>
+          </motion.div>
 
-          {/* 2. Compact Route Map (Max 2-3 routes, expand one in place) */}
+          {/* 2. Hover-to-Reveal Route Map (Max 2-3 routes, clean resting state) */}
           {evaluation && (
-            <div className="space-y-3">
+            <div className="space-y-3.5">
               <div className="flex items-center justify-between px-1">
-                <h2 className="font-display text-[19px] font-bold text-oxford">
+                <h2 className="font-display text-[21px] font-bold text-oxford">
                   值得先看的路线
                 </h2>
-                <span className="text-[12px] text-ink-muted">
-                  点击路线展开真实项目与门槛核对
+                <span className="text-[12.5px] text-ink-muted">
+                  鼠标移上去看理由 · 点击展开代表项目
                 </span>
               </div>
 
@@ -1344,8 +1375,9 @@ export function HomeFlowStudio({ atlasSchools }: Props) {
               )}
 
               <div className="space-y-3">
-                {evaluation.routes.map((route) => {
+                {evaluation.routes.map((route, routeIdx) => {
                   const isExpanded = homeFlow.selectedRouteId === route.id;
+                  const isHovered = hoveredRouteId === route.id;
                   const anotherExpanded =
                     homeFlow.selectedRouteId !== null && !isExpanded;
 
@@ -1360,22 +1392,33 @@ export function HomeFlowStudio({ atlasSchools }: Props) {
                             selectedRouteId: route.id,
                           }))
                         }
-                        className="w-full text-left px-4 py-2.5 rounded-xl bg-paper-card/70 border border-rule text-[13px] text-ink-secondary hover:border-oxford flex items-center justify-between"
+                        className="w-full text-left px-5 py-3 rounded-xl bg-paper-card/70 border border-rule text-[14px] text-ink-secondary hover:border-oxford flex items-center justify-between transition-colors"
                       >
-                        <span>切换到路线：{route.title}</span>
+                        <span>
+                          0{routeIdx + 1} · 切换到路线：{route.title}
+                        </span>
                         <ChevronDown className="w-4 h-4 text-ink-muted" />
                       </button>
                     );
                   }
 
                   return (
-                    <div
+                    <motion.div
                       key={route.id}
+                      layout
+                      onMouseEnter={() => setHoveredRouteId(route.id)}
+                      onMouseLeave={() =>
+                        setHoveredRouteId((cur) =>
+                          cur === route.id ? null : cur
+                        )
+                      }
                       className={cn(
-                        "bg-paper-card border rounded-2xl transition-all",
+                        "bg-paper-card border rounded-xl transition-colors overflow-hidden",
                         isExpanded
-                          ? "border-oxford shadow-sm"
-                          : "border-rule hover:border-oxford/60"
+                          ? "border-oxford shadow-paper"
+                          : isHovered
+                            ? "border-oxford/70 shadow-sm"
+                            : "border-rule"
                       )}
                     >
                       <button
@@ -1386,32 +1429,61 @@ export function HomeFlowStudio({ atlasSchools }: Props) {
                             selectedRouteId: isExpanded ? null : route.id,
                           }))
                         }
-                        className="w-full text-left p-5 flex items-start justify-between gap-4"
+                        className="w-full text-left px-6 py-4 sm:py-5 flex items-center justify-between gap-4"
                       >
-                        <div className="space-y-1.5">
-                          <div className="flex items-center gap-2 flex-wrap">
-                            <h3 className="font-display text-[17px] font-bold text-oxford">
+                        <div className="flex items-center gap-3.5 min-w-0">
+                          <span className="font-mono text-[13px] font-semibold text-ochre bg-paper border border-rule px-2.5 py-1 rounded-md shrink-0">
+                            0{routeIdx + 1}
+                          </span>
+                          <div className="min-w-0">
+                            <h3 className="font-display text-[19px] font-bold text-oxford truncate">
                               {route.title}
                             </h3>
-                            <span className="text-[11.5px] px-2 py-0.5 rounded-md bg-paper border border-rule text-ink-muted">
-                              {route.totalMatchedCount} 个相关项目
-                            </span>
                           </div>
-                          <p className="text-[13.5px] text-ink leading-relaxed">
-                            {route.whyForUser}
-                          </p>
-                          <p className="text-[12.5px] text-ochre leading-relaxed">
-                            {route.keyTradeoffOrGap}
-                          </p>
                         </div>
-                        <span className="shrink-0 mt-1 text-ink-muted">
-                          {isExpanded ? (
-                            <ChevronUp className="w-5 h-5" />
-                          ) : (
-                            <ChevronDown className="w-5 h-5" />
-                          )}
-                        </span>
+
+                        <div className="flex items-center gap-3 shrink-0">
+                          <span className="hidden sm:inline-block text-[12.5px] px-2.5 py-1 rounded-md bg-paper border border-rule text-ink-muted">
+                            {route.totalMatchedCount} 项 ·{" "}
+                            {route.feeSummary.totalRange}
+                          </span>
+                          <span className="text-ink-muted">
+                            {isExpanded ? (
+                              <ChevronUp className="w-5 h-5" />
+                            ) : (
+                              <ChevronDown className="w-5 h-5" />
+                            )}
+                          </span>
+                        </div>
                       </button>
+
+                      {/* Hover preview (desktop) — reveals whyForUser & keyTradeoff smoothly before clicking */}
+                      <AnimatePresence initial={false}>
+                        {!isExpanded && isHovered && (
+                          <motion.div
+                            key="hover-preview"
+                            initial={{ opacity: 0, height: 0, filter: "blur(4px)" }}
+                            animate={{ opacity: 1, height: "auto", filter: "blur(0px)" }}
+                            exit={{ opacity: 0, height: 0, filter: "blur(4px)" }}
+                            transition={{ duration: 0.24, ease: [0.22, 1, 0.36, 1] }}
+                            className="overflow-hidden"
+                          >
+                            <div className="px-6 pb-5 pt-1 border-t border-rule/50 space-y-1.5">
+                              <p className="text-[14.5px] text-ink leading-relaxed">
+                                {route.whyForUser}
+                              </p>
+                              <div className="flex flex-wrap items-center justify-between gap-2 pt-1">
+                                <p className="text-[13px] text-ochre">
+                                  {route.keyTradeoffOrGap}
+                                </p>
+                                <span className="text-[12.5px] text-oxford font-medium">
+                                  点击展开代表项目 →
+                                </span>
+                              </div>
+                            </div>
+                          </motion.div>
+                        )}
+                      </AnimatePresence>
 
                       {isExpanded && (
                         <div className="px-5 pb-5 pt-3 border-t border-rule/70 space-y-4">
@@ -1588,7 +1660,7 @@ export function HomeFlowStudio({ atlasSchools }: Props) {
                           </div>
                         </div>
                       )}
-                    </div>
+                    </motion.div>
                   );
                 })}
               </div>
@@ -2018,6 +2090,7 @@ export function HomeFlowStudio({ atlasSchools }: Props) {
                 onClick={async () => {
                   setEditModalOpen(false);
                   await runEvaluate(profile, homeFlow.askedKeys);
+                  toast.success("已按修改后的条件重算路线");
                   setHomeFlow((prev) => ({
                     ...prev,
                     lastChangeSummary:
