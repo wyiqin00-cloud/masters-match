@@ -518,13 +518,13 @@ export function HomeFlowStudio({ atlasSchools }: Props) {
                   />
                 </motion.div>
 
-                <div className="space-y-4 max-w-2xl">
+                <div className="space-y-4 max-w-3xl">
                   <h1 className="font-display text-4xl sm:text-5xl font-bold text-oxford tracking-[0.1em] leading-tight">
                     往来东西，知所去向
                   </h1>
                   <div className="mx-auto w-32 h-px bg-brass/60" />
-                  <p className="text-[16px] sm:text-[18px] text-ink-secondary leading-relaxed">
-                    填几个基本情况，帮你核对全球经管硕博项目的真实门槛与费用，挑出值得先看的方向。
+                  <p className="text-[16px] sm:text-[18px] text-ink-secondary leading-relaxed text-balance">
+                    填几个基本情况，帮你核对真实门槛与费用，挑出值得先看的方向。
                   </p>
                 </div>
 
