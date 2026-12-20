@@ -42,6 +42,8 @@ cp .env.example apps/web/.env.local
 
 按需在 `apps/web/.env.local` 中填入模型 API Key；未配置时系统会自动降级为离线启发式模式运行。
 
+统一构建目前得到 1046 个规范项目、539 条申请路径/本科直申范围记录、2653 个去重来源、209 个审核项和 132 个归档项。已有费用原文已解析为 1638 条费用记录，其中 1037 条含数值、601 条保留文本/待核状态。学位、费用和规则覆盖缺口见[对账报告](docs/data/reconciliation-report.md)。
+
 ### 2. 启动 Web 应用
 
 ```bash
@@ -57,6 +59,17 @@ npm run build
 npm run start
 npm test
 ```
+
+## 设计与接口入口
+
+- [三地成果整合基线](docs/data/regional-integration.md)
+- [统一数据库设计](docs/data/unified-database-design.md)
+- [三地字段映射与发布规则](docs/data/region-field-mapping.md)
+- [真实对账报告与可靠性缺口](docs/data/reconciliation-report.md)
+- [数据缺失 Checklist（费用、预算、生活配套与亚太详版）](docs/data/missing-data-checklist.md)
+- [已有费用数据结构化报告](docs/data/structured-cost-report.md)
+- [PostgreSQL 建库说明](db/README.md) · [DDL](db/migrations/001_unified_core.sql)
+- [OpenAPI 使用说明](docs/api/README.md) · [OpenAPI 3.1 契约](docs/api/unified-data-api.openapi.json)
 
 ## 更新与校验数据
 

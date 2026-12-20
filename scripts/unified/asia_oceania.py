@@ -5,6 +5,7 @@ import json
 import re
 from pathlib import Path
 
+from .costs import parse_cost_text
 from .common import (
     Builder,
     DATASETS,
@@ -475,6 +476,19 @@ def build_asia_oceania(builder: Builder, root: Path):
             for field_index, (field, narrative) in enumerate(raw["fields"].items()):
                 rule_id = add_scoped_rule(builder, rid, route["intakeId"], route_id, field, str(narrative), raw.get("scope", ""), field_index, evidence_id)
                 links.append(("admissionRule", rule_id))
+                if field == "学费":
+                    cost_rows = parse_cost_text(
+                        str(narrative),
+                        source_record_id=rid,
+                        intake_id=route["intakeId"],
+                        route_id=route_id,
+                        default_type="tuition",
+                        academic_year=raw["cycle"],
+                        id_prefix=f"{rid}:{route_id}:{field_index}:tuition",
+                    )
+                    for cost in cost_rows:
+                        builder.add("costs", cost)
+                        links.append(("cost", cost["id"]))
             for event_index, event in enumerate(raw.get("events", [])):
                 date = event.get("date")
                 time = event.get("time")

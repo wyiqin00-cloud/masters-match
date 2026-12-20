@@ -3,6 +3,7 @@ from __future__ import annotations
 import re
 from pathlib import Path
 
+from .costs import parse_cost_text
 from .common import (
     Builder,
     DATASETS,
@@ -111,23 +112,6 @@ def add_narrative_rule(builder: Builder, rid: str, intake_id: str, route_id: str
         },
     )
     return rule_id
-
-
-def amount_from_text(text: str, currency: str | None):
-    if not text or not currency:
-        return None
-    patterns = [rf"\b{re.escape(currency)}\s*([\d,]+(?:\.\d+)?)"]
-    if currency == "GBP":
-        patterns.append(r"£\s*([\d,]+(?:\.\d+)?)")
-    elif currency == "USD":
-        patterns.append(r"\$\s*([\d,]+(?:\.\d+)?)")
-    elif currency == "CNY":
-        patterns.append(r"(?:CNY|人民币|¥)\s*([\d,]+(?:\.\d+)?)")
-    for pattern in patterns:
-        match = re.search(pattern, text)
-        if match:
-            return float(match.group(1).replace(",", ""))
-    return None
 
 
 def duration_months(text: str | None):
@@ -340,6 +324,20 @@ def build_regional_json(builder: Builder, root: Path, dataset: str):
         availability = europe.get("intakeAvailability", "unknown")
         if availability not in {"open", "closed", "not_published", "verify_current_portal", "unknown"}:
             availability = "unknown"
+        scholarship_text = europe.get("costs", {}).get("scholarships", "")
+        master_funding = []
+        if scholarship_text and "待核" not in scholarship_text:
+            master_funding.append(
+                {
+                    "fundingType": "scholarship",
+                    "summary": scholarship_text,
+                    "amount": None,
+                    "currency": None,
+                    "duration": None,
+                    "conditions": scholarship_text,
+                    "sourceRecordIds": [rid],
+                }
+            )
         builder.add(
             "intakes",
             {
@@ -355,7 +353,7 @@ def build_regional_json(builder: Builder, root: Path, dataset: str):
                 "campusText": raw["delivery"]["campus"] or None,
                 "curriculum": raw["curriculum"],
                 "outcomes": raw["outcomes"],
-                "funding": [],
+                "funding": master_funding,
                 "regionalDetails": {
                     "delivery": raw["delivery"],
                     "admissions": raw["admissions"],
@@ -393,78 +391,133 @@ def build_regional_json(builder: Builder, root: Path, dataset: str):
             costs = europe.get("costs", {})
             currency = costs.get("currency") or None
             tuition_text = costs.get("tuitionOriginal", "")
-            cost_id = stable_id("cost", f"{rid}:tuition")
             fx_text = costs.get("exchangeRateAndDate", "")
             fx_rate = re.search(r"GBP/CNY\s*([0-9.]+)", fx_text)
             fx_date = re.search(r"20\d{2}-\d{2}-\d{2}", fx_text)
-            builder.add(
-                "costs",
-                {
-                    "id": cost_id,
-                    "intakeId": intake_id,
-                    "costType": "tuition",
-                    "amountMin": amount_from_text(tuition_text, currency),
-                    "amountMax": None,
-                    "currency": currency,
-                    "period": "total",
-                    "academicYear": intake_label,
-                    "isEstimate": "估算" in tuition_text or "约" in tuition_text,
-                    "originalText": tuition_text,
-                    "fx": {
-                        "rateToCny": float(fx_rate.group(1)) if fx_rate else None,
-                        "date": fx_date.group() if fx_date else None,
-                        "sourceText": fx_text,
-                    }
-                    if fx_text
-                    else None,
-                    "sourceRecordIds": [rid],
-                },
+            fx = {
+                "rateToCny": float(fx_rate.group(1)) if fx_rate else None,
+                "date": fx_date.group() if fx_date else None,
+                "sourceText": fx_text,
+            } if fx_text else None
+            cost_rows = parse_cost_text(
+                tuition_text,
+                source_record_id=rid,
+                intake_id=intake_id,
+                default_currency=currency,
+                academic_year=intake_label,
+                id_prefix=f"{rid}:tuition",
+                fx=fx,
             )
-            links.append(("cost", cost_id))
+            for cost in cost_rows:
+                builder.add("costs", cost)
+                links.append(("cost", cost["id"]))
             fee_text = europe.get("applicationProcess", {}).get("applicationFeeOriginal", "")
             if fee_text:
-                fee_id = stable_id("cost", f"{rid}:application-fee")
+                fee_rows = parse_cost_text(
+                    fee_text,
+                    source_record_id=rid,
+                    intake_id=intake_id,
+                    default_currency=currency,
+                    default_type="application_fee",
+                    academic_year=intake_label,
+                    id_prefix=f"{rid}:application-fee",
+                )
+                for cost in fee_rows:
+                    builder.add("costs", cost)
+                    links.append(("cost", cost["id"]))
+            budget_min = costs.get("totalBudgetLowCny")
+            budget_estimate = costs.get("totalBudgetCnyEstimate")
+            budget_max = costs.get("totalBudgetHighCny")
+            if any(value is not None for value in (budget_min, budget_estimate, budget_max)):
+                budget_id = stable_id("cost", f"{rid}:total-budget")
+                budget_basis = costs.get("budgetBasis", "")
                 builder.add(
                     "costs",
                     {
-                        "id": fee_id,
+                        "id": budget_id,
                         "intakeId": intake_id,
-                        "costType": "application_fee",
-                        "amountMin": amount_from_text(fee_text, currency),
-                        "amountMax": None,
-                        "currency": currency,
-                        "period": "one_off",
+                        "routeId": None,
+                        "costType": "total_budget",
+                        "amountMin": budget_min if budget_min is not None else budget_estimate,
+                        "amountMax": budget_max,
+                        "currency": "CNY",
+                        "period": "total",
                         "academicYear": intake_label,
-                        "isEstimate": False,
-                        "originalText": fee_text,
-                        "fx": None,
+                        "isEstimate": True,
+                        "originalText": budget_basis,
+                        "fx": fx,
                         "sourceRecordIds": [rid],
+                        "applicantGroup": None,
+                        "amountStatus": "pending_verification" if "待核" in budget_basis else "published",
+                        "label": "总预算估算",
                     },
                 )
-                links.append(("cost", fee_id))
+                links.append(("cost", budget_id))
+            budget_living_text = costs.get("budgetBasis", "")
+            for clause_index, clause in enumerate(re.split(r"[；;]", budget_living_text)):
+                if not clause.strip() or not any(marker in clause for marker in ("生活", "住宿")):
+                    continue
+                living_rows = parse_cost_text(
+                    clause.strip(),
+                    source_record_id=rid,
+                    intake_id=intake_id,
+                    default_type="living",
+                    academic_year=intake_label,
+                    id_prefix=f"{rid}:budget-living:{clause_index}",
+                )
+                for cost in living_rows:
+                    cost["isEstimate"] = True
+                    cost["label"] = "生活/住宿预算参考"
+                    builder.add("costs", cost)
+                    links.append(("cost", cost["id"]))
+            monthly_living = legacy.get("monthly_living_gbp_estimate")
+            if monthly_living not in (None, ""):
+                living_rows = parse_cost_text(
+                    f"GBP {monthly_living}/月",
+                    source_record_id=rid,
+                    intake_id=intake_id,
+                    default_type="living",
+                    academic_year=intake_label,
+                    id_prefix=f"{rid}:living-estimate",
+                )
+                for cost in living_rows:
+                    cost["isEstimate"] = True
+                    cost["label"] = "月生活费估算"
+                    cost["originalText"] = f"monthly_living_gbp_estimate={monthly_living}; {costs.get('budgetBasis', '')}"
+                    builder.add("costs", cost)
+                    links.append(("cost", cost["id"]))
+            settling = legacy.get("settling_in_living_gbp_estimate")
+            if settling not in (None, ""):
+                settling_rows = parse_cost_text(
+                    f"GBP {settling}",
+                    source_record_id=rid,
+                    intake_id=intake_id,
+                    default_type="other",
+                    academic_year=intake_label,
+                    id_prefix=f"{rid}:settling-estimate",
+                )
+                for cost in settling_rows:
+                    cost["period"] = "one_off"
+                    cost["isEstimate"] = True
+                    cost["label"] = "安置费用估算"
+                    cost["originalText"] = f"settling_in_living_gbp_estimate={settling}"
+                    builder.add("costs", cost)
+                    links.append(("cost", cost["id"]))
         else:
             country = school_by_id[raw["schoolId"]]["country"]
             currency = "USD" if country == "美国" else "CAD"
             tuition_text = raw["delivery"]["tuitionAndCosts2027"]
-            cost_id = stable_id("cost", f"{rid}:tuition")
-            builder.add(
-                "costs",
-                {
-                    "id": cost_id,
-                    "intakeId": intake_id,
-                    "costType": "tuition",
-                    "amountMin": None,
-                    "amountMax": None,
-                    "currency": currency,
-                    "period": "unknown",
-                    "academicYear": intake_label,
-                    "isEstimate": "估算" in tuition_text or "约" in tuition_text,
-                    "originalText": tuition_text,
-                    "fx": None,
-                    "sourceRecordIds": [rid],
-                },
+            cost_rows = parse_cost_text(
+                tuition_text,
+                source_record_id=rid,
+                intake_id=intake_id,
+                default_currency=currency,
+                academic_year=intake_label,
+                id_prefix=f"{rid}:tuition",
             )
-            links.append(("cost", cost_id))
+            for cost in cost_rows:
+                builder.add("costs", cost)
+                links.append(("cost", cost["id"]))
         for url in set(extract_urls(raw["provenance"]["sourceUrl"]) + raw["admissions"]["sources"] + raw["outcomes"]["sources"]):
             links.append(("source", builder.source(url)))
         builder.record(dataset, "programs.json", "master", external_key, raw, "formal", links)

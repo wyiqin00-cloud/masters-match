@@ -30,7 +30,7 @@ psql -d masters_match_unified -v ON_ERROR_STOP=1 -f db/migrations/001_unified_co
 ## 关键约束
 
 - `source_records` 的数据集、集合和外部键唯一。
-- `admission_rules(route_id, intake_id)` 复合外键引用 `admission_routes(id, intake_id)`，阻止跨 intake 错挂路径。
+- `admission_rules(route_id, intake_id)` 与 `costs(route_id, intake_id)` 复合外键引用 `admission_routes(id, intake_id)`，阻止规则或路径级费用跨 intake 错挂。
 - 只有 official hard、approved、非 provisional 且无 conflict/snapshot_review 的规则可为 executable。
 - 候选案例关联与确认项目关联不得同时存在。
 - 费用上下限、学位层级、培养路径、事实状态和发布状态均有 CHECK。

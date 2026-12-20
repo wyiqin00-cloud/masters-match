@@ -78,6 +78,20 @@ class UnifiedDdlTest(unittest.TestCase):
         self.assertIn("provisional = false", normalized)
         self.assertIn("'snapshot_review'", normalized)
 
+    def test_cost_route_status_and_type_extensions_match_ddl(self):
+        normalized = re.sub(r"\s+", " ", self.ddl.lower())
+        for value in ["housing", "health_insurance", "total_budget"]:
+            self.assertIn(f"'{value}'", normalized)
+        self.assertIn("applicant_group text", normalized)
+        self.assertIn("amount_status text not null", normalized)
+        self.assertIn("label text not null", normalized)
+        self.assertGreaterEqual(
+            normalized.count(
+                "foreign key (route_id, intake_id) references admission_routes(id, intake_id)"
+            ),
+            2,
+        )
+
     def test_region_codes_cannot_be_an_empty_array(self):
         normalized = re.sub(r"\s+", " ", self.ddl.lower())
         self.assertIn("check (cardinality(region_codes) >= 1)", normalized)

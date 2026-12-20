@@ -242,7 +242,8 @@ CREATE TABLE admission_rules (
 CREATE TABLE costs (
     id uuid PRIMARY KEY,
     intake_id uuid NOT NULL REFERENCES intakes(id) ON DELETE CASCADE,
-    cost_type text NOT NULL CHECK (cost_type IN ('tuition', 'application_fee', 'living', 'deposit', 'scholarship', 'stipend', 'other')),
+    route_id uuid,
+    cost_type text NOT NULL CHECK (cost_type IN ('tuition', 'application_fee', 'living', 'housing', 'health_insurance', 'total_budget', 'deposit', 'scholarship', 'stipend', 'other')),
     amount_min numeric,
     amount_max numeric,
     currency text,
@@ -251,6 +252,10 @@ CREATE TABLE costs (
     is_estimate boolean NOT NULL,
     original_text text NOT NULL,
     fx jsonb,
+    applicant_group text,
+    amount_status text NOT NULL CHECK (amount_status IN ('published', 'published_minimum', 'qualitative_only', 'not_published', 'not_applicable', 'none_required', 'missing', 'pending_verification', 'unknown')),
+    label text NOT NULL,
+    FOREIGN KEY (route_id, intake_id) REFERENCES admission_routes(id, intake_id),
     CHECK (amount_max IS NULL OR amount_min IS NULL OR amount_max >= amount_min)
 );
 
@@ -376,6 +381,7 @@ CREATE INDEX admission_events_route_deadline_idx ON admission_events(route_id, d
 CREATE INDEX admission_rules_scope_idx ON admission_rules(intake_id, route_id, track_id);
 CREATE INDEX admission_rules_executable_idx ON admission_rules(executable, review_status, provisional);
 CREATE INDEX costs_intake_type_idx ON costs(intake_id, cost_type, currency);
+CREATE INDEX costs_route_idx ON costs(route_id, intake_id, cost_type);
 CREATE INDEX costs_amount_idx ON costs(amount_min, amount_max);
 CREATE INDEX evidence_source_idx ON evidence(source_id);
 CREATE INDEX program_analyses_program_idx ON program_analyses(program_id, intake_id, analysis_type);
