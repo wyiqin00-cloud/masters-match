@@ -524,7 +524,7 @@ export function HomeFlowStudio({ atlasSchools }: Props) {
                   </h1>
                   <div className="mx-auto w-32 h-px bg-brass/60" />
                   <p className="text-[16px] sm:text-[18px] text-ink-secondary leading-relaxed text-balance">
-                    填几个基本情况，帮你核对真实门槛与费用，挑出值得先看的方向。
+                    填几个基本情况，帮你核对真实门槛与费用。
                   </p>
                 </div>
 
