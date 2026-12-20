@@ -174,6 +174,7 @@ export function HomeFlowStudio({ atlasSchools }: Props) {
   const [routeMetaOpen, setRouteMetaOpen] = useState<Record<string, boolean>>({});
   const [expandedProgramId, setExpandedProgramId] = useState<string | null>(null);
   const [hoveredRouteId, setHoveredRouteId] = useState<string | null>(null);
+  const [lifestyleOpen, setLifestyleOpen] = useState(false);
 
   // State A local inputs
   const [schoolQuery, setSchoolQuery] = useState("");
@@ -1664,6 +1665,206 @@ export function HomeFlowStudio({ atlasSchools }: Props) {
                   );
                 })}
               </div>
+            </div>
+          )}
+
+          {/* 2.5 Optional Expansion: 城居风土 (Lifestyle & Transit Preferences) */}
+          {evaluation && (
+            <div className="bg-paper-card border border-rule rounded-xl overflow-hidden">
+              <button
+                type="button"
+                onClick={() => setLifestyleOpen((v) => !v)}
+                className="w-full px-5 py-3.5 flex items-center justify-between gap-3 text-left hover:bg-paper/50 transition-colors"
+              >
+                <div className="flex items-center gap-2.5 flex-wrap">
+                  <span className="font-display text-[15.5px] font-bold text-oxford">
+                    城居风土
+                  </span>
+                  <span className="text-[12px] text-ink-muted">
+                    出行方式 · 城市配套 · 华人生活圈（选填拓展）
+                  </span>
+                </div>
+                <span className="text-[12px] text-oxford inline-flex items-center gap-1 shrink-0">
+                  {lifestyleOpen ? "收起" : "展开"}
+                  {lifestyleOpen ? (
+                    <ChevronUp className="w-4 h-4" />
+                  ) : (
+                    <ChevronDown className="w-4 h-4" />
+                  )}
+                </span>
+              </button>
+
+              <AnimatePresence initial={false}>
+                {lifestyleOpen && (
+                  <motion.div
+                    initial={{ opacity: 0, height: 0 }}
+                    animate={{ opacity: 1, height: "auto" }}
+                    exit={{ opacity: 0, height: 0 }}
+                    transition={{ duration: 0.25, ease: [0.22, 1, 0.36, 1] }}
+                    className="overflow-hidden"
+                  >
+                    <div className="px-5 pb-5 pt-3 border-t border-rule/70 space-y-4">
+                      <div className="grid sm:grid-cols-3 gap-3.5 text-[13px]">
+                        {/* Transit */}
+                        <div className="space-y-1.5">
+                          <div className="font-semibold text-oxford">
+                            日常出行
+                          </div>
+                          <div className="flex flex-col gap-1.5">
+                            {(
+                              [
+                                { id: "no_car", label: "不开车 · 地铁公交党" },
+                                { id: "car_ok", label: "可接受开车通勤" },
+                                { id: "any", label: "都可以" },
+                              ] as const
+                            ).map((opt) => (
+                              <button
+                                key={opt.id}
+                                type="button"
+                                onClick={async () => {
+                                  const next = updateProfileFields((d) => {
+                                    d.negotiablePreferences!.transitPreference =
+                                      opt.id;
+                                  });
+                                  await runEvaluate(next, homeFlow.askedKeys);
+                                  toast.success(`已记录出行偏好：${opt.label}`);
+                                }}
+                                className={cn(
+                                  "px-3 py-1.5 rounded-lg border text-left transition-colors",
+                                  profile.negotiablePreferences
+                                    ?.transitPreference === opt.id
+                                    ? "bg-oxford text-paper-light border-oxford"
+                                    : "bg-paper border-rule text-ink-secondary hover:border-oxford"
+                                )}
+                              >
+                                {opt.label}
+                              </button>
+                            ))}
+                          </div>
+                        </div>
+
+                        {/* City vibe */}
+                        <div className="space-y-1.5">
+                          <div className="font-semibold text-oxford">
+                            城市氛围
+                          </div>
+                          <div className="flex flex-col gap-1.5">
+                            {(
+                              [
+                                { id: "metropolis", label: "大都市 · 实习方便" },
+                                { id: "college_town", label: "大学城 · 安静省钱" },
+                                { id: "any", label: "都可以" },
+                              ] as const
+                            ).map((opt) => (
+                              <button
+                                key={opt.id}
+                                type="button"
+                                onClick={async () => {
+                                  const next = updateProfileFields((d) => {
+                                    d.negotiablePreferences!.cityVibe = opt.id;
+                                  });
+                                  await runEvaluate(next, homeFlow.askedKeys);
+                                  toast.success(`已记录城市偏好：${opt.label}`);
+                                }}
+                                className={cn(
+                                  "px-3 py-1.5 rounded-lg border text-left transition-colors",
+                                  profile.negotiablePreferences?.cityVibe ===
+                                    opt.id
+                                    ? "bg-oxford text-paper-light border-oxford"
+                                    : "bg-paper border-rule text-ink-secondary hover:border-oxford"
+                                )}
+                              >
+                                {opt.label}
+                              </button>
+                            ))}
+                          </div>
+                        </div>
+
+                        {/* Community */}
+                        <div className="space-y-1.5">
+                          <div className="font-semibold text-oxford">
+                            饮食与生活圈
+                          </div>
+                          <div className="flex flex-col gap-1.5">
+                            {(
+                              [
+                                {
+                                  id: "chinese_rich",
+                                  label: "看重中超/华人生活圈",
+                                },
+                                { id: "open", label: "入乡随俗都可以" },
+                              ] as const
+                            ).map((opt) => (
+                              <button
+                                key={opt.id}
+                                type="button"
+                                onClick={async () => {
+                                  const next = updateProfileFields((d) => {
+                                    d.negotiablePreferences!.communityPref =
+                                      opt.id;
+                                  });
+                                  await runEvaluate(next, homeFlow.askedKeys);
+                                  toast.success(`已记录生活偏好：${opt.label}`);
+                                }}
+                                className={cn(
+                                  "px-3 py-1.5 rounded-lg border text-left transition-colors",
+                                  profile.negotiablePreferences?.communityPref ===
+                                    opt.id
+                                    ? "bg-oxford text-paper-light border-oxford"
+                                    : "bg-paper border-rule text-ink-secondary hover:border-oxford"
+                                )}
+                              >
+                                {opt.label}
+                              </button>
+                            ))}
+                          </div>
+                        </div>
+                      </div>
+
+                      {/* Real city lifestyle notes for current routes */}
+                      {(() => {
+                        const notes = Array.from(
+                          new Map(
+                            evaluation.routes
+                              .flatMap((r) => r.cityNotes ?? [])
+                              .map((c) => [c.city, c])
+                          ).values()
+                        ).slice(0, 4);
+                        if (notes.length === 0) return null;
+                        return (
+                          <div className="pt-3 border-t border-rule/60 space-y-2">
+                            <div className="text-[12px] font-semibold text-ochre">
+                              当前路线涉及城市的交通与生活参考
+                            </div>
+                            <div className="grid sm:grid-cols-2 gap-2.5">
+                              {notes.map((c) => (
+                                <div
+                                  key={c.city}
+                                  className="p-3 rounded-lg bg-paper border border-rule text-[12px] space-y-1"
+                                >
+                                  <div className="font-semibold text-oxford">
+                                    {c.city}（{c.country}）·{" "}
+                                    <span className="font-normal text-ink-muted">
+                                      {c.carNeeded}
+                                    </span>
+                                  </div>
+                                  <div className="text-ink-secondary">
+                                    交通：{c.transit}
+                                  </div>
+                                  <div className="text-ink-muted">
+                                    月均生活费：{c.monthlyLivingCny} · 华人圈：
+                                    {c.chineseCommunity}
+                                  </div>
+                                </div>
+                              ))}
+                            </div>
+                          </div>
+                        );
+                      })()}
+                    </div>
+                  </motion.div>
+                )}
+              </AnimatePresence>
             </div>
           )}
 

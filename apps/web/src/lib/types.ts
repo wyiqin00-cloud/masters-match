@@ -347,6 +347,9 @@ export interface StudentProfile {
   };
   negotiablePreferences?: {
     priorityFocus: "curriculum" | "prestige" | "career" | "research" | "balanced" | null;
+    transitPreference?: "no_car" | "car_ok" | "any" | null;
+    cityVibe?: "metropolis" | "college_town" | "any" | null;
+    communityPref?: "chinese_rich" | "open" | null;
     preferenceSignals: PreferenceSignal[];
   };
   fieldStatus?: Record<string, FieldConfirmStatus>;

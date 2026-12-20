@@ -366,6 +366,35 @@ function evaluateProgramForHome(
     preferenceScore += 6;
   }
 
+  // Optional lifestyle & transit preferences (ranking only, never hard exclusion)
+  const cityInfo = findCityForSchool(p.schoolId, p.country);
+  if (cityInfo) {
+    if (
+      profile.negotiablePreferences?.transitPreference === "no_car" &&
+      cityInfo.carNeeded !== "建议或需要开车"
+    ) {
+      preferenceScore += 8;
+    }
+    if (
+      profile.negotiablePreferences?.cityVibe === "metropolis" &&
+      cityInfo.citySize === "大城市"
+    ) {
+      preferenceScore += 7;
+    } else if (
+      profile.negotiablePreferences?.cityVibe === "college_town" &&
+      cityInfo.citySize === "大学城/小城"
+    ) {
+      preferenceScore += 7;
+    }
+    if (
+      profile.negotiablePreferences?.communityPref === "chinese_rich" &&
+      (cityInfo.chineseCommunity === "非常丰富" ||
+        cityInfo.chineseCommunity === "较方便")
+    ) {
+      preferenceScore += 5;
+    }
+  }
+
   const nextStep =
     feasibility === "有明确需要补足的条件"
       ? "核对标化（GMAT/GRE）或先修课安排，确认是否纳入备考计划。"
@@ -781,6 +810,37 @@ export function pickNextFollowUp(
     };
   }
 
+  // 8. Optional lifestyle & transit follow-ups
+  if (!profile.negotiablePreferences?.transitPreference && !asked.has("transit_car")) {
+    return {
+      key: "transit_car",
+      slotLabel: "日常出行",
+      question: "在海外生活，你更习惯地铁公交便利的大城市，还是可以接受需要开车的大学城/郊区？",
+      whyAsking: "美国不少校园和欧洲小城日常高度依赖开车，这会影响城市体验。",
+      options: [
+        { id: "no_car", label: "尽量不开车，偏好地铁/公交便利", value: "no_car" },
+        { id: "car_ok", label: "可以接受学车或开车通勤", value: "car_ok" },
+        { id: "any", label: "都可以，主要看项目本身", value: "any" },
+      ],
+      allowFreeText: true,
+    };
+  }
+
+  if (!profile.negotiablePreferences?.cityVibe && !asked.has("city_vibe")) {
+    return {
+      key: "city_vibe",
+      slotLabel: "城市氛围",
+      question: "生活环境上，你更偏向热闹、实习机会多的大都市，还是安静省钱的大学城？",
+      whyAsking: "大都市生活费更高但校外实习方便，大学城专注度高且生活成本更可控。",
+      options: [
+        { id: "metropolis", label: "大都市（通勤实习方便、生活配套全）", value: "metropolis" },
+        { id: "college_town", label: "大学城/中小城（安静、生活费相对低）", value: "college_town" },
+        { id: "any", label: "都可以", value: "any" },
+      ],
+      allowFreeText: true,
+    };
+  }
+
   return null;
 }
 
@@ -892,6 +952,31 @@ export function evaluateHomeFlow(
       new Set(routeItems.flatMap((i) => i.sourceIds))
     ).slice(0, 6);
 
+    const cityMap = new Map<
+      string,
+      {
+        city: string;
+        country: string;
+        transit: string;
+        carNeeded: string;
+        monthlyLivingCny: string;
+        chineseCommunity: string;
+      }
+    >();
+    for (const item of routeItems) {
+      const c = findCityForSchool(item.schoolId, item.country);
+      if (c && !cityMap.has(c.city)) {
+        cityMap.set(c.city, {
+          city: c.city,
+          country: c.country,
+          transit: c.transit,
+          carNeeded: c.carNeeded,
+          monthlyLivingCny: c.monthlyLivingCny,
+          chineseCommunity: c.chineseCommunity,
+        });
+      }
+    }
+
     routes.push({
       id: bp.id,
       title: bp.title,
@@ -914,6 +999,7 @@ export function evaluateHomeFlow(
             : null,
       },
       sourceIds: allSources,
+      cityNotes: Array.from(cityMap.values()).slice(0, 4),
       nextStep:
         missingStudent.length > 0
           ? `先补充 ${missingStudent[0]}，再点开代表项目核对具体课程与轮次。`

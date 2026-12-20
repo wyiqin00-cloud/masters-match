@@ -173,6 +173,30 @@ function applyStructuredAnswer(
       }
       break;
     }
+    case "transit_car": {
+      if (value === "no_car" || value === "car_ok" || value === "any") {
+        next.negotiablePreferences.transitPreference = value;
+        confirmedLabel =
+          value === "no_car"
+            ? "偏好公共交通便利（不开车）"
+            : value === "car_ok"
+              ? "可接受开车通勤"
+              : "出行方式不限";
+      }
+      break;
+    }
+    case "city_vibe": {
+      if (value === "metropolis" || value === "college_town" || value === "any") {
+        next.negotiablePreferences.cityVibe = value;
+        confirmedLabel =
+          value === "metropolis"
+            ? "偏好大都市生活配套"
+            : value === "college_town"
+              ? "偏好大学城安静环境"
+              : "城市规模不限";
+      }
+      break;
+    }
   }
 
   return { nextProfile: next, confirmedLabel, signal };

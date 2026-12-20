@@ -57,6 +57,14 @@ export interface RouteOption {
     unverifiedNote: string | null;
   };
   sourceIds: string[];
+  cityNotes?: {
+    city: string;
+    country: string;
+    transit: string;
+    carNeeded: string;
+    monthlyLivingCny: string;
+    chineseCommunity: string;
+  }[];
   nextStep: string;
 }
 
