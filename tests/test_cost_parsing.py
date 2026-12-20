@@ -122,6 +122,43 @@ class CostParsingTest(unittest.TestCase):
         self.assertEqual(rows[0]["period"], "month")
         self.assertTrue(rows[0]["isEstimate"])
 
+    def test_cmu_total_estimate_and_unpublished_year_keep_distinct_context(self):
+        rows = self.parse(
+            "CMU SFS 2026-27学年学费 $29,570/学期（MAM/MSISPM/MSHCA同表）；"
+            "2027-28学年学费尚未公布。按2026-27标准，两年四学期学费约 "
+            "$118,280（仅学费，未含约$520/学期杂费、保险与生活费用）。",
+            source_record_id="record",
+            intake_id="intake",
+            default_currency="USD",
+            academic_year="2027 Fall",
+            id_prefix="cmu",
+        )
+        by_amount = {row["amountMin"]: row for row in rows if row["amountMin"] is not None}
+        self.assertEqual(by_amount[29570]["period"], "term")
+        self.assertEqual(by_amount[29570]["academicYear"], "2026-27")
+        self.assertEqual(by_amount[118280]["period"], "total")
+        self.assertEqual(by_amount[118280]["academicYear"], "2026-27")
+        self.assertTrue(by_amount[118280]["isEstimate"])
+        unpublished = next(
+            row for row in rows if row["amountMin"] is None and row["academicYear"] == "2027-28"
+        )
+        self.assertEqual(unpublished["amountStatus"], "not_published")
+
+    def test_full_verification_date_is_not_an_academic_year(self):
+        rows = self.parse(
+            "EUR 120。院系FAQ规定每申请一个项目缴120欧元。\n"
+            "申请费年份：官网现行申请规则（2026-12-19核验）",
+            source_record_id="record",
+            intake_id="intake",
+            default_type="application_fee",
+            academic_year="2027/28",
+            id_prefix="ku-leuven-fee",
+        )
+        self.assertEqual(len(rows), 1)
+        self.assertEqual(rows[0]["amountMin"], 120)
+        self.assertEqual(rows[0]["currency"], "EUR")
+        self.assertIsNone(rows[0]["academicYear"])
+
 
 if __name__ == "__main__":
     unittest.main()

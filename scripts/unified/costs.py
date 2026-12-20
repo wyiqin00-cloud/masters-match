@@ -20,7 +20,8 @@ AMOUNT_RE = re.compile(
     rf"(?:\s*[–—-]\s*(?:(?P<second_currency>{CURRENCY_PATTERN})\s*)?(?P<second>{NUMBER_PATTERN}))?",
     re.IGNORECASE,
 )
-YEAR_RE = re.compile(r"20\d{2}(?:\s*[–—/-]\s*(?:20)?\d{2})?")
+YEAR_RE = re.compile(r"(?<!\d)20\d{2}(?:\s*[–—/-]\s*(?:20)?\d{2})?(?!\s*[-–—/]\s*\d{2})")
+FULL_DATE_RE = re.compile(r"20\d{2}-\d{2}-\d{2}")
 COST_KEYWORDS = [
     ("health_insurance", ("健康保险", "医疗保险", "保险")),
     ("application_fee", ("申请费", "application fee")),
@@ -81,7 +82,7 @@ def period_for(clause: str, start: int, end: int, cost_type: str):
     after = clause[end:end + 18]
     before = clause[max(0, start - 24):start]
     combined = before + after
-    if re.search(r"(?:/|／)\s*(?:项目|全程)|每项目|项目总|全程学费|总学费", combined):
+    if re.search(r"(?:/|／)\s*(?:项目|全程)|每项目|项目总|全程学费|总学费|两年四学期学费|(?:两|三|四)学期(?:总)?学费", combined):
         return "total"
     if re.search(r"(?:/|／)\s*(?:年|学年)|每年|每学年", after) or "每年" in before:
         return "year"
@@ -102,7 +103,7 @@ def academic_year_for(clause: str, full_text: str, default: str | None):
     match = YEAR_RE.search(clause)
     if match:
         return match.group().replace(" ", "")
-    if YEAR_RE.search(full_text):
+    if YEAR_RE.search(full_text) or FULL_DATE_RE.search(full_text):
         return None
     return default
 
@@ -120,7 +121,7 @@ def parse_cost_text(
 ):
     text = (text or "").strip()
     id_prefix = id_prefix or f"{source_record_id}:{route_id or intake_id}:{default_type}"
-    clauses = [item.strip() for item in re.split(r"[；;]", text) if item.strip()] or [text]
+    clauses = [item.strip() for item in re.split(r"[；;。]", text) if item.strip()] or [text]
     rows = []
     counter = 0
 
