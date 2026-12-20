@@ -1,86 +1,73 @@
-# Masters Match
+# Masters Match · 问津
 
-硕士项目信息收集与定位：根据个人背景，使用可解释规则匹配硕博项目，并提供来源、信息缺口和背景提升建议。
+面向经管与泛商科申请者的全球硕士与本科直博结构化索引及决策诊断平台。系统基于可溯源的三地院校与项目数据，结合确定性规则引擎与大语言模型解释层，提供项目检索、资格核验、背景沙盒推演与信息缺口提示。
 
-## 当前状态
+## 核心功能
 
-三地远程成果已真实拉取并整合，原始数据、文档、来源和校验能力均保留。统一数据模型、三地全量适配器、对账报告、PostgreSQL DDL 和 OpenAPI 3.1 契约已在本地整合分支完成并小步提交；最终合并后，本地 `main` 是完整工作基线。
+- **多视角项目探索**
+  - **全球图谱（`/atlas`）**：按地区与国家浏览全球院校与项目分布。
+  - **索引账本（`/map`）**：免填个人资料直接检索，支持 Split-View 预览卡与 `⌘K` 全局快速搜索。
+  - **个人档案与智能匹配（`/profile`、`/discover`）**：支持简历文本/PDF 解析与三层可编辑档案，自动识别硬条件与缺失信息，默认折叠已截止或资料尚不完整的项目。
+  - **项目专页与 What-If 沙盒（`/programs/[id]`）**：支持实时调整 GPA、雅思/托福、标化与预算，动态重算门槛匹配状态。
+- **混合决策与证据溯源**
+  - **确定性规则引擎**（`apps/web/src/lib/rule-engine.ts`）：核对 GPA、语言总分/单项、标化政策、推免路径与预算等硬条件。
+  - **结构化决策与解释层**（`apps/web/src/lib/decision-provider.ts`、`apps/web/src/lib/llm-service.ts`）：支持结构化决策接口与离线启发式模式自动切换；严禁编造录取率或将非官方偏好写成硬门槛。
+  - **证据印章（Evidence Stamp）**：每条要求、案例与判断均附可点击溯源抽屉，将官方要求、去标识化案例与主观经验物理分层。
 
-| 成果 | 实现与验证状态 |
+## 数据规模与目录结构
+
+当前规范化数据（`apps/web/src/data/canonical/`）由 `scripts/build_canonical.py` 汇总三地原始数据生成：
+
+- **146** 所院校 · **1,051** 条硕博路径（841 硕士 + 210 直博/硕博，其中 **527** 条已核验）
+- **885** 条原子申请规则 · **213** 条去标识化升学与合作案例 · **2,518** 条去重官方信源
+
+| 目录 / 文件 | 说明 |
 | --- | --- |
-| 三地数据整合 | 已实现；tree/blob 审计无地区文件缺失 |
-| 统一 Schema 与全量适配 | 已实现；真实数据、关系、来源、发布边界与幂等验证通过 |
-| PostgreSQL 结构 | DDL 已实现并通过静态契约测试；当前环境无 PostgreSQL/Docker，真实建库未验证 |
-| OpenAPI 数据接口 | 契约已实现；9 个操作与 4 组真实数据示例验证通过，服务尚未启动 |
-| WebApp、生产匹配引擎 | 尚未实现 |
+| `apps/web/` | Next.js + TypeScript + Tailwind CSS 前端应用与决策 API |
+| `data/` | 北美（`north-america/`）、欧洲（`europe/`）与亚太（`entry/`、`details/`）原始数据 |
+| `scripts/` | 规范化数据构建脚本（`build_canonical.py`）及数据校验脚本 |
+| `docs/` | 数据模型、三地整合基线、对账报告与 OpenAPI 契约文档 |
+| `db/` & `schemas/` | PostgreSQL DDL 迁移与统一数据 Schema 定义 |
+| `tests/` | 数据构建与契约校验单元测试 |
 
-系统不生成录取率，不把历史案例或 insider 主观经验直接作为官方门槛。当前所有统一申请规则仍为 provisional/pending review，可执行规则数为 0，因此未知资格与信息缺口必须如实展示。
+## 本地运行
 
-## 地区数据资产
+### 1. 配置环境变量
 
-| 地区 | 位置 | 当前规模与说明 |
-| --- | --- | --- |
-| 北美 | `data/north-america/` | 59 所院校、306 个硕士项目、132 个本科直博项目、76 条归档、1694 个去重来源 |
-| 欧洲 | `data/europe/` | 59 个院校条目、234 个硕士项目、16 条本科可申博士路径、51 条归档、885 条申请规则、213 条案例/合作记录 |
-| 亚太 | `data/entry/`、`data/details/` | 28 个学校 ID、363 条申请路径、285 条方向/培养选项、392 条名称记录、183 条详情证据 |
-
-亚太一行代表一条申请路径，不能直接解释为独立项目或学位数量。`data/entry/hold.csv`、`data/discovery/` 和 `data/pilot/` 不进入默认候选集。
-
-统一构建目前得到 1046 个规范项目、539 条申请路径/本科直申范围记录、2653 个去重来源、209 个审核项和 132 个归档项。学位、费用和规则覆盖缺口见[对账报告](docs/data/reconciliation-report.md)。
-
-## 设计与接口入口
-
-- [三地成果整合基线](docs/data/regional-integration.md)
-- [统一数据库设计](docs/data/unified-database-design.md)
-- [三地字段映射与发布规则](docs/data/region-field-mapping.md)
-- [真实对账报告与可靠性缺口](docs/data/reconciliation-report.md)
-- [PostgreSQL 建库说明](db/README.md) · [DDL](db/migrations/001_unified_core.sql)
-- [OpenAPI 使用说明](docs/api/README.md) · [OpenAPI 3.1 契约](docs/api/unified-data-api.openapi.json)
-
-地区原始说明：[北美](data/north-america/README.md) · [欧洲](data/europe/README.md) · [亚太路径](data/entry/README.md) · [亚太证据](data/details/README.md)。
-
-## 统一构建与验证
+在 `apps/web/` 目录下复制示例配置（切勿将 `.env.local` 提交到仓库）：
 
 ```bash
-python scripts/build_unified_data.py --output build/unified
-python scripts/validate_unified_data.py --input build/unified
-python scripts/validate_unified_contract.py
+cp .env.example apps/web/.env.local
+```
+
+按需在 `apps/web/.env.local` 中填入模型 API Key；未配置时系统会自动降级为离线启发式模式运行。
+
+### 2. 启动 Web 应用
+
+```bash
+cd apps/web
+npm install
+npm run dev
+```
+
+生产构建与单元测试：
+
+```bash
+npm run build
+npm run start
+npm test
+```
+
+## 更新与校验数据
+
+若更新了根目录 `data/` 下的三地数据，可重新生成前端规范化 JSON：
+
+```bash
+python scripts/build_canonical.py
+```
+
+如需指向其他数据根目录，可通过环境变量 `MASTERS_RAW_BASE` 指定路径。运行数据与契约测试：
+
+```bash
 python -m unittest discover -s tests -v
 ```
-
-`build/` 是 Git 忽略的可重建输出，不是另一份事实源。重复构建应具有相同集合文件和 manifest；原始记录数、规范项目数、路径数、学位关系和审核/归档数分别解释。
-
-## 地区原有校验
-
-```bash
-python scripts/validate_north_america.py
-python scripts/validate_europe.py --offline
-python scripts/check_entry.py
-python scripts/check_profiles.py
-python scripts/check_details.py
-python scripts/check_pilot.py
-```
-
-北美与亚太原有校验通过。欧洲内部校验仍有源分支既有的 README/manifest 哈希不一致，外部工作簿对账因原文件未提供而跳过；详见[整合基线](docs/data/regional-integration.md)。欧洲校验会重写根目录 `validation_report.json`。
-
-## 核心任务
-
-用户输入个人背景，系统依据有来源的项目数据和明确规则，输出：
-
-1. 匹配项目及其 intake/route 上下文；
-2. 申请资格为符合、不符合或未知及逐规则理由；
-3. 项目适配、预算状态和信息缺口；
-4. 可回查的证据与官方来源；
-5. 背景提升建议和下一步行动。
-
-## 协作方式
-
-- 本次整合在本地 `integration/unified-data` 分支小步提交，完成审查后合入本地 `main`。
-- 每个可独立检查的成果单独提交，提交信息说明实际变化。
-- 地区个人工作通过 Pull Request 审核；说明目的、文件、来源、已执行检查、已知缺口和审核重点。
-- 个人 AI 交互日志不放入公开仓库，按课程要求单独提交。
-- 未经明确批准不推送远程。
-
-## 环境与运行
-
-项目拟采用 Next.js、TypeScript、Tailwind CSS、本地 PostgreSQL 和 Python 数据处理工具。WebApp 的安装和启动命令待功能实现并验证后补充；PostgreSQL 建库命令见 `db/README.md`。

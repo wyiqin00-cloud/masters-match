@@ -1,0 +1,136 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/* Live switchable free Chinese font presets (Default: 霞鹜文楷 for warm postcard charm!) */
+html[data-font-preset="wenkai"] {
+  --font-cn-ui: "LXGW WenKai Screen", "MiSans VF", "Nunito", "PingFang SC", sans-serif;
+  --font-cn-display: "LXGW WenKai Screen", "Nunito", "PingFang SC", sans-serif;
+}
+html[data-font-preset="misans"] {
+  --font-cn-ui: "MiSans VF", "MiSans", "Nunito", "Plus Jakarta Sans", "PingFang SC", sans-serif;
+  --font-cn-display: "MiSans VF", "MiSans", "Nunito", "Plus Jakarta Sans", "PingFang SC", sans-serif;
+}
+html[data-font-preset="smiley"] {
+  --font-cn-ui: "MiSans VF", "MiSans", "Nunito", "Plus Jakarta Sans", "PingFang SC", sans-serif;
+  --font-cn-display: "Smiley Sans Oblique", "Smiley Sans", "LXGW WenKai Screen", "Nunito", sans-serif;
+}
+
+@layer base {
+  html {
+    background-color: #F4ECDD;
+    color: #17323B;
+    scroll-behavior: smooth;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    text-rendering: optimizeLegibility;
+  }
+
+  body {
+    background-color: #F4ECDD;
+    color: #17323B;
+    /* Subtle tactile kraft paper fibers — calm, warm, authentic print texture */
+    background-image:
+      radial-gradient(rgba(110, 82, 46, 0.055) 0.7px, transparent 0.7px),
+      radial-gradient(rgba(19, 73, 87, 0.03) 0.6px, transparent 0.6px),
+      linear-gradient(180deg, rgba(250, 246, 238, 0.55) 0%, rgba(244, 236, 221, 0) 40%, rgba(226, 212, 186, 0.25) 100%);
+    background-size: 22px 22px, 31px 31px, 100% 100%;
+    background-position: 0 0, 11px 9px, 0 0;
+    font-family: var(--font-cn-ui, "LXGW WenKai Screen", "MiSans VF", "Nunito", sans-serif);
+    overflow-x: hidden;
+  }
+
+  ::selection {
+    background-color: rgba(19, 73, 87, 0.16);
+    color: #17323B;
+  }
+}
+
+.font-display,
+.font-serif,
+h1,
+h2,
+h3 {
+  font-family: var(--font-cn-display, "LXGW WenKai Screen", "MiSans VF", "Nunito", sans-serif);
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+/* Opening curtain — same kraft fibers as the page beneath, so the page-lift feels seamless */
+.paper-cover {
+  background-color: #F4ECDD;
+  background-image:
+    radial-gradient(rgba(110, 82, 46, 0.055) 0.7px, transparent 0.7px),
+    radial-gradient(rgba(19, 73, 87, 0.03) 0.6px, transparent 0.6px),
+    linear-gradient(180deg, rgba(250, 246, 238, 0.55) 0%, rgba(244, 236, 221, 0) 40%, rgba(226, 212, 186, 0.25) 100%);
+  background-size: 22px 22px, 31px 31px, 100% 100%;
+  background-position: 0 0, 11px 9px, 0 0;
+}
+
+/* Soft vintage postcard surface */
+.vellum-card {
+  background-color: #FCF9F2;
+  border: 1px solid #DED2BC;
+  box-shadow:
+    0 1px 0 rgba(255, 255, 255, 0.8) inset,
+    0 10px 28px -18px rgba(23, 50, 59, 0.18);
+  border-radius: 18px;
+}
+
+/* Subtle perforated postage stamp frame (inspired by Edinburgh welcome brochure!) */
+.stamp-frame {
+  position: relative;
+  background-color: #FCF9F2;
+  border: 1px dashed #B7CFD4;
+  border-radius: 6px;
+  box-shadow: 0 4px 16px -10px rgba(23, 50, 59, 0.14);
+}
+
+/* Risograph wavy hand-inked divider */
+.double-rule {
+  height: 1px;
+  background: linear-gradient(90deg, transparent, #C8B89C 15%, #C8B89C 85%, transparent);
+}
+
+/* Clean scrollbars matching kraft paper */
+::-webkit-scrollbar {
+  width: 7px;
+  height: 7px;
+}
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+::-webkit-scrollbar-thumb {
+  background: rgba(23, 50, 59, 0.18);
+  border-radius: 999px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: rgba(23, 50, 59, 0.34);
+}
+
+/* Tactile rounded slider for What-If sandbox */
+input[type="range"].braun-slider {
+  -webkit-appearance: none;
+  appearance: none;
+  height: 4px;
+  background: #D8CBB3;
+  border-radius: 999px;
+  outline: none;
+}
+input[type="range"].braun-slider::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 17px;
+  height: 17px;
+  border-radius: 999px;
+  background: #134957;
+  border: 2.5px solid #FCF9F2;
+  box-shadow: 0 2px 8px rgba(19, 73, 87, 0.3);
+  cursor: pointer;
+  transition: transform 0.15s ease;
+}
+input[type="range"].braun-slider::-webkit-slider-thumb:hover {
+  transform: scale(1.16);
+}
