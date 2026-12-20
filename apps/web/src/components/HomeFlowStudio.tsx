@@ -118,6 +118,22 @@ const PRIMARY_GOAL_OPTIONS: {
   },
 ];
 
+function shortStatusLabel(
+  feasibility: RouteOption["programs"][number]["feasibility"],
+  missingFromUser: string[]
+): string {
+  if (feasibility === "已提供的信息满足已核对要求") return "条件吻合";
+  if (feasibility === "有明确需要补足的条件") return "需补标化/条件";
+  if (feasibility === "项目资料不足，暂时无法判断") return "官网资料待核";
+  if (feasibility === "与明确约束冲突") return "超出当前限制";
+  const first = missingFromUser[0] ?? "";
+  if (/语言|雅思|托福/.test(first)) return "待核语言";
+  if (/先修|微积分|编程/.test(first)) return "待核先修课";
+  if (/成绩|GPA/.test(first)) return "待核成绩";
+  if (/预算/.test(first)) return "待核预算";
+  return "待核条件";
+}
+
 export function HomeFlowStudio({ atlasSchools }: Props) {
   const {
     profile,
@@ -461,72 +477,30 @@ export function HomeFlowStudio({ atlasSchools }: Props) {
               />
             </motion.div>
 
-            <div className="space-y-2.5 max-w-xl mx-auto">
-              <p className="text-[11.5px] tracking-[0.2em] text-ochre uppercase font-medium">
+            <div className="space-y-2.5 max-w-lg mx-auto">
+              <p className="text-[11.5px] tracking-[0.18em] text-ochre uppercase font-medium">
                 146 所院校 · 1,051 条硕博路径 · 2,518 官方信源
               </p>
               <h1 className="font-display text-2xl sm:text-[30px] font-bold text-oxford leading-snug">
-                先花 1 分钟确认你的基本情况，我们一起看清可走的路
+                往来东西，知所去向
               </h1>
-              <p className="text-[14px] text-ink-secondary leading-relaxed">
-                不提前预设你的成绩、预算或方向；不确定的地方都可以先跳过，之后再随对话一步步核对。
+              <p className="text-[14.5px] text-ink-secondary leading-relaxed">
+                填几个基本情况，帮你核对全球经管硕博项目的真实门槛与费用，挑出值得先看的方向。
               </p>
-            </div>
-
-            <div className="grid sm:grid-cols-3 gap-3 text-left pt-1">
-              {[
-                {
-                  num: "01",
-                  title: "三步确认背景",
-                  desc: "学业背景、现实边界、主要目标",
-                },
-                {
-                  num: "02",
-                  title: "生成真实路线",
-                  desc: "只看与你有关的 2–3 条路径与代价",
-                },
-                {
-                  num: "03",
-                  title: "围绕分歧追问",
-                  desc: "每次只确认 1 个关键问题并更新建议",
-                },
-              ].map((step, idx) => (
-                <motion.div
-                  key={step.num}
-                  initial={{ opacity: 0, y: 12 }}
-                  animate={{ opacity: 1, y: 0 }}
-                  transition={{
-                    duration: 0.4,
-                    delay: 0.16 + idx * 0.08,
-                    ease: [0.22, 1, 0.36, 1],
-                  }}
-                  className="p-3.5 rounded-xl bg-paper border border-rule"
-                >
-                  <div className="font-mono text-[11px] text-ochre">
-                    {step.num}
-                  </div>
-                  <div className="text-[13.5px] font-semibold text-oxford mt-0.5">
-                    {step.title}
-                  </div>
-                  <div className="text-[12px] text-ink-muted mt-0.5">
-                    {step.desc}
-                  </div>
-                </motion.div>
-              ))}
             </div>
 
             <motion.div
               initial={{ opacity: 0, y: 10 }}
               animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.4, delay: 0.38, ease: [0.22, 1, 0.36, 1] }}
-              className="pt-1"
+              transition={{ duration: 0.4, delay: 0.22, ease: [0.22, 1, 0.36, 1] }}
+              className="pt-2"
             >
               <button
                 type="button"
                 onClick={() => setIntroEntered(true)}
-                className="inline-flex items-center justify-center gap-2 px-7 py-3 rounded-xl bg-oxford text-paper-light text-[15px] font-medium hover:bg-oxford/90 active:scale-[0.99] transition-all shadow-sm"
+                className="inline-flex items-center justify-center gap-2 px-8 py-3 rounded-xl bg-oxford text-paper-light text-[15px] font-medium hover:bg-oxford/90 active:scale-[0.99] transition-all shadow-sm"
               >
-                开始建立我的画像
+                开始
                 <ArrowRight className="w-4 h-4" />
               </button>
             </motion.div>
@@ -1179,7 +1153,7 @@ export function HomeFlowStudio({ atlasSchools }: Props) {
                   onClick={() => void finishStateA()}
                   className="inline-flex items-center gap-1.5 px-5 py-2.5 rounded-xl bg-oxford text-paper-light text-[14px] font-medium hover:bg-oxford/90"
                 >
-                  查看第一轮画像与路线
+                  看看推荐路线
                   <ArrowRight className="w-4 h-4" />
                 </button>
               )}
@@ -1195,7 +1169,7 @@ export function HomeFlowStudio({ atlasSchools }: Props) {
           <div className="bg-paper-card border border-rule rounded-2xl p-5 sm:p-6 shadow-sm space-y-3">
             <div className="flex items-center justify-between gap-3">
               <span className="text-[12px] font-semibold tracking-wide text-ochre uppercase">
-                当前画像理解
+                目前了解到的情况
               </span>
               <div className="flex items-center gap-2">
                 <button
@@ -1385,7 +1359,10 @@ export function HomeFlowStudio({ atlasSchools }: Props) {
                                             : "bg-status-pendingBg text-status-pending border-status-pending/30"
                                       )}
                                     >
-                                      {item.feasibility}
+                                      {shortStatusLabel(
+                                        item.feasibility,
+                                        item.missingFromUser
+                                      )}
                                     </span>
                                   </div>
                                   <p className="text-[12.5px] text-ink-secondary">
@@ -1472,8 +1449,8 @@ export function HomeFlowStudio({ atlasSchools }: Props) {
               <div>
                 <div className="text-[14px] font-semibold text-oxford">
                   {evaluation.nextQuestion
-                    ? `最影响当前判断的下一步：确认「${evaluation.nextQuestion.slotLabel}」`
-                    : "核心分歧已基本核对完成"}
+                    ? `接下来可以确认：${evaluation.nextQuestion.slotLabel}`
+                    : "主要条件已基本核对完成"}
                 </div>
                 <p className="text-[12.5px] text-ink-muted mt-0.5">
                   {evaluation.nextQuestion
@@ -1490,7 +1467,7 @@ export function HomeFlowStudio({ atlasSchools }: Props) {
                   className="shrink-0 inline-flex items-center justify-center gap-1.5 px-5 py-2.5 rounded-xl bg-oxford text-paper-light text-[14px] font-medium hover:bg-oxford/90"
                 >
                   <MessageSquare className="w-4 h-4" />
-                  继续确认这一步
+                  继续细化
                 </button>
               ) : (
                 <button
