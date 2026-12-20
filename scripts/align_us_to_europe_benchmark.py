@@ -21,9 +21,10 @@ from scripts.unified.common import value_status
 BENCHMARK_VERSION = "europe-legacy-26-v1"
 ENGLISH_RE = re.compile(
     r"(?<![A-Za-z])(TOEFL(?:\s+iBT)?|IELTS(?:\s+Academic)?|Duolingo|PTE(?:\s+Academic)?|CET-?6)\b"
-    r"[^\d/;；]{0,20}(\d+(?:\.\d+)?)",
+    r"[^\d\n/／,，、;；|]{0,20}(\d+(?:\.\d+)?)",
     re.IGNORECASE,
 )
+ENGLISH_SCORE_MAX = {"TOEFL": 120, "IELTS": 9, "DUOLINGO": 160, "PTE": 90, "CET": 710}
 DATE_RE = re.compile(r"20\d{2}-\d{2}-\d{2}")
 BENCHMARK_FIELDS = [
     "program_id", "program_code", "institution", "country", "campus", "intake_year",
@@ -147,15 +148,71 @@ def build_rules(program):
         test = match.group(1)
         prefix = next((key for key in field_names if test.upper().startswith(key)), "ENGLISH")
         score = float(match.group(2))
+        context_start = max(
+            (english_text.rfind(separator, 0, match.start()) for separator in "；;。\n"),
+            default=-1,
+        ) + 1
+        context_end = min(
+            (
+                position
+                for separator in "；;。\n"
+                if (position := english_text.find(separator, match.end())) >= 0
+            ),
+            default=len(english_text),
+        )
+        context = english_text[
+            max(context_start, match.start() - 28):min(context_end, match.end() + 36)
+        ].lower()
+        match_context = english_text[
+            max(context_start, match.start() - 8):min(context_end, match.end() + 28)
+        ].lower()
+        max_score = ENGLISH_SCORE_MAX.get(prefix)
+        invalid = bool(
+            (max_score is not None and not 0 < score <= max_score)
+            or 2000 <= score <= 2099
+            or re.search(r"送分|代码|\bcode\b|\bETS\b", match_context, re.IGNORECASE)
+            or re.search(r"新制|旧制|revised", match_context, re.IGNORECASE)
+        )
+        competitive = bool(
+            re.search(r"平均|均值|中位|往届|录取画像|class profile|average|median|competitive", context, re.IGNORECASE)
+        )
+        recommended = bool(
+            re.search(r"建议|推荐|recommended|suggested|preferred", context, re.IGNORECASE)
+        )
+        overrides = {}
+        if invalid or competitive:
+            overrides = {
+                "requirementLevel": "待核实",
+                "evidenceClass": "待核验",
+                "systemAction": "人工核实",
+                "comparison": "TEXT_RULE",
+                "thresholdNumber": None,
+                "thresholdUnit": None,
+            }
+            title = f"{test} 成绩待核"
+        elif recommended:
+            overrides = {
+                "requirementLevel": "建议",
+                "evidenceClass": "官方建议",
+                "systemAction": "提示",
+            }
+            title = f"{test} 建议成绩"
+        else:
+            title = f"{test} 成绩要求"
         rules.append(
             make_rule(
                 program, field_names.get(prefix, "english_score"), index, "语言",
-                f"{test} 成绩要求", english_text,
-                requirementLevel="必需", evidenceClass="官方硬性要求", systemAction="适用时检查",
+                title, english_text,
+                requirementLevel=overrides.pop("requirementLevel", "必需"),
+                evidenceClass=overrides.pop("evidenceClass", "官方硬性要求"),
+                systemAction=overrides.pop("systemAction", "适用时检查"),
                 applicability="需要英语证明且未获豁免的申请者", applicabilityKey="english_proof_required",
                 alternativeGroup=english_group, alternativeOption=test,
-                comparison=">=", thresholdNumber=score, thresholdUnit="score",
+                comparison=overrides.pop("comparison", ">="),
+                thresholdNumber=overrides.pop("thresholdNumber", score),
+                thresholdUnit=overrides.pop("thresholdUnit", "score"),
                 sourceSection="English proficiency",
+                **overrides,
             )
         )
     rules.append(

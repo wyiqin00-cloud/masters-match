@@ -6,6 +6,9 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 BENTLEY = "masters.reczz28lQgITsgbf"
+UCSD = "masters.reczz28lQgITsZr3"
+COLUMBIA_FINANCE = "masters.reczz28lQgITsV7I"
+OHIO_STATE_FINANCE = "masters.reczz28lQgITseYl"
 
 
 class UsBenchmarkAlignmentTest(unittest.TestCase):
@@ -93,6 +96,60 @@ class UsBenchmarkAlignmentTest(unittest.TestCase):
                 self.assertNotIn("23:59", item["eventDatetime"])
                 self.assertNotIn("T00:00", item["eventDatetime"])
 
+    def test_average_language_scores_are_not_numeric_official_minimums(self):
+        english = [
+            item
+            for item in self.result["rules"]
+            if item["programId"] == UCSD and item["category"] == "语言"
+        ]
+        thresholds = {item["thresholdNumber"] for item in english if item["thresholdNumber"] is not None}
+        self.assertNotIn(2026, thresholds)
+        self.assertNotIn(103, thresholds)
+        self.assertNotIn(7, thresholds)
+        self.assertTrue(all(item["evidenceClass"] != "官方硬性要求" for item in english))
+
+    def test_institution_codes_are_not_language_scores(self):
+        english = [
+            item
+            for item in self.result["rules"]
+            if item["programId"] == COLUMBIA_FINANCE and item["category"] == "语言"
+        ]
+        self.assertNotIn(2141, {item["thresholdNumber"] for item in english})
+        self.assertTrue(all(item["thresholdNumber"] is None for item in english))
+
+    def test_mixed_toefl_scales_do_not_produce_legacy_numeric_threshold(self):
+        english = [
+            item
+            for item in self.result["rules"]
+            if item["programId"] == OHIO_STATE_FINANCE and item["category"] == "语言"
+        ]
+        toefl = [item for item in english if item["studentField"] == "toefl_ibt_total"]
+        self.assertTrue(toefl)
+        self.assertTrue(all(item["thresholdNumber"] is None for item in toefl))
+        self.assertNotIn(4, {item["thresholdNumber"] for item in toefl})
+        numeric = {
+            (item["studentField"], item["thresholdNumber"])
+            for item in english
+            if item["thresholdNumber"] is not None
+        }
+        self.assertTrue({("ielts_total", 6.5), ("duolingo_total", 120)} <= numeric)
+
+    def test_all_numeric_language_scores_stay_within_test_scales(self):
+        maxima = {
+            "toefl_ibt_total": 120,
+            "ielts_total": 9,
+            "duolingo_total": 160,
+            "pte_total": 90,
+        }
+        violations = [
+            (item["programId"], item["studentField"], item["thresholdNumber"])
+            for item in self.result["rules"]
+            if item["studentField"] in maxima
+            and item["thresholdNumber"] is not None
+            and not 0 < item["thresholdNumber"] <= maxima[item["studentField"]]
+        ]
+        self.assertEqual(violations, [])
+
     def test_outputs_match_independent_benchmark_schema(self):
         from jsonschema import Draft202012Validator
 
@@ -110,7 +167,8 @@ class UsBenchmarkAlignmentTest(unittest.TestCase):
         report = validate(ROOT / "data/north-america")
         self.assertTrue(report["ok"], report["errors"])
         self.assertEqual(report["usBenchmark"]["alignedPrograms"], 289)
-        self.assertEqual(report["usBenchmark"]["applicationRules"], 5520)
+        expected = len(json.loads((ROOT / "data/north-america/application_rules.json").read_text(encoding="utf-8")))
+        self.assertEqual(report["usBenchmark"]["applicationRules"], expected)
 
     def test_rules_use_benchmark_shape_sources_and_provisional_gate(self):
         benchmark_categories = {"语言", "材料", "时间", "标化", "学历", "先修", "奖学金", "费用", "志愿", "住宿", "背景", "课程", "资助专项"}

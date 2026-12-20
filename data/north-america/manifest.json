@@ -76,7 +76,7 @@
     "originalRecordsReconciled": 492,
     "originalRecordsUnique": 492,
     "usBenchmarkPrograms": 289,
-    "applicationRules": 5520
+    "applicationRules": 5518
   },
   "files": [
     {
@@ -131,7 +131,7 @@
       "path": "data_quality.json",
       "records": null,
       "bytes": 39685,
-      "sha256": "21d8e827e851eebe3a79637a4e3d4561fe4912137973bbe053b5ae47c86c0f19"
+      "sha256": "a213144fe4d7699a022f9be2c1879b116cfc49927a1f7af73e29a541a514dbd4"
     },
     {
       "path": "field_mapping.json",
@@ -142,20 +142,20 @@
     {
       "path": "us_benchmark_alignment.json",
       "records": 289,
-      "bytes": 2335183,
-      "sha256": "0eb72b2a3bdf8619feba754811a90828a54a3d70bdf34229c4f20e1e690c403d"
+      "bytes": 2331507,
+      "sha256": "b562194dc4befeae610f3251261c04c5158b75b03cb03bd2a3803a07a1ef7628"
     },
     {
       "path": "application_rules.json",
-      "records": 5520,
-      "bytes": 12197787,
-      "sha256": "bcc68afae2a44defa3d5206273fdb2fccf360e9132b31cd93742f26d9feffcc9"
+      "records": 5518,
+      "bytes": 12169429,
+      "sha256": "c3e55594ca42d1436b8c81a98e0d76e18ec9df2f7bdece78226e6ac0a4424a61"
     },
     {
       "path": "us_benchmark_summary.json",
       "records": null,
       "bytes": 815,
-      "sha256": "bfd0224d1f3b2528d463fd6d359c84694d2bcffbfa26db2465efb23074ad64ac"
+      "sha256": "28908fd6d061f8524304d566726dc755d89688d54b1cd504158296bcb0442fc5"
     }
   ],
   "integrity": {
