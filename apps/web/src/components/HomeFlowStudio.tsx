@@ -561,7 +561,7 @@ export function HomeFlowStudio({ atlasSchools }: Props) {
       )}
     >
       <AnimatePresence mode="wait">
-        {/* ────────────────────────── INTERACTIVE WELCOME BEAT (Hero + Rising Vintage Globe) ────────────────────────── */}
+        {/* ────────────────────────── INTERACTIVE WELCOME BEAT (Hero Floating Over Globe) ────────────────────────── */}
         {showInteractiveIntro && curtainRevealed && (
           <motion.section
             key="interactive-intro"
@@ -569,10 +569,23 @@ export function HomeFlowStudio({ atlasSchools }: Props) {
             animate={{ opacity: 1, y: 0 }}
             exit={{ opacity: 0, y: -16 }}
             transition={{ duration: 0.48, ease: [0.22, 1, 0.36, 1] }}
-            className="relative flex flex-col items-center text-center pt-4 sm:pt-8"
+            className="relative min-h-[600px] sm:min-h-[660px] flex items-center justify-center text-center overflow-hidden"
           >
-            {/* Top editorial hero above the globe (matches Image 1 composition) */}
-            <div className="relative z-10 max-w-3xl mx-auto space-y-5 px-4">
+            {/* Large Vintage Globe centered BEHIND "往来东西，知所去向" */}
+            <motion.div
+              initial={{ opacity: 0, scale: 0.92 }}
+              animate={{ opacity: 0.65, scale: 1 }}
+              transition={{ duration: 0.75, ease: [0.22, 1, 0.36, 1] }}
+              className="absolute inset-0 flex items-center justify-center pointer-events-none select-none z-0"
+            >
+              <VintageGlobe
+                size={720}
+                className="w-[520px] sm:w-[700px] h-auto shrink-0"
+              />
+            </motion.div>
+
+            {/* Editorial hero centered IN FRONT of the globe */}
+            <div className="relative z-10 max-w-3xl mx-auto space-y-6 px-7 py-10 sm:px-12 sm:py-12 rounded-3xl bg-paper/72 backdrop-blur-[2px] border border-rule/60 shadow-paper">
               <div className="flex items-center justify-center gap-2.5 text-[11.5px] tracking-[0.22em] text-ink-muted uppercase font-mono">
                 <span>问津 · ED. 2027 / 28</span>
                 <span>·</span>
@@ -656,19 +669,6 @@ export function HomeFlowStudio({ atlasSchools }: Props) {
                 </button>
               </div>
             </div>
-
-            {/* Large Vintage Globe rising at the bottom */}
-            <motion.div
-              initial={{ opacity: 0, y: 48, scale: 0.94 }}
-              animate={{ opacity: 1, y: 0, scale: 1 }}
-              transition={{ duration: 0.75, delay: 0.1, ease: [0.22, 1, 0.36, 1] }}
-              className="mt-6 sm:mt-8 w-full flex justify-center overflow-hidden max-h-[380px] sm:max-h-[450px] pointer-events-none select-none"
-            >
-              <VintageGlobe
-                size={680}
-                className="w-[480px] sm:w-[680px] h-auto shrink-0"
-              />
-            </motion.div>
           </motion.section>
         )}
       </AnimatePresence>
