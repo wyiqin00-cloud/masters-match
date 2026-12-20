@@ -238,12 +238,55 @@ def build_rules(program):
             rules.append(make_rule(program, field, 0, category, title, text, sourceSection=field))
 
     recommendation_text = admissions.get("recommendations", "")
-    count = re.search(r"(\d+)\s*封", recommendation_text)
-    if count:
+    recommender_count = re.search(r"(\d+)\s*位\s*推荐人", recommendation_text)
+    if recommender_count:
+        context_start = max(
+            (recommendation_text.rfind(separator, 0, recommender_count.start()) for separator in "；;。\n"),
+            default=-1,
+        ) + 1
+        context_end = min(
+            (
+                position
+                for separator in "；;。\n"
+                if (position := recommendation_text.find(separator, recommender_count.end())) >= 0
+            ),
+            default=len(recommendation_text),
+        )
+        context = recommendation_text[context_start:context_end]
+        optional = bool(re.search(r"可选|非必需|不必|不强制|建议", context))
         rules.append(
             make_rule(
-                program, "recommendation_letters", 0, "材料", "推荐信数量", recommendation_text,
-                requirementLevel="必需", evidenceClass="官方硬性要求", systemAction="适用时检查",
+                program, "recommender_count", 0, "材料", "推荐人数", recommendation_text,
+                requirementLevel="建议" if optional else "必需",
+                evidenceClass="官方建议" if optional else "官方硬性要求",
+                systemAction="提示" if optional else "适用时检查",
+                comparison="EQ", thresholdNumber=int(recommender_count.group(1)), thresholdUnit="people",
+            )
+        )
+    count = re.search(r"(\d+)\s*封", recommendation_text)
+    if count:
+        context_start = max(
+            (recommendation_text.rfind(separator, 0, count.start()) for separator in "；;。\n"),
+            default=-1,
+        ) + 1
+        context_end = min(
+            (
+                position
+                for separator in "；;。\n"
+                if (position := recommendation_text.find(separator, count.end())) >= 0
+            ),
+            default=len(recommendation_text),
+        )
+        context = recommendation_text[context_start:context_end]
+        optional = bool(re.search(r"可选|非必需|不必|不强制|建议", context))
+        rules.append(
+            make_rule(
+                program, "recommendation_letters", 0, "材料",
+                "可选推荐信数量" if optional else "推荐信数量",
+                recommendation_text,
+                requirementLevel="建议" if optional else "必需",
+                evidenceClass="官方建议" if optional else "官方硬性要求",
+                systemAction="提示" if optional else "适用时检查",
                 comparison="EQ", thresholdNumber=int(count.group(1)), thresholdUnit="letters",
             )
         )

@@ -150,6 +150,33 @@ class UsBenchmarkAlignmentTest(unittest.TestCase):
         ]
         self.assertEqual(violations, [])
 
+    def test_recommender_count_and_optional_letters_are_separate(self):
+        material = [
+            item
+            for item in self.result["rules"]
+            if item["programId"] == OHIO_STATE_FINANCE and item["category"] == "材料"
+        ]
+        recommenders = [
+            item for item in material if item["studentField"] == "recommender_count"
+        ]
+        self.assertEqual(len(recommenders), 1)
+        self.assertEqual(recommenders[0]["thresholdNumber"], 2)
+        self.assertEqual(recommenders[0]["requirementLevel"], "必需")
+        letters = [
+            item for item in material if item["studentField"] == "recommendation_letters"
+        ]
+        self.assertTrue(letters)
+        self.assertTrue(all(item["requirementLevel"] != "必需" for item in letters))
+        self.assertTrue(
+            any(
+                item["thresholdNumber"] == 1
+                and item["requirementLevel"] == "建议"
+                and item["evidenceClass"] == "官方建议"
+                and item["systemAction"] == "提示"
+                for item in letters
+            )
+        )
+
     def test_outputs_match_independent_benchmark_schema(self):
         from jsonschema import Draft202012Validator
 

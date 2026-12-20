@@ -599,7 +599,7 @@
     "alignedPrograms": 289,
     "excludedCanadaPrograms": 17,
     "excludedDoctoralPrograms": 132,
-    "applicationRules": 5518,
+    "applicationRules": 5528,
     "missingFieldCounts": {
       "admissions_deadline_date": 268,
       "application_fee_original": 271,
@@ -619,7 +619,7 @@
       "先修": 289,
       "学历": 867,
       "时间": 1211,
-      "材料": 791,
+      "材料": 801,
       "标化": 289,
       "背景": 578,
       "语言": 803,
