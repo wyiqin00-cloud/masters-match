@@ -6,9 +6,9 @@
   "excludedDoctoralPrograms": 132,
   "applicationRules": 5528,
   "missingFieldCounts": {
-    "admissions_deadline_date": 268,
+    "admissions_deadline_date": 252,
     "application_fee_original": 271,
-    "application_open_month": 289,
+    "application_open_month": 274,
     "autumn_term_start_date": 286,
     "degree": 289,
     "duration_months": 156,

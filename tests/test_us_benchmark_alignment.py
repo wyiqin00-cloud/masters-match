@@ -177,6 +177,37 @@ class UsBenchmarkAlignmentTest(unittest.TestCase):
             )
         )
 
+    def test_columbia_open_date_and_deadline_are_distinct(self):
+        time_rules = [
+            item
+            for item in self.result["rules"]
+            if item["programId"] == COLUMBIA_FINANCE and item["category"] == "时间"
+        ]
+        dated = {
+            (item["studentField"], item["eventDatetime"])
+            for item in time_rules
+            if item["eventDatetime"]
+        }
+        self.assertIn(("application_open_date", "2026-08-05"), dated)
+        self.assertIn(("application_deadline", "2027-01-14"), dated)
+        self.assertNotIn(("application_deadline", "2026-08-05"), dated)
+        program = next(item for item in self.result["programs"] if item["programId"] == COLUMBIA_FINANCE)
+        self.assertEqual(program["values"]["application_open_month"], "2026-08")
+        self.assertEqual(program["values"]["admissions_deadline_date"], "2027-01-14")
+
+    def test_application_date_field_recognizes_open_deadline_decision_and_start(self):
+        from scripts import align_us_to_europe_benchmark as benchmark
+
+        self.assertTrue(hasattr(benchmark, "application_date_field"))
+        cases = {
+            "2027-08-05开放申请": "application_open_date",
+            "2027-01-14 申请截止": "application_deadline",
+            "2027-02-01放榜": "decision_date",
+            "2027-08-30开学": "intake_start_date",
+        }
+        for context, expected in cases.items():
+            self.assertEqual(benchmark.application_date_field(context), expected, context)
+
     def test_outputs_match_independent_benchmark_schema(self):
         from jsonschema import Draft202012Validator
 

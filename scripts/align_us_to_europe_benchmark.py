@@ -26,6 +26,44 @@ ENGLISH_RE = re.compile(
 )
 ENGLISH_SCORE_MAX = {"TOEFL": 120, "IELTS": 9, "DUOLINGO": 160, "PTE": 90, "CET": 710}
 DATE_RE = re.compile(r"20\d{2}-\d{2}-\d{2}")
+DATE_FIELD_MARKERS = [
+    ("application_open_date", ("开放", "开始申请", "申请开始", "opens")),
+    ("decision_date", ("放榜", "决定", "结果", "通知", "decision", "notification", "release")),
+    ("intake_start_date", ("开学", "入学", "开课", "报到", "term start", "classes begin")),
+    ("application_deadline", ("截止", "关闭", "deadline", "closes")),
+]
+DATE_FIELD_TITLES = {
+    "application_open_date": "申请开放日期",
+    "application_deadline": "申请截止日期",
+    "decision_date": "放榜/决定日期",
+    "intake_start_date": "入学/开学日期",
+}
+
+
+def date_context(text: str, match: re.Match):
+    return f"{text[max(0, match.start() - 35):match.start()]}<DATE>{text[match.end():match.end() + 20]}"
+
+
+def application_date_field(context: str):
+    token = re.search(r"<DATE>", context) or DATE_RE.search(context)
+    token_start, token_end = (token.span() if token else (len(context) // 2, len(context) // 2))
+    lower = context.lower()
+    best = None
+    for field, markers in DATE_FIELD_MARKERS:
+        for marker in markers:
+            position = lower.find(marker.lower())
+            while position >= 0:
+                if position + len(marker) <= token_start:
+                    gap = token_start - (position + len(marker))
+                elif position >= token_end:
+                    gap = position - token_end
+                else:
+                    gap = 0
+                candidate = (gap, position, field)
+                if best is None or candidate < best:
+                    best = candidate
+                position = lower.find(marker.lower(), position + 1)
+    return best[2] if best else "application_event_date"
 BENCHMARK_FIELDS = [
     "program_id", "program_code", "institution", "country", "campus", "intake_year",
     "program_name_zh", "program_name_en", "department", "teaching_language",
@@ -293,11 +331,14 @@ def build_rules(program):
 
     deadline_text = admissions.get("applicationRoundsAndDeadlines2027", "")
     for index, match in enumerate(DATE_RE.finditer(deadline_text)):
-        context = deadline_text[max(0, match.start() - 35):match.end() + 20]
+        context = date_context(deadline_text, match)
+        field = application_date_field(context)
         rules.append(
             make_rule(
-                program, "application_deadline", index, "时间", "申请相关日期", context,
-                requirementLevel="必需", evidenceClass="官方硬性要求", systemAction="提示",
+                program, field, index, "时间", DATE_FIELD_TITLES.get(field, "申请相关日期"), context,
+                requirementLevel="必需" if field == "application_deadline" else "建议",
+                evidenceClass="官方硬性要求" if field == "application_deadline" else "官方建议",
+                systemAction="提示",
                 comparison="DATE_EVIDENCE", eventDatetime=match.group(),
                 sourceSection="Application rounds and deadlines",
             )
@@ -333,7 +374,12 @@ def build_program(program, school):
     admissions = program["admissions"]
     delivery = program["delivery"]
     deadline_text = admissions["applicationRoundsAndDeadlines2027"]
-    deadline_dates = sorted(set(DATE_RE.findall(deadline_text)))
+    application_dates = [
+        (application_date_field(date_context(deadline_text, match)), match.group())
+        for match in DATE_RE.finditer(deadline_text)
+    ]
+    deadline_dates = sorted({date for field, date in application_dates if field == "application_deadline"})
+    open_dates = sorted({date for field, date in application_dates if field == "application_open_date"})
     intake_dates = sorted(set(DATE_RE.findall(delivery["intake"])))
     if "滚动" in deadline_text:
         deadline_type = "rolling"
@@ -377,7 +423,7 @@ def build_program(program, school):
         "duration_months": duration_months(delivery["duration"]),
         "checked_on": program["provenance"]["fieldsVerifiedAt"] or program["provenance"]["pageVerifiedAt"],
         "admissions_status_at_check": program["recommendation"]["infoStatus"],
-        "application_open_month": None,
+        "application_open_month": open_dates[0][:7] if len(open_dates) == 1 else None,
         "admissions_deadline_type": deadline_type,
         "admissions_deadline_date": deadline_dates[0] if len(deadline_dates) == 1 else None,
         "autumn_term_start_date": intake_dates[0] if len(intake_dates) == 1 else None,
