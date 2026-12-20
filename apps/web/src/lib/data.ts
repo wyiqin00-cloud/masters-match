@@ -1,0 +1,308 @@
+import fs from "node:fs";
+import path from "node:path";
+import type {
+  AlumniCase,
+  AtomicRule,
+  CanonicalProgram,
+  DatasetStats,
+  ProgramListItem,
+  School,
+  SourceRecord,
+} from "./types";
+import type { AtlasSchoolItem } from "./geo";
+
+const PENDING_TEXT = /^(待核|待核验|官网未公开|未知|不适用|尚未公布)/;
+
+function hasLanguageLine(p: CanonicalProgram): boolean {
+  return p.admissions.ieltsMin !== null || p.admissions.toeflMin !== null;
+}
+
+/**
+ * How much of a program's official record is filled in:
+ * verification 35, fee 25, language line 15, rules or deadlines 15, duration 10.
+ */
+export function completenessOf(p: CanonicalProgram, ruleCount: number): number {
+  const deadlines = p.admissions.deadlines.trim();
+  return (
+    (p.verificationStatus === "已核验" ? 35 : 0) +
+    (p.tuition.minWan !== null && p.tuition.minWan > 0 ? 25 : 0) +
+    (hasLanguageLine(p) ? 15 : 0) +
+    (ruleCount > 0 || (deadlines !== "" && !PENDING_TEXT.test(deadlines)) ? 15 : 0) +
+    (p.durationMonths !== null ? 10 : 0)
+  );
+}
+
+/** Upstream has not collected anything usable yet: unverified, no fee number, no language line. */
+export function isShellProgram(p: CanonicalProgram): boolean {
+  return (
+    p.verificationStatus !== "已核验" &&
+    !(p.tuition.minWan !== null && p.tuition.minWan > 0) &&
+    !hasLanguageLine(p)
+  );
+}
+
+interface DataCache {
+  schools: School[];
+  schoolById: Map<string, School>;
+  programs: CanonicalProgram[];
+  programById: Map<string, CanonicalProgram>;
+  listItems: ProgramListItem[];
+  rulesByProgram: Record<string, AtomicRule[]>;
+  cases: AlumniCase[];
+  casesByProgram: Map<string, AlumniCase[]>;
+  casesBySchool: Map<string, AlumniCase[]>;
+  sources: Record<string, SourceRecord>;
+  stats: DatasetStats;
+}
+
+let cache: DataCache | null = null;
+
+function readJson<T>(filename: string): T {
+  const dir = path.join(process.cwd(), "src", "data", "canonical");
+  const raw = fs.readFileSync(path.join(dir, filename), "utf-8");
+  return JSON.parse(raw) as T;
+}
+
+export function getData(): DataCache {
+  if (cache) return cache;
+  const schools = readJson<School[]>("schools.json");
+  const schoolById = new Map(schools.map((s) => [s.id, s]));
+  const programs = readJson<CanonicalProgram[]>("programs.json");
+  const programById = new Map(programs.map((p) => [p.id, p]));
+  const rulesByProgram = readJson<Record<string, AtomicRule[]>>("rules.json");
+  const cases = readJson<AlumniCase[]>("cases.json");
+  const sources = readJson<Record<string, SourceRecord>>("sources.json");
+  const stats = readJson<DatasetStats>("stats.json");
+
+  const casesByProgram = new Map<string, AlumniCase[]>();
+  const casesBySchool = new Map<string, AlumniCase[]>();
+  for (const c of cases) {
+    if (c.programId) {
+      const arr = casesByProgram.get(c.programId) ?? [];
+      arr.push(c);
+      casesByProgram.set(c.programId, arr);
+    }
+    if (c.schoolId) {
+      const arr = casesBySchool.get(c.schoolId) ?? [];
+      arr.push(c);
+      casesBySchool.set(c.schoolId, arr);
+    }
+  }
+
+  const listItems: ProgramListItem[] = programs.map((p) => {
+    const sch = schoolById.get(p.schoolId);
+    const ruleCount = (rulesByProgram[p.id] ?? []).length;
+    return {
+      id: p.id,
+      schoolId: p.schoolId,
+      schoolNameEn: p.schoolNameEn,
+      schoolNameZh: p.schoolNameZh,
+      region: p.region,
+      country: p.country,
+      branch: p.branch,
+      kind: p.kind,
+      name: p.name,
+      nameZh: p.nameZh,
+      discipline: p.discipline,
+      degreeType: p.degreeType,
+      route: p.route,
+      unit: p.unit,
+      trackCount: p.tracks.length,
+      verificationStatus: p.verificationStatus,
+      focusLevel: p.focusLevel,
+      deadlineStatus: p.deadlineStatus,
+      durationText: p.durationText,
+      durationMonths: p.durationMonths,
+      teachingLanguage: p.teachingLanguage,
+      tuitionDisplay: p.tuition.display,
+      tuitionWan: p.tuition.minWan,
+      ieltsMin: p.admissions.ieltsMin,
+      toeflMin: p.admissions.toeflMin,
+      testPolicy: p.admissions.testPolicy,
+      ruleCount,
+      caseCount: (casesByProgram.get(p.id) ?? []).length,
+      hasLingnan: Boolean(p.lingnan),
+      checkedAt: p.provenance.checkedAt,
+      sourceUrl: p.provenance.sourceUrl,
+      sourceIds: p.provenance.sourceIds,
+      englishSummary: p.admissions.english.slice(0, 120),
+      gpaHardSummary: p.admissions.gpaHard.slice(0, 120),
+      deadlinesSummary: p.admissions.deadlines.slice(0, 140),
+      qsRank: sch?.rankings.qs2027 ?? "待核",
+      completeness: completenessOf(p, ruleCount),
+      isShell: isShellProgram(p),
+    };
+  });
+
+  cache = {
+    schools,
+    schoolById,
+    programs,
+    programById,
+    listItems,
+    rulesByProgram,
+    cases,
+    casesByProgram,
+    casesBySchool,
+    sources,
+    stats,
+  };
+  return cache;
+}
+
+export function getProgramDetail(id: string) {
+  const data = getData();
+  const program = data.programById.get(id);
+  if (!program) return null;
+  const school = data.schoolById.get(program.schoolId) ?? null;
+  const rules = data.rulesByProgram[id] ?? [];
+  const programCases = data.casesByProgram.get(id) ?? [];
+  const schoolCases =
+    programCases.length > 0
+      ? []
+      : (data.casesBySchool.get(program.schoolId) ?? []).slice(0, 6);
+
+  const sourceIdSet = new Set<string>(program.provenance.sourceIds);
+  for (const r of rules) for (const sid of r.sourceIds) sourceIdSet.add(sid);
+  for (const c of [...programCases, ...schoolCases])
+    for (const sid of c.sourceIds) sourceIdSet.add(sid);
+
+  const sources: Record<string, SourceRecord> = {};
+  for (const sid of sourceIdSet) {
+    if (data.sources[sid]) sources[sid] = data.sources[sid];
+  }
+
+  return {
+    program,
+    school,
+    rules,
+    programCases,
+    schoolCases,
+    sources,
+  };
+}
+
+export interface ProgramQueryParams {
+  q?: string;
+  region?: string;
+  country?: string;
+  schoolId?: string;
+  discipline?: string;
+  kind?: string;
+  verifiedOnly?: boolean;
+  testWaivedOnly?: boolean;
+  hasCasesOnly?: boolean;
+  lingnanOnly?: boolean;
+  openOnly?: boolean;
+  /** "full" (default) hides records with nothing collected yet; "shell" lists only those. */
+  pool?: "full" | "shell";
+  limit?: number;
+  offset?: number;
+}
+
+export function queryPrograms(params: ProgramQueryParams) {
+  const { listItems, programById } = getData();
+  const q = (params.q ?? "").trim().toLowerCase();
+
+  const filtered = listItems.filter((item) => {
+    if (params.region && params.region !== "全部" && item.region !== params.region)
+      return false;
+    if (params.country && params.country !== "全部" && item.country !== params.country)
+      return false;
+    if (params.schoolId && item.schoolId !== params.schoolId) return false;
+    if (
+      params.discipline &&
+      params.discipline !== "全部" &&
+      item.discipline !== params.discipline
+    )
+      return false;
+    if (params.kind && params.kind !== "全部" && item.kind !== params.kind)
+      return false;
+    if (params.verifiedOnly && item.verificationStatus !== "已核验") return false;
+    if (
+      params.testWaivedOnly &&
+      !["可选/可豁免", "免除/不要求"].includes(item.testPolicy)
+    )
+      return false;
+    if (params.hasCasesOnly && item.caseCount === 0) return false;
+    if (params.lingnanOnly && !item.hasLingnan) return false;
+    if (params.openOnly && item.deadlineStatus === "已截止") return false;
+    if (q) {
+      const full = programById.get(item.id);
+      const hay = [
+        item.name,
+        item.nameZh,
+        item.schoolNameEn,
+        item.schoolNameZh,
+        item.unit,
+        item.route,
+        item.discipline,
+        item.country,
+        ...(full?.aliases ?? []),
+      ]
+        .join(" ")
+        .toLowerCase();
+      // Match all whitespace-separated tokens
+      const tokens = q.split(/\s+/).filter(Boolean);
+      if (!tokens.every((t) => hay.includes(t))) return false;
+    }
+    return true;
+  });
+
+  // Sort: most complete records first, then Lingnan links, rules, cases, focus level
+  const focusScore: Record<string, number> = {
+    重点关注: 3,
+    有条件关注: 2,
+    待核验: 1,
+  };
+  const rank = (i: ProgramListItem) =>
+    i.completeness * 1000 +
+    (i.hasLingnan ? 400 : 0) +
+    (i.caseCount > 0 ? 200 : 0) +
+    (i.ruleCount > 0 ? 200 : 0) +
+    (focusScore[i.focusLevel] ?? 0);
+  filtered.sort((a, b) => rank(b) - rank(a) || a.schoolNameEn.localeCompare(b.schoolNameEn));
+
+  // Records with nothing collected yet sit in a separate pool so they never bury complete ones.
+  const full = filtered.filter((i) => !i.isShell);
+  const shells = filtered.filter((i) => i.isShell);
+  const pool = params.pool === "shell" ? shells : full;
+
+  const offset = params.offset ?? 0;
+  const limit = params.limit ?? 80;
+  return {
+    total: pool.length,
+    fullTotal: full.length,
+    shellTotal: shells.length,
+    items: pool.slice(offset, offset + limit),
+  };
+}
+
+/** Per-school counts for the world map: programs, verified programs, cases and rules. */
+export function getAtlasSchools(): AtlasSchoolItem[] {
+  const { schools, listItems } = getData();
+  const agg = new Map<string, { prog: number; verified: number; cases: number; rules: number }>();
+  for (const item of listItems) {
+    const cur = agg.get(item.schoolId) ?? { prog: 0, verified: 0, cases: 0, rules: 0 };
+    cur.prog += 1;
+    if (item.verificationStatus === "已核验") cur.verified += 1;
+    cur.cases += item.caseCount;
+    cur.rules += item.ruleCount;
+    agg.set(item.schoolId, cur);
+  }
+  return schools.map((s) => {
+    const st = agg.get(s.id) ?? { prog: 0, verified: 0, cases: 0, rules: 0 };
+    return {
+      id: s.id,
+      nameEn: s.nameEn,
+      nameZh: s.nameZh,
+      region: s.region,
+      country: s.country,
+      qs2027: s.rankings.qs2027,
+      programCount: st.prog,
+      verifiedCount: st.verified,
+      caseCount: st.cases,
+      ruleCount: st.rules,
+    };
+  });
+}

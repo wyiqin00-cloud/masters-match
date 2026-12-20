@@ -11,23 +11,24 @@ CURRENCY_CODES = {
 }
 CURRENCY_ALIASES = {
     "RMB": "CNY", "US$": "USD", "C$": "CAD", "HK$": "HKD", "S$": "SGD",
-    "A$": "AUD", "€": "EUR", "£": "GBP", "¥": "CNY", "￥": "CNY", "$": "USD",
+    "A$": "AUD", "€": "EUR", "£": "GBP", "¥": "CNY", "￥": "CNY", "人民币": "CNY", "$": "USD",
 }
-CURRENCY_PATTERN = r"USD|CAD|CNY|RMB|HKD|SGD|AUD|EUR|GBP|CHF|SEK|NOK|DKK|JPY|KRW|US\$|C\$|HK\$|S\$|A\$|€|£|¥|￥|\$"
+CURRENCY_PATTERN = r"USD|CAD|CNY|RMB|HKD|SGD|AUD|EUR|GBP|CHF|SEK|NOK|DKK|JPY|KRW|US\$|C\$|HK\$|S\$|A\$|人民币|€|£|¥|￥|\$"
 NUMBER_PATTERN = r"\d[\d,]*(?:\.\d+)?"
 AMOUNT_RE = re.compile(
     rf"(?P<currency>{CURRENCY_PATTERN})\s*(?P<first>{NUMBER_PATTERN})"
     rf"(?:\s*[–—-]\s*(?:(?P<second_currency>{CURRENCY_PATTERN})\s*)?(?P<second>{NUMBER_PATTERN}))?",
     re.IGNORECASE,
 )
-YEAR_RE = re.compile(r"20\d{2}(?:\s*[–—/-]\s*(?:20)?\d{2})?")
+YEAR_RE = re.compile(r"(?<!\d)20\d{2}(?:\s*[–—/-]\s*(?:20)?\d{2})?(?!\s*[-–—/]\s*\d{2})")
+FULL_DATE_RE = re.compile(r"20\d{2}-\d{2}-\d{2}")
 COST_KEYWORDS = [
     ("health_insurance", ("健康保险", "医疗保险", "保险")),
     ("application_fee", ("申请费", "application fee")),
     ("housing", ("住宿", "住房", "accommodation")),
     ("living", ("生活", "living")),
     ("deposit", ("留位费", "押金", "deposit")),
-    ("other", ("国际生费", "国际学生费", "学期杂费")),
+    ("other", ("国际生费", "国际学生费", "学期杂费", "杂费", "注册费")),
     ("tuition", ("学费", "费率", "tuition")),
 ]
 
@@ -48,17 +49,26 @@ def normalize_currency(value: str | None, default: str | None = None):
     return None
 
 
-def cost_type_for(clause: str, start: int, default_type: str):
-    prefix = clause[max(0, start - 50):start]
+def cost_type_for(clause: str, start: int, end: int, default_type: str):
+    window_start = max(0, start - 50)
+    before = clause[window_start:start]
+    after = clause[end:end + 16]
     matches = []
     for cost_type, keywords in COST_KEYWORDS:
         for keyword in keywords:
-            position = prefix.lower().rfind(keyword.lower())
-            if position >= 0:
-                matches.append((position, cost_type, keyword))
+            lower_keyword = keyword.lower()
+            for region, offset, side in ((before, window_start, 0), (after, end, 1)):
+                lower_region = region.lower()
+                position = lower_region.find(lower_keyword)
+                while position >= 0:
+                    keyword_start = offset + position
+                    keyword_end = keyword_start + len(keyword)
+                    gap = start - keyword_end if side == 0 else keyword_start - end
+                    matches.append((gap, side, keyword_start, cost_type, keyword))
+                    position = lower_region.find(lower_keyword, position + 1)
     if not matches:
         return default_type, default_type
-    _, cost_type, label = max(matches, key=lambda item: item[0])
+    _, _, _, cost_type, label = min(matches)
     return cost_type, label
 
 
@@ -78,12 +88,15 @@ def applicant_group_for(clause: str, start: int):
 
 
 def period_for(clause: str, start: int, end: int, cost_type: str):
-    after = clause[end:end + 18]
-    before = clause[max(0, start - 24):start]
+    matches = list(AMOUNT_RE.finditer(clause))
+    previous_end = max((match.end() for match in matches if match.end() <= start), default=0)
+    next_start = min((match.start() for match in matches if match.start() >= end), default=len(clause))
+    after = clause[end:min(next_start, end + 18)]
+    before = clause[max(previous_end, start - 24):start]
     combined = before + after
-    if re.search(r"(?:/|／)\s*(?:项目|全程)|每项目|项目总|全程学费|总学费", combined):
+    if re.search(r"(?:/|／)\s*(?:项目|全程)|每项目|项目总|全程学费|总学费|两年四学期学费|(?:两|三|四)学期(?:总)?学费", combined):
         return "total"
-    if re.search(r"(?:/|／)\s*(?:年|学年)|每年|每学年", after) or "每年" in before:
+    if re.search(r"(?:/|／)\s*(?:年|学年)|每年|每学年|第[一二12]年", combined):
         return "year"
     if re.search(r"(?:/|／)\s*学期|每学期", combined):
         return "term"
@@ -102,7 +115,12 @@ def academic_year_for(clause: str, full_text: str, default: str | None):
     match = YEAR_RE.search(clause)
     if match:
         return match.group().replace(" ", "")
-    if YEAR_RE.search(full_text):
+    full_years = {item.group().replace(" ", "") for item in YEAR_RE.finditer(full_text)}
+    if full_years:
+        if default and default.replace(" ", "") in full_years:
+            return default
+        return None
+    if FULL_DATE_RE.search(full_text):
         return None
     return default
 
@@ -120,7 +138,7 @@ def parse_cost_text(
 ):
     text = (text or "").strip()
     id_prefix = id_prefix or f"{source_record_id}:{route_id or intake_id}:{default_type}"
-    clauses = [item.strip() for item in re.split(r"[；;]", text) if item.strip()] or [text]
+    clauses = [item.strip() for item in re.split(r"[；;。]", text) if item.strip()] or [text]
     rows = []
     counter = 0
 
@@ -131,10 +149,18 @@ def parse_cost_text(
             first = float(match.group("first").replace(",", ""))
             second = match.group("second")
             amount_max = float(second.replace(",", "")) if second else None
-            cost_type, label = cost_type_for(clause, match.start(), default_type)
+            second_currency = normalize_currency(match.group("second_currency"), default_currency)
+            mixed_currency = bool(
+                second and second_currency and currency and second_currency != currency
+            )
+            if mixed_currency:
+                first = None
+                amount_max = None
+                currency = None
+            cost_type, label = cost_type_for(clause, match.start(), match.end(), default_type)
             applicant_group = applicant_group_for(clause, match.start())
             period = period_for(clause, match.start(), match.end(), cost_type)
-            status = "pending_verification" if has_pending(clause) else "published"
+            status = "pending_verification" if mixed_currency or has_pending(clause) else "published"
             is_estimate = bool(re.search(r"估算|约|预计|参考|estimated?", clause, re.IGNORECASE))
             original_text = clause
             year = academic_year_for(clause, text, academic_year)
