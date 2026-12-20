@@ -466,7 +466,7 @@ export function HomeFlowStudio({ atlasSchools }: Props) {
   const hasSavedRoutes = Boolean(profile.confirmed || homeFlow.stage !== "A");
 
   return (
-    <div className="max-w-4xl mx-auto px-4 sm:px-8 py-8 sm:py-12 pb-28 sm:pb-16">
+    <div className="max-w-5xl mx-auto px-5 sm:px-10 py-8 sm:py-12 pb-28 sm:pb-20">
       <AnimatePresence mode="wait">
         {/* ────────────────────────── INTERACTIVE WELCOME BEAT (Paper Folio) ────────────────────────── */}
         {showInteractiveIntro && curtainRevealed && (
@@ -481,17 +481,17 @@ export function HomeFlowStudio({ atlasSchools }: Props) {
             {/* Stacked paper backing sheets */}
             <div
               aria-hidden="true"
-              className="absolute inset-0 translate-x-2 translate-y-2 rounded-[6px] bg-paper-well/80 border border-rule pointer-events-none"
+              className="absolute inset-0 translate-x-2.5 translate-y-2.5 rounded-[6px] bg-paper-well/80 border border-rule pointer-events-none"
             />
             <div
               aria-hidden="true"
-              className="absolute inset-0 translate-x-1 translate-y-1 rounded-[6px] bg-paper-light/90 border border-rule pointer-events-none"
+              className="absolute inset-0 translate-x-1.5 translate-y-1.5 rounded-[6px] bg-paper-light/90 border border-rule pointer-events-none"
             />
 
             {/* Main paper folio */}
-            <div className="relative paper-cover border border-rule-strong/70 rounded-[6px] px-7 py-7 sm:px-14 sm:py-10 shadow-paper min-h-[480px] sm:min-h-[540px] flex flex-col justify-between">
+            <div className="relative paper-cover border border-rule-strong/70 rounded-[6px] px-7 py-8 sm:px-16 sm:py-12 shadow-paper min-h-[540px] sm:min-h-[640px] flex flex-col justify-between">
               {/* Folio top bar */}
-              <div className="flex items-center justify-between border-b border-rule pb-4 text-[10.5px] sm:text-[11px] tracking-[0.24em] text-ink-muted uppercase font-mono">
+              <div className="flex items-center justify-between border-b border-rule pb-4 text-[11.5px] sm:text-[12px] tracking-[0.24em] text-ink-muted uppercase font-mono">
                 <span>问津 · ED. 2027 / 28</span>
                 <span className="hidden sm:inline">
                   Global Graduate Admissions Index
@@ -499,7 +499,7 @@ export function HomeFlowStudio({ atlasSchools }: Props) {
               </div>
 
               {/* Centerpiece */}
-              <div className="py-10 sm:py-12 flex flex-col items-center text-center space-y-6">
+              <div className="py-10 sm:py-14 flex flex-col items-center text-center space-y-7">
                 <motion.div
                   initial={{ scale: 0.88, opacity: 0 }}
                   animate={{ scale: 1, opacity: 1 }}
@@ -508,7 +508,7 @@ export function HomeFlowStudio({ atlasSchools }: Props) {
                     delay: 0.08,
                     ease: [0.22, 1, 0.36, 1],
                   }}
-                  className="w-20 h-20 sm:w-24 sm:h-24 rounded-full overflow-hidden bg-vermilion-soft border-[1.5px] border-vermilion/55 shadow-paper"
+                  className="w-24 h-24 sm:w-28 sm:h-28 rounded-full overflow-hidden bg-vermilion-soft border-[1.5px] border-vermilion/55 shadow-paper"
                 >
                   <img
                     src="/images/lingnan-lion.jpg"
@@ -518,12 +518,12 @@ export function HomeFlowStudio({ atlasSchools }: Props) {
                   />
                 </motion.div>
 
-                <div className="space-y-4 max-w-xl">
-                  <h1 className="font-display text-3xl sm:text-[42px] font-bold text-oxford tracking-[0.1em] leading-tight">
+                <div className="space-y-4 max-w-2xl">
+                  <h1 className="font-display text-4xl sm:text-5xl font-bold text-oxford tracking-[0.1em] leading-tight">
                     往来东西，知所去向
                   </h1>
-                  <div className="mx-auto w-28 h-px bg-brass/60" />
-                  <p className="text-[15.5px] sm:text-[17px] text-ink-secondary leading-relaxed">
+                  <div className="mx-auto w-32 h-px bg-brass/60" />
+                  <p className="text-[16px] sm:text-[18px] text-ink-secondary leading-relaxed">
                     填几个基本情况，帮你核对全球经管硕博项目的真实门槛与费用，挑出值得先看的方向。
                   </p>
                 </div>
@@ -536,7 +536,7 @@ export function HomeFlowStudio({ atlasSchools }: Props) {
                     delay: 0.22,
                     ease: [0.22, 1, 0.36, 1],
                   }}
-                  className="pt-2 flex flex-wrap items-center justify-center gap-3"
+                  className="pt-2 flex flex-wrap items-center justify-center gap-3.5"
                 >
                   {hasSavedRoutes ? (
                     <>
@@ -546,10 +546,10 @@ export function HomeFlowStudio({ atlasSchools }: Props) {
                           setManualWelcome(false);
                           setHomeFlow((prev) => ({ ...prev, stage: "B" }));
                         }}
-                        className="inline-flex items-center justify-center gap-2.5 px-8 py-3.5 rounded-lg bg-oxford text-paper-light text-[16px] font-medium hover:bg-oxford/90 active:scale-[0.99] transition-all shadow-sm"
+                        className="inline-flex items-center justify-center gap-2.5 px-9 py-4 rounded-xl bg-oxford text-paper-light text-[17px] font-medium hover:bg-oxford/90 active:scale-[0.99] transition-all shadow-sm"
                       >
                         继续看我的路线
-                        <ArrowRight className="w-4 h-4" />
+                        <ArrowRight className="w-5 h-5" />
                       </button>
                       <button
                         type="button"
@@ -562,7 +562,7 @@ export function HomeFlowStudio({ atlasSchools }: Props) {
                             stepA: 1,
                           }));
                         }}
-                        className="inline-flex items-center justify-center gap-2 px-6 py-3.5 rounded-lg border border-rule-strong bg-paper text-oxford text-[15px] font-medium hover:border-oxford transition-all"
+                        className="inline-flex items-center justify-center gap-2 px-7 py-4 rounded-xl border border-rule-strong bg-paper text-oxford text-[16px] font-medium hover:border-oxford transition-all"
                       >
                         修改我的背景
                       </button>
@@ -574,17 +574,17 @@ export function HomeFlowStudio({ atlasSchools }: Props) {
                         setManualWelcome(false);
                         setIntroEntered(true);
                       }}
-                      className="inline-flex items-center justify-center gap-2.5 px-9 py-3.5 rounded-lg bg-oxford text-paper-light text-[16px] font-medium hover:bg-oxford/90 active:scale-[0.99] transition-all shadow-sm"
+                      className="inline-flex items-center justify-center gap-2.5 px-10 py-4 rounded-xl bg-oxford text-paper-light text-[17px] font-medium hover:bg-oxford/90 active:scale-[0.99] transition-all shadow-sm"
                     >
                       开始
-                      <ArrowRight className="w-4 h-4" />
+                      <ArrowRight className="w-5 h-5" />
                     </button>
                   )}
                 </motion.div>
               </div>
 
               {/* Folio footer */}
-              <div className="border-t border-rule pt-4 flex flex-wrap items-center justify-between gap-2 text-[11.5px] sm:text-[12px] tracking-[0.14em] text-ink-muted">
+              <div className="border-t border-rule pt-4 flex flex-wrap items-center justify-between gap-2 text-[12px] sm:text-[13px] tracking-[0.14em] text-ink-muted">
                 <span>146 所院校 · 1,051 条硕博路径</span>
                 <span>2,518 条官方信源</span>
               </div>
@@ -1250,40 +1250,42 @@ export function HomeFlowStudio({ atlasSchools }: Props) {
       {/* ────────────────────────── STATE B: Profile Summary + Route Map ────────────────────────── */}
       {homeFlow.stage === "B" && !showInteractiveIntro && (
         <section className="space-y-6">
-          {/* 1. Short Profile Summary */}
-          <div className="bg-paper-card border border-rule rounded-2xl p-5 sm:p-6 shadow-sm space-y-3">
-            <div className="flex items-center justify-between gap-3">
-              <span className="text-[12px] font-semibold tracking-wide text-ochre uppercase">
-                目前了解到的情况
-              </span>
-              <div className="flex items-center gap-2">
-                <button
-                  type="button"
-                  onClick={() => setManualWelcome(true)}
-                  className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg border border-rule text-[12.5px] text-ink-secondary hover:border-oxford hover:text-oxford"
-                >
-                  <ArrowLeft className="w-3.5 h-3.5" />
-                  返回封面
-                </button>
-                <button
-                  type="button"
-                  onClick={() => setEditModalOpen(true)}
-                  className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg border border-rule text-[12.5px] text-ink-secondary hover:border-oxford hover:text-oxford"
-                >
-                  <Edit3 className="w-3.5 h-3.5" />
-                  修改我的情况
-                </button>
-                <button
-                  type="button"
-                  onClick={handleRestartAll}
-                  className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg text-[12px] text-ink-muted hover:text-vermilion"
-                  title="清空重填"
-                >
-                  <RotateCcw className="w-3.5 h-3.5" />
-                  重置
-                </button>
-              </div>
+          {/* Prominent top navigation bar */}
+          <div className="flex flex-wrap items-center justify-between gap-3">
+            <button
+              type="button"
+              onClick={() => setManualWelcome(true)}
+              className="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-paper-card border border-rule-strong text-[14px] font-medium text-oxford hover:border-oxford transition-colors"
+            >
+              <ArrowLeft className="w-4 h-4" />
+              返回封面
+            </button>
+            <div className="flex items-center gap-2.5">
+              <button
+                type="button"
+                onClick={() => setEditModalOpen(true)}
+                className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-paper-card border border-rule-strong text-[14px] font-medium text-oxford hover:border-oxford transition-colors"
+              >
+                <Edit3 className="w-4 h-4" />
+                修改我的情况
+              </button>
+              <button
+                type="button"
+                onClick={handleRestartAll}
+                className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-[13.5px] text-ink-muted hover:text-vermilion transition-colors"
+                title="清空重填"
+              >
+                <RotateCcw className="w-4 h-4" />
+                重置
+              </button>
             </div>
+          </div>
+
+          {/* 1. Short Profile Summary */}
+          <div className="bg-paper-card border border-rule rounded-2xl p-6 sm:p-7 shadow-sm space-y-3">
+            <span className="text-[13px] font-semibold tracking-wide text-ochre uppercase block">
+              目前了解到的情况
+            </span>
 
             {loadingEval && !evaluation ? (
               <div className="h-16 rounded-xl bg-paper animate-pulse" />
