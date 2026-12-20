@@ -183,6 +183,22 @@ class CostParsingTest(unittest.TestCase):
         self.assertEqual(jhu_by_amount[78500]["costType"], "tuition")
         self.assertEqual(jhu_by_amount[1000]["costType"], "other")
 
+    def test_mixed_currency_range_is_pending_without_numeric_interval(self):
+        original = "USD 30,000 – CAD 45,000"
+        rows = self.parse(
+            original,
+            source_record_id="record",
+            intake_id="intake",
+            id_prefix="mixed-currency",
+        )
+        self.assertEqual(len(rows), 1)
+        row = rows[0]
+        self.assertIsNone(row["amountMin"])
+        self.assertIsNone(row["amountMax"])
+        self.assertIsNone(row["currency"])
+        self.assertEqual(row["amountStatus"], "pending_verification")
+        self.assertEqual(row["originalText"], original)
+
 
 if __name__ == "__main__":
     unittest.main()

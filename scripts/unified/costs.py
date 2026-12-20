@@ -144,10 +144,18 @@ def parse_cost_text(
             first = float(match.group("first").replace(",", ""))
             second = match.group("second")
             amount_max = float(second.replace(",", "")) if second else None
+            second_currency = normalize_currency(match.group("second_currency"), default_currency)
+            mixed_currency = bool(
+                second and second_currency and currency and second_currency != currency
+            )
+            if mixed_currency:
+                first = None
+                amount_max = None
+                currency = None
             cost_type, label = cost_type_for(clause, match.start(), match.end(), default_type)
             applicant_group = applicant_group_for(clause, match.start())
             period = period_for(clause, match.start(), match.end(), cost_type)
-            status = "pending_verification" if has_pending(clause) else "published"
+            status = "pending_verification" if mixed_currency or has_pending(clause) else "published"
             is_estimate = bool(re.search(r"估算|约|预计|参考|estimated?", clause, re.IGNORECASE))
             original_text = clause
             year = academic_year_for(clause, text, academic_year)
