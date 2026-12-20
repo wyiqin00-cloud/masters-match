@@ -27,9 +27,13 @@ type Phase = "cover" | "lift" | "done";
 
 function shouldPlay(): boolean {
   if (typeof window === "undefined") return false;
-  // Do not block first-time users with a long opening animation; only play if ?intro=1 is passed.
+  if (window.matchMedia?.("(prefers-reduced-motion: reduce)").matches) {
+    return false;
+  }
   const forced = new URLSearchParams(window.location.search).get("intro");
-  return forced === "1";
+  if (forced === "1") return true;
+  if (forced === "0") return false;
+  return !sessionStorage.getItem(STORAGE_KEY);
 }
 
 /** 0 → 146 的档案计数器 */

@@ -2,6 +2,7 @@
 
 import React, { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
+import { AnimatePresence, motion } from "framer-motion";
 import {
   AlertCircle,
   ArrowLeft,
@@ -20,6 +21,7 @@ import {
 } from "lucide-react";
 import { useApp } from "./AppContext";
 import { normalizeStudentProfile } from "@/lib/client-profile";
+import { onRevealed } from "@/lib/opening";
 import type { AtlasSchoolItem } from "@/lib/geo";
 import type {
   AcademicStage,
@@ -131,6 +133,16 @@ export function HomeFlowStudio({ atlasSchools }: Props) {
   const [evaluation, setEvaluation] = useState<HomeEvaluation | null>(null);
   const [loadingEval, setLoadingEval] = useState(false);
   const [evalError, setEvalError] = useState<string | null>(null);
+
+  // Opening curtain + interactive welcome animation state
+  const [curtainRevealed, setCurtainRevealed] = useState(false);
+  const [introEntered, setIntroEntered] = useState(false);
+
+  useEffect(() => {
+    return onRevealed(() => {
+      setCurtainRevealed(true);
+    });
+  }, []);
 
   // Edit profile modal (on-demand only, never permanently beside results)
   const [editModalOpen, setEditModalOpen] = useState(false);
@@ -358,6 +370,7 @@ export function HomeFlowStudio({ atlasSchools }: Props) {
     setPrefPrompt(null);
     setTurnError(null);
     setEvalError(null);
+    setIntroEntered(false);
     setSchoolQuery("");
     setMajorInput("");
     setGpaInput("");
@@ -406,11 +419,130 @@ export function HomeFlowStudio({ atlasSchools }: Props) {
   const budgetScope = profile.constraints?.budgetScope ?? "total";
   const budgetStrictness = profile.constraints?.budgetStrictness ?? "approx";
 
+  const hasStartedFilling =
+    homeFlow.stage !== "A" ||
+    homeFlow.stepA > 1 ||
+    Boolean(
+      profile.confirmed ||
+        profile.eligibility.undergradSchool ||
+        profile.eligibility.major ||
+        profile.eligibility.academicStage ||
+        profile.competitiveness.gpa !== null ||
+        profile.competitiveness.gpaBand
+    );
+
+  const showInteractiveIntro =
+    homeFlow.stage === "A" && !introEntered && !hasStartedFilling;
+
   return (
     <div className="max-w-3xl mx-auto px-4 sm:px-6 py-7 sm:py-10 pb-28 sm:pb-16">
+      <AnimatePresence mode="wait">
+        {/* ────────────────────────── INTERACTIVE WELCOME BEAT (after OpeningCurtain) ────────────────────────── */}
+        {showInteractiveIntro && curtainRevealed && (
+          <motion.section
+            key="interactive-intro"
+            initial={{ opacity: 0, y: 20, scale: 0.985 }}
+            animate={{ opacity: 1, y: 0, scale: 1 }}
+            exit={{ opacity: 0, y: -16, scale: 0.985 }}
+            transition={{ duration: 0.48, ease: [0.22, 1, 0.36, 1] }}
+            className="bg-paper-card border border-rule rounded-2xl p-6 sm:p-9 shadow-sm space-y-6 text-center"
+          >
+            <motion.div
+              initial={{ scale: 0.88, opacity: 0 }}
+              animate={{ scale: 1, opacity: 1 }}
+              transition={{ duration: 0.45, delay: 0.08, ease: [0.22, 1, 0.36, 1] }}
+              className="mx-auto w-16 h-16 rounded-full overflow-hidden bg-vermilion-soft border border-vermilion/50 shadow-paper"
+            >
+              <img
+                src="/images/lingnan-lion.jpg"
+                alt="岭南红灰小狮子"
+                className="w-[122%] h-[122%] object-cover object-center mix-blend-multiply"
+                style={{ filter: "brightness(1.06) contrast(1.05)" }}
+              />
+            </motion.div>
+
+            <div className="space-y-2.5 max-w-xl mx-auto">
+              <p className="text-[11.5px] tracking-[0.2em] text-ochre uppercase font-medium">
+                146 所院校 · 1,051 条硕博路径 · 2,518 官方信源
+              </p>
+              <h1 className="font-display text-2xl sm:text-[30px] font-bold text-oxford leading-snug">
+                先花 1 分钟确认你的基本情况，我们一起看清可走的路
+              </h1>
+              <p className="text-[14px] text-ink-secondary leading-relaxed">
+                不提前预设你的成绩、预算或方向；不确定的地方都可以先跳过，之后再随对话一步步核对。
+              </p>
+            </div>
+
+            <div className="grid sm:grid-cols-3 gap-3 text-left pt-1">
+              {[
+                {
+                  num: "01",
+                  title: "三步确认背景",
+                  desc: "学业背景、现实边界、主要目标",
+                },
+                {
+                  num: "02",
+                  title: "生成真实路线",
+                  desc: "只看与你有关的 2–3 条路径与代价",
+                },
+                {
+                  num: "03",
+                  title: "围绕分歧追问",
+                  desc: "每次只确认 1 个关键问题并更新建议",
+                },
+              ].map((step, idx) => (
+                <motion.div
+                  key={step.num}
+                  initial={{ opacity: 0, y: 12 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  transition={{
+                    duration: 0.4,
+                    delay: 0.16 + idx * 0.08,
+                    ease: [0.22, 1, 0.36, 1],
+                  }}
+                  className="p-3.5 rounded-xl bg-paper border border-rule"
+                >
+                  <div className="font-mono text-[11px] text-ochre">
+                    {step.num}
+                  </div>
+                  <div className="text-[13.5px] font-semibold text-oxford mt-0.5">
+                    {step.title}
+                  </div>
+                  <div className="text-[12px] text-ink-muted mt-0.5">
+                    {step.desc}
+                  </div>
+                </motion.div>
+              ))}
+            </div>
+
+            <motion.div
+              initial={{ opacity: 0, y: 10 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.4, delay: 0.38, ease: [0.22, 1, 0.36, 1] }}
+              className="pt-1"
+            >
+              <button
+                type="button"
+                onClick={() => setIntroEntered(true)}
+                className="inline-flex items-center justify-center gap-2 px-7 py-3 rounded-xl bg-oxford text-paper-light text-[15px] font-medium hover:bg-oxford/90 active:scale-[0.99] transition-all shadow-sm"
+              >
+                开始建立我的画像
+                <ArrowRight className="w-4 h-4" />
+              </button>
+            </motion.div>
+          </motion.section>
+        )}
+      </AnimatePresence>
+
       {/* ────────────────────────── STATE A: 3-Step Minimal Profile ────────────────────────── */}
-      {homeFlow.stage === "A" && (
-        <section className="space-y-6">
+      {homeFlow.stage === "A" && !showInteractiveIntro && (
+        <motion.section
+          key="state-a"
+          initial={{ opacity: 0, y: 16 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.38, ease: [0.22, 1, 0.36, 1] }}
+          className="space-y-6"
+        >
           <div className="flex items-center justify-between gap-3">
             <div>
               <p className="text-[12px] tracking-wider uppercase text-ink-muted">
@@ -1053,7 +1185,7 @@ export function HomeFlowStudio({ atlasSchools }: Props) {
               )}
             </div>
           </div>
-        </section>
+        </motion.section>
       )}
 
       {/* ────────────────────────── STATE B: Profile Summary + Route Map ────────────────────────── */}
