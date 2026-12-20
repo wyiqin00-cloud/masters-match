@@ -135,6 +135,74 @@ function shortStatusLabel(
   return "待核条件";
 }
 
+function buildLivingPersona(
+  transit?: "no_car" | "car_ok" | "any" | null,
+  city?: "metropolis" | "college_town" | "any" | null,
+  community?: "chinese_rich" | "open" | null
+): {
+  code: string;
+  title: string;
+  tagline: string;
+  badges: string[];
+  ready: boolean;
+} {
+  const tCode = transit === "no_car" ? "G" : transit === "car_ok" ? "C" : "?";
+  const cCode = city === "metropolis" ? "M" : city === "college_town" ? "T" : "?";
+  const zCode =
+    community === "chinese_rich" ? "Z" : community === "open" ? "W" : "?";
+  const code = `${cCode}-${tCode}-${zCode}`;
+  const ready = Boolean(transit || city || community);
+
+  const badges: string[] = [];
+  if (transit === "no_car") badges.push("地铁公交党");
+  if (transit === "car_ok") badges.push("可自驾通勤");
+  if (city === "metropolis") badges.push("都市烟火气");
+  if (city === "college_town") badges.push("静谧大学城");
+  if (community === "chinese_rich") badges.push("亚超刚需");
+  if (community === "open") badges.push("随遇而安");
+
+  if (!ready) {
+    return {
+      code: "?-?-?",
+      title: "城居人格 · 待解锁",
+      tagline: "点几下下面的小标签，生成你的海外生活起居画像（纯属生活偏好，不影响硬门槛）。",
+      badges: ["生活拓展"],
+      ready: false,
+    };
+  }
+
+  let title = "自在行者";
+  let tagline = "不设条条框框，走到哪座城都能快速安顿下来。";
+
+  if (city === "metropolis" && transit === "no_car" && community === "chinese_rich") {
+    title = "都市地铁党 · 烟火食客";
+    tagline = "出门靠地铁，下课逛亚超，把留学过成熟悉的都市日常。";
+  } else if (city === "metropolis" && transit === "no_car") {
+    title = "城市漫游者";
+    tagline = "用公交和步数丈量街区，实习通勤一步到位。";
+  } else if (city === "college_town" && transit === "no_car") {
+    title = "单车书院派";
+    tagline = "骑车穿行在安静校园和老街之间，专心读书也省下一大笔生活费。";
+  } else if (city === "college_town" && transit === "car_ok") {
+    title = "公路自驾客";
+    tagline = "手握方向盘去远郊超市采买，小镇生活也能自己安排得明明白白。";
+  } else if (transit === "car_ok") {
+    title = "全地形通勤派";
+    tagline = "地铁能坐、车也能开，选校不用被交通半径绑住。";
+  } else if (community === "chinese_rich") {
+    title = "中国胃守护者";
+    tagline = "学术可以国际化，但周末必须能吃上一顿热腾腾的中餐。";
+  } else if (city === "metropolis") {
+    title = "霓虹实习控";
+    tagline = "偏爱机会密集的大都市，课余就能去公司刷履历。";
+  } else if (city === "college_town") {
+    title = "学院静修派";
+    tagline = "远离喧嚣和溢价房租，把精力留给图书馆和论文。";
+  }
+
+  return { code, title, tagline, badges, ready: true };
+}
+
 export function HomeFlowStudio({ atlasSchools }: Props) {
   const {
     profile,
@@ -174,7 +242,7 @@ export function HomeFlowStudio({ atlasSchools }: Props) {
   const [routeMetaOpen, setRouteMetaOpen] = useState<Record<string, boolean>>({});
   const [expandedProgramId, setExpandedProgramId] = useState<string | null>(null);
   const [hoveredRouteId, setHoveredRouteId] = useState<string | null>(null);
-  const [lifestyleOpen, setLifestyleOpen] = useState(false);
+  const [cityNotesOpen, setCityNotesOpen] = useState(false);
 
   // State A local inputs
   const [schoolQuery, setSchoolQuery] = useState("");
@@ -473,7 +541,14 @@ export function HomeFlowStudio({ atlasSchools }: Props) {
   const hasSavedRoutes = Boolean(profile.confirmed || homeFlow.stage !== "A");
 
   return (
-    <div className="max-w-5xl mx-auto px-5 sm:px-10 py-8 sm:py-12 pb-28 sm:pb-20">
+    <div
+      className={cn(
+        "mx-auto px-5 sm:px-10 py-8 sm:py-12 pb-28 sm:pb-20 transition-all",
+        homeFlow.stage === "B" && !showInteractiveIntro
+          ? "max-w-6xl"
+          : "max-w-5xl"
+      )}
+    >
       <AnimatePresence mode="wait">
         {/* ────────────────────────── INTERACTIVE WELCOME BEAT (Paper Folio) ────────────────────────── */}
         {showInteractiveIntro && curtainRevealed && (
@@ -1288,6 +1363,9 @@ export function HomeFlowStudio({ atlasSchools }: Props) {
             </div>
           </div>
 
+          {/* Two-column layout on desktop: Left = Dossier + Routes + Q&A, Right = Playful 城居人格卡 */}
+          <div className="grid lg:grid-cols-[1.48fr_0.92fr] gap-7 items-start">
+            <div className="space-y-6 min-w-0">
           {/* 1. Archival Notebook / Dossier Sheet ("档案本 / 日记本纸") */}
           <motion.div
             initial={{ opacity: 0, y: 12, filter: "blur(6px)" }}
@@ -1668,304 +1746,285 @@ export function HomeFlowStudio({ atlasSchools }: Props) {
             </div>
           )}
 
-          {/* 2.5 Optional Expansion: 城居风土 (Lifestyle & Transit Preferences) */}
+          {/* 3. Clean Entry to Full-Screen Advisor Chat ("还有什么想问的？") */}
           {evaluation && (
-            <div className="bg-paper-card border border-rule rounded-xl overflow-hidden">
+            <div className="bg-paper-card border border-rule rounded-xl p-5 sm:p-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+              <div className="space-y-1">
+                <div className="text-[16px] font-semibold text-oxford">
+                  还有什么想问的？
+                </div>
+                <p className="text-[13.5px] text-ink-muted">
+                  {homeFlow.dialogueLog.length > 0
+                    ? `已有 ${homeFlow.dialogueLog.length} 条对话记录，点进去继续聊或随时补充条件。`
+                    : evaluation.nextQuestion
+                      ? `可以点进去直接和顾问长聊，或顺便确认「${evaluation.nextQuestion.slotLabel}」。`
+                      : "可以点进去直接和顾问长聊，对比项目、问预算或补充新条件。"}
+                </p>
+              </div>
               <button
                 type="button"
-                onClick={() => setLifestyleOpen((v) => !v)}
-                className="w-full px-5 py-3.5 flex items-center justify-between gap-3 text-left hover:bg-paper/50 transition-colors"
+                onClick={() =>
+                  setHomeFlow((prev) => ({ ...prev, stage: "C" }))
+                }
+                className="shrink-0 inline-flex items-center justify-center gap-2 px-6 py-3 rounded-xl bg-oxford text-paper-light text-[14.5px] font-medium hover:bg-oxford/90 transition-colors"
               >
-                <div className="flex items-center gap-2.5 flex-wrap">
-                  <span className="font-display text-[15.5px] font-bold text-oxford">
-                    城居风土
-                  </span>
-                  <span className="text-[12px] text-ink-muted">
-                    出行方式 · 城市配套 · 华人生活圈（选填拓展）
-                  </span>
-                </div>
-                <span className="text-[12px] text-oxford inline-flex items-center gap-1 shrink-0">
-                  {lifestyleOpen ? "收起" : "展开"}
-                  {lifestyleOpen ? (
-                    <ChevronUp className="w-4 h-4" />
-                  ) : (
-                    <ChevronDown className="w-4 h-4" />
-                  )}
-                </span>
+                <MessageSquare className="w-4 h-4" />
+                打开顾问对话
               </button>
+            </div>
+          )}
+            </div>
 
-              <AnimatePresence initial={false}>
-                {lifestyleOpen && (
-                  <motion.div
-                    initial={{ opacity: 0, height: 0 }}
-                    animate={{ opacity: 1, height: "auto" }}
-                    exit={{ opacity: 0, height: 0 }}
-                    transition={{ duration: 0.25, ease: [0.22, 1, 0.36, 1] }}
-                    className="overflow-hidden"
-                  >
-                    <div className="px-5 pb-5 pt-3 border-t border-rule/70 space-y-4">
-                      <div className="grid sm:grid-cols-3 gap-3.5 text-[13px]">
-                        {/* Transit */}
-                        <div className="space-y-1.5">
-                          <div className="font-semibold text-oxford">
-                            日常出行
-                          </div>
-                          <div className="flex flex-col gap-1.5">
-                            {(
-                              [
-                                { id: "no_car", label: "不开车 · 地铁公交党" },
-                                { id: "car_ok", label: "可接受开车通勤" },
-                                { id: "any", label: "都可以" },
-                              ] as const
-                            ).map((opt) => (
-                              <button
-                                key={opt.id}
-                                type="button"
-                                onClick={async () => {
-                                  const next = updateProfileFields((d) => {
-                                    d.negotiablePreferences!.transitPreference =
-                                      opt.id;
-                                  });
-                                  await runEvaluate(next, homeFlow.askedKeys);
-                                  toast.success(`已记录出行偏好：${opt.label}`);
-                                }}
-                                className={cn(
-                                  "px-3 py-1.5 rounded-lg border text-left transition-colors",
-                                  profile.negotiablePreferences
-                                    ?.transitPreference === opt.id
-                                    ? "bg-oxford text-paper-light border-oxford"
-                                    : "bg-paper border-rule text-ink-secondary hover:border-oxford"
-                                )}
-                              >
-                                {opt.label}
-                              </button>
-                            ))}
-                          </div>
-                        </div>
+            {/* RIGHT COLUMN: Playful MBTI-style Living & Transit Persona Card ("城居人格卡") */}
+            {evaluation && (
+              <aside className="lg:sticky lg:top-24">
+                {(() => {
+                  const lp = buildLivingPersona(
+                    profile.negotiablePreferences?.transitPreference,
+                    profile.negotiablePreferences?.cityVibe,
+                    profile.negotiablePreferences?.communityPref
+                  );
+                  const cityNotes = Array.from(
+                    new Map(
+                      evaluation.routes
+                        .flatMap((r) => r.cityNotes ?? [])
+                        .map((c) => [c.city, c])
+                    ).values()
+                  ).slice(0, 4);
 
-                        {/* City vibe */}
-                        <div className="space-y-1.5">
-                          <div className="font-semibold text-oxford">
-                            城市氛围
-                          </div>
-                          <div className="flex flex-col gap-1.5">
-                            {(
-                              [
-                                { id: "metropolis", label: "大都市 · 实习方便" },
-                                { id: "college_town", label: "大学城 · 安静省钱" },
-                                { id: "any", label: "都可以" },
-                              ] as const
-                            ).map((opt) => (
-                              <button
-                                key={opt.id}
-                                type="button"
-                                onClick={async () => {
-                                  const next = updateProfileFields((d) => {
-                                    d.negotiablePreferences!.cityVibe = opt.id;
-                                  });
-                                  await runEvaluate(next, homeFlow.askedKeys);
-                                  toast.success(`已记录城市偏好：${opt.label}`);
-                                }}
-                                className={cn(
-                                  "px-3 py-1.5 rounded-lg border text-left transition-colors",
-                                  profile.negotiablePreferences?.cityVibe ===
-                                    opt.id
-                                    ? "bg-oxford text-paper-light border-oxford"
-                                    : "bg-paper border-rule text-ink-secondary hover:border-oxford"
-                                )}
-                              >
-                                {opt.label}
-                              </button>
-                            ))}
-                          </div>
-                        </div>
-
-                        {/* Community */}
-                        <div className="space-y-1.5">
-                          <div className="font-semibold text-oxford">
-                            饮食与生活圈
-                          </div>
-                          <div className="flex flex-col gap-1.5">
-                            {(
-                              [
-                                {
-                                  id: "chinese_rich",
-                                  label: "看重中超/华人生活圈",
-                                },
-                                { id: "open", label: "入乡随俗都可以" },
-                              ] as const
-                            ).map((opt) => (
-                              <button
-                                key={opt.id}
-                                type="button"
-                                onClick={async () => {
-                                  const next = updateProfileFields((d) => {
-                                    d.negotiablePreferences!.communityPref =
-                                      opt.id;
-                                  });
-                                  await runEvaluate(next, homeFlow.askedKeys);
-                                  toast.success(`已记录生活偏好：${opt.label}`);
-                                }}
-                                className={cn(
-                                  "px-3 py-1.5 rounded-lg border text-left transition-colors",
-                                  profile.negotiablePreferences?.communityPref ===
-                                    opt.id
-                                    ? "bg-oxford text-paper-light border-oxford"
-                                    : "bg-paper border-rule text-ink-secondary hover:border-oxford"
-                                )}
-                              >
-                                {opt.label}
-                              </button>
-                            ))}
-                          </div>
-                        </div>
-                      </div>
-
-                      {/* Real city lifestyle notes for current routes */}
-                      {(() => {
-                        const notes = Array.from(
-                          new Map(
-                            evaluation.routes
-                              .flatMap((r) => r.cityNotes ?? [])
-                              .map((c) => [c.city, c])
-                          ).values()
-                        ).slice(0, 4);
-                        if (notes.length === 0) return null;
-                        return (
-                          <div className="pt-3 border-t border-rule/60 space-y-2">
-                            <div className="text-[12px] font-semibold text-ochre">
-                              当前路线涉及城市的交通与生活参考
+                  return (
+                    <motion.div
+                      initial={{ opacity: 0, y: 14, filter: "blur(6px)" }}
+                      animate={{ opacity: 1, y: 0, filter: "blur(0px)" }}
+                      transition={{ duration: 0.45, delay: 0.1, ease: [0.22, 1, 0.36, 1] }}
+                      className="relative"
+                    >
+                      <div
+                        aria-hidden="true"
+                        className="absolute inset-0 translate-x-1.5 translate-y-1.5 rounded-2xl bg-vermilion/10 border border-vermilion/20 pointer-events-none"
+                      />
+                      <div className="relative bg-paper-card border border-rule-strong/70 rounded-2xl p-6 shadow-paper space-y-5">
+                        {/* Passport / MBTI Stamp Header */}
+                        <div className="flex items-start justify-between gap-3 border-b border-rule pb-4">
+                          <div className="space-y-1">
+                            <div className="flex items-center gap-2">
+                              <span className="font-mono text-[11px] tracking-[0.18em] px-2 py-0.5 rounded bg-vermilion/10 text-vermilion font-semibold">
+                                城居手卡 · {lp.code}
+                              </span>
                             </div>
-                            <div className="grid sm:grid-cols-2 gap-2.5">
-                              {notes.map((c) => (
-                                <div
-                                  key={c.city}
-                                  className="p-3 rounded-lg bg-paper border border-rule text-[12px] space-y-1"
+                            <h3 className="font-display text-2xl font-bold text-oxford pt-1">
+                              {lp.title}
+                            </h3>
+                          </div>
+                          <div className="w-12 h-12 rounded-full overflow-hidden bg-vermilion-soft border border-vermilion/50 shrink-0 -rotate-6 shadow-sm">
+                            <img
+                              src="/images/lingnan-lion.jpg"
+                              alt="小狮子印章"
+                              className="w-[122%] h-[122%] object-cover object-center mix-blend-multiply"
+                              style={{ filter: "brightness(1.06) contrast(1.05)" }}
+                            />
+                          </div>
+                        </div>
+
+                        <p className="text-[14px] text-ink-secondary leading-relaxed">
+                          {lp.tagline}
+                        </p>
+
+                        {/* Playful tag badges */}
+                        <div className="flex flex-wrap gap-1.5">
+                          {lp.badges.map((b) => (
+                            <span
+                              key={b}
+                              className="text-[12px] px-2.5 py-1 rounded-full bg-paper border border-rule text-oxford font-medium"
+                            >
+                              #{b}
+                            </span>
+                          ))}
+                        </div>
+
+                        {/* Interactive 3-group playful selectors */}
+                        <div className="space-y-3.5 pt-2 border-t border-rule/70 text-[13px]">
+                          <div className="space-y-1.5">
+                            <div className="text-[12px] font-semibold text-ink-muted">
+                              日常怎么出门？
+                            </div>
+                            <div className="flex flex-wrap gap-1.5">
+                              {(
+                                [
+                                  { id: "no_car", label: "🚇 地铁公交党" },
+                                  { id: "car_ok", label: "🚗 开车也行" },
+                                  { id: "any", label: "都行" },
+                                ] as const
+                              ).map((opt) => (
+                                <button
+                                  key={opt.id}
+                                  type="button"
+                                  onClick={async () => {
+                                    const next = updateProfileFields((d) => {
+                                      d.negotiablePreferences!.transitPreference =
+                                        opt.id;
+                                    });
+                                    await runEvaluate(next, homeFlow.askedKeys);
+                                    toast.success(`城居卡已盖章：${opt.label}`);
+                                  }}
+                                  className={cn(
+                                    "px-3 py-1.5 rounded-lg border transition-colors",
+                                    profile.negotiablePreferences
+                                      ?.transitPreference === opt.id
+                                      ? "bg-oxford text-paper-light border-oxford"
+                                      : "bg-paper border-rule text-ink-secondary hover:border-oxford"
+                                  )}
                                 >
-                                  <div className="font-semibold text-oxford">
-                                    {c.city}（{c.country}）·{" "}
-                                    <span className="font-normal text-ink-muted">
-                                      {c.carNeeded}
-                                    </span>
-                                  </div>
-                                  <div className="text-ink-secondary">
-                                    交通：{c.transit}
-                                  </div>
-                                  <div className="text-ink-muted">
-                                    月均生活费：{c.monthlyLivingCny} · 华人圈：
-                                    {c.chineseCommunity}
-                                  </div>
-                                </div>
+                                  {opt.label}
+                                </button>
                               ))}
                             </div>
                           </div>
-                        );
-                      })()}
-                    </div>
-                  </motion.div>
-                )}
-              </AnimatePresence>
-            </div>
-          )}
 
-          {/* 3. Open Agent Q&A ("还有什么问题？") + Guided Refinement CTA */}
-          {evaluation && (
-            <div className="bg-paper-card border border-rule rounded-2xl p-5 space-y-4">
-              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-                <div>
-                  <div className="text-[14.5px] font-semibold text-oxford">
-                    还有什么问题？可以直接问我
-                  </div>
-                  <p className="text-[12.5px] text-ink-muted mt-0.5">
-                    {evaluation.nextQuestion
-                      ? `也可以点右侧继续确认「${evaluation.nextQuestion.slotLabel}」，帮你把排序再收窄。`
-                      : "可以直接提问、对比路线，或随时补充新的背景条件。"}
-                  </p>
-                </div>
-                {evaluation.nextQuestion && (
-                  <button
-                    type="button"
-                    onClick={() =>
-                      setHomeFlow((prev) => ({ ...prev, stage: "C" }))
-                    }
-                    className="shrink-0 inline-flex items-center justify-center gap-1.5 px-4 py-2 rounded-xl border border-oxford text-oxford text-[13px] font-medium hover:bg-oxford/5"
-                  >
-                    <MessageSquare className="w-3.5 h-3.5" />
-                    回答：{evaluation.nextQuestion.slotLabel}
-                  </button>
-                )}
-              </div>
+                          <div className="space-y-1.5">
+                            <div className="text-[12px] font-semibold text-ink-muted">
+                              喜欢哪种城市？
+                            </div>
+                            <div className="flex flex-wrap gap-1.5">
+                              {(
+                                [
+                                  { id: "metropolis", label: "🌆 热闹大都市" },
+                                  { id: "college_town", label: "🚲 安静大学城" },
+                                  { id: "any", label: "都行" },
+                                ] as const
+                              ).map((opt) => (
+                                <button
+                                  key={opt.id}
+                                  type="button"
+                                  onClick={async () => {
+                                    const next = updateProfileFields((d) => {
+                                      d.negotiablePreferences!.cityVibe = opt.id;
+                                    });
+                                    await runEvaluate(next, homeFlow.askedKeys);
+                                    toast.success(`城居卡已盖章：${opt.label}`);
+                                  }}
+                                  className={cn(
+                                    "px-3 py-1.5 rounded-lg border transition-colors",
+                                    profile.negotiablePreferences?.cityVibe ===
+                                      opt.id
+                                      ? "bg-oxford text-paper-light border-oxford"
+                                      : "bg-paper border-rule text-ink-secondary hover:border-oxford"
+                                  )}
+                                >
+                                  {opt.label}
+                                </button>
+                              ))}
+                            </div>
+                          </div>
 
-              {homeFlow.dialogueLog.length > 0 && (
-                <div className="space-y-2 max-h-56 overflow-y-auto pt-2 border-t border-rule/60">
-                  {homeFlow.dialogueLog.slice(-6).map((msg) => (
-                    <div
-                      key={msg.id}
-                      className={cn(
-                        "text-[13px] leading-relaxed rounded-xl px-3.5 py-2",
-                        msg.role === "user"
-                          ? "bg-oxford text-paper-light ml-8"
-                          : "bg-paper border border-rule text-ink mr-4"
-                      )}
-                    >
-                      {msg.text}
-                    </div>
-                  ))}
-                </div>
-              )}
+                          <div className="space-y-1.5">
+                            <div className="text-[12px] font-semibold text-ink-muted">
+                              吃饭和生活圈呢？
+                            </div>
+                            <div className="flex flex-wrap gap-1.5">
+                              {(
+                                [
+                                  { id: "chinese_rich", label: "🥟 要有中餐亚超" },
+                                  { id: "open", label: "🌍 入乡随俗" },
+                                ] as const
+                              ).map((opt) => (
+                                <button
+                                  key={opt.id}
+                                  type="button"
+                                  onClick={async () => {
+                                    const next = updateProfileFields((d) => {
+                                      d.negotiablePreferences!.communityPref =
+                                        opt.id;
+                                    });
+                                    await runEvaluate(next, homeFlow.askedKeys);
+                                    toast.success(`城居卡已盖章：${opt.label}`);
+                                  }}
+                                  className={cn(
+                                    "px-3 py-1.5 rounded-lg border transition-colors",
+                                    profile.negotiablePreferences
+                                      ?.communityPref === opt.id
+                                      ? "bg-oxford text-paper-light border-oxford"
+                                      : "bg-paper border-rule text-ink-secondary hover:border-oxford"
+                                  )}
+                                >
+                                  {opt.label}
+                                </button>
+                              ))}
+                            </div>
+                          </div>
+                        </div>
 
-              {turnError && (
-                <div className="text-[12.5px] text-status-fail flex items-center justify-between gap-2">
-                  <span>{turnError}</span>
-                  {lastTurnFailedPayload && (
-                    <button
-                      type="button"
-                      onClick={() => void handleTurnSubmit(lastTurnFailedPayload)}
-                      className="underline text-oxford"
-                    >
-                      重试
-                    </button>
-                  )}
-                </div>
-              )}
+                        {/* Collapsible real city reference notes */}
+                        {cityNotes.length > 0 && (
+                          <div className="pt-2 border-t border-rule/70">
+                            <button
+                              type="button"
+                              onClick={() => setCityNotesOpen((v) => !v)}
+                              className="w-full flex items-center justify-between text-[12.5px] font-medium text-oxford hover:underline"
+                            >
+                              <span>
+                                看看你当前路线城市的真实交通与生活费（{cityNotes.length}）
+                              </span>
+                              {cityNotesOpen ? (
+                                <ChevronUp className="w-4 h-4" />
+                              ) : (
+                                <ChevronDown className="w-4 h-4" />
+                              )}
+                            </button>
 
-              <form
-                onSubmit={(e) => {
-                  e.preventDefault();
-                  if (!freeText.trim() || turnBusy) return;
-                  void handleTurnSubmit({ freeText, asOpenChat: true });
-                }}
-                className="flex gap-2"
-              >
-                <input
-                  type="text"
-                  value={freeText}
-                  onChange={(e) => setFreeText(e.target.value)}
-                  placeholder="问问我：比如“这两条路线怎么选？”或“我还没考雅思有影响吗？”"
-                  className="flex-1 h-10 px-3.5 rounded-xl bg-paper border border-rule text-[13.5px] text-ink placeholder:text-ink-muted focus:outline-none focus:border-oxford"
-                />
-                <button
-                  type="submit"
-                  disabled={turnBusy || !freeText.trim()}
-                  className="h-10 px-4 rounded-xl bg-oxford text-paper-light text-[13.5px] font-medium disabled:opacity-40 inline-flex items-center gap-1.5 shrink-0"
-                >
-                  <Send className="w-3.5 h-3.5" />
-                  {turnBusy ? "思考中" : "发送"}
-                </button>
-              </form>
-            </div>
-          )}
+                            <AnimatePresence initial={false}>
+                              {cityNotesOpen && (
+                                <motion.div
+                                  initial={{ opacity: 0, height: 0 }}
+                                  animate={{ opacity: 1, height: "auto" }}
+                                  exit={{ opacity: 0, height: 0 }}
+                                  transition={{ duration: 0.22 }}
+                                  className="overflow-hidden"
+                                >
+                                  <div className="pt-3 space-y-2">
+                                    {cityNotes.map((c) => (
+                                      <div
+                                        key={c.city}
+                                        className="p-2.5 rounded-lg bg-paper border border-rule text-[12px] space-y-0.5"
+                                      >
+                                        <div className="font-semibold text-oxford">
+                                          {c.city}（{c.country}）·{" "}
+                                          <span className="font-normal text-ink-muted">
+                                            {c.carNeeded}
+                                          </span>
+                                        </div>
+                                        <div className="text-ink-secondary">
+                                          {c.transit}
+                                        </div>
+                                        <div className="text-ink-muted">
+                                          月均：{c.monthlyLivingCny}
+                                        </div>
+                                      </div>
+                                    ))}
+                                  </div>
+                                </motion.div>
+                              )}
+                            </AnimatePresence>
+                          </div>
+                        )}
+                      </div>
+                    </motion.div>
+                  );
+                })()}
+              </aside>
+            )}
+          </div>
         </section>
       )}
 
-      {/* ────────────────────────── STATE C: Single-Question Refinement ────────────────────────── */}
+      {/* ────────────────────────── STATE C: Full Conversational Advisor Workspace ────────────────────────── */}
       {homeFlow.stage === "C" && !showInteractiveIntro && (
-        <section className="space-y-5">
+        <section className="space-y-4">
           <div className="flex items-center justify-between gap-3">
             <button
               type="button"
               onClick={() => setHomeFlow((prev) => ({ ...prev, stage: "B" }))}
-              className="inline-flex items-center gap-1.5 text-[13.5px] text-oxford hover:underline"
+              className="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-paper-card border border-rule-strong text-[14px] font-medium text-oxford hover:border-oxford transition-colors"
             >
               <ArrowLeft className="w-4 h-4" />
               返回路线图
@@ -1973,171 +2032,209 @@ export function HomeFlowStudio({ atlasSchools }: Props) {
             <button
               type="button"
               onClick={() => setEditModalOpen(true)}
-              className="text-[12.5px] text-ink-muted hover:text-oxford"
+              className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-paper-card border border-rule-strong text-[14px] font-medium text-oxford hover:border-oxford transition-colors"
             >
+              <Edit3 className="w-4 h-4" />
               修改我的情况
             </button>
           </div>
 
-          {/* Latest honest change feedback */}
-          {homeFlow.lastChangeSummary && (
-            <div className="bg-paper-card border border-rule rounded-2xl p-4 text-[13.5px] text-ink leading-relaxed">
-              <span className="font-semibold text-oxford">上次更新：</span>
-              {homeFlow.lastChangeSummary}
-            </div>
-          )}
-
-          {/* Traceable preference confirmation banner */}
-          {prefPrompt && (
-            <div className="bg-oxford/5 border border-oxford/20 rounded-2xl p-4 space-y-2.5">
-              <p className="text-[13.5px] text-oxford leading-relaxed">
-                {prefPrompt.summary}
-              </p>
-              <div className="flex flex-wrap items-center gap-2">
-                <button
-                  type="button"
-                  disabled={turnBusy}
-                  onClick={() =>
-                    void handleSignalConfirm(prefPrompt.signalId, "confirm_signal")
-                  }
-                  className="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg bg-oxford text-paper-light text-[12.5px]"
-                >
-                  <ThumbsUp className="w-3.5 h-3.5" />
-                  理解得对
-                </button>
-                <button
-                  type="button"
-                  disabled={turnBusy}
-                  onClick={() =>
-                    void handleSignalConfirm(prefPrompt.signalId, "reject_signal")
-                  }
-                  className="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg bg-paper border border-rule text-ink-secondary hover:border-vermilion hover:text-vermilion text-[12.5px]"
-                >
-                  <ThumbsDown className="w-3.5 h-3.5" />
-                  这里理解错了
-                </button>
+          <div className="bg-paper-card border border-rule-strong/70 rounded-2xl shadow-paper flex flex-col min-h-[70vh] max-h-[82vh] overflow-hidden">
+            {/* Chat header */}
+            <div className="px-6 py-4 border-b border-rule flex items-center justify-between gap-3 bg-paper-light/60">
+              <div className="flex items-center gap-3">
+                <div className="w-9 h-9 rounded-full overflow-hidden bg-vermilion-soft border border-vermilion/50 shrink-0">
+                  <img
+                    src="/images/lingnan-lion.jpg"
+                    alt="问津顾问"
+                    className="w-[122%] h-[122%] object-cover object-center mix-blend-multiply"
+                    style={{ filter: "brightness(1.06) contrast(1.05)" }}
+                  />
+                </div>
+                <div>
+                  <div className="font-display text-[17px] font-bold text-oxford">
+                    问津留学顾问
+                  </div>
+                  <div className="text-[12px] text-ink-muted">
+                    基于你当前的背景与 {evaluation?.routes.length ?? 0} 条候选路线实时作答
+                  </div>
+                </div>
               </div>
-            </div>
-          )}
-
-          {/* Error banner with retry */}
-          {turnError && (
-            <div className="bg-status-failBg border border-status-fail/25 rounded-2xl p-4 flex items-center justify-between gap-3 text-[13px] text-status-fail">
-              <span>{turnError}</span>
-              {lastTurnFailedPayload && (
-                <button
-                  type="button"
-                  onClick={() => void handleTurnSubmit(lastTurnFailedPayload)}
-                  className="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg bg-paper border border-rule text-oxford shrink-0"
-                >
-                  <RefreshCw className="w-3.5 h-3.5" />
-                  重试
-                </button>
+              {evaluation?.routes && evaluation.routes.length > 0 && (
+                <div className="hidden sm:flex items-center gap-1.5 text-[12px] text-ink-muted">
+                  {evaluation.routes.map((r) => (
+                    <span
+                      key={r.id}
+                      className="px-2.5 py-1 rounded-md bg-paper border border-rule"
+                    >
+                      {r.title}
+                    </span>
+                  ))}
+                </div>
               )}
             </div>
-          )}
 
-          {/* Focused Single Question Card */}
-          <div className="bg-paper-card border border-rule rounded-2xl p-5 sm:p-7 shadow-sm space-y-5">
-            {evaluation?.nextQuestion ? (
-              <>
-                <div className="space-y-1.5">
-                  <span className="text-[12px] font-semibold text-ochre uppercase">
-                    当前确认 · {evaluation.nextQuestion.slotLabel}
-                  </span>
-                  <h2 className="font-display text-xl font-bold text-oxford leading-snug">
-                    {evaluation.nextQuestion.question}
-                  </h2>
+            {/* Scrollable message stream */}
+            <div className="flex-1 overflow-y-auto px-5 sm:px-7 py-6 space-y-5">
+              {/* Opening context bubble */}
+              <div className="flex items-start gap-3 max-w-3xl">
+                <div className="w-8 h-8 rounded-full overflow-hidden bg-vermilion-soft border border-vermilion/40 shrink-0 mt-0.5">
+                  <img
+                    src="/images/lingnan-lion.jpg"
+                    alt="顾问"
+                    className="w-[122%] h-[122%] object-cover object-center mix-blend-multiply"
+                  />
+                </div>
+                <div className="bg-paper border border-rule rounded-2xl rounded-tl-sm px-4 py-3 text-[14.5px] text-ink leading-relaxed space-y-1.5">
+                  <p>{evaluation?.profileSummary}</p>
                   <p className="text-[13px] text-ink-muted">
-                    {evaluation.nextQuestion.whyAsking}
+                    你可以直接点下面的选项确认细节，也可以把任何具体问题发给我（比如对比两条路线、问某地区的就业/费用、或假设考到某个分数会怎么变）。
                   </p>
                 </div>
+              </div>
 
-                <div className="space-y-2">
-                  {evaluation.nextQuestion.options.map((opt) => (
+              {/* Conversation history */}
+              {homeFlow.dialogueLog.map((msg) =>
+                msg.role === "user" ? (
+                  <div key={msg.id} className="flex justify-end">
+                    <div className="max-w-[80%] bg-oxford text-paper-light rounded-2xl rounded-tr-sm px-4 py-3 text-[14.5px] leading-relaxed whitespace-pre-wrap">
+                      {msg.text}
+                    </div>
+                  </div>
+                ) : (
+                  <div key={msg.id} className="flex items-start gap-3 max-w-3xl">
+                    <div className="w-8 h-8 rounded-full overflow-hidden bg-vermilion-soft border border-vermilion/40 shrink-0 mt-0.5">
+                      <img
+                        src="/images/lingnan-lion.jpg"
+                        alt="顾问"
+                        className="w-[122%] h-[122%] object-cover object-center mix-blend-multiply"
+                      />
+                    </div>
+                    <div className="bg-paper border border-rule rounded-2xl rounded-tl-sm px-4 py-3 text-[14.5px] text-ink leading-relaxed whitespace-pre-wrap">
+                      {msg.text}
+                    </div>
+                  </div>
+                )
+              )}
+
+              {/* Traceable preference confirmation banner */}
+              {prefPrompt && (
+                <div className="bg-oxford/5 border border-oxford/20 rounded-2xl p-4 space-y-2.5 max-w-2xl">
+                  <p className="text-[14px] text-oxford leading-relaxed">
+                    {prefPrompt.summary}
+                  </p>
+                  <div className="flex flex-wrap items-center gap-2">
                     <button
-                      key={opt.id}
                       type="button"
                       disabled={turnBusy}
                       onClick={() =>
-                        void handleTurnSubmit({ selectedOption: opt })
+                        void handleSignalConfirm(
+                          prefPrompt.signalId,
+                          "confirm_signal"
+                        )
                       }
-                      className="w-full text-left px-4 py-3 rounded-xl bg-paper border border-rule hover:border-oxford text-[14px] text-ink transition-colors disabled:opacity-50"
+                      className="inline-flex items-center gap-1 px-3.5 py-1.5 rounded-lg bg-oxford text-paper-light text-[13px]"
                     >
-                      {opt.label}
+                      <ThumbsUp className="w-3.5 h-3.5" />
+                      理解得对
                     </button>
-                  ))}
+                    <button
+                      type="button"
+                      disabled={turnBusy}
+                      onClick={() =>
+                        void handleSignalConfirm(
+                          prefPrompt.signalId,
+                          "reject_signal"
+                        )
+                      }
+                      className="inline-flex items-center gap-1 px-3.5 py-1.5 rounded-lg bg-paper border border-rule text-ink-secondary hover:border-vermilion hover:text-vermilion text-[13px]"
+                    >
+                      <ThumbsDown className="w-3.5 h-3.5" />
+                      这里理解错了
+                    </button>
+                  </div>
                 </div>
+              )}
 
-                <form
-                  onSubmit={(e) => {
-                    e.preventDefault();
-                    if (!freeText.trim() || turnBusy) return;
-                    void handleTurnSubmit({ freeText });
-                  }}
-                  className="pt-2 border-t border-rule/70 flex gap-2"
-                >
-                  <input
-                    type="text"
-                    value={freeText}
-                    onChange={(e) => setFreeText(e.target.value)}
-                    placeholder="也可以直接输入补充或纠正（例如：我修过 Python 和计量）"
-                    className="flex-1 h-11 px-3.5 rounded-xl bg-paper border border-rule text-[13.5px] text-ink placeholder:text-ink-muted focus:outline-none focus:border-oxford"
-                  />
-                  <button
-                    type="submit"
-                    disabled={turnBusy || !freeText.trim()}
-                    className="h-11 px-4 rounded-xl bg-oxford text-paper-light text-[13.5px] font-medium disabled:opacity-40 inline-flex items-center gap-1.5 shrink-0"
-                  >
-                    <Send className="w-3.5 h-3.5" />
-                    发送
-                  </button>
-                </form>
-              </>
-            ) : (
-              <div className="space-y-4">
-                <h2 className="font-display text-xl font-bold text-oxford">
-                  关键分歧已基本确认完毕
-                </h2>
-                <p className="text-[14px] text-ink-secondary">
-                  你可以回到路线图查看更新后的路线与代表项目，或直接在下方输入任何补充信息。
-                </p>
-                <div className="flex flex-wrap gap-2">
-                  <button
-                    type="button"
-                    onClick={() =>
-                      setHomeFlow((prev) => ({ ...prev, stage: "B" }))
-                    }
-                    className="px-4 py-2 rounded-xl bg-oxford text-paper-light text-[13.5px] font-medium"
-                  >
-                    查看更新后的路线图
-                  </button>
+              {/* Active guided question chips inside the chat */}
+              {evaluation?.nextQuestion && (
+                <div className="bg-paper-light/80 border border-rule rounded-2xl p-4 sm:p-5 space-y-3 max-w-2xl">
+                  <div className="space-y-1">
+                    <span className="text-[11.5px] font-semibold text-ochre uppercase">
+                      顺便帮你确认 · {evaluation.nextQuestion.slotLabel}
+                    </span>
+                    <div className="text-[15px] font-semibold text-oxford">
+                      {evaluation.nextQuestion.question}
+                    </div>
+                  </div>
+                  <div className="flex flex-wrap gap-2">
+                    {evaluation.nextQuestion.options.map((opt) => (
+                      <button
+                        key={opt.id}
+                        type="button"
+                        disabled={turnBusy}
+                        onClick={() =>
+                          void handleTurnSubmit({ selectedOption: opt })
+                        }
+                        className="px-3.5 py-2 rounded-xl bg-paper border border-rule hover:border-oxford text-[13.5px] text-ink transition-colors disabled:opacity-50"
+                      >
+                        {opt.label}
+                      </button>
+                    ))}
+                  </div>
                 </div>
-                <form
-                  onSubmit={(e) => {
+              )}
+
+              {turnError && (
+                <div className="bg-status-failBg border border-status-fail/25 rounded-xl p-3.5 flex items-center justify-between gap-3 text-[13px] text-status-fail">
+                  <span>{turnError}</span>
+                  {lastTurnFailedPayload && (
+                    <button
+                      type="button"
+                      onClick={() => void handleTurnSubmit(lastTurnFailedPayload)}
+                      className="inline-flex items-center gap-1 px-3 py-1 rounded-lg bg-paper border border-rule text-oxford shrink-0"
+                    >
+                      <RefreshCw className="w-3.5 h-3.5" />
+                      重试
+                    </button>
+                  )}
+                </div>
+              )}
+            </div>
+
+            {/* Spacious bottom composer */}
+            <form
+              onSubmit={(e) => {
+                e.preventDefault();
+                if (!freeText.trim() || turnBusy) return;
+                void handleTurnSubmit({ freeText, asOpenChat: true });
+              }}
+              className="p-4 sm:p-5 border-t border-rule bg-paper-light/60 flex items-end gap-3"
+            >
+              <textarea
+                rows={2}
+                value={freeText}
+                onChange={(e) => setFreeText(e.target.value)}
+                onKeyDown={(e) => {
+                  if (e.key === "Enter" && !e.shiftKey) {
                     e.preventDefault();
-                    if (!freeText.trim() || turnBusy) return;
-                    void handleTurnSubmit({ freeText });
-                  }}
-                  className="pt-2 border-t border-rule/70 flex gap-2"
-                >
-                  <input
-                    type="text"
-                    value={freeText}
-                    onChange={(e) => setFreeText(e.target.value)}
-                    placeholder="还有其他想补充或纠正的条件？直接输入..."
-                    className="flex-1 h-11 px-3.5 rounded-xl bg-paper border border-rule text-[13.5px] text-ink placeholder:text-ink-muted focus:outline-none focus:border-oxford"
-                  />
-                  <button
-                    type="submit"
-                    disabled={turnBusy || !freeText.trim()}
-                    className="h-11 px-4 rounded-xl bg-oxford text-paper-light text-[13.5px] font-medium disabled:opacity-40 shrink-0"
-                  >
-                    更新
-                  </button>
-                </form>
-              </div>
-            )}
+                    if (freeText.trim() && !turnBusy) {
+                      void handleTurnSubmit({ freeText, asOpenChat: true });
+                    }
+                  }
+                }}
+                placeholder="输入你想聊的任何问题…（Enter 发送，Shift + Enter 换行）"
+                className="flex-1 px-4 py-3 rounded-xl bg-paper border border-rule text-[14.5px] text-ink placeholder:text-ink-muted focus:outline-none focus:border-oxford resize-none leading-relaxed"
+              />
+              <button
+                type="submit"
+                disabled={turnBusy || !freeText.trim()}
+                className="h-12 px-6 rounded-xl bg-oxford text-paper-light text-[14.5px] font-medium disabled:opacity-40 inline-flex items-center gap-2 shrink-0"
+              >
+                <Send className="w-4 h-4" />
+                {turnBusy ? "回复中" : "发送"}
+              </button>
+            </form>
           </div>
         </section>
       )}
