@@ -199,6 +199,53 @@ class CostParsingTest(unittest.TestCase):
         self.assertEqual(row["amountStatus"], "pending_verification")
         self.assertEqual(row["originalText"], original)
 
+    def test_lbs_first_and_second_year_amounts_keep_currency_and_period(self):
+        rows = self.parse(
+            "GBP 54,950.00（第一年54950英镑，复旦第二年人民币168000元；"
+            "另学生会200英镑（两地生活费分开估算））\n费用年份：2027/28",
+            source_record_id="record",
+            intake_id="intake",
+            default_currency="GBP",
+            academic_year="2027/28",
+            id_prefix="lbs",
+        )
+        amounts = {
+            (row["amountMin"], row["currency"]): row
+            for row in rows
+            if row["amountMin"] is not None
+        }
+        self.assertIn((54950, "GBP"), amounts)
+        self.assertIn((168000, "CNY"), amounts)
+        for key in ((54950, "GBP"), (168000, "CNY")):
+            self.assertEqual(amounts[key]["period"], "year")
+            self.assertEqual(amounts[key]["academicYear"], "2027/28")
+            self.assertNotEqual(amounts[key]["period"], "total")
+
+    def test_nhh_year_and_kcl_historical_estimate_positive_controls(self):
+        nhh = self.parse(
+            "NOK 200,000/年，两年400,000（原表政策字段；费用年份与原文一致）",
+            source_record_id="record",
+            intake_id="intake",
+            default_currency="NOK",
+            id_prefix="nhh",
+        )
+        nhh_yearly = next(row for row in nhh if row["amountMin"] == 200000)
+        self.assertEqual(nhh_yearly["currency"], "NOK")
+        self.assertEqual(nhh_yearly["period"], "year")
+
+        kcl = self.parse(
+            "GBP 45,100.00（全日制国际生整个项目学费）\n"
+            "费用年份：2026/27\n费用状态：历史官方参考",
+            source_record_id="record",
+            intake_id="intake",
+            default_currency="GBP",
+            academic_year="2027/28",
+            id_prefix="kcl",
+        )
+        self.assertEqual(kcl[0]["amountMin"], 45100)
+        self.assertEqual(kcl[0]["academicYear"], "2026/27")
+        self.assertTrue(kcl[0]["isEstimate"])
+
 
 if __name__ == "__main__":
     unittest.main()

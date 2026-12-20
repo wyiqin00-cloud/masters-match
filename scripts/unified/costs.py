@@ -11,9 +11,9 @@ CURRENCY_CODES = {
 }
 CURRENCY_ALIASES = {
     "RMB": "CNY", "US$": "USD", "C$": "CAD", "HK$": "HKD", "S$": "SGD",
-    "A$": "AUD", "€": "EUR", "£": "GBP", "¥": "CNY", "￥": "CNY", "$": "USD",
+    "A$": "AUD", "€": "EUR", "£": "GBP", "¥": "CNY", "￥": "CNY", "人民币": "CNY", "$": "USD",
 }
-CURRENCY_PATTERN = r"USD|CAD|CNY|RMB|HKD|SGD|AUD|EUR|GBP|CHF|SEK|NOK|DKK|JPY|KRW|US\$|C\$|HK\$|S\$|A\$|€|£|¥|￥|\$"
+CURRENCY_PATTERN = r"USD|CAD|CNY|RMB|HKD|SGD|AUD|EUR|GBP|CHF|SEK|NOK|DKK|JPY|KRW|US\$|C\$|HK\$|S\$|A\$|人民币|€|£|¥|￥|\$"
 NUMBER_PATTERN = r"\d[\d,]*(?:\.\d+)?"
 AMOUNT_RE = re.compile(
     rf"(?P<currency>{CURRENCY_PATTERN})\s*(?P<first>{NUMBER_PATTERN})"
@@ -96,7 +96,7 @@ def period_for(clause: str, start: int, end: int, cost_type: str):
     combined = before + after
     if re.search(r"(?:/|／)\s*(?:项目|全程)|每项目|项目总|全程学费|总学费|两年四学期学费|(?:两|三|四)学期(?:总)?学费", combined):
         return "total"
-    if re.search(r"(?:/|／)\s*(?:年|学年)|每年|每学年", after) or "每年" in before:
+    if re.search(r"(?:/|／)\s*(?:年|学年)|每年|每学年|第[一二12]年", combined):
         return "year"
     if re.search(r"(?:/|／)\s*学期|每学期", combined):
         return "term"
@@ -115,7 +115,12 @@ def academic_year_for(clause: str, full_text: str, default: str | None):
     match = YEAR_RE.search(clause)
     if match:
         return match.group().replace(" ", "")
-    if YEAR_RE.search(full_text) or FULL_DATE_RE.search(full_text):
+    full_years = {item.group().replace(" ", "") for item in YEAR_RE.finditer(full_text)}
+    if full_years:
+        if default and default.replace(" ", "") in full_years:
+            return default
+        return None
+    if FULL_DATE_RE.search(full_text):
         return None
     return default
 
