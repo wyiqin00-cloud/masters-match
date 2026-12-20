@@ -2476,11 +2476,9 @@
     "sourceTitle": "MA in Economics",
     "sourceSection": "Tuition and costs",
     "sources": [
-      "https://econ.jhu.edu/graduate/masters-in-economics/",
       "https://krieger.jhu.edu/graduate-admissions/apply/cost-of-attendance/"
     ],
     "sourceIds": [
-      "src.6918a7f1d30a",
       "src.86f18f1971b7"
     ],
     "checkedOn": "2026-12-17",
@@ -2694,17 +2692,9 @@
     "sourceTitle": "Master of Engineering (M.Eng.) in Engineering Management (MEM)",
     "sourceSection": "Tuition and costs",
     "sources": [
-      "https://www.duffield.cornell.edu/mem/engineering-management-on-campus-ithaca/admissions-on-campus/",
-      "https://www.duffield.cornell.edu/mem/engineering-management-distance-learning/admissions-distance-learning/",
-      "https://www.duffield.cornell.edu/meng/admissions-meng-students/application-guide/",
-      "https://catalog.cornell.edu/programs/engineering-management-meng/",
       "https://catalog.cornell.edu/general-information/tuition/"
     ],
     "sourceIds": [
-      "src.f2bd7ee69348",
-      "src.8ad8b2a3167f",
-      "src.38e31460e10a",
-      "src.a4d568ba0536",
       "src.fc87ed90d547"
     ],
     "checkedOn": "2026-12-17",
@@ -9221,12 +9211,10 @@
     "sourceTitle": "MS in Management (Master's in Management, MiM)",
     "sourceSection": "Tuition and costs",
     "sources": [
-      "https://carey.jhu.edu/programs/master-science/management",
-      "https://carey.jhu.edu/admissions/how-to-apply/ms-full-time"
+      "https://carey.jhu.edu/admissions/tuition-fees"
     ],
     "sourceIds": [
-      "src.25a09fae2887",
-      "src.7e80b62734fa"
+      "src.f8787e0db527"
     ],
     "checkedOn": "2026-12-17",
     "reconciliation": {
@@ -10895,13 +10883,9 @@
     "sourceTitle": "MS in Health Care Management",
     "sourceSection": "Tuition and costs",
     "sources": [
-      "https://carey.jhu.edu/programs/master-science/healthcare-management",
-      "https://carey.jhu.edu/admissions/how-to-apply/ms-full-time",
       "https://carey.jhu.edu/admissions/tuition-fees"
     ],
     "sourceIds": [
-      "src.76ebe863862b",
-      "src.7e80b62734fa",
       "src.f8787e0db527"
     ],
     "checkedOn": "2026-12-17",
@@ -12936,16 +12920,10 @@
     "sourceTitle": "MPS in Management",
     "sourceSection": "Tuition and costs",
     "sources": [
-      "https://catalog.cornell.edu/programs/management-mps/",
-      "https://catalog.cornell.edu/business/scj-graduate-school-management/",
-      "https://catalog.cornell.edu/general-information/tuition/",
-      "https://business.cornell.edu/admissions/graduate/mps-management/"
+      "https://catalog.cornell.edu/general-information/tuition/"
     ],
     "sourceIds": [
-      "src.c0a2d2901ed9",
-      "src.42f8e2410830",
-      "src.fc87ed90d547",
-      "src.f233033c0ef9"
+      "src.fc87ed90d547"
     ],
     "checkedOn": "2026-12-17",
     "reconciliation": {
@@ -14192,14 +14170,12 @@
     "sourceTitle": "Master of Engineering Management (MEM)",
     "sourceSection": "Tuition and costs",
     "sources": [
-      "https://engineering.dartmouth.edu/mem",
-      "https://engineering.dartmouth.edu/graduate-admissions/mem-admissions",
-      "https://engineering.dartmouth.edu/about/financial-aid/tuition-cost-of-attendance"
+      "https://engineering.dartmouth.edu/about/financial-aid/tuition-cost-of-attendance",
+      "https://engineering.dartmouth.edu/graduate-admissions/mem-admissions"
     ],
     "sourceIds": [
-      "src.8d897e30c531",
-      "src.ef10f092867e",
-      "src.bcc7488fbef8"
+      "src.bcc7488fbef8",
+      "src.ef10f092867e"
     ],
     "checkedOn": "2026-12-17",
     "reconciliation": {
@@ -15806,15 +15782,9 @@
     "sourceTitle": "Master of Arts Management (MAM)",
     "sourceSection": "Tuition and costs",
     "sources": [
-      "https://www.heinz.cmu.edu/programs/arts-management-master",
-      "https://www.heinz.cmu.edu/programs/arts-management-master/admissions-how-to-apply",
-      "https://www.heinz.cmu.edu/programs/arts-management-master/right-for-me",
       "https://www.cmu.edu/sfs/tuition/graduate/heinz/ppm-ism.html"
     ],
     "sourceIds": [
-      "src.2a3eec100b3d",
-      "src.9a188963af29",
-      "src.1a649fb4eff4",
       "src.edfaacc6dbc8"
     ],
     "checkedOn": "2026-12-17",
@@ -16960,11 +16930,9 @@
     "sourceTitle": "Master of Science in Hotel Administration (M.S.)",
     "sourceSection": "Tuition and costs",
     "sources": [
-      "https://catalog.cornell.edu/programs/hotel-administration-ms/",
       "https://catalog.cornell.edu/general-information/tuition/"
     ],
     "sourceIds": [
-      "src.93b77546b2ec",
       "src.fc87ed90d547"
     ],
     "checkedOn": "2026-12-17",
@@ -18701,13 +18669,9 @@
     "sourceTitle": "MS in Finance",
     "sourceSection": "Tuition and costs",
     "sources": [
-      "https://carey.jhu.edu/programs/master-science/finance",
-      "https://carey.jhu.edu/admissions/how-to-apply/ms-full-time",
       "https://carey.jhu.edu/admissions/tuition-fees"
     ],
     "sourceIds": [
-      "src.22f484f86ba6",
-      "src.7e80b62734fa",
       "src.f8787e0db527"
     ],
     "checkedOn": "2026-12-17",
@@ -20163,17 +20127,9 @@
     "sourceTitle": "Master of Science in Management (MSM)",
     "sourceSection": "Tuition and costs",
     "sources": [
-      "https://www.cmu.edu/tepper/programs/master-science-management",
-      "https://www.cmu.edu/tepper/programs/master-science-management/apply-msm",
-      "https://www.cmu.edu/tepper/programs/master-science-management/curriculum",
-      "https://www.cmu.edu/tepper/programs/master-science-management/careers",
       "https://www.cmu.edu/sfs/tuition/graduate/tepper/msm.html"
     ],
     "sourceIds": [
-      "src.831eb5110d23",
-      "src.a624f0719202",
-      "src.12f1b9e2e40d",
-      "src.0bee374472a1",
       "src.c57a8d9a9c4b"
     ],
     "checkedOn": "2026-12-17",
@@ -24923,16 +24879,10 @@
     "sourceTitle": "MS in Applied Economics",
     "sourceSection": "Tuition and costs",
     "sources": [
-      "https://advanced.jhu.edu/academics/graduate/ms-applied-economics/admission-application-requirements/",
-      "https://advanced.jhu.edu/academics/graduate/ms-applied-economics/",
-      "https://advanced.jhu.edu/admissions-aid/tuition-fees/",
-      "https://advanced.jhu.edu/admissions-aid/how-to-apply/"
+      "https://advanced.jhu.edu/admissions-aid/tuition-fees/"
     ],
     "sourceIds": [
-      "src.a31efa5bbd39",
-      "src.db9f0800be14",
-      "src.8c02801cbb76",
-      "src.30384b41aa55"
+      "src.8c02801cbb76"
     ],
     "checkedOn": "2026-12-17",
     "reconciliation": {
@@ -25471,13 +25421,9 @@
     "sourceTitle": "Master of Information Systems Management: Business Intelligence and Data Analytics Track (MISM-BIDA)",
     "sourceSection": "Tuition and costs",
     "sources": [
-      "https://www.heinz.cmu.edu/programs/information-systems-management-master/bida",
-      "https://www.heinz.cmu.edu/programs/information-systems-management-master/admissions-how-to-apply",
       "https://www.cmu.edu/sfs/tuition/graduate/heinz/mism.html"
     ],
     "sourceIds": [
-      "src.c2db8f4fc758",
-      "src.87560c212368",
       "src.746ffc7a452c"
     ],
     "checkedOn": "2026-12-17",
@@ -26146,15 +26092,9 @@
     "sourceTitle": "Master of Information Systems Management (MISM)",
     "sourceSection": "Tuition and costs",
     "sources": [
-      "https://www.heinz.cmu.edu/programs/information-systems-management-master",
-      "https://www.heinz.cmu.edu/programs/information-systems-management-master/admissions-how-to-apply",
-      "https://www.heinz.cmu.edu/programs/information-systems-management-master/16-month",
       "https://www.cmu.edu/sfs/tuition/graduate/heinz/mism.html"
     ],
     "sourceIds": [
-      "src.9e5571d20175",
-      "src.87560c212368",
-      "src.dd892f53034f",
       "src.746ffc7a452c"
     ],
     "checkedOn": "2026-12-17",
@@ -27769,17 +27709,9 @@
     "sourceTitle": "Master of Engineering (M.Eng.) in Engineering Management (MEM)",
     "sourceSection": "Tuition and costs",
     "sources": [
-      "https://www.duffield.cornell.edu/mem/engineering-management-on-campus-ithaca/admissions-on-campus/",
-      "https://www.duffield.cornell.edu/mem/engineering-management-distance-learning/admissions-distance-learning/",
-      "https://www.duffield.cornell.edu/meng/admissions-meng-students/application-guide/",
-      "https://catalog.cornell.edu/programs/engineering-management-meng/",
       "https://catalog.cornell.edu/general-information/tuition/"
     ],
     "sourceIds": [
-      "src.f2bd7ee69348",
-      "src.8ad8b2a3167f",
-      "src.38e31460e10a",
-      "src.a4d568ba0536",
       "src.fc87ed90d547"
     ],
     "checkedOn": "2026-12-17",
@@ -36055,11 +35987,9 @@
     "sourceTitle": "Dual MS in Applied Economics (CUHK) and Social and Economic Policy (Northwestern)",
     "sourceSection": "Tuition and costs",
     "sources": [
-      "https://sesp.northwestern.edu/graduate-professional/social-and-economic-policy/index.html",
       "https://sesp.northwestern.edu/graduate-professional/social-and-economic-policy/admissions.html"
     ],
     "sourceIds": [
-      "src.9fd99d088d51",
       "src.1bacbbd3c384"
     ],
     "checkedOn": "2026-12-17",
@@ -36838,15 +36768,9 @@
     "sourceTitle": "Master of Science in Artificial Intelligence Systems Management (AIM)",
     "sourceSection": "Tuition and costs",
     "sources": [
-      "https://www.heinz.cmu.edu/programs/artificial-intelligence-masters",
-      "https://www.heinz.cmu.edu/programs/artificial-intelligence-masters/admissions-how-to-apply",
-      "https://www.heinz.cmu.edu/programs/artificial-intelligence-masters/right-for-me",
       "https://www.cmu.edu/sfs/tuition/graduate/heinz/aim.html"
     ],
     "sourceIds": [
-      "src.d341d4914cce",
-      "src.c596c311b118",
-      "src.f81346724bdf",
       "src.7d3c397dd925"
     ],
     "checkedOn": "2026-12-17",
@@ -38697,15 +38621,9 @@
     "sourceTitle": "Master of Arts Management (MAM)",
     "sourceSection": "Tuition and costs",
     "sources": [
-      "https://www.heinz.cmu.edu/programs/arts-management-master",
-      "https://www.heinz.cmu.edu/programs/arts-management-master/admissions-how-to-apply",
-      "https://www.heinz.cmu.edu/programs/arts-management-master/right-for-me",
       "https://www.cmu.edu/sfs/tuition/graduate/heinz/ppm-ism.html"
     ],
     "sourceIds": [
-      "src.2a3eec100b3d",
-      "src.9a188963af29",
-      "src.1a649fb4eff4",
       "src.edfaacc6dbc8"
     ],
     "checkedOn": "2026-12-17",
@@ -40509,13 +40427,9 @@
     "sourceTitle": "Master of Professional Studies (M.P.S.) in Applied Economics and Management (MPS-AEM)（含可选CEMS MIM路径）",
     "sourceSection": "Tuition and costs",
     "sources": [
-      "https://catalog.cornell.edu/programs/applied-economics-management-mps/",
-      "https://catalog.cornell.edu/graduate-school/applied-economics-and-management/",
       "https://catalog.cornell.edu/general-information/tuition/"
     ],
     "sourceIds": [
-      "src.5329d8d7010a",
-      "src.2ac48ecda66b",
       "src.fc87ed90d547"
     ],
     "checkedOn": "2026-12-17",
@@ -40833,15 +40747,9 @@
     "sourceTitle": "Master of Entertainment Industry Management (MEIM)",
     "sourceSection": "Tuition and costs",
     "sources": [
-      "https://www.heinz.cmu.edu/programs/entertainment-industry-management-master",
-      "https://www.heinz.cmu.edu/programs/entertainment-industry-management-master/admissions-how-to-apply",
-      "https://www.heinz.cmu.edu/programs/entertainment-industry-management-master/right-for-me",
       "https://www.cmu.edu/sfs/tuition/graduate/heinz/meim.html"
     ],
     "sourceIds": [
-      "src.5bd860725af2",
-      "src.26ea35017c3b",
-      "src.efb03d7fc5f1",
       "src.7400e1e13124"
     ],
     "checkedOn": "2026-12-17",
@@ -43469,14 +43377,10 @@
     "sourceTitle": "Master in Business, Climate, and Sustainability (MBCS)",
     "sourceSection": "Tuition and costs",
     "sources": [
-      "https://www.fuqua.duke.edu/programs/mbcs",
-      "https://fuqua.bulletins.duke.edu/policies/financial/tuition",
-      "https://www.fuqua.duke.edu/programs"
+      "https://fuqua.bulletins.duke.edu/policies/financial/tuition"
     ],
     "sourceIds": [
-      "src.c55b9e957089",
-      "src.a89407074d47",
-      "src.85ec5bc7e00d"
+      "src.a89407074d47"
     ],
     "checkedOn": "2026-12-17",
     "reconciliation": {
@@ -45823,13 +45727,9 @@
     "sourceTitle": "MS in Business Analytics and Artificial Intelligence",
     "sourceSection": "Tuition and costs",
     "sources": [
-      "https://carey.jhu.edu/programs/master-science/business-analytics-artificial-intelligence",
-      "https://carey.jhu.edu/admissions/how-to-apply/ms-full-time",
       "https://carey.jhu.edu/admissions/tuition-fees"
     ],
     "sourceIds": [
-      "src.fc6ca20683d0",
-      "src.7e80b62734fa",
       "src.f8787e0db527"
     ],
     "checkedOn": "2026-12-17",
@@ -46555,13 +46455,9 @@
     "sourceTitle": "MS in Business Analytics and Artificial Intelligence",
     "sourceSection": "Tuition and costs",
     "sources": [
-      "https://carey.jhu.edu/programs/master-science/business-analytics-artificial-intelligence",
-      "https://carey.jhu.edu/admissions/how-to-apply/ms-full-time",
       "https://carey.jhu.edu/admissions/tuition-fees"
     ],
     "sourceIds": [
-      "src.fc6ca20683d0",
-      "src.7e80b62734fa",
       "src.f8787e0db527"
     ],
     "checkedOn": "2026-12-17",
@@ -53353,13 +53249,9 @@
     "sourceTitle": "Master of Science in Business Analytics (MSBA)",
     "sourceSection": "Tuition and costs",
     "sources": [
-      "https://catalog.cornell.edu/programs/business-analytics-ny-bana-ms/",
-      "https://catalog.cornell.edu/programs/business-analytics-bana-ms/",
       "https://catalog.cornell.edu/general-information/tuition/"
     ],
     "sourceIds": [
-      "src.c2a1c2e9d73b",
-      "src.9a8cfffd0213",
       "src.fc87ed90d547"
     ],
     "checkedOn": "2026-12-17",
@@ -54960,14 +54852,12 @@
     "sourceTitle": "Master of Engineering Management (MEM)",
     "sourceSection": "Tuition and costs",
     "sources": [
-      "https://engineering.dartmouth.edu/mem",
-      "https://engineering.dartmouth.edu/graduate-admissions/mem-admissions",
-      "https://engineering.dartmouth.edu/about/financial-aid/tuition-cost-of-attendance"
+      "https://engineering.dartmouth.edu/about/financial-aid/tuition-cost-of-attendance",
+      "https://engineering.dartmouth.edu/graduate-admissions/mem-admissions"
     ],
     "sourceIds": [
-      "src.8d897e30c531",
-      "src.ef10f092867e",
-      "src.bcc7488fbef8"
+      "src.bcc7488fbef8",
+      "src.ef10f092867e"
     ],
     "checkedOn": "2026-12-17",
     "reconciliation": {
@@ -57642,16 +57532,10 @@
     "sourceTitle": "Master of Management Studies: Duke Kunshan University",
     "sourceSection": "Tuition and costs",
     "sources": [
-      "https://www.fuqua.duke.edu/programs/mms-duke-kunshan-university/program-format",
-      "https://www.fuqua.duke.edu/programs/mms-duke-kunshan-university/admissions-facts-dates",
-      "https://www.fuqua.duke.edu/programs/mms-duke-kunshan-university/application-instructions",
-      "https://www.fuqua.duke.edu/programs/mqm-business-analytics/faq"
+      "https://fuqua.bulletins.duke.edu/policies/financial/tuition"
     ],
     "sourceIds": [
-      "src.cd38bceb18fe",
-      "src.3e0a52314622",
-      "src.904c764d1757",
-      "src.b0ab93f399a2"
+      "src.a89407074d47"
     ],
     "checkedOn": "2026-12-17",
     "reconciliation": {
@@ -61733,16 +61617,10 @@
     "sourceTitle": "MPS in Real Estate（Baker Program in Real Estate）",
     "sourceSection": "Tuition and costs",
     "sources": [
-      "https://catalog.cornell.edu/programs/real-estate-mps-re/",
-      "https://catalog.cornell.edu/business/scj-graduate-school-management/",
-      "https://catalog.cornell.edu/general-information/tuition/",
-      "https://realestate.cornell.edu/programs/graduate/baker/apply/"
+      "https://catalog.cornell.edu/general-information/tuition/"
     ],
     "sourceIds": [
-      "src.185d2afaa976",
-      "src.42f8e2410830",
-      "src.fc87ed90d547",
-      "src.620c579c82d9"
+      "src.fc87ed90d547"
     ],
     "checkedOn": "2026-12-17",
     "reconciliation": {
@@ -68953,13 +68831,9 @@
     "sourceTitle": "Master of Information Systems Management: Business Intelligence and Data Analytics Track (MISM-BIDA)",
     "sourceSection": "Tuition and costs",
     "sources": [
-      "https://www.heinz.cmu.edu/programs/information-systems-management-master/bida",
-      "https://www.heinz.cmu.edu/programs/information-systems-management-master/admissions-how-to-apply",
       "https://www.cmu.edu/sfs/tuition/graduate/heinz/mism.html"
     ],
     "sourceIds": [
-      "src.c2db8f4fc758",
-      "src.87560c212368",
       "src.746ffc7a452c"
     ],
     "checkedOn": "2026-12-17",
@@ -71940,16 +71814,10 @@
     "sourceTitle": "MS in Applied Economics",
     "sourceSection": "Tuition and costs",
     "sources": [
-      "https://advanced.jhu.edu/academics/graduate/ms-applied-economics/admission-application-requirements/",
-      "https://advanced.jhu.edu/academics/graduate/ms-applied-economics/",
-      "https://advanced.jhu.edu/admissions-aid/tuition-fees/",
-      "https://advanced.jhu.edu/admissions-aid/how-to-apply/"
+      "https://advanced.jhu.edu/admissions-aid/tuition-fees/"
     ],
     "sourceIds": [
-      "src.a31efa5bbd39",
-      "src.db9f0800be14",
-      "src.8c02801cbb76",
-      "src.30384b41aa55"
+      "src.8c02801cbb76"
     ],
     "checkedOn": "2026-12-17",
     "reconciliation": {
@@ -74960,17 +74828,9 @@
     "sourceTitle": "Master of Science in Computational Finance (MSCF)",
     "sourceSection": "Tuition and costs",
     "sources": [
-      "https://www.cmu.edu/mscf/",
-      "https://www.cmu.edu/mscf/admissions",
-      "https://www.cmu.edu/mscf/admissions/faq",
-      "https://www.cmu.edu/mscf/academics/curriculum",
       "https://www.cmu.edu/sfs/tuition/graduate/mscf.html"
     ],
     "sourceIds": [
-      "src.b5a334f7c5db",
-      "src.d4935f59f1a0",
-      "src.ca37462a0d29",
-      "src.960359262461",
       "src.3187f8fa3d59"
     ],
     "checkedOn": "2026-12-17",
@@ -76793,14 +76653,10 @@
     "sourceTitle": "Master in Business, Climate, and Sustainability (MBCS)",
     "sourceSection": "Tuition and costs",
     "sources": [
-      "https://www.fuqua.duke.edu/programs/mbcs",
-      "https://fuqua.bulletins.duke.edu/policies/financial/tuition",
-      "https://www.fuqua.duke.edu/programs"
+      "https://fuqua.bulletins.duke.edu/policies/financial/tuition"
     ],
     "sourceIds": [
-      "src.c55b9e957089",
-      "src.a89407074d47",
-      "src.85ec5bc7e00d"
+      "src.a89407074d47"
     ],
     "checkedOn": "2026-12-17",
     "reconciliation": {
@@ -76895,15 +76751,9 @@
     "sourceTitle": "Master in Management (MiM)",
     "sourceSection": "Tuition and costs",
     "sources": [
-      "https://www.chicagobooth.edu/master-in-management",
-      "https://www.chicagobooth.edu/master-in-management/admissions",
-      "https://www.chicagobooth.edu/master-in-management/admissions/how-to-apply",
       "https://www.chicagobooth.edu/master-in-management/admissions/cost-financial-aid"
     ],
     "sourceIds": [
-      "src.3bef2b693409",
-      "src.4f4c319fdad2",
-      "src.13ed0b2f7f51",
       "src.ee13865affbc"
     ],
     "checkedOn": "2026-12-17",
@@ -78408,12 +78258,10 @@
     "sourceTitle": "MS in Management (Master's in Management, MiM)",
     "sourceSection": "Tuition and costs",
     "sources": [
-      "https://carey.jhu.edu/programs/master-science/management",
-      "https://carey.jhu.edu/admissions/how-to-apply/ms-full-time"
+      "https://carey.jhu.edu/admissions/tuition-fees"
     ],
     "sourceIds": [
-      "src.25a09fae2887",
-      "src.7e80b62734fa"
+      "src.f8787e0db527"
     ],
     "checkedOn": "2026-12-17",
     "reconciliation": {
@@ -78883,16 +78731,10 @@
     "sourceTitle": "Master of Arts in Analytical Political Economy (MAPE)",
     "sourceSection": "Tuition and costs",
     "sources": [
-      "https://econ.duke.edu/masters-program/for-prospective-applicants",
-      "https://gradschool.duke.edu/admissions/application-deadlines/",
-      "https://gradschool.duke.edu/admissions/admissions-faqs/",
-      "https://gradschool.duke.edu/admissions/application-instructions/english-language-proficiency-test-scores/"
+      "https://gradschool.duke.edu/financial-support/tuition-fees-and-phd-stipend-schedule/"
     ],
     "sourceIds": [
-      "src.d3ddad8803b4",
-      "src.f518b716a50a",
-      "src.22a36deec8c6",
-      "src.c113a688d3ff"
+      "src.c84e14f661b8"
     ],
     "checkedOn": "2026-12-17",
     "reconciliation": {
@@ -80178,18 +80020,10 @@
     "sourceTitle": "Asness and Liew Master in Finance (MiF)",
     "sourceSection": "Tuition and costs",
     "sources": [
-      "https://www.chicagobooth.edu/master-in-finance",
-      "https://www.chicagobooth.edu/master-in-finance/admissions",
-      "https://www.chicagobooth.edu/master-in-finance/admissions/how-to-apply",
-      "https://www.chicagobooth.edu/master-in-finance/admissions/cost-financial-aid",
-      "https://www.chicagobooth.edu/master-in-finance/faq"
+      "https://www.chicagobooth.edu/master-in-finance/admissions/cost-financial-aid"
     ],
     "sourceIds": [
-      "src.be6f36512fb9",
-      "src.38384927a293",
-      "src.1d7820f185d2",
-      "src.7d20f3712974",
-      "src.0f31c6ce58d4"
+      "src.7d20f3712974"
     ],
     "checkedOn": "2026-12-17",
     "reconciliation": {
@@ -80561,15 +80395,9 @@
     "sourceTitle": "Master in Management (MiM)",
     "sourceSection": "Tuition and costs",
     "sources": [
-      "https://www.chicagobooth.edu/master-in-management",
-      "https://www.chicagobooth.edu/master-in-management/admissions",
-      "https://www.chicagobooth.edu/master-in-management/admissions/how-to-apply",
       "https://www.chicagobooth.edu/master-in-management/admissions/cost-financial-aid"
     ],
     "sourceIds": [
-      "src.3bef2b693409",
-      "src.4f4c319fdad2",
-      "src.13ed0b2f7f51",
       "src.ee13865affbc"
     ],
     "checkedOn": "2026-12-17",
@@ -84749,17 +84577,9 @@
     "sourceTitle": "Master of Engineering (M.Eng.) in Engineering Management (MEM)",
     "sourceSection": "Tuition and costs",
     "sources": [
-      "https://www.duffield.cornell.edu/mem/engineering-management-on-campus-ithaca/admissions-on-campus/",
-      "https://www.duffield.cornell.edu/mem/engineering-management-distance-learning/admissions-distance-learning/",
-      "https://www.duffield.cornell.edu/meng/admissions-meng-students/application-guide/",
-      "https://catalog.cornell.edu/programs/engineering-management-meng/",
       "https://catalog.cornell.edu/general-information/tuition/"
     ],
     "sourceIds": [
-      "src.f2bd7ee69348",
-      "src.8ad8b2a3167f",
-      "src.38e31460e10a",
-      "src.a4d568ba0536",
       "src.fc87ed90d547"
     ],
     "checkedOn": "2026-12-17",
@@ -85785,13 +85605,9 @@
     "sourceTitle": "Master of Information Systems Management: Business Intelligence and Data Analytics Track (MISM-BIDA)",
     "sourceSection": "Tuition and costs",
     "sources": [
-      "https://www.heinz.cmu.edu/programs/information-systems-management-master/bida",
-      "https://www.heinz.cmu.edu/programs/information-systems-management-master/admissions-how-to-apply",
       "https://www.cmu.edu/sfs/tuition/graduate/heinz/mism.html"
     ],
     "sourceIds": [
-      "src.c2db8f4fc758",
-      "src.87560c212368",
       "src.746ffc7a452c"
     ],
     "checkedOn": "2026-12-17",
@@ -89829,15 +89645,9 @@
     "sourceTitle": "MS in Enterprise Risk Management (ERM)",
     "sourceSection": "Tuition and costs",
     "sources": [
-      "https://sps.columbia.edu/academics/masters/enterprise-risk-management",
-      "https://sps.columbia.edu/academics/masters/enterprise-risk-management/full-time-master-science/admissions/deadlines",
-      "https://sps.columbia.edu/admissions/masters-degree-applicants",
       "https://sps.columbia.edu/admissions/masters-degree-applicants/tuition-and-financing"
     ],
     "sourceIds": [
-      "src.fb1ce1efca2e",
-      "src.89e3b215e1ff",
-      "src.0fec0796fbf5",
       "src.234a493d3f90"
     ],
     "checkedOn": "2026-12-17",
@@ -91514,16 +91324,10 @@
     "sourceTitle": "Master of Arts in Economics (MAE)",
     "sourceSection": "Tuition and costs",
     "sources": [
-      "https://econ.duke.edu/masters-program/for-prospective-applicants",
-      "https://gradschool.duke.edu/admissions/application-deadlines/",
-      "https://gradschool.duke.edu/admissions/admissions-faqs/",
-      "https://gradschool.duke.edu/admissions/application-instructions/english-language-proficiency-test-scores/"
+      "https://gradschool.duke.edu/financial-support/tuition-fees-and-phd-stipend-schedule/"
     ],
     "sourceIds": [
-      "src.d3ddad8803b4",
-      "src.f518b716a50a",
-      "src.22a36deec8c6",
-      "src.c113a688d3ff"
+      "src.c84e14f661b8"
     ],
     "checkedOn": "2026-12-17",
     "reconciliation": {
@@ -91671,15 +91475,9 @@
     "sourceTitle": "Master of Entertainment Industry Management (MEIM)",
     "sourceSection": "Tuition and costs",
     "sources": [
-      "https://www.heinz.cmu.edu/programs/entertainment-industry-management-master",
-      "https://www.heinz.cmu.edu/programs/entertainment-industry-management-master/admissions-how-to-apply",
-      "https://www.heinz.cmu.edu/programs/entertainment-industry-management-master/right-for-me",
       "https://www.cmu.edu/sfs/tuition/graduate/heinz/meim.html"
     ],
     "sourceIds": [
-      "src.5bd860725af2",
-      "src.26ea35017c3b",
-      "src.efb03d7fc5f1",
       "src.7400e1e13124"
     ],
     "checkedOn": "2026-12-17",
@@ -92633,15 +92431,9 @@
     "sourceTitle": "MS in Enterprise Risk Management (ERM)",
     "sourceSection": "Tuition and costs",
     "sources": [
-      "https://sps.columbia.edu/academics/masters/enterprise-risk-management",
-      "https://sps.columbia.edu/academics/masters/enterprise-risk-management/full-time-master-science/admissions/deadlines",
-      "https://sps.columbia.edu/admissions/masters-degree-applicants",
       "https://sps.columbia.edu/admissions/masters-degree-applicants/tuition-and-financing"
     ],
     "sourceIds": [
-      "src.fb1ce1efca2e",
-      "src.89e3b215e1ff",
-      "src.0fec0796fbf5",
       "src.234a493d3f90"
     ],
     "checkedOn": "2026-12-17",
@@ -93681,13 +93473,9 @@
     "sourceTitle": "MS in Business Analytics and Artificial Intelligence",
     "sourceSection": "Tuition and costs",
     "sources": [
-      "https://carey.jhu.edu/programs/master-science/business-analytics-artificial-intelligence",
-      "https://carey.jhu.edu/admissions/how-to-apply/ms-full-time",
       "https://carey.jhu.edu/admissions/tuition-fees"
     ],
     "sourceIds": [
-      "src.fc6ca20683d0",
-      "src.7e80b62734fa",
       "src.f8787e0db527"
     ],
     "checkedOn": "2026-12-17",
@@ -98306,13 +98094,9 @@
     "sourceTitle": "Master of Engineering Management (MEM)",
     "sourceSection": "Tuition and costs",
     "sources": [
-      "https://www.mccormick.northwestern.edu/engineering-management/",
-      "https://www.mccormick.northwestern.edu/engineering-management/admissions/",
       "https://www.northwestern.edu/evanston-graduate-financial-aid/getting-started/tuition-cost-of-attendance/tgs/masters.html"
     ],
     "sourceIds": [
-      "src.ad9beebea218",
-      "src.8297a1070eb3",
       "src.a56b2653d958"
     ],
     "checkedOn": "2026-12-17",
@@ -99034,16 +98818,10 @@
     "sourceTitle": "MS in Applied Economics",
     "sourceSection": "Tuition and costs",
     "sources": [
-      "https://advanced.jhu.edu/academics/graduate/ms-applied-economics/admission-application-requirements/",
-      "https://advanced.jhu.edu/academics/graduate/ms-applied-economics/",
-      "https://advanced.jhu.edu/admissions-aid/tuition-fees/",
-      "https://advanced.jhu.edu/admissions-aid/how-to-apply/"
+      "https://advanced.jhu.edu/admissions-aid/tuition-fees/"
     ],
     "sourceIds": [
-      "src.a31efa5bbd39",
-      "src.db9f0800be14",
-      "src.8c02801cbb76",
-      "src.30384b41aa55"
+      "src.8c02801cbb76"
     ],
     "checkedOn": "2026-12-17",
     "reconciliation": {
@@ -99953,16 +99731,10 @@
     "sourceTitle": "MS in Applied Economics and Management",
     "sourceSection": "Tuition and costs",
     "sources": [
-      "https://catalog.cornell.edu/programs/applied-economics-management-ms/",
-      "https://catalog.cornell.edu/graduate-school/applied-economics-management/",
-      "https://catalog.cornell.edu/general-information/tuition/",
-      "https://dyson.cornell.edu/programs/graduate/ms/"
+      "https://catalog.cornell.edu/general-information/tuition/"
     ],
     "sourceIds": [
-      "src.5cd5f0bf6574",
-      "src.e172b28f382c",
-      "src.fc87ed90d547",
-      "src.6d42c2a1e888"
+      "src.fc87ed90d547"
     ],
     "checkedOn": "2026-12-17",
     "reconciliation": {
@@ -100948,15 +100720,9 @@
     "sourceTitle": "MS in Enterprise Risk Management (ERM)",
     "sourceSection": "Tuition and costs",
     "sources": [
-      "https://sps.columbia.edu/academics/masters/enterprise-risk-management",
-      "https://sps.columbia.edu/academics/masters/enterprise-risk-management/full-time-master-science/admissions/deadlines",
-      "https://sps.columbia.edu/admissions/masters-degree-applicants",
       "https://sps.columbia.edu/admissions/masters-degree-applicants/tuition-and-financing"
     ],
     "sourceIds": [
-      "src.fb1ce1efca2e",
-      "src.89e3b215e1ff",
-      "src.0fec0796fbf5",
       "src.234a493d3f90"
     ],
     "checkedOn": "2026-12-17",
@@ -116520,14 +116286,10 @@
     "sourceTitle": "Master in Business, Climate, and Sustainability (MBCS)",
     "sourceSection": "Tuition and costs",
     "sources": [
-      "https://www.fuqua.duke.edu/programs/mbcs",
-      "https://fuqua.bulletins.duke.edu/policies/financial/tuition",
-      "https://www.fuqua.duke.edu/programs"
+      "https://fuqua.bulletins.duke.edu/policies/financial/tuition"
     ],
     "sourceIds": [
-      "src.c55b9e957089",
-      "src.a89407074d47",
-      "src.85ec5bc7e00d"
+      "src.a89407074d47"
     ],
     "checkedOn": "2026-12-17",
     "reconciliation": {
@@ -116985,17 +116747,9 @@
     "sourceTitle": "Master of Science in Computational Finance (MSCF)",
     "sourceSection": "Tuition and costs",
     "sources": [
-      "https://www.cmu.edu/mscf/",
-      "https://www.cmu.edu/mscf/admissions",
-      "https://www.cmu.edu/mscf/admissions/faq",
-      "https://www.cmu.edu/mscf/academics/curriculum",
       "https://www.cmu.edu/sfs/tuition/graduate/mscf.html"
     ],
     "sourceIds": [
-      "src.b5a334f7c5db",
-      "src.d4935f59f1a0",
-      "src.ca37462a0d29",
-      "src.960359262461",
       "src.3187f8fa3d59"
     ],
     "checkedOn": "2026-12-17",
@@ -127864,13 +127618,9 @@
     "sourceTitle": "MS in Business Analytics and Artificial Intelligence",
     "sourceSection": "Tuition and costs",
     "sources": [
-      "https://carey.jhu.edu/programs/master-science/business-analytics-artificial-intelligence",
-      "https://carey.jhu.edu/admissions/how-to-apply/ms-full-time",
       "https://carey.jhu.edu/admissions/tuition-fees"
     ],
     "sourceIds": [
-      "src.fc6ca20683d0",
-      "src.7e80b62734fa",
       "src.f8787e0db527"
     ],
     "checkedOn": "2026-12-17",
@@ -129985,13 +129735,9 @@
     "sourceTitle": "MS in Finance",
     "sourceSection": "Tuition and costs",
     "sources": [
-      "https://carey.jhu.edu/programs/master-science/finance",
-      "https://carey.jhu.edu/admissions/how-to-apply/ms-full-time",
       "https://carey.jhu.edu/admissions/tuition-fees"
     ],
     "sourceIds": [
-      "src.22f484f86ba6",
-      "src.7e80b62734fa",
       "src.f8787e0db527"
     ],
     "checkedOn": "2026-12-17",
@@ -137043,17 +136789,9 @@
     "sourceTitle": "Master of Science in Computational Finance (MSCF)",
     "sourceSection": "Tuition and costs",
     "sources": [
-      "https://www.cmu.edu/mscf/",
-      "https://www.cmu.edu/mscf/admissions",
-      "https://www.cmu.edu/mscf/admissions/faq",
-      "https://www.cmu.edu/mscf/academics/curriculum",
       "https://www.cmu.edu/sfs/tuition/graduate/mscf.html"
     ],
     "sourceIds": [
-      "src.b5a334f7c5db",
-      "src.d4935f59f1a0",
-      "src.ca37462a0d29",
-      "src.960359262461",
       "src.3187f8fa3d59"
     ],
     "checkedOn": "2026-12-17",
@@ -137098,11 +136836,9 @@
     "sourceTitle": "MA in Economics",
     "sourceSection": "Tuition and costs",
     "sources": [
-      "https://econ.jhu.edu/graduate/masters-in-economics/",
       "https://krieger.jhu.edu/graduate-admissions/apply/cost-of-attendance/"
     ],
     "sourceIds": [
-      "src.6918a7f1d30a",
       "src.86f18f1971b7"
     ],
     "checkedOn": "2026-12-17",
@@ -137726,11 +137462,9 @@
     "sourceTitle": "Master of Management in Hospitality (MMH)",
     "sourceSection": "Tuition and costs",
     "sources": [
-      "https://catalog.cornell.edu/programs/hospitality-management-mmh/",
       "https://catalog.cornell.edu/general-information/tuition/"
     ],
     "sourceIds": [
-      "src.d1cbff901523",
       "src.fc87ed90d547"
     ],
     "checkedOn": "2026-12-17",
@@ -139341,15 +139075,9 @@
     "sourceTitle": "MS in Enterprise Risk Management (ERM)",
     "sourceSection": "Tuition and costs",
     "sources": [
-      "https://sps.columbia.edu/academics/masters/enterprise-risk-management",
-      "https://sps.columbia.edu/academics/masters/enterprise-risk-management/full-time-master-science/admissions/deadlines",
-      "https://sps.columbia.edu/admissions/masters-degree-applicants",
       "https://sps.columbia.edu/admissions/masters-degree-applicants/tuition-and-financing"
     ],
     "sourceIds": [
-      "src.fb1ce1efca2e",
-      "src.89e3b215e1ff",
-      "src.0fec0796fbf5",
       "src.234a493d3f90"
     ],
     "checkedOn": "2026-12-17",
@@ -139757,16 +139485,10 @@
     "sourceTitle": "Master of Arts in Economics (MAE)",
     "sourceSection": "Tuition and costs",
     "sources": [
-      "https://econ.duke.edu/masters-program/for-prospective-applicants",
-      "https://gradschool.duke.edu/admissions/application-deadlines/",
-      "https://gradschool.duke.edu/admissions/admissions-faqs/",
-      "https://gradschool.duke.edu/admissions/application-instructions/english-language-proficiency-test-scores/"
+      "https://gradschool.duke.edu/financial-support/tuition-fees-and-phd-stipend-schedule/"
     ],
     "sourceIds": [
-      "src.d3ddad8803b4",
-      "src.f518b716a50a",
-      "src.22a36deec8c6",
-      "src.c113a688d3ff"
+      "src.c84e14f661b8"
     ],
     "checkedOn": "2026-12-17",
     "reconciliation": {
@@ -142430,18 +142152,10 @@
     "sourceTitle": "Master of Quantitative Management (MQM): Business Analytics",
     "sourceSection": "Tuition and costs",
     "sources": [
-      "https://www.fuqua.duke.edu/programs/mqm-business-analytics/application-instructions",
-      "https://www.fuqua.duke.edu/programs/mqm-business-analytics/admissions-facts-dates",
-      "https://www.fuqua.duke.edu/programs/mqm-business-analytics/faq",
-      "https://www.fuqua.duke.edu/programs/mqm-business-analytics/class-profile",
-      "https://www.fuqua.duke.edu/programs/mqm-business-analytics/curriculum"
+      "https://fuqua.bulletins.duke.edu/policies/financial/tuition"
     ],
     "sourceIds": [
-      "src.6bcca2da8408",
-      "src.1b71434eb7f9",
-      "src.b0ab93f399a2",
-      "src.2a90637af35d",
-      "src.32efda668488"
+      "src.a89407074d47"
     ],
     "checkedOn": "2026-12-17",
     "reconciliation": {
@@ -145315,18 +145029,10 @@
     "sourceTitle": "Master of Quantitative Management (MQM): Business Analytics",
     "sourceSection": "Tuition and costs",
     "sources": [
-      "https://www.fuqua.duke.edu/programs/mqm-business-analytics/application-instructions",
-      "https://www.fuqua.duke.edu/programs/mqm-business-analytics/admissions-facts-dates",
-      "https://www.fuqua.duke.edu/programs/mqm-business-analytics/faq",
-      "https://www.fuqua.duke.edu/programs/mqm-business-analytics/class-profile",
-      "https://www.fuqua.duke.edu/programs/mqm-business-analytics/curriculum"
+      "https://fuqua.bulletins.duke.edu/policies/financial/tuition"
     ],
     "sourceIds": [
-      "src.6bcca2da8408",
-      "src.1b71434eb7f9",
-      "src.b0ab93f399a2",
-      "src.2a90637af35d",
-      "src.32efda668488"
+      "src.a89407074d47"
     ],
     "checkedOn": "2026-12-17",
     "reconciliation": {
@@ -146002,16 +145708,10 @@
     "sourceTitle": "Master of Management Studies: Duke Kunshan University",
     "sourceSection": "Tuition and costs",
     "sources": [
-      "https://www.fuqua.duke.edu/programs/mms-duke-kunshan-university/program-format",
-      "https://www.fuqua.duke.edu/programs/mms-duke-kunshan-university/admissions-facts-dates",
-      "https://www.fuqua.duke.edu/programs/mms-duke-kunshan-university/application-instructions",
-      "https://www.fuqua.duke.edu/programs/mqm-business-analytics/faq"
+      "https://fuqua.bulletins.duke.edu/policies/financial/tuition"
     ],
     "sourceIds": [
-      "src.cd38bceb18fe",
-      "src.3e0a52314622",
-      "src.904c764d1757",
-      "src.b0ab93f399a2"
+      "src.a89407074d47"
     ],
     "checkedOn": "2026-12-17",
     "reconciliation": {
@@ -147301,16 +147001,10 @@
     "sourceTitle": "Master of Management Studies: Duke Kunshan University",
     "sourceSection": "Tuition and costs",
     "sources": [
-      "https://www.fuqua.duke.edu/programs/mms-duke-kunshan-university/program-format",
-      "https://www.fuqua.duke.edu/programs/mms-duke-kunshan-university/admissions-facts-dates",
-      "https://www.fuqua.duke.edu/programs/mms-duke-kunshan-university/application-instructions",
-      "https://www.fuqua.duke.edu/programs/mqm-business-analytics/faq"
+      "https://fuqua.bulletins.duke.edu/policies/financial/tuition"
     ],
     "sourceIds": [
-      "src.cd38bceb18fe",
-      "src.3e0a52314622",
-      "src.904c764d1757",
-      "src.b0ab93f399a2"
+      "src.a89407074d47"
     ],
     "checkedOn": "2026-12-17",
     "reconciliation": {
@@ -147711,18 +147405,10 @@
     "sourceTitle": "Master of Management Studies: Foundations of Business",
     "sourceSection": "Tuition and costs",
     "sources": [
-      "https://www.fuqua.duke.edu/programs/duke-mms/program-format",
-      "https://www.fuqua.duke.edu/programs/mms-foundations-of-business/admissions-facts-dates",
-      "https://www.fuqua.duke.edu/programs/mms-foundations-of-business/application-instructions",
-      "https://www.fuqua.duke.edu/programs/duke-mms/class-profile",
-      "https://www.fuqua.duke.edu/programs/mqm-business-analytics/faq"
+      "https://fuqua.bulletins.duke.edu/policies/financial/tuition"
     ],
     "sourceIds": [
-      "src.c8c82a95f967",
-      "src.8fcbdeb012fb",
-      "src.155760ed1add",
-      "src.6520f1a39198",
-      "src.b0ab93f399a2"
+      "src.a89407074d47"
     ],
     "checkedOn": "2026-12-17",
     "reconciliation": {
@@ -147870,17 +147556,9 @@
     "sourceTitle": "Master of Science in Business Analytics (MSBA)",
     "sourceSection": "Tuition and costs",
     "sources": [
-      "https://www.cmu.edu/tepper/programs/master-business-analytics",
-      "https://www.cmu.edu/tepper/programs/master-business-analytics/full-time",
-      "https://www.cmu.edu/tepper/programs/master-business-analytics/admissions/apply",
-      "https://www.cmu.edu/tepper/programs/master-business-analytics/curriculum",
       "https://www.cmu.edu/sfs/tuition/graduate/tepper/full-msba.html"
     ],
     "sourceIds": [
-      "src.c386febeb6f5",
-      "src.38fb5f7bd671",
-      "src.064783c8b451",
-      "src.9509528dd8c1",
       "src.e768221e2e8d"
     ],
     "checkedOn": "2026-12-17",
@@ -148196,15 +147874,9 @@
     "sourceTitle": "MS in Enterprise Risk Management (ERM)",
     "sourceSection": "Tuition and costs",
     "sources": [
-      "https://sps.columbia.edu/academics/masters/enterprise-risk-management",
-      "https://sps.columbia.edu/academics/masters/enterprise-risk-management/full-time-master-science/admissions/deadlines",
-      "https://sps.columbia.edu/admissions/masters-degree-applicants",
       "https://sps.columbia.edu/admissions/masters-degree-applicants/tuition-and-financing"
     ],
     "sourceIds": [
-      "src.fb1ce1efca2e",
-      "src.89e3b215e1ff",
-      "src.0fec0796fbf5",
       "src.234a493d3f90"
     ],
     "checkedOn": "2026-12-17",
@@ -150332,15 +150004,9 @@
     "sourceTitle": "MS in Enterprise Risk Management (ERM)",
     "sourceSection": "Tuition and costs",
     "sources": [
-      "https://sps.columbia.edu/academics/masters/enterprise-risk-management",
-      "https://sps.columbia.edu/academics/masters/enterprise-risk-management/full-time-master-science/admissions/deadlines",
-      "https://sps.columbia.edu/admissions/masters-degree-applicants",
       "https://sps.columbia.edu/admissions/masters-degree-applicants/tuition-and-financing"
     ],
     "sourceIds": [
-      "src.fb1ce1efca2e",
-      "src.89e3b215e1ff",
-      "src.0fec0796fbf5",
       "src.234a493d3f90"
     ],
     "checkedOn": "2026-12-17",
@@ -153320,15 +152986,9 @@
     "sourceTitle": "Master of Information Systems Management (MISM)",
     "sourceSection": "Tuition and costs",
     "sources": [
-      "https://www.heinz.cmu.edu/programs/information-systems-management-master",
-      "https://www.heinz.cmu.edu/programs/information-systems-management-master/admissions-how-to-apply",
-      "https://www.heinz.cmu.edu/programs/information-systems-management-master/16-month",
       "https://www.cmu.edu/sfs/tuition/graduate/heinz/mism.html"
     ],
     "sourceIds": [
-      "src.9e5571d20175",
-      "src.87560c212368",
-      "src.dd892f53034f",
       "src.746ffc7a452c"
     ],
     "checkedOn": "2026-12-17",
@@ -154668,13 +154328,9 @@
     "sourceTitle": "Master of Professional Studies (M.P.S.) in Applied Economics and Management (MPS-AEM)（含可选CEMS MIM路径）",
     "sourceSection": "Tuition and costs",
     "sources": [
-      "https://catalog.cornell.edu/programs/applied-economics-management-mps/",
-      "https://catalog.cornell.edu/graduate-school/applied-economics-and-management/",
       "https://catalog.cornell.edu/general-information/tuition/"
     ],
     "sourceIds": [
-      "src.5329d8d7010a",
-      "src.2ac48ecda66b",
       "src.fc87ed90d547"
     ],
     "checkedOn": "2026-12-17",
@@ -155657,13 +155313,9 @@
     "sourceTitle": "Master of Engineering Management (MEM)",
     "sourceSection": "Tuition and costs",
     "sources": [
-      "https://www.mccormick.northwestern.edu/engineering-management/",
-      "https://www.mccormick.northwestern.edu/engineering-management/admissions/",
       "https://www.northwestern.edu/evanston-graduate-financial-aid/getting-started/tuition-cost-of-attendance/tgs/masters.html"
     ],
     "sourceIds": [
-      "src.ad9beebea218",
-      "src.8297a1070eb3",
       "src.a56b2653d958"
     ],
     "checkedOn": "2026-12-17",
@@ -157699,15 +157351,9 @@
     "sourceTitle": "Master of Science in Artificial Intelligence Systems Management (AIM)",
     "sourceSection": "Tuition and costs",
     "sources": [
-      "https://www.heinz.cmu.edu/programs/artificial-intelligence-masters",
-      "https://www.heinz.cmu.edu/programs/artificial-intelligence-masters/admissions-how-to-apply",
-      "https://www.heinz.cmu.edu/programs/artificial-intelligence-masters/right-for-me",
       "https://www.cmu.edu/sfs/tuition/graduate/heinz/aim.html"
     ],
     "sourceIds": [
-      "src.d341d4914cce",
-      "src.c596c311b118",
-      "src.f81346724bdf",
       "src.7d3c397dd925"
     ],
     "checkedOn": "2026-12-17",
@@ -160063,16 +159709,10 @@
     "sourceTitle": "MS in Applied Economics and Management",
     "sourceSection": "Tuition and costs",
     "sources": [
-      "https://catalog.cornell.edu/programs/applied-economics-management-ms/",
-      "https://catalog.cornell.edu/graduate-school/applied-economics-management/",
-      "https://catalog.cornell.edu/general-information/tuition/",
-      "https://dyson.cornell.edu/programs/graduate/ms/"
+      "https://catalog.cornell.edu/general-information/tuition/"
     ],
     "sourceIds": [
-      "src.5cd5f0bf6574",
-      "src.e172b28f382c",
-      "src.fc87ed90d547",
-      "src.6d42c2a1e888"
+      "src.fc87ed90d547"
     ],
     "checkedOn": "2026-12-17",
     "reconciliation": {
@@ -162120,12 +161760,10 @@
     "sourceTitle": "MS in Marketing",
     "sourceSection": "Tuition and costs",
     "sources": [
-      "https://carey.jhu.edu/programs/master-science/marketing",
-      "https://carey.jhu.edu/admissions/how-to-apply/ms-full-time"
+      "https://carey.jhu.edu/admissions/tuition-fees"
     ],
     "sourceIds": [
-      "src.94ecfbde81fc",
-      "src.7e80b62734fa"
+      "src.f8787e0db527"
     ],
     "checkedOn": "2026-12-17",
     "reconciliation": {
@@ -165445,18 +165083,10 @@
     "sourceTitle": "Asness and Liew Master in Finance (MiF)",
     "sourceSection": "Tuition and costs",
     "sources": [
-      "https://www.chicagobooth.edu/master-in-finance",
-      "https://www.chicagobooth.edu/master-in-finance/admissions",
-      "https://www.chicagobooth.edu/master-in-finance/admissions/how-to-apply",
-      "https://www.chicagobooth.edu/master-in-finance/admissions/cost-financial-aid",
-      "https://www.chicagobooth.edu/master-in-finance/faq"
+      "https://www.chicagobooth.edu/master-in-finance/admissions/cost-financial-aid"
     ],
     "sourceIds": [
-      "src.be6f36512fb9",
-      "src.38384927a293",
-      "src.1d7820f185d2",
-      "src.7d20f3712974",
-      "src.0f31c6ce58d4"
+      "src.7d20f3712974"
     ],
     "checkedOn": "2026-12-17",
     "reconciliation": {
@@ -168552,15 +168182,9 @@
     "sourceTitle": "Master of Entertainment Industry Management (MEIM)",
     "sourceSection": "Tuition and costs",
     "sources": [
-      "https://www.heinz.cmu.edu/programs/entertainment-industry-management-master",
-      "https://www.heinz.cmu.edu/programs/entertainment-industry-management-master/admissions-how-to-apply",
-      "https://www.heinz.cmu.edu/programs/entertainment-industry-management-master/right-for-me",
       "https://www.cmu.edu/sfs/tuition/graduate/heinz/meim.html"
     ],
     "sourceIds": [
-      "src.5bd860725af2",
-      "src.26ea35017c3b",
-      "src.efb03d7fc5f1",
       "src.7400e1e13124"
     ],
     "checkedOn": "2026-12-17",
@@ -168709,17 +168333,9 @@
     "sourceTitle": "Master of Science in Computational Finance (MSCF)",
     "sourceSection": "Tuition and costs",
     "sources": [
-      "https://www.cmu.edu/mscf/",
-      "https://www.cmu.edu/mscf/admissions",
-      "https://www.cmu.edu/mscf/admissions/faq",
-      "https://www.cmu.edu/mscf/academics/curriculum",
       "https://www.cmu.edu/sfs/tuition/graduate/mscf.html"
     ],
     "sourceIds": [
-      "src.b5a334f7c5db",
-      "src.d4935f59f1a0",
-      "src.ca37462a0d29",
-      "src.960359262461",
       "src.3187f8fa3d59"
     ],
     "checkedOn": "2026-12-17",
@@ -173639,13 +173255,9 @@
     "sourceTitle": "MS in Finance",
     "sourceSection": "Tuition and costs",
     "sources": [
-      "https://carey.jhu.edu/programs/master-science/finance",
-      "https://carey.jhu.edu/admissions/how-to-apply/ms-full-time",
       "https://carey.jhu.edu/admissions/tuition-fees"
     ],
     "sourceIds": [
-      "src.22f484f86ba6",
-      "src.7e80b62734fa",
       "src.f8787e0db527"
     ],
     "checkedOn": "2026-12-17",
@@ -189434,16 +189046,10 @@
     "sourceTitle": "Master of Science in Economics & Computation (MSEC)",
     "sourceSection": "Tuition and costs",
     "sources": [
-      "https://econ.duke.edu/masters-program/for-prospective-applicants",
-      "https://gradschool.duke.edu/admissions/application-deadlines/",
-      "https://gradschool.duke.edu/admissions/admissions-faqs/",
-      "https://gradschool.duke.edu/admissions/application-instructions/english-language-proficiency-test-scores/"
+      "https://gradschool.duke.edu/financial-support/tuition-fees-and-phd-stipend-schedule/"
     ],
     "sourceIds": [
-      "src.d3ddad8803b4",
-      "src.f518b716a50a",
-      "src.22a36deec8c6",
-      "src.c113a688d3ff"
+      "src.c84e14f661b8"
     ],
     "checkedOn": "2026-12-17",
     "reconciliation": {
@@ -194888,14 +194494,12 @@
     "sourceTitle": "Master of Engineering Management (MEM)",
     "sourceSection": "Tuition and costs",
     "sources": [
-      "https://engineering.dartmouth.edu/mem",
-      "https://engineering.dartmouth.edu/graduate-admissions/mem-admissions",
-      "https://engineering.dartmouth.edu/about/financial-aid/tuition-cost-of-attendance"
+      "https://engineering.dartmouth.edu/about/financial-aid/tuition-cost-of-attendance",
+      "https://engineering.dartmouth.edu/graduate-admissions/mem-admissions"
     ],
     "sourceIds": [
-      "src.8d897e30c531",
-      "src.ef10f092867e",
-      "src.bcc7488fbef8"
+      "src.bcc7488fbef8",
+      "src.ef10f092867e"
     ],
     "checkedOn": "2026-12-17",
     "reconciliation": {
@@ -198408,12 +198012,10 @@
     "sourceTitle": "MS in Real Estate and Infrastructure",
     "sourceSection": "Tuition and costs",
     "sources": [
-      "https://carey.jhu.edu/programs/master-science/real-estate-infrastructure",
-      "https://carey.jhu.edu/admissions/how-to-apply/ms-full-time"
+      "https://carey.jhu.edu/admissions/tuition-fees"
     ],
     "sourceIds": [
-      "src.463eedce5b20",
-      "src.7e80b62734fa"
+      "src.f8787e0db527"
     ],
     "checkedOn": "2026-12-17",
     "reconciliation": {
@@ -199036,11 +198638,9 @@
     "sourceTitle": "MA in Economics",
     "sourceSection": "Tuition and costs",
     "sources": [
-      "https://econ.jhu.edu/graduate/masters-in-economics/",
       "https://krieger.jhu.edu/graduate-admissions/apply/cost-of-attendance/"
     ],
     "sourceIds": [
-      "src.6918a7f1d30a",
       "src.86f18f1971b7"
     ],
     "checkedOn": "2026-12-17",
@@ -199852,15 +199452,9 @@
     "sourceTitle": "Master of Arts Management (MAM)",
     "sourceSection": "Tuition and costs",
     "sources": [
-      "https://www.heinz.cmu.edu/programs/arts-management-master",
-      "https://www.heinz.cmu.edu/programs/arts-management-master/admissions-how-to-apply",
-      "https://www.heinz.cmu.edu/programs/arts-management-master/right-for-me",
       "https://www.cmu.edu/sfs/tuition/graduate/heinz/ppm-ism.html"
     ],
     "sourceIds": [
-      "src.2a3eec100b3d",
-      "src.9a188963af29",
-      "src.1a649fb4eff4",
       "src.edfaacc6dbc8"
     ],
     "checkedOn": "2026-12-17",
@@ -202755,15 +202349,9 @@
     "sourceTitle": "Master of Science in Artificial Intelligence Systems Management (AIM)",
     "sourceSection": "Tuition and costs",
     "sources": [
-      "https://www.heinz.cmu.edu/programs/artificial-intelligence-masters",
-      "https://www.heinz.cmu.edu/programs/artificial-intelligence-masters/admissions-how-to-apply",
-      "https://www.heinz.cmu.edu/programs/artificial-intelligence-masters/right-for-me",
       "https://www.cmu.edu/sfs/tuition/graduate/heinz/aim.html"
     ],
     "sourceIds": [
-      "src.d341d4914cce",
-      "src.c596c311b118",
-      "src.f81346724bdf",
       "src.7d3c397dd925"
     ],
     "checkedOn": "2026-12-17",
@@ -203501,17 +203089,9 @@
     "sourceTitle": "Master of Engineering (M.Eng.) in Engineering Management (MEM)",
     "sourceSection": "Tuition and costs",
     "sources": [
-      "https://www.duffield.cornell.edu/mem/engineering-management-on-campus-ithaca/admissions-on-campus/",
-      "https://www.duffield.cornell.edu/mem/engineering-management-distance-learning/admissions-distance-learning/",
-      "https://www.duffield.cornell.edu/meng/admissions-meng-students/application-guide/",
-      "https://catalog.cornell.edu/programs/engineering-management-meng/",
       "https://catalog.cornell.edu/general-information/tuition/"
     ],
     "sourceIds": [
-      "src.f2bd7ee69348",
-      "src.8ad8b2a3167f",
-      "src.38e31460e10a",
-      "src.a4d568ba0536",
       "src.fc87ed90d547"
     ],
     "checkedOn": "2026-12-17",
@@ -215189,15 +214769,9 @@
     "sourceTitle": "Master of Entertainment Industry Management (MEIM)",
     "sourceSection": "Tuition and costs",
     "sources": [
-      "https://www.heinz.cmu.edu/programs/entertainment-industry-management-master",
-      "https://www.heinz.cmu.edu/programs/entertainment-industry-management-master/admissions-how-to-apply",
-      "https://www.heinz.cmu.edu/programs/entertainment-industry-management-master/right-for-me",
       "https://www.cmu.edu/sfs/tuition/graduate/heinz/meim.html"
     ],
     "sourceIds": [
-      "src.5bd860725af2",
-      "src.26ea35017c3b",
-      "src.efb03d7fc5f1",
       "src.7400e1e13124"
     ],
     "checkedOn": "2026-12-17",
@@ -221814,15 +221388,9 @@
     "sourceTitle": "MS in Enterprise Risk Management (ERM)",
     "sourceSection": "Tuition and costs",
     "sources": [
-      "https://sps.columbia.edu/academics/masters/enterprise-risk-management",
-      "https://sps.columbia.edu/academics/masters/enterprise-risk-management/full-time-master-science/admissions/deadlines",
-      "https://sps.columbia.edu/admissions/masters-degree-applicants",
       "https://sps.columbia.edu/admissions/masters-degree-applicants/tuition-and-financing"
     ],
     "sourceIds": [
-      "src.fb1ce1efca2e",
-      "src.89e3b215e1ff",
-      "src.0fec0796fbf5",
       "src.234a493d3f90"
     ],
     "checkedOn": "2026-12-17",
@@ -228738,13 +228306,9 @@
     "sourceTitle": "Master of Engineering Management (MEM)",
     "sourceSection": "Tuition and costs",
     "sources": [
-      "https://www.mccormick.northwestern.edu/engineering-management/",
-      "https://www.mccormick.northwestern.edu/engineering-management/admissions/",
       "https://www.northwestern.edu/evanston-graduate-financial-aid/getting-started/tuition-cost-of-attendance/tgs/masters.html"
     ],
     "sourceIds": [
-      "src.ad9beebea218",
-      "src.8297a1070eb3",
       "src.a56b2653d958"
     ],
     "checkedOn": "2026-12-17",
@@ -229521,18 +229085,10 @@
     "sourceTitle": "Master of Quantitative Management (MQM): Business Analytics",
     "sourceSection": "Tuition and costs",
     "sources": [
-      "https://www.fuqua.duke.edu/programs/mqm-business-analytics/application-instructions",
-      "https://www.fuqua.duke.edu/programs/mqm-business-analytics/admissions-facts-dates",
-      "https://www.fuqua.duke.edu/programs/mqm-business-analytics/faq",
-      "https://www.fuqua.duke.edu/programs/mqm-business-analytics/class-profile",
-      "https://www.fuqua.duke.edu/programs/mqm-business-analytics/curriculum"
+      "https://fuqua.bulletins.duke.edu/policies/financial/tuition"
     ],
     "sourceIds": [
-      "src.6bcca2da8408",
-      "src.1b71434eb7f9",
-      "src.b0ab93f399a2",
-      "src.2a90637af35d",
-      "src.32efda668488"
+      "src.a89407074d47"
     ],
     "checkedOn": "2026-12-17",
     "reconciliation": {
@@ -230002,15 +229558,9 @@
     "sourceTitle": "Master of Information Systems Management (MISM)",
     "sourceSection": "Tuition and costs",
     "sources": [
-      "https://www.heinz.cmu.edu/programs/information-systems-management-master",
-      "https://www.heinz.cmu.edu/programs/information-systems-management-master/admissions-how-to-apply",
-      "https://www.heinz.cmu.edu/programs/information-systems-management-master/16-month",
       "https://www.cmu.edu/sfs/tuition/graduate/heinz/mism.html"
     ],
     "sourceIds": [
-      "src.9e5571d20175",
-      "src.87560c212368",
-      "src.dd892f53034f",
       "src.746ffc7a452c"
     ],
     "checkedOn": "2026-12-17",
@@ -230710,17 +230260,9 @@
     "sourceTitle": "Master of Engineering (M.Eng.) in Engineering Management (MEM)",
     "sourceSection": "Tuition and costs",
     "sources": [
-      "https://www.duffield.cornell.edu/mem/engineering-management-on-campus-ithaca/admissions-on-campus/",
-      "https://www.duffield.cornell.edu/mem/engineering-management-distance-learning/admissions-distance-learning/",
-      "https://www.duffield.cornell.edu/meng/admissions-meng-students/application-guide/",
-      "https://catalog.cornell.edu/programs/engineering-management-meng/",
       "https://catalog.cornell.edu/general-information/tuition/"
     ],
     "sourceIds": [
-      "src.f2bd7ee69348",
-      "src.8ad8b2a3167f",
-      "src.38e31460e10a",
-      "src.a4d568ba0536",
       "src.fc87ed90d547"
     ],
     "checkedOn": "2026-12-17",
@@ -231828,12 +231370,10 @@
     "sourceTitle": "MS in Real Estate and Infrastructure",
     "sourceSection": "Tuition and costs",
     "sources": [
-      "https://carey.jhu.edu/programs/master-science/real-estate-infrastructure",
-      "https://carey.jhu.edu/admissions/how-to-apply/ms-full-time"
+      "https://carey.jhu.edu/admissions/tuition-fees"
     ],
     "sourceIds": [
-      "src.463eedce5b20",
-      "src.7e80b62734fa"
+      "src.f8787e0db527"
     ],
     "checkedOn": "2026-12-17",
     "reconciliation": {
@@ -232892,14 +232432,12 @@
     "sourceTitle": "Master of Engineering Management (MEM)",
     "sourceSection": "Tuition and costs",
     "sources": [
-      "https://engineering.dartmouth.edu/mem",
-      "https://engineering.dartmouth.edu/graduate-admissions/mem-admissions",
-      "https://engineering.dartmouth.edu/about/financial-aid/tuition-cost-of-attendance"
+      "https://engineering.dartmouth.edu/about/financial-aid/tuition-cost-of-attendance",
+      "https://engineering.dartmouth.edu/graduate-admissions/mem-admissions"
     ],
     "sourceIds": [
-      "src.8d897e30c531",
-      "src.ef10f092867e",
-      "src.bcc7488fbef8"
+      "src.bcc7488fbef8",
+      "src.ef10f092867e"
     ],
     "checkedOn": "2026-12-17",
     "reconciliation": {
@@ -237609,11 +237147,9 @@
     "sourceTitle": "MA in Economics",
     "sourceSection": "Tuition and costs",
     "sources": [
-      "https://econ.jhu.edu/graduate/masters-in-economics/",
       "https://krieger.jhu.edu/graduate-admissions/apply/cost-of-attendance/"
     ],
     "sourceIds": [
-      "src.6918a7f1d30a",
       "src.86f18f1971b7"
     ],
     "checkedOn": "2026-12-17",
@@ -240541,15 +240077,9 @@
     "sourceTitle": "Master of Information Systems Management (MISM)",
     "sourceSection": "Tuition and costs",
     "sources": [
-      "https://www.heinz.cmu.edu/programs/information-systems-management-master",
-      "https://www.heinz.cmu.edu/programs/information-systems-management-master/admissions-how-to-apply",
-      "https://www.heinz.cmu.edu/programs/information-systems-management-master/16-month",
       "https://www.cmu.edu/sfs/tuition/graduate/heinz/mism.html"
     ],
     "sourceIds": [
-      "src.9e5571d20175",
-      "src.87560c212368",
-      "src.dd892f53034f",
       "src.746ffc7a452c"
     ],
     "checkedOn": "2026-12-17",
@@ -242282,11 +241812,9 @@
     "sourceTitle": "Dual MS in Applied Economics (CUHK) and Social and Economic Policy (Northwestern)",
     "sourceSection": "Tuition and costs",
     "sources": [
-      "https://sesp.northwestern.edu/graduate-professional/social-and-economic-policy/index.html",
       "https://sesp.northwestern.edu/graduate-professional/social-and-economic-policy/admissions.html"
     ],
     "sourceIds": [
-      "src.9fd99d088d51",
       "src.1bacbbd3c384"
     ],
     "checkedOn": "2026-12-17",
@@ -245921,13 +245449,9 @@
     "sourceTitle": "MS in Information Systems and Artificial Intelligence for Business",
     "sourceSection": "Tuition and costs",
     "sources": [
-      "https://carey.jhu.edu/programs/master-science/information-systems-artificial-intelligence",
-      "https://carey.jhu.edu/admissions/how-to-apply/ms-full-time",
       "https://carey.jhu.edu/admissions/tuition-fees"
     ],
     "sourceIds": [
-      "src.e730254619bc",
-      "src.7e80b62734fa",
       "src.f8787e0db527"
     ],
     "checkedOn": "2026-12-17",
@@ -249026,16 +248550,10 @@
     "sourceTitle": "Master of Arts in Analytical Political Economy (MAPE)",
     "sourceSection": "Tuition and costs",
     "sources": [
-      "https://econ.duke.edu/masters-program/for-prospective-applicants",
-      "https://gradschool.duke.edu/admissions/application-deadlines/",
-      "https://gradschool.duke.edu/admissions/admissions-faqs/",
-      "https://gradschool.duke.edu/admissions/application-instructions/english-language-proficiency-test-scores/"
+      "https://gradschool.duke.edu/financial-support/tuition-fees-and-phd-stipend-schedule/"
     ],
     "sourceIds": [
-      "src.d3ddad8803b4",
-      "src.f518b716a50a",
-      "src.22a36deec8c6",
-      "src.c113a688d3ff"
+      "src.c84e14f661b8"
     ],
     "checkedOn": "2026-12-17",
     "reconciliation": {
@@ -256150,16 +255668,10 @@
     "sourceTitle": "Master of Management Studies: Duke Kunshan University",
     "sourceSection": "Tuition and costs",
     "sources": [
-      "https://www.fuqua.duke.edu/programs/mms-duke-kunshan-university/program-format",
-      "https://www.fuqua.duke.edu/programs/mms-duke-kunshan-university/admissions-facts-dates",
-      "https://www.fuqua.duke.edu/programs/mms-duke-kunshan-university/application-instructions",
-      "https://www.fuqua.duke.edu/programs/mqm-business-analytics/faq"
+      "https://fuqua.bulletins.duke.edu/policies/financial/tuition"
     ],
     "sourceIds": [
-      "src.cd38bceb18fe",
-      "src.3e0a52314622",
-      "src.904c764d1757",
-      "src.b0ab93f399a2"
+      "src.a89407074d47"
     ],
     "checkedOn": "2026-12-17",
     "reconciliation": {
@@ -259363,12 +258875,10 @@
     "sourceTitle": "MS in Marketing",
     "sourceSection": "Tuition and costs",
     "sources": [
-      "https://carey.jhu.edu/programs/master-science/marketing",
-      "https://carey.jhu.edu/admissions/how-to-apply/ms-full-time"
+      "https://carey.jhu.edu/admissions/tuition-fees"
     ],
     "sourceIds": [
-      "src.94ecfbde81fc",
-      "src.7e80b62734fa"
+      "src.f8787e0db527"
     ],
     "checkedOn": "2026-12-17",
     "reconciliation": {
@@ -260968,15 +260478,9 @@
     "sourceTitle": "Master of Science in Artificial Intelligence Systems Management (AIM)",
     "sourceSection": "Tuition and costs",
     "sources": [
-      "https://www.heinz.cmu.edu/programs/artificial-intelligence-masters",
-      "https://www.heinz.cmu.edu/programs/artificial-intelligence-masters/admissions-how-to-apply",
-      "https://www.heinz.cmu.edu/programs/artificial-intelligence-masters/right-for-me",
       "https://www.cmu.edu/sfs/tuition/graduate/heinz/aim.html"
     ],
     "sourceIds": [
-      "src.d341d4914cce",
-      "src.c596c311b118",
-      "src.f81346724bdf",
       "src.7d3c397dd925"
     ],
     "checkedOn": "2026-12-17",
@@ -261627,16 +261131,10 @@
     "sourceTitle": "Master of Science in Economics & Computation (MSEC)",
     "sourceSection": "Tuition and costs",
     "sources": [
-      "https://econ.duke.edu/masters-program/for-prospective-applicants",
-      "https://gradschool.duke.edu/admissions/application-deadlines/",
-      "https://gradschool.duke.edu/admissions/admissions-faqs/",
-      "https://gradschool.duke.edu/admissions/application-instructions/english-language-proficiency-test-scores/"
+      "https://gradschool.duke.edu/financial-support/tuition-fees-and-phd-stipend-schedule/"
     ],
     "sourceIds": [
-      "src.d3ddad8803b4",
-      "src.f518b716a50a",
-      "src.22a36deec8c6",
-      "src.c113a688d3ff"
+      "src.c84e14f661b8"
     ],
     "checkedOn": "2026-12-17",
     "reconciliation": {
@@ -262363,14 +261861,12 @@
     "sourceTitle": "Master of Engineering Management (MEM)",
     "sourceSection": "Tuition and costs",
     "sources": [
-      "https://engineering.dartmouth.edu/mem",
-      "https://engineering.dartmouth.edu/graduate-admissions/mem-admissions",
-      "https://engineering.dartmouth.edu/about/financial-aid/tuition-cost-of-attendance"
+      "https://engineering.dartmouth.edu/about/financial-aid/tuition-cost-of-attendance",
+      "https://engineering.dartmouth.edu/graduate-admissions/mem-admissions"
     ],
     "sourceIds": [
-      "src.8d897e30c531",
-      "src.ef10f092867e",
-      "src.bcc7488fbef8"
+      "src.bcc7488fbef8",
+      "src.ef10f092867e"
     ],
     "checkedOn": "2026-12-17",
     "reconciliation": {
@@ -267334,17 +266830,9 @@
     "sourceTitle": "Master of Science in Computational Finance (MSCF)",
     "sourceSection": "Tuition and costs",
     "sources": [
-      "https://www.cmu.edu/mscf/",
-      "https://www.cmu.edu/mscf/admissions",
-      "https://www.cmu.edu/mscf/admissions/faq",
-      "https://www.cmu.edu/mscf/academics/curriculum",
       "https://www.cmu.edu/sfs/tuition/graduate/mscf.html"
     ],
     "sourceIds": [
-      "src.b5a334f7c5db",
-      "src.d4935f59f1a0",
-      "src.ca37462a0d29",
-      "src.960359262461",
       "src.3187f8fa3d59"
     ],
     "checkedOn": "2026-12-17",
@@ -277803,13 +277291,9 @@
     "sourceTitle": "Master of Information Systems Management: Business Intelligence and Data Analytics Track (MISM-BIDA)",
     "sourceSection": "Tuition and costs",
     "sources": [
-      "https://www.heinz.cmu.edu/programs/information-systems-management-master/bida",
-      "https://www.heinz.cmu.edu/programs/information-systems-management-master/admissions-how-to-apply",
       "https://www.cmu.edu/sfs/tuition/graduate/heinz/mism.html"
     ],
     "sourceIds": [
-      "src.c2db8f4fc758",
-      "src.87560c212368",
       "src.746ffc7a452c"
     ],
     "checkedOn": "2026-12-17",
@@ -278619,16 +278103,10 @@
     "sourceTitle": "MPS in Management — Accounting Specialization",
     "sourceSection": "Tuition and costs",
     "sources": [
-      "https://catalog.cornell.edu/programs/management-mps/",
-      "https://catalog.cornell.edu/business/scj-graduate-school-management/",
-      "https://catalog.cornell.edu/general-information/tuition/",
-      "https://business.cornell.edu/admissions/graduate/msa/"
+      "https://catalog.cornell.edu/general-information/tuition/"
     ],
     "sourceIds": [
-      "src.c0a2d2901ed9",
-      "src.42f8e2410830",
-      "src.fc87ed90d547",
-      "src.5d44dd4572e7"
+      "src.fc87ed90d547"
     ],
     "checkedOn": "2026-12-17",
     "reconciliation": {
@@ -278896,18 +278374,10 @@
     "sourceTitle": "Master of Management Studies: Foundations of Business",
     "sourceSection": "Tuition and costs",
     "sources": [
-      "https://www.fuqua.duke.edu/programs/duke-mms/program-format",
-      "https://www.fuqua.duke.edu/programs/mms-foundations-of-business/admissions-facts-dates",
-      "https://www.fuqua.duke.edu/programs/mms-foundations-of-business/application-instructions",
-      "https://www.fuqua.duke.edu/programs/duke-mms/class-profile",
-      "https://www.fuqua.duke.edu/programs/mqm-business-analytics/faq"
+      "https://fuqua.bulletins.duke.edu/policies/financial/tuition"
     ],
     "sourceIds": [
-      "src.c8c82a95f967",
-      "src.8fcbdeb012fb",
-      "src.155760ed1add",
-      "src.6520f1a39198",
-      "src.b0ab93f399a2"
+      "src.a89407074d47"
     ],
     "checkedOn": "2026-12-17",
     "reconciliation": {
@@ -279577,18 +279047,10 @@
     "sourceTitle": "Asness and Liew Master in Finance (MiF)",
     "sourceSection": "Tuition and costs",
     "sources": [
-      "https://www.chicagobooth.edu/master-in-finance",
-      "https://www.chicagobooth.edu/master-in-finance/admissions",
-      "https://www.chicagobooth.edu/master-in-finance/admissions/how-to-apply",
-      "https://www.chicagobooth.edu/master-in-finance/admissions/cost-financial-aid",
-      "https://www.chicagobooth.edu/master-in-finance/faq"
+      "https://www.chicagobooth.edu/master-in-finance/admissions/cost-financial-aid"
     ],
     "sourceIds": [
-      "src.be6f36512fb9",
-      "src.38384927a293",
-      "src.1d7820f185d2",
-      "src.7d20f3712974",
-      "src.0f31c6ce58d4"
+      "src.7d20f3712974"
     ],
     "checkedOn": "2026-12-17",
     "reconciliation": {
@@ -279936,14 +279398,12 @@
     "sourceTitle": "Master of Engineering Management (MEM)",
     "sourceSection": "Tuition and costs",
     "sources": [
-      "https://engineering.dartmouth.edu/mem",
-      "https://engineering.dartmouth.edu/graduate-admissions/mem-admissions",
-      "https://engineering.dartmouth.edu/about/financial-aid/tuition-cost-of-attendance"
+      "https://engineering.dartmouth.edu/about/financial-aid/tuition-cost-of-attendance",
+      "https://engineering.dartmouth.edu/graduate-admissions/mem-admissions"
     ],
     "sourceIds": [
-      "src.8d897e30c531",
-      "src.ef10f092867e",
-      "src.bcc7488fbef8"
+      "src.bcc7488fbef8",
+      "src.ef10f092867e"
     ],
     "checkedOn": "2026-12-17",
     "reconciliation": {
@@ -281037,18 +280497,10 @@
     "sourceTitle": "Master of Management Studies: Foundations of Business",
     "sourceSection": "Tuition and costs",
     "sources": [
-      "https://www.fuqua.duke.edu/programs/duke-mms/program-format",
-      "https://www.fuqua.duke.edu/programs/mms-foundations-of-business/admissions-facts-dates",
-      "https://www.fuqua.duke.edu/programs/mms-foundations-of-business/application-instructions",
-      "https://www.fuqua.duke.edu/programs/duke-mms/class-profile",
-      "https://www.fuqua.duke.edu/programs/mqm-business-analytics/faq"
+      "https://fuqua.bulletins.duke.edu/policies/financial/tuition"
     ],
     "sourceIds": [
-      "src.c8c82a95f967",
-      "src.8fcbdeb012fb",
-      "src.155760ed1add",
-      "src.6520f1a39198",
-      "src.b0ab93f399a2"
+      "src.a89407074d47"
     ],
     "checkedOn": "2026-12-17",
     "reconciliation": {
@@ -281777,13 +281229,9 @@
     "sourceTitle": "MS in Information Systems and Artificial Intelligence for Business",
     "sourceSection": "Tuition and costs",
     "sources": [
-      "https://carey.jhu.edu/programs/master-science/information-systems-artificial-intelligence",
-      "https://carey.jhu.edu/admissions/how-to-apply/ms-full-time",
       "https://carey.jhu.edu/admissions/tuition-fees"
     ],
     "sourceIds": [
-      "src.e730254619bc",
-      "src.7e80b62734fa",
       "src.f8787e0db527"
     ],
     "checkedOn": "2026-12-17",
@@ -286794,18 +286242,10 @@
     "sourceTitle": "Master of Quantitative Management (MQM): Business Analytics",
     "sourceSection": "Tuition and costs",
     "sources": [
-      "https://www.fuqua.duke.edu/programs/mqm-business-analytics/application-instructions",
-      "https://www.fuqua.duke.edu/programs/mqm-business-analytics/admissions-facts-dates",
-      "https://www.fuqua.duke.edu/programs/mqm-business-analytics/faq",
-      "https://www.fuqua.duke.edu/programs/mqm-business-analytics/class-profile",
-      "https://www.fuqua.duke.edu/programs/mqm-business-analytics/curriculum"
+      "https://fuqua.bulletins.duke.edu/policies/financial/tuition"
     ],
     "sourceIds": [
-      "src.6bcca2da8408",
-      "src.1b71434eb7f9",
-      "src.b0ab93f399a2",
-      "src.2a90637af35d",
-      "src.32efda668488"
+      "src.a89407074d47"
     ],
     "checkedOn": "2026-12-17",
     "reconciliation": {
@@ -289084,13 +288524,9 @@
     "sourceTitle": "MS in Health Care Management",
     "sourceSection": "Tuition and costs",
     "sources": [
-      "https://carey.jhu.edu/programs/master-science/healthcare-management",
-      "https://carey.jhu.edu/admissions/how-to-apply/ms-full-time",
       "https://carey.jhu.edu/admissions/tuition-fees"
     ],
     "sourceIds": [
-      "src.76ebe863862b",
-      "src.7e80b62734fa",
       "src.f8787e0db527"
     ],
     "checkedOn": "2026-12-17",

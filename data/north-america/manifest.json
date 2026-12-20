@@ -148,8 +148,8 @@
     {
       "path": "application_rules.json",
       "records": 5528,
-      "bytes": 12172413,
-      "sha256": "55f64a06840b6b94f6849da10ff102371a4dcd78010c662072154bcec3dd76ba"
+      "bytes": 12142580,
+      "sha256": "ff65625a27b3d9de1379c76c09f3a9a0c1aa2a5a0182e8852125b3585c3a5315"
     },
     {
       "path": "us_benchmark_summary.json",

@@ -15,7 +15,7 @@ if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 
 from scripts.unified.costs import parse_cost_text
-from scripts.unified.common import value_status
+from scripts.unified.common import extract_urls, value_status
 
 
 BENCHMARK_VERSION = "europe-legacy-26-v1"
@@ -84,6 +84,17 @@ def load(path: Path):
 def rule_id(program_id: str, field: str, index: int, suffix: str = ""):
     digest = hashlib.sha1(f"{program_id}:{field}:{index}:{suffix}".encode("utf-8")).hexdigest()[:12]
     return f"rule.us-{digest}"
+
+
+def source_id(url: str):
+    return "src." + hashlib.sha1(url.encode("utf-8")).hexdigest()[:12]
+
+
+def known_source_ids():
+    path = ROOT / "data/north-america/sources.json"
+    if not path.exists():
+        return set()
+    return {item["id"] for item in load(path)}
 
 
 def duration_months(text: str):
@@ -344,14 +355,23 @@ def build_rules(program):
             )
         )
 
+    cost_text = program["delivery"]["tuitionAndCosts2027"]
     cost_rows = parse_cost_text(
-        program["delivery"]["tuitionAndCosts2027"],
+        cost_text,
         source_record_id=program["provenance"]["sourceRecordId"],
         intake_id=program["id"],
         default_currency="USD",
         academic_year="2027 Fall",
         id_prefix=f"benchmark:{program['id']}",
     )
+    existing_source_ids = known_source_ids()
+    cost_urls = [
+        url
+        for url in dict.fromkeys(extract_urls(cost_text))
+        if source_id(url) in existing_source_ids
+    ]
+    cost_sources = cost_urls or admissions["sources"]
+    cost_source_ids = [source_id(url) for url in cost_urls] if cost_urls else admissions["sourceIds"]
     for index, cost in enumerate(cost_rows):
         if cost["amountMin"] is None:
             continue
@@ -365,6 +385,7 @@ def build_rules(program):
                 systemAction="适用时检查" if cost["costType"] == "application_fee" else "提示",
                 comparison="EQ", thresholdNumber=cost["amountMin"], thresholdUnit=cost["currency"],
                 thresholdText=cost["period"], sourceSection="Tuition and costs",
+                sources=cost_sources, sourceIds=cost_source_ids,
             )
         )
     return rules

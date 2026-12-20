@@ -9,6 +9,8 @@ BENTLEY = "masters.reczz28lQgITsgbf"
 UCSD = "masters.reczz28lQgITsZr3"
 COLUMBIA_FINANCE = "masters.reczz28lQgITsV7I"
 OHIO_STATE_FINANCE = "masters.reczz28lQgITseYl"
+JHU_REAL_ESTATE = "masters.reczz28lQgITsUGB"
+JHU_COST_URL = "https://carey.jhu.edu/admissions/tuition-fees"
 
 
 class UsBenchmarkAlignmentTest(unittest.TestCase):
@@ -207,6 +209,22 @@ class UsBenchmarkAlignmentTest(unittest.TestCase):
         }
         for context, expected in cases.items():
             self.assertEqual(benchmark.application_date_field(context), expected, context)
+
+    def test_cost_rules_link_to_the_actual_fee_source_and_fee_type(self):
+        cost_rules = [
+            item
+            for item in self.result["rules"]
+            if item["programId"] == JHU_REAL_ESTATE and item["category"] == "费用"
+        ]
+        enrollment = next(
+            item for item in cost_rules if item["thresholdNumber"] == 1000
+        )
+        self.assertEqual(enrollment["studentField"], "other_original")
+        self.assertIn(JHU_COST_URL, enrollment["sources"])
+        self.assertIn("src.f8787e0db527", enrollment["sourceIds"])
+        self.assertTrue(
+            all(item["studentField"] != "tuition_original" or item["thresholdNumber"] != 1000 for item in cost_rules)
+        )
 
     def test_outputs_match_independent_benchmark_schema(self):
         from jsonschema import Draft202012Validator
