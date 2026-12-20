@@ -2767,10 +2767,10 @@
     },
     "counts": {
       "programsTotal": 13,
-      "masterTaughtIncludingOptionalResearch": 0,
+      "masterTaughtIncludingOptionalResearch": 13,
       "masterResearch": 0,
       "directPhD": 0,
-      "masterUnclassified": 13
+      "masterUnclassified": 0
     },
     "sourceRecordId": "university-of-birmingham",
     "sourceTable": "院校总表",
@@ -2873,10 +2873,10 @@
     },
     "counts": {
       "programsTotal": 17,
-      "masterTaughtIncludingOptionalResearch": 1,
+      "masterTaughtIncludingOptionalResearch": 16,
       "masterResearch": 1,
       "directPhD": 0,
-      "masterUnclassified": 15
+      "masterUnclassified": 0
     },
     "sourceRecordId": "university-of-glasgow",
     "sourceTable": "院校总表",

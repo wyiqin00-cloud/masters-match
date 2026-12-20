@@ -1559,7 +1559,7 @@
   ],
   "extensions": {
     "europe.sourceFields": "原Excel所有字段，空白以待核验文本表达；只存脱敏数据。",
-    "europe.costs": "原币及人民币数值，单位元，原始汇率日期及来源；缺失金额null（语义见对应描述）。",
+    "europe.costs": "原币及人民币数值，单位元，tuitionYear、tuitionStatus、tuitionSources为收费适用年份、状态和来源；budgetStatus、budgetSources为预算估算状态及生活费来源；exchangeRateSources为汇率来源，申请费保留原币金额、币种、人民币估算、年份和来源；住宿及生活费另有明确来源、状态与稳定来源ID；budgetBreakdownCny保留预算测算分项，包括学费、已知申请费、其他校方费用、生活区间、签证交通预留与学费涨价预留；缺失金额null。",
     "europe.applicationProcess": "详细申请流程、材料、文书、面试、押金及入学手续。",
     "europe.lingnan": "合作/录取线索、caseIds、适配分析和依据；不作录取门槛。",
     "europe.legacyProgram": "26条旧记录的全部原始字段，旧ID映射保留。",

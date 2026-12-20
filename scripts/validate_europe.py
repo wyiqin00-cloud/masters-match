@@ -168,6 +168,34 @@ def main():
             ms=[p for p in masters if p['schoolId']==s['id']];ds=[p for p in doctoral if p['schoolId']==s['id']];cnt=Counter(p['identity']['degreeType'] for p in ms);c=s['counts'];require(c=={'programsTotal':len(ms)+len(ds),'masterTaughtIncludingOptionalResearch':cnt['授课型硕士']+cnt['授课型硕士／可选研究方向'],'masterResearch':cnt['研究型硕士'],'directPhD':len(ds),'masterUnclassified':cnt['待核验']},f'School counts wrong {s["id"]}')
         return {'master':quality['counts']['masterStatuses'],'doctoral':quality['counts']['doctoralStatuses'],'rules':quality['counts']['ruleReconciliation'],'schoolCountsRecomputed':len(schools)}
     run('Status, rule gate and recalculation checks',states)
+
+    def budgets():
+        coverage=quality['feeCoverage']; amounts=0; totals=0; living=0; housing=0; applications=0
+        for p in masters:
+            c=p['europe']['costs']; b=c['budgetBreakdownCny']; eid=p['id']
+            t=c['tuitionCnyEstimate']; a=c['applicationFeeCnyEstimate']; low=c['totalBudgetLowCny']; high=c['totalBudgetHighCny']; mid=c['totalBudgetCnyEstimate']
+            require(a==b['applicationFee'],f'{eid}: application fee component differs');
+            if a is not None:
+                applications+=1;require(a>=0 and bool(c['applicationFeeSources']) and c['applicationFeeAmountOriginal'] is not None and c['applicationFeeAmountOriginal']>=0 and c['applicationFeeCurrency'] in {'GBP','EUR','CHF','DKK','NOK','SEK','PLN'},f'{eid}: application fee missing original amount, currency, or source')
+                rate=7.1757/{'EUR':1.0,'GBP':0.8365,'CHF':0.9293,'SEK':11.283,'DKK':7.4756,'NOK':10.7,'PLN':4.4383}[c['applicationFeeCurrency']]
+                require(abs(a-c['applicationFeeAmountOriginal']*rate)<=0.011,f'{eid}: inconsistent application fee RMB conversion')
+            else:
+                require(c['applicationFeeAmountOriginal'] is None and c['applicationFeeCurrency'] is None,f'{eid}: unknown application fee assigned amount or currency')
+            require(b['livingLow'] is not None and b['livingHigh'] is not None and 0<=b['livingLow']<=b['livingHigh'] and bool(c['budgetSources']),f'{eid}: living cost scenario invalid')
+            living+=1;housing+=bool(c['housingSources'])
+            if t is None:
+                require(b['tuition'] is None and low is None and high is None and mid is None,f'{eid}: incomplete tuition produced total');continue
+            amounts+=1
+            require(t>=0 and b['tuition']==t and bool(c['tuitionSources']),f'{eid}: tuition component invalid or source missing')
+            other=b['otherSchoolFees']; reserve=b['visaTravelAndSettlementReserve']; uplift=b['tuitionIncreaseReserve'];require(all(v is not None and v>=0 for v in (other,reserve,uplift)),f'{eid}: budget component missing or negative')
+            expected_low=round((t+(a or 0)+other+b['livingLow']+reserve)/100)*100
+            expected_high=round((t+(a or 0)+other+b['livingHigh']+reserve+uplift)/100)*100
+            require((low,high,mid)==(expected_low,expected_high,round((expected_low+expected_high)/2/100)*100),f'{eid}: complete budget arithmetic mismatch')
+            require(t<=low<=mid<=high,f'{eid}: inconsistent budget range');totals+=1
+        require((amounts,totals,living,housing,applications)==(coverage['tuitionCnyAvailable'],coverage['totalBudgetCnyAvailable'],coverage['livingCostScenarioAvailable'],coverage['housingSeparateEvidenceAvailable'],coverage['applicationFeeCnyAvailable']),'Coverage report mismatches')
+        return {'tuitionCnyAvailable':amounts,'totalBudgetsRecalculated':totals,'livingScenarios':living,'housingSeparateEvidence':housing,'applicationFees':applications,'missingTuitionPreserved':len(masters)-amounts}
+    run('Fee coverage and budget arithmetic',budgets)
+
     def retrieval_check():
         pairs={'school':(sidx,{'qualification'}),'master':(midx,{'identity','admissions','outcomes'}),'doctoral':(didx,{'admissions','funding_outcomes'})}; ids_seen=set();sections=defaultdict(set)
         for path,rows in chunks.items():

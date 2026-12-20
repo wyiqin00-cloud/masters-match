@@ -1,11 +1,11 @@
 {
   "datasetId": "europe-masters-match",
   "schemaVersion": "1.0.0-europe.1",
-  "generatedAt": "2026-12-18T14:07:34+00:00",
+  "generatedAt": "2026-12-20T03:33:17+00:00",
   "source": {
     "system": "Excel + historical CSV",
     "workbook": "硕士升学项目总表（岭院通用版）.xlsx",
-    "workbookSha256": "fa5419dd407cba0400b8595dc586e0c8293331c9913c7999d727d510aa477ae2",
+    "workbookSha256": "30cafe2730b0e87a12cfb8b2c674125e95d02160bbe69793e86d808c01603f0b",
     "legacyFiles": [
       {
         "name": "01_programs.csv",
@@ -71,7 +71,7 @@
     "masters": 234,
     "doctoralPrograms": 16,
     "archivedPrograms": 51,
-    "sources": 602,
+    "sources": 786,
     "applicationRules": 885,
     "casesAndPartnerships": 213,
     "originalDoctoralPaths": 67,
@@ -80,21 +80,21 @@
     "legacyCases": 62,
     "doctoralExplicit": 10,
     "doctoralException": 6,
-    "masterUnclassified": 153,
+    "masterUnclassified": 125,
     "catalogueOnlyMasters": 141
   },
   "files": [
     {
       "path": "README.md",
       "records": null,
-      "bytes": 8715,
-      "sha256": "10b1333df3da40484baf7c14a84a41b1c384f3d1325b205514f4ba8fb6d6452e"
+      "bytes": 12165,
+      "sha256": "f39dd296e4d6e1fc23ed4a05210a52f2820b64fba9033c258a62eb4e9591312e"
     },
     {
       "path": "application_rules.json",
       "records": 885,
-      "bytes": 2363434,
-      "sha256": "b9598d611bf1cd978754ce2f2e8872384696ef21990260c07c94042bac5dccb2"
+      "bytes": 2371115,
+      "sha256": "24359d34eff89f0917dfdfe69fd1e2a962bb9944d1517e43d1fc29a851f4c157"
     },
     {
       "path": "archived_programs.json",
@@ -106,7 +106,7 @@
       "path": "base_summary.json",
       "records": 15,
       "bytes": 871,
-      "sha256": "a4cc7bd076c286da0fd411a9f082b01818c2311d95385e2b57f33981480ff3b8"
+      "sha256": "1706683d94e8bcff7db84cd0c05f9613c65c698ca98078a295e7f41fc92464e0"
     },
     {
       "path": "cases_and_partnerships.json",
@@ -117,8 +117,8 @@
     {
       "path": "data_quality.json",
       "records": null,
-      "bytes": 379118,
-      "sha256": "b30a42a2122b09d2bd4627cad2e292dc4e01f09f18e9bba2ad806246a4c40ee6"
+      "bytes": 437454,
+      "sha256": "6ed534a95793c31816709d4f22ecabbd9705385cf5122699d07a24235a2ba62d"
     },
     {
       "path": "doctoral_programs.json",
@@ -129,14 +129,14 @@
     {
       "path": "field_mapping.json",
       "records": null,
-      "bytes": 81773,
-      "sha256": "17607d4e0b1f7d76b2640d731dfe4fbddc458fab00aa3ea7a126776f5db27ba1"
+      "bytes": 82205,
+      "sha256": "9dc1894e5c4fdae110cbc1ed388d1b4fe80ba1a560ac1b7845c02509edc2c9d5"
     },
     {
       "path": "programs.json",
       "records": 234,
-      "bytes": 3792743,
-      "sha256": "e268089629ceb14819a80c660520b7953d1d925e036c626ec371436b85e845ef"
+      "bytes": 5717361,
+      "sha256": "28ef6e4956281c694916685d26d45ac2e4f987288e6bb2625c09517fa96d9f13"
     },
     {
       "path": "retrieval/doctoral_chunks.jsonl",
@@ -148,31 +148,31 @@
       "path": "retrieval/manifest.json",
       "records": null,
       "bytes": 893,
-      "sha256": "9389f1545cdcc91e8f25a38489e6d4181e289f969c3a85b7bb040b893db0373b"
+      "sha256": "97b5a6dad54106aaa49fbbcaabc3903e444d9977bd9d2f8873b3cfb80975ece8"
     },
     {
       "path": "retrieval/master_chunks.jsonl",
       "records": 702,
-      "bytes": 1864120,
-      "sha256": "748515afbd635b63a45f5deecb730823e7a5ac396956ad3ae87303aa0c7e24a7"
+      "bytes": 3161618,
+      "sha256": "cba4b95dff56511efbf657016354593ab69211e830d25a6be8173ff9bb827292"
     },
     {
       "path": "retrieval/school_chunks.jsonl",
       "records": 59,
       "bytes": 136170,
-      "sha256": "fb924720832a1dea62595498e94e1253d2580fc438bdcf9c30e8144fba0dbe90"
+      "sha256": "e792977be9c9c6a0858e8a86478f41edb4f614396939c3ed6a278e4da4c6c1ed"
     },
     {
       "path": "schema.json",
       "records": null,
-      "bytes": 46566,
-      "sha256": "2a889d45c1e8f3cee4d7b5723142351aca713cb3187729758cbbb3c215267e34"
+      "bytes": 51452,
+      "sha256": "9fa29d038ea8a3bc017c53a2c398c212ca0b5e30368f46258e74bb3acb4e609c"
     },
     {
       "path": "schools.json",
       "records": 59,
       "bytes": 275504,
-      "sha256": "6b26a624320d94581e097ee9273e80bfa8b33fbbd22fd5374548e6a16849df43"
+      "sha256": "19380f3542d8a0a2c2cf428d77a3a5715f802d4064163a245f8c651165ebd06d"
     },
     {
       "path": "scope_and_sources.json",
@@ -182,9 +182,9 @@
     },
     {
       "path": "sources.json",
-      "records": 602,
-      "bytes": 750232,
-      "sha256": "e24942224b35025691a93463ac9a6bb72d58dcf1bd03a1f020b8ee7c7bf3dcdb"
+      "records": 786,
+      "bytes": 1026267,
+      "sha256": "486223a33d277411d5e7eb7534453a6cecff496939ab547be942946d87689de2"
     },
     {
       "path": "taxonomies.json",
