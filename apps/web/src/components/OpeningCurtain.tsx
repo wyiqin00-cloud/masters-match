@@ -143,9 +143,9 @@ export function OpeningCurtain() {
           animate={{ y: [0, 0, 3, 0] }}
           transition={{ duration: 0.22, delay: 1.9, ease: "easeOut" }}
         >
-          {/* 寻津 · 逐字自幕后升起 */}
+          {/* 问津 · 逐字自幕后升起 */}
           <h1 className="font-display text-6xl sm:text-8xl font-bold tracking-[0.12em] text-oxford leading-none flex items-baseline justify-center">
-            {["寻", "津"].map((ch, i) => (
+            {["问", "津"].map((ch, i) => (
               <span
                 key={ch}
                 className="inline-block overflow-hidden pb-2 -mb-2"

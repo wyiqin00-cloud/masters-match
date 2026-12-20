@@ -102,6 +102,7 @@ export interface HomeTurnResponse {
   profile: StudentProfile;
   evaluation: HomeEvaluation;
   changeSummary: string;
+  agentReply?: string;
   routesChanged: boolean;
   preferenceConfirmationPrompt: {
     signalId: string;

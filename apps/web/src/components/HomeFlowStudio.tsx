@@ -162,6 +162,9 @@ export function HomeFlowStudio({ atlasSchools }: Props) {
 
   // Edit profile modal (on-demand only, never permanently beside results)
   const [editModalOpen, setEditModalOpen] = useState(false);
+  // Progressive disclosure toggles inside State B expanded route
+  const [routeMetaOpen, setRouteMetaOpen] = useState<Record<string, boolean>>({});
+  const [expandedProgramId, setExpandedProgramId] = useState<string | null>(null);
 
   // State A local inputs
   const [schoolQuery, setSchoolQuery] = useState("");
@@ -274,9 +277,10 @@ export function HomeFlowStudio({ atlasSchools }: Props) {
   const handleTurnSubmit = async (payload: {
     selectedOption?: FollowUpOption | null;
     freeText?: string;
+    asOpenChat?: boolean;
   }) => {
     if (turnBusy) return;
-    const currentQ = evaluation?.nextQuestion ?? null;
+    const currentQ = payload.asOpenChat ? null : (evaluation?.nextQuestion ?? null);
     setTurnBusy(true);
     setTurnError(null);
     setLastTurnFailedPayload(null);
@@ -310,6 +314,7 @@ export function HomeFlowStudio({ atlasSchools }: Props) {
         currentQ && !homeFlow.askedKeys.includes(currentQ.key)
           ? [...homeFlow.askedKeys, currentQ.key]
           : homeFlow.askedKeys;
+      const replyText = data.agentReply || data.changeSummary;
 
       setHomeFlow((prev) => ({
         ...prev,
@@ -330,7 +335,7 @@ export function HomeFlowStudio({ atlasSchools }: Props) {
           {
             id: `a-${Date.now() + 1}`,
             role: "agent" as const,
-            text: data.changeSummary,
+            text: replyText,
             createdAt: Date.now() + 1,
           },
         ],
@@ -1319,120 +1324,177 @@ export function HomeFlowStudio({ atlasSchools }: Props) {
                       </button>
 
                       {isExpanded && (
-                        <div className="px-5 pb-5 pt-2 border-t border-rule/70 space-y-5">
-                          {/* Representative real programs */}
-                          <div className="space-y-2.5">
-                            <div className="text-[12.5px] font-semibold text-oxford">
-                              代表项目（先看 {route.programs.length} 个）
-                            </div>
-                            <div className="space-y-2.5">
-                              {route.programs.map((item) => (
+                        <div className="px-5 pb-5 pt-3 border-t border-rule/70 space-y-4">
+                          {/* Compact representative real programs (click to inspect details or open full page) */}
+                          <div className="space-y-2">
+                            {route.programs.map((item) => {
+                              const progOpen = expandedProgramId === item.id;
+                              return (
                                 <div
                                   key={item.id}
                                   className="p-3.5 rounded-xl bg-paper border border-rule space-y-2"
                                 >
                                   <div className="flex items-start justify-between gap-3">
-                                    <div>
+                                    <div className="min-w-0">
                                       <Link
                                         href={`/programs/${item.id}`}
                                         className="text-[14.5px] font-semibold text-oxford hover:underline inline-flex items-center gap-1"
                                       >
-                                        {item.schoolName} · {item.programNameZh}
-                                        <ExternalLink className="w-3.5 h-3.5 opacity-60" />
+                                        <span className="truncate">
+                                          {item.schoolName} · {item.programNameZh}
+                                        </span>
+                                        <ExternalLink className="w-3.5 h-3.5 opacity-60 shrink-0" />
                                       </Link>
                                       <div className="text-[12px] text-ink-muted mt-0.5">
                                         {item.country} · {item.durationText} ·{" "}
                                         {item.fee.tuitionDisplay}
                                         {item.fee.totalEstimateWan !== null &&
-                                          `（估算全程约 ¥${item.fee.totalEstimateWan} 万）`}
+                                          `（全程约 ¥${item.fee.totalEstimateWan} 万）`}
                                       </div>
                                     </div>
-                                    <span
-                                      className={cn(
-                                        "text-[11px] px-2 py-0.5 rounded-md border shrink-0",
-                                        item.feasibility ===
-                                          "已提供的信息满足已核对要求"
-                                          ? "bg-status-passBg text-status-pass border-status-pass/25"
-                                          : item.feasibility ===
-                                              "有明确需要补足的条件"
-                                            ? "bg-status-failBg text-status-fail border-status-fail/25"
-                                            : "bg-status-pendingBg text-status-pending border-status-pending/30"
-                                      )}
-                                    >
-                                      {shortStatusLabel(
-                                        item.feasibility,
-                                        item.missingFromUser
-                                      )}
-                                    </span>
+
+                                    <div className="flex items-center gap-1.5 shrink-0">
+                                      <span
+                                        className={cn(
+                                          "text-[11px] px-2 py-0.5 rounded-md border",
+                                          item.feasibility ===
+                                            "已提供的信息满足已核对要求"
+                                            ? "bg-status-passBg text-status-pass border-status-pass/25"
+                                            : item.feasibility ===
+                                                "有明确需要补足的条件"
+                                              ? "bg-status-failBg text-status-fail border-status-fail/25"
+                                              : "bg-status-pendingBg text-status-pending border-status-pending/30"
+                                        )}
+                                      >
+                                        {shortStatusLabel(
+                                          item.feasibility,
+                                          item.missingFromUser
+                                        )}
+                                      </span>
+                                      <button
+                                        type="button"
+                                        onClick={() =>
+                                          setExpandedProgramId(
+                                            progOpen ? null : item.id
+                                          )
+                                        }
+                                        className="text-[11.5px] text-ink-muted hover:text-oxford px-1.5 py-0.5"
+                                      >
+                                        {progOpen ? "收起" : "依据"}
+                                      </button>
+                                    </div>
                                   </div>
-                                  <p className="text-[12.5px] text-ink-secondary">
-                                    {item.relationToUser}
-                                  </p>
-                                  {item.missingFromUser.length > 0 && (
-                                    <p className="text-[12px] text-ochre">
-                                      仍需补充：{item.missingFromUser[0]}
-                                    </p>
+
+                                  {progOpen && (
+                                    <div className="pt-2 border-t border-rule/60 text-[12.5px] space-y-1 text-ink-secondary">
+                                      <p>{item.relationToUser}</p>
+                                      {item.checkedRequirements.map((r, idx) => (
+                                        <p key={idx}>· {r}</p>
+                                      ))}
+                                      {item.missingFromUser.map((m, idx) => (
+                                        <p key={`u-${idx}`} className="text-ochre">
+                                          · 待补充：{m}
+                                        </p>
+                                      ))}
+                                      <div className="pt-1">
+                                        <Link
+                                          href={`/programs/${item.id}`}
+                                          className="text-[12px] text-oxford underline underline-offset-2"
+                                        >
+                                          进入项目专页看全部要求 →
+                                        </Link>
+                                      </div>
+                                    </div>
                                   )}
                                 </div>
-                              ))}
-                            </div>
+                              );
+                            })}
                           </div>
 
-                          {/* Checked & Missing Info + Fee Breakdown */}
-                          <div className="grid sm:grid-cols-2 gap-3 text-[12.5px]">
-                            <div className="p-3.5 rounded-xl bg-paper border border-rule space-y-1.5">
-                              <div className="font-semibold text-oxford">
-                                已核对与待补充
-                              </div>
-                              {route.checkedRequirementsSummary.map((c, idx) => (
-                                <div key={idx} className="text-ink-secondary">
-                                  · {c}
-                                </div>
-                              ))}
-                              {route.missingStudentInfo.map((m, idx) => (
-                                <div key={`u-${idx}`} className="text-ochre">
-                                  · 你未填写：{m}
-                                </div>
-                              ))}
-                              {route.missingProgramInfo.map((m, idx) => (
-                                <div key={`p-${idx}`} className="text-ink-muted">
-                                  · 资料待核：{m}
-                                </div>
-                              ))}
-                            </div>
-
-                            <div className="p-3.5 rounded-xl bg-paper border border-rule space-y-1.5">
-                              <div className="font-semibold text-oxford">
-                                费用口径与信源
-                              </div>
-                              <div className="text-ink-secondary">
-                                · 学费区间：{route.feeSummary.tuitionRange}
-                              </div>
-                              <div className="text-ink-secondary">
-                                · 生活费估算：{route.feeSummary.livingEstimate}
-                              </div>
-                              <div className="text-ink-secondary">
-                                · 全程估算：{route.feeSummary.totalRange}
-                              </div>
-                              {route.feeSummary.unverifiedNote && (
-                                <div className="text-ink-muted">
-                                  · {route.feeSummary.unverifiedNote}
-                                </div>
+                          {/* Progressive disclosure for route-level requirements, fees & sources */}
+                          <div className="pt-1">
+                            <button
+                              type="button"
+                              onClick={() =>
+                                setRouteMetaOpen((prev) => ({
+                                  ...prev,
+                                  [route.id]: !prev[route.id],
+                                }))
+                              }
+                              className="text-[12.5px] text-oxford hover:underline inline-flex items-center gap-1"
+                            >
+                              {routeMetaOpen[route.id]
+                                ? "收起门槛核对与费用明细"
+                                : "查看该方向门槛核对、费用口径与官方信源"}
+                              {routeMetaOpen[route.id] ? (
+                                <ChevronUp className="w-3.5 h-3.5" />
+                              ) : (
+                                <ChevronDown className="w-3.5 h-3.5" />
                               )}
-                              <div className="pt-1">
-                                <button
-                                  type="button"
-                                  onClick={() => openRouteSources(route)}
-                                  className="text-oxford underline underline-offset-2 text-[12px]"
-                                >
-                                  查看官方参考信源（{route.sourceIds.length}）
-                                </button>
-                              </div>
-                            </div>
-                          </div>
+                            </button>
 
-                          <div className="text-[13px] text-oxford bg-oxford/5 rounded-xl px-3.5 py-2.5">
-                            下一步建议：{route.nextStep}
+                            {routeMetaOpen[route.id] && (
+                              <div className="mt-3 grid sm:grid-cols-2 gap-3 text-[12.5px]">
+                                <div className="p-3.5 rounded-xl bg-paper border border-rule space-y-1.5">
+                                  <div className="font-semibold text-oxford">
+                                    已核对与待补充
+                                  </div>
+                                  {route.checkedRequirementsSummary.map(
+                                    (c, idx) => (
+                                      <div
+                                        key={idx}
+                                        className="text-ink-secondary"
+                                      >
+                                        · {c}
+                                      </div>
+                                    )
+                                  )}
+                                  {route.missingStudentInfo.map((m, idx) => (
+                                    <div key={`u-${idx}`} className="text-ochre">
+                                      · 待补充：{m}
+                                    </div>
+                                  ))}
+                                  {route.missingProgramInfo.map((m, idx) => (
+                                    <div
+                                      key={`p-${idx}`}
+                                      className="text-ink-muted"
+                                    >
+                                      · 资料待核：{m}
+                                    </div>
+                                  ))}
+                                </div>
+
+                                <div className="p-3.5 rounded-xl bg-paper border border-rule space-y-1.5">
+                                  <div className="font-semibold text-oxford">
+                                    费用口径与信源
+                                  </div>
+                                  <div className="text-ink-secondary">
+                                    · 学费区间：{route.feeSummary.tuitionRange}
+                                  </div>
+                                  <div className="text-ink-secondary">
+                                    · 生活费估算：
+                                    {route.feeSummary.livingEstimate}
+                                  </div>
+                                  <div className="text-ink-secondary">
+                                    · 全程估算：{route.feeSummary.totalRange}
+                                  </div>
+                                  {route.feeSummary.unverifiedNote && (
+                                    <div className="text-ink-muted">
+                                      · {route.feeSummary.unverifiedNote}
+                                    </div>
+                                  )}
+                                  <div className="pt-1">
+                                    <button
+                                      type="button"
+                                      onClick={() => openRouteSources(route)}
+                                      className="text-oxford underline underline-offset-2 text-[12px]"
+                                    >
+                                      查看官方参考信源（{route.sourceIds.length}）
+                                    </button>
+                                  </div>
+                                </div>
+                              </div>
+                            )}
                           </div>
                         </div>
                       )}
@@ -1443,41 +1505,91 @@ export function HomeFlowStudio({ atlasSchools }: Props) {
             </div>
           )}
 
-          {/* 3. Single Primary Next Action */}
+          {/* 3. Open Agent Q&A ("还有什么问题？") + Guided Refinement CTA */}
           {evaluation && (
-            <div className="bg-paper-card border border-rule rounded-2xl p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-              <div>
-                <div className="text-[14px] font-semibold text-oxford">
-                  {evaluation.nextQuestion
-                    ? `接下来可以确认：${evaluation.nextQuestion.slotLabel}`
-                    : "主要条件已基本核对完成"}
+            <div className="bg-paper-card border border-rule rounded-2xl p-5 space-y-4">
+              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                <div>
+                  <div className="text-[14.5px] font-semibold text-oxford">
+                    还有什么问题？可以直接问我
+                  </div>
+                  <p className="text-[12.5px] text-ink-muted mt-0.5">
+                    {evaluation.nextQuestion
+                      ? `也可以点右侧继续确认「${evaluation.nextQuestion.slotLabel}」，帮你把排序再收窄。`
+                      : "可以直接提问、对比路线，或随时补充新的背景条件。"}
+                  </p>
                 </div>
-                <p className="text-[12.5px] text-ink-muted mt-0.5">
-                  {evaluation.nextQuestion
-                    ? evaluation.nextQuestion.whyAsking
-                    : "你可以点开上方项目进入专页核对详情，或随时修改条件。"}
-                </p>
+                {evaluation.nextQuestion && (
+                  <button
+                    type="button"
+                    onClick={() =>
+                      setHomeFlow((prev) => ({ ...prev, stage: "C" }))
+                    }
+                    className="shrink-0 inline-flex items-center justify-center gap-1.5 px-4 py-2 rounded-xl border border-oxford text-oxford text-[13px] font-medium hover:bg-oxford/5"
+                  >
+                    <MessageSquare className="w-3.5 h-3.5" />
+                    回答：{evaluation.nextQuestion.slotLabel}
+                  </button>
+                )}
               </div>
-              {evaluation.nextQuestion ? (
-                <button
-                  type="button"
-                  onClick={() =>
-                    setHomeFlow((prev) => ({ ...prev, stage: "C" }))
-                  }
-                  className="shrink-0 inline-flex items-center justify-center gap-1.5 px-5 py-2.5 rounded-xl bg-oxford text-paper-light text-[14px] font-medium hover:bg-oxford/90"
-                >
-                  <MessageSquare className="w-4 h-4" />
-                  继续细化
-                </button>
-              ) : (
-                <button
-                  type="button"
-                  onClick={() => setEditModalOpen(true)}
-                  className="shrink-0 inline-flex items-center justify-center gap-1.5 px-4 py-2 rounded-xl border border-oxford text-oxford text-[13.5px] font-medium hover:bg-oxford/5"
-                >
-                  调整个人条件
-                </button>
+
+              {homeFlow.dialogueLog.length > 0 && (
+                <div className="space-y-2 max-h-56 overflow-y-auto pt-2 border-t border-rule/60">
+                  {homeFlow.dialogueLog.slice(-6).map((msg) => (
+                    <div
+                      key={msg.id}
+                      className={cn(
+                        "text-[13px] leading-relaxed rounded-xl px-3.5 py-2",
+                        msg.role === "user"
+                          ? "bg-oxford text-paper-light ml-8"
+                          : "bg-paper border border-rule text-ink mr-4"
+                      )}
+                    >
+                      {msg.text}
+                    </div>
+                  ))}
+                </div>
               )}
+
+              {turnError && (
+                <div className="text-[12.5px] text-status-fail flex items-center justify-between gap-2">
+                  <span>{turnError}</span>
+                  {lastTurnFailedPayload && (
+                    <button
+                      type="button"
+                      onClick={() => void handleTurnSubmit(lastTurnFailedPayload)}
+                      className="underline text-oxford"
+                    >
+                      重试
+                    </button>
+                  )}
+                </div>
+              )}
+
+              <form
+                onSubmit={(e) => {
+                  e.preventDefault();
+                  if (!freeText.trim() || turnBusy) return;
+                  void handleTurnSubmit({ freeText, asOpenChat: true });
+                }}
+                className="flex gap-2"
+              >
+                <input
+                  type="text"
+                  value={freeText}
+                  onChange={(e) => setFreeText(e.target.value)}
+                  placeholder="问问我：比如“这两条路线怎么选？”或“我还没考雅思有影响吗？”"
+                  className="flex-1 h-10 px-3.5 rounded-xl bg-paper border border-rule text-[13.5px] text-ink placeholder:text-ink-muted focus:outline-none focus:border-oxford"
+                />
+                <button
+                  type="submit"
+                  disabled={turnBusy || !freeText.trim()}
+                  className="h-10 px-4 rounded-xl bg-oxford text-paper-light text-[13.5px] font-medium disabled:opacity-40 inline-flex items-center gap-1.5 shrink-0"
+                >
+                  <Send className="w-3.5 h-3.5" />
+                  {turnBusy ? "思考中" : "发送"}
+                </button>
+              </form>
             </div>
           )}
         </section>

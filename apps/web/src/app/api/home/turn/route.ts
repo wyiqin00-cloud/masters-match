@@ -280,6 +280,79 @@ function applyFreeTextHeuristic(
   };
 }
 
+async function buildAgentReply(
+  freeText: string,
+  profile: StudentProfile,
+  evaluation: ReturnType<typeof evaluateHomeFlow>,
+  diffSummary: string
+): Promise<{ reply: string; aiStatus: "ok" | "offline" | "error"; aiError?: string }> {
+  const apiKey = process.env.DEEPSEEK_API_KEY?.trim();
+  const routeDigest = evaluation.routes
+    .map((r) => `${r.title}（${r.totalMatchedCount}项，${r.feeSummary.totalRange}，代表：${r.programs.slice(0, 2).map((p) => `${p.schoolName} ${p.programNameZh}`).join("、")}）`)
+    .join("；");
+
+  if (!apiKey) {
+    return {
+      reply: `${diffSummary} 当前优先可看：${routeDigest || "暂无完全匹配路线"}。如果有具体想对比的地区、预算或先修课问题，可以继续问我。`,
+      aiStatus: "offline",
+    };
+  }
+
+  try {
+    const baseUrl = (
+      process.env.DEEPSEEK_BASE_URL || "https://api.deepseek.com"
+    ).replace(/\/$/, "");
+    const model = process.env.DEEPSEEK_MODEL || "deepseek-chat";
+    const res = await fetch(`${baseUrl}/chat/completions`, {
+      method: "POST",
+      headers: {
+        Authorization: `Bearer ${apiKey}`,
+        "Content-Type": "application/json",
+      },
+      body: JSON.stringify({
+        model,
+        temperature: 0.35,
+        messages: [
+          {
+            role: "system",
+            content:
+              "你是「问津」留学申请顾问。根据用户当前已知背景和系统筛选出的真实路线回答问题。要求：1) 严格基于提供的路线与事实，不编造录取率或未核实要求；2) 说话自然、简短、直击重点（2-4句话以内）；3) 若用户提到未知项（如语言未考），说明影响和下一步核对方式即可。",
+          },
+          {
+            role: "user",
+            content: JSON.stringify({
+              userMessage: freeText,
+              profileSummary: evaluation.profileSummary,
+              routes: routeDigest,
+              systemUpdate: diffSummary,
+            }),
+          },
+        ],
+      }),
+      signal: AbortSignal.timeout(10000),
+    });
+
+    if (res.ok) {
+      const data = await res.json();
+      const text = data?.choices?.[0]?.message?.content?.trim();
+      if (text) {
+        return { reply: text, aiStatus: "ok" };
+      }
+    }
+    return {
+      reply: `${diffSummary} 目前建议先结合上面几条路线的代表项目核对具体要求。`,
+      aiStatus: "error",
+      aiError: "模型响应异常，已保留你的记录",
+    };
+  } catch {
+    return {
+      reply: `${diffSummary}（AI 回复暂时超时，已按规则为你更新路线。）`,
+      aiStatus: "error",
+      aiError: "网络或模型超时，已保留你的记录",
+    };
+  }
+}
+
 export async function POST(req: NextRequest) {
   try {
     const body = (await req.json()) as HomeTurnRequest;
@@ -368,10 +441,29 @@ export async function POST(req: NextRequest) {
       confirmedLabel || "当前条件"
     );
 
+    let agentReply: string | undefined;
+    let aiStatus: HomeTurnResponse["aiStatus"] = process.env.DEEPSEEK_API_KEY?.trim()
+      ? "ok"
+      : "offline";
+    let aiError: string | undefined;
+
+    if (body.freeText?.trim()) {
+      const r = await buildAgentReply(
+        body.freeText.trim(),
+        nextProfile,
+        evaluation,
+        diff.summary
+      );
+      agentReply = r.reply;
+      aiStatus = r.aiStatus;
+      aiError = r.aiError;
+    }
+
     return NextResponse.json<HomeTurnResponse>({
       profile: nextProfile,
       evaluation,
       changeSummary: diff.summary,
+      agentReply,
       routesChanged: diff.routesChanged,
       preferenceConfirmationPrompt: signal
         ? {
@@ -380,7 +472,8 @@ export async function POST(req: NextRequest) {
             sourceQuestion: signal.sourceQuestion,
           }
         : null,
-      aiStatus: process.env.DEEPSEEK_API_KEY?.trim() ? "ok" : "offline",
+      aiStatus,
+      aiError,
     });
   } catch (err) {
     console.error("[/api/home/turn]", err);
