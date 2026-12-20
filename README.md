@@ -42,7 +42,7 @@ cp .env.example apps/web/.env.local
 
 按需在 `apps/web/.env.local` 中填入模型 API Key；未配置时系统会自动降级为离线启发式模式运行。
 
-统一构建目前得到 1046 个规范项目、539 条申请路径/本科直申范围记录、2653 个去重来源、209 个审核项和 132 个归档项。已有费用原文已解析为 1638 条费用记录，其中 1037 条含数值、601 条保留文本/待核状态。学位、费用和规则覆盖缺口见[对账报告](docs/data/reconciliation-report.md)。亚太一行代表一条申请路径，不能直接解释为独立项目或学位数量。`data/entry/hold.csv`、`data/discovery/` 和 `data/pilot/` 不进入默认候选集。北美另有 289 个美国硕士的欧洲首批基准对齐及 5520 条同构规则，详见[北美数据说明](data/north-america/README.md)。
+统一构建目前得到 1046 个规范项目、539 条申请路径/本科直申范围记录、2653 个去重来源、209 个审核项和 132 个归档项。已有费用原文已解析为 1638 条费用记录，其中 1037 条含数值、601 条保留文本/待核状态。学位、费用和规则覆盖缺口见[对账报告](docs/data/reconciliation-report.md)。亚太一行代表一条申请路径，不能直接解释为独立项目或学位数量。`data/entry/hold.csv`、`data/discovery/` 和 `data/pilot/` 不进入默认候选集。北美另有 289 个美国硕士的欧洲首批基准对齐及 5528 条同构规则，详见[北美数据说明](data/north-america/README.md)。
 
 ### 2. 启动 Web 应用
 

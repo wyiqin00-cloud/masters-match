@@ -30,7 +30,7 @@
 | `data_quality.json` | 待核验清单、统计与不确定字段计数 | — |
 | `field_mapping.json` | 飞书字段到 JSON 路径的映射说明 | — |
 | `us_benchmark_alignment.json` | 美国硕士对欧洲首批 26 项目的通用字段对齐、状态与缺失列表 | 289 |
-| `application_rules.json` | 与欧洲基准同构的美国申请规则，全部 provisional 且不可自动淘汰 | 5520 |
+| `application_rules.json` | 与欧洲基准同构的美国申请规则，全部 provisional 且不可自动淘汰 | 5528 |
 | `us_benchmark_summary.json` | 对齐范围、规则类别与缺失字段统计 | — |
 | `us_benchmark_schema.json` | 美国基准对齐与申请规则的独立 JSON Schema | — |
 | `retrieval/manifest.json` | 检索分块清单、块数与哈希 | — |
