@@ -561,114 +561,150 @@ export function HomeFlowStudio({ atlasSchools }: Props) {
       )}
     >
       <AnimatePresence mode="wait">
-        {/* ────────────────────────── INTERACTIVE WELCOME BEAT (Hero Floating Over Globe) ────────────────────────── */}
+        {/* ────────────────────────── INTERACTIVE WELCOME BEAT (Unfolding Postcard Over Globe) ────────────────────────── */}
         {showInteractiveIntro && curtainRevealed && (
           <motion.section
             key="interactive-intro"
-            initial={{ opacity: 0, y: 16 }}
-            animate={{ opacity: 1, y: 0 }}
-            exit={{ opacity: 0, y: -16 }}
-            transition={{ duration: 0.48, ease: [0.22, 1, 0.36, 1] }}
-            className="relative min-h-[600px] sm:min-h-[660px] flex items-center justify-center text-center overflow-hidden"
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            transition={{ duration: 0.4, ease: [0.22, 1, 0.36, 1] }}
+            className="relative min-h-[620px] sm:min-h-[680px] flex items-center justify-center py-8"
           >
-            {/* Large Vintage Globe centered BEHIND "往来东西，知所去向" */}
+            {/* Full-opacity Vintage Globe centered BEHIND the unfolding postcard (top & bottom peek out) */}
             <motion.div
               initial={{ opacity: 0, scale: 0.92 }}
-              animate={{ opacity: 0.65, scale: 1 }}
-              transition={{ duration: 0.75, ease: [0.22, 1, 0.36, 1] }}
+              animate={{ opacity: 1, scale: 1 }}
+              transition={{ duration: 0.7, ease: [0.22, 1, 0.36, 1] }}
               className="absolute inset-0 flex items-center justify-center pointer-events-none select-none z-0"
             >
               <VintageGlobe
-                size={720}
-                className="w-[520px] sm:w-[700px] h-auto shrink-0"
+                size={700}
+                className="w-[500px] sm:w-[680px] h-auto shrink-0"
               />
             </motion.div>
 
-            {/* Editorial hero centered IN FRONT of the globe */}
-            <div className="relative z-10 max-w-3xl mx-auto space-y-6 px-7 py-10 sm:px-12 sm:py-12 rounded-3xl bg-paper/72 backdrop-blur-[2px] border border-rule/60 shadow-paper">
-              <div className="flex items-center justify-center gap-2.5 text-[11.5px] tracking-[0.22em] text-ink-muted uppercase font-mono">
-                <span>问津 · ED. 2027 / 28</span>
-                <span>·</span>
-                <span className="font-serif italic normal-case tracking-[0.12em] text-[13px]">
-                  146 所院校 · 1,051 条硕博路径
-                </span>
-              </div>
+            {/* Unfolding Kraft / Ivory Postcard Sheet floating over the globe */}
+            <motion.div
+              initial={{ opacity: 0, scaleY: 0.88, y: 24, rotate: -1.4 }}
+              animate={{ opacity: 1, scaleY: 1, y: 0, rotate: -0.45 }}
+              exit={{ opacity: 0, scaleY: 0.92, y: -18 }}
+              transition={{ duration: 0.55, delay: 0.08, ease: [0.22, 1, 0.36, 1] }}
+              style={{ transformOrigin: "center top" }}
+              className="relative z-10 w-full max-w-4xl mx-auto paper-cover border border-rule-strong/80 rounded-[4px] p-2.5 sm:p-3.5 shadow-[0_20px_50px_rgba(28,53,84,0.16)]"
+            >
+              <div className="border border-brass/40 rounded-[2px] px-6 py-6 sm:px-12 sm:py-9 flex flex-col justify-between min-h-[380px] sm:min-h-[420px]">
+                {/* Postcard top header: left tag, center title, right stamp box */}
+                <div className="flex items-start justify-between gap-4 border-b border-rule pb-5">
+                  <div className="text-[10.5px] sm:text-[11px] font-mono tracking-[0.22em] text-ink-muted uppercase pt-1">
+                    问津 · ED. 2027
+                  </div>
 
-              <h1 className="font-display text-4xl sm:text-[54px] font-bold text-oxford tracking-[0.1em] leading-tight">
-                往来东西，知所去向
-              </h1>
+                  <div className="text-center space-y-1">
+                    <h1 className="font-display text-3xl sm:text-[42px] font-bold text-vermilion tracking-[0.12em] leading-none">
+                      往来东西，知所去向
+                    </h1>
+                    <div className="text-[10.5px] tracking-[0.26em] text-ink-muted uppercase font-mono">
+                      146 SCHOOLS · 1,051 PATHWAYS
+                    </div>
+                  </div>
 
-              <p className="text-[16px] sm:text-[18px] text-ink-secondary leading-relaxed text-balance">
-                填几个基本情况，帮你核对真实门槛与费用。
-              </p>
+                  <div className="w-12 h-12 sm:w-14 sm:h-14 border border-vermilion/55 rounded-[2px] flex flex-col items-center justify-center text-vermilion font-mono text-[9.5px] leading-tight tracking-wider shrink-0 rotate-2 bg-vermilion-soft/40">
+                    <span>问津</span>
+                    <span>POST</span>
+                    <span>2027</span>
+                  </div>
+                </div>
 
-              <div className="pt-1 flex flex-wrap items-center justify-center gap-3.5">
-                {hasSavedRoutes ? (
-                  <>
-                    <button
-                      type="button"
-                      onClick={() => {
-                        setManualWelcome(false);
-                        setHomeFlow((prev) => ({ ...prev, stage: "B" }));
-                      }}
-                      className="inline-flex items-center justify-center gap-2.5 px-8 py-3.5 rounded-full bg-oxford text-paper-light text-[16px] font-medium hover:bg-oxford/90 active:scale-[0.99] transition-all shadow-sm"
-                    >
-                      继续看我的路线
-                      <ArrowRight className="w-4 h-4" />
-                    </button>
-                    <button
-                      type="button"
-                      onClick={() => {
-                        setManualWelcome(false);
-                        setIntroEntered(true);
-                        setHomeFlow((prev) => ({
-                          ...prev,
-                          stage: "A",
-                          stepA: 1,
-                        }));
-                      }}
-                      className="inline-flex items-center justify-center gap-2 px-6 py-3.5 rounded-full border border-vermilion/45 bg-paper-card text-oxford text-[15px] font-medium hover:border-vermilion transition-all"
-                    >
-                      修改我的背景
-                    </button>
-                  </>
-                ) : (
+                {/* Postcard center body */}
+                <div className="py-8 sm:py-10 flex flex-col items-center text-center space-y-6">
+                  <p className="text-[16px] sm:text-[18px] text-ink-secondary leading-relaxed">
+                    填几个基本情况，帮你核对真实门槛与费用。
+                  </p>
+
+                  <div className="flex flex-wrap items-center justify-center gap-3.5">
+                    {hasSavedRoutes ? (
+                      <>
+                        <button
+                          type="button"
+                          onClick={() => {
+                            setManualWelcome(false);
+                            setHomeFlow((prev) => ({ ...prev, stage: "B" }));
+                          }}
+                          className="inline-flex items-center justify-center gap-2.5 px-8 py-3.5 rounded-full bg-oxford text-paper-light text-[16px] font-medium hover:bg-oxford/90 active:scale-[0.99] transition-all shadow-sm"
+                        >
+                          继续看我的路线
+                          <ArrowRight className="w-4 h-4" />
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => {
+                            setManualWelcome(false);
+                            setIntroEntered(true);
+                            setHomeFlow((prev) => ({
+                              ...prev,
+                              stage: "A",
+                              stepA: 1,
+                            }));
+                          }}
+                          className="inline-flex items-center justify-center gap-2 px-6 py-3.5 rounded-full border border-vermilion/45 bg-paper text-oxford text-[15px] font-medium hover:border-vermilion transition-all"
+                        >
+                          修改我的背景
+                        </button>
+                      </>
+                    ) : (
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setManualWelcome(false);
+                          setIntroEntered(true);
+                        }}
+                        className="inline-flex items-center justify-center gap-2.5 px-9 py-3.5 rounded-full border border-vermilion/55 bg-paper text-oxford text-[16px] font-medium hover:bg-oxford hover:text-paper-light hover:border-oxford active:scale-[0.99] transition-all shadow-sm"
+                      >
+                        开始
+                        <ArrowRight className="w-4 h-4" />
+                      </button>
+                    )}
+                  </div>
+                </div>
+
+                {/* Postcard footer: 题签 + lion seal */}
+                <div className="border-t border-rule pt-4 flex flex-wrap items-center justify-between gap-3">
                   <button
                     type="button"
-                    onClick={() => {
-                      setManualWelcome(false);
-                      setIntroEntered(true);
-                    }}
-                    className="inline-flex items-center justify-center gap-2.5 px-9 py-3.5 rounded-full border border-vermilion/55 bg-paper-card text-oxford text-[16px] font-medium hover:bg-oxford hover:text-paper-light hover:border-oxford active:scale-[0.99] transition-all shadow-sm"
+                    onClick={() =>
+                      setVerseIdx((i) => (i + 1) % FOLIO_VERSES.length)
+                    }
+                    title="点击换一句"
+                    className="inline-flex items-center gap-2 text-[12.5px] text-ink-muted hover:text-oxford transition-colors"
                   >
-                    开始
-                    <ArrowRight className="w-4 h-4" />
+                    <span className="px-1.5 py-0.5 border border-vermilion/50 text-vermilion text-[10px] rounded-[2px] leading-none">
+                      题签
+                    </span>
+                    <span className="font-display tracking-wide">
+                      「{FOLIO_VERSES[verseIdx].line}」
+                    </span>
+                    <span className="text-[11px] opacity-75">
+                      —— {FOLIO_VERSES[verseIdx].source}
+                    </span>
                   </button>
-                )}
-              </div>
 
-              {/* 每日一句 · 留学题签 */}
-              <div>
-                <button
-                  type="button"
-                  onClick={() =>
-                    setVerseIdx((i) => (i + 1) % FOLIO_VERSES.length)
-                  }
-                  title="点击换一句"
-                  className="inline-flex items-center gap-2 text-[12.5px] text-ink-muted hover:text-oxford transition-colors"
-                >
-                  <span className="px-1.5 py-0.5 border border-vermilion/50 text-vermilion text-[10px] rounded-[2px] leading-none">
-                    题签
-                  </span>
-                  <span className="font-display tracking-wide">
-                    「{FOLIO_VERSES[verseIdx].line}」
-                  </span>
-                  <span className="text-[11px] opacity-75">
-                    —— {FOLIO_VERSES[verseIdx].source}
-                  </span>
-                </button>
+                  <div className="flex items-center gap-2">
+                    <span className="text-[11px] font-mono text-ink-muted">
+                      2,518 OFFICIAL SOURCES
+                    </span>
+                    <div className="w-9 h-9 rounded-full overflow-hidden bg-vermilion-soft border border-vermilion/50 -rotate-6">
+                      <img
+                        src="/images/lingnan-lion.jpg"
+                        alt="问津小狮印"
+                        className="w-[122%] h-[122%] object-cover object-center mix-blend-multiply"
+                        style={{ filter: "brightness(1.06) contrast(1.05)" }}
+                      />
+                    </div>
+                  </div>
+                </div>
               </div>
-            </div>
+            </motion.div>
           </motion.section>
         )}
       </AnimatePresence>
