@@ -33,6 +33,9 @@
 | `application_rules.json` | 与欧洲基准同构的美国申请规则，全部 provisional 且不可自动淘汰 | 5520 |
 | `us_benchmark_summary.json` | 对齐范围、规则类别与缺失字段统计 | — |
 | `us_benchmark_schema.json` | 美国基准对齐与申请规则的独立 JSON Schema | — |
+| `north_america_benchmark_alignment.json` | 全北美硕士与直博基准对齐，含美国 289、加拿大 17、博士 132 | 438 |
+| `north_america_application_rules.json` | 全北美同构申请规则，全部 provisional 且不可自动淘汰 | 7197 |
+| `north_america_benchmark_summary.json` | 全北美分区、规则类别与缺失字段统计 | — |
 | `retrieval/manifest.json` | 检索分块清单、块数与哈希 | — |
 | `retrieval/school_chunks.jsonl` | 院校资格分块 | 59 |
 | `retrieval/master_chunks.jsonl` | 硕士项目分块（每项目 3 块：定位/录取/就业） | 918 |
@@ -206,6 +209,17 @@ python scripts/validate_us_benchmark.py
 ```
 
 未从现有数据确认的字段保持 null，并在 `missingFields` 和 `us_benchmark_summary.json` 中列明；不会用项目名称推断学位、用历史日期补当前截止或把多轮日期压成单日。
+
+## 全北美基准扩展
+
+在美国 289 个硕士对齐基础上，`align_north_america_to_europe_benchmark.py` 使用同一字段包和规则结构纳入加拿大 17 个硕士与 132 个本科直博项目，共 438 个。美国已有 `us_*` 审计产物保持不变，全北美使用独立的 `north_america_*` 文件。
+
+加拿大费用按 CAD 处理；博士保留直博培养路径、资助、导师/套磁、科研与申请要求。若博士原 `sources/sourceIds` 为空，只使用原记录已有的 `sourceUrl/primarySourceId` 回退，不补造来源。
+
+```bash
+python scripts/align_north_america_to_europe_benchmark.py
+python scripts/validate_north_america_benchmark.py
+```
 
 ## 更新与验证
 

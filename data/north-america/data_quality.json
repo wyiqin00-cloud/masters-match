@@ -625,5 +625,41 @@
       "语言": 805,
       "费用": 634
     }
+  },
+  "northAmericaBenchmarkAlignment": {
+    "benchmarkVersion": "europe-legacy-26-v1",
+    "benchmarkPrograms": 26,
+    "alignedPrograms": 438,
+    "usPrograms": 289,
+    "canadaPrograms": 17,
+    "doctoralPrograms": 132,
+    "applicationRules": 7197,
+    "missingFieldCounts": {
+      "admissions_deadline_date": 382,
+      "application_fee_original": 405,
+      "application_open_month": 438,
+      "attendance": 132,
+      "autumn_term_start_date": 435,
+      "campus": 132,
+      "degree": 438,
+      "duration_months": 291,
+      "monthly_living_original_estimate": 438,
+      "program_code": 438,
+      "program_name_zh": 438,
+      "teaching_language": 438,
+      "total_budget_cny_estimate": 438,
+      "tuition_total_original": 423
+    },
+    "ruleCategories": {
+      "住宿": 67,
+      "先修": 306,
+      "学历": 1050,
+      "时间": 1458,
+      "材料": 1230,
+      "标化": 438,
+      "背景": 612,
+      "语言": 1162,
+      "费用": 874
+    }
   }
 }

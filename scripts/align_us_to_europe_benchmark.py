@@ -110,7 +110,7 @@ def make_rule(program, field, index, category, title, detail, **overrides):
     return rule
 
 
-def build_rules(program):
+def build_rules(program, default_currency="USD"):
     admissions = program["admissions"]
     rules = []
     gpa_text = admissions["gpa"]["hardRequirement"]
@@ -207,7 +207,7 @@ def build_rules(program):
         program["delivery"]["tuitionAndCosts2027"],
         source_record_id=program["provenance"]["sourceRecordId"],
         intake_id=program["id"],
-        default_currency="USD",
+        default_currency=default_currency,
         academic_year="2027 Fall",
         id_prefix=f"benchmark:{program['id']}",
     )
@@ -229,7 +229,7 @@ def build_rules(program):
     return rules
 
 
-def build_program(program, school):
+def build_program(program, school, default_currency="USD"):
     admissions = program["admissions"]
     delivery = program["delivery"]
     deadline_text = admissions["applicationRoundsAndDeadlines2027"]
@@ -247,7 +247,7 @@ def build_program(program, school):
         delivery["tuitionAndCosts2027"],
         source_record_id=program["provenance"]["sourceRecordId"],
         intake_id=program["id"],
-        default_currency="USD",
+        default_currency=default_currency,
         academic_year="2027 Fall",
         id_prefix=f"benchmark-values:{program['id']}",
     )
@@ -260,7 +260,7 @@ def build_program(program, school):
         if item["costType"] in {"living", "housing"} and item["period"] == "month" and item["amountMin"] is not None
     ]
     application_fees = [item for item in cost_rows if item["costType"] == "application_fee" and item["amountMin"] is not None]
-    currency = next((item["currency"] for item in cost_rows if item["currency"]), "USD")
+    currency = next((item["currency"] for item in cost_rows if item["currency"]), default_currency)
     materials = admissions.get("otherMaterials", "")
     direct_application = "direct_application" if any(marker in materials.lower() for marker in ("online", "网申")) else "unknown"
     values = {

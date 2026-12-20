@@ -16,6 +16,7 @@ if str(ROOT) not in sys.path:
 
 from jsonschema import Draft202012Validator
 from scripts.validate_us_benchmark import validate_us_benchmark
+from scripts.validate_north_america_benchmark import validate_north_america_benchmark
 
 FILE_SCHEMAS = {
     "schools.json": "schoolsFile",
@@ -201,6 +202,8 @@ def validate(data_dir: Path) -> dict:
 
     us_benchmark = validate_us_benchmark(data_dir)
     errors.extend(us_benchmark["errors"])
+    north_america_benchmark = validate_north_america_benchmark(data_dir)
+    errors.extend(north_america_benchmark["errors"])
 
     return {
         "ok": not errors,
@@ -213,6 +216,7 @@ def validate(data_dir: Path) -> dict:
         "sourcesWithoutReference": sum(1 for x in sources if not x["references"]),
         "retrievalIndex": retrieval_summary,
         "usBenchmark": us_benchmark["summary"],
+        "northAmericaBenchmark": north_america_benchmark["summary"],
     }
 
 

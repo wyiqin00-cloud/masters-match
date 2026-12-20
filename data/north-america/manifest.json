@@ -76,7 +76,9 @@
     "originalRecordsReconciled": 492,
     "originalRecordsUnique": 492,
     "usBenchmarkPrograms": 289,
-    "applicationRules": 5520
+    "applicationRules": 5520,
+    "northAmericaBenchmarkPrograms": 438,
+    "northAmericaBenchmarkRules": 7197
   },
   "files": [
     {
@@ -130,8 +132,8 @@
     {
       "path": "data_quality.json",
       "records": null,
-      "bytes": 39685,
-      "sha256": "21d8e827e851eebe3a79637a4e3d4561fe4912137973bbe053b5ae47c86c0f19"
+      "bytes": 40657,
+      "sha256": "19266327dba0e322225d2288490efff990c606cafef91226e194aee8b029b7f0"
     },
     {
       "path": "field_mapping.json",
@@ -156,6 +158,24 @@
       "records": null,
       "bytes": 815,
       "sha256": "bfd0224d1f3b2528d463fd6d359c84694d2bcffbfa26db2465efb23074ad64ac"
+    },
+    {
+      "path": "north_america_benchmark_alignment.json",
+      "records": 438,
+      "bytes": 3503360,
+      "sha256": "bdc224a13510bfd33547da43544f5e7546307f3b18fb7631c1facbcf7ba533c3"
+    },
+    {
+      "path": "north_america_application_rules.json",
+      "records": 7197,
+      "bytes": 16266895,
+      "sha256": "2e286f7d07b2e85aa580965f14ac76f95e92b3f1668a427dcc5d7dbd09ab18fc"
+    },
+    {
+      "path": "north_america_benchmark_summary.json",
+      "records": null,
+      "bytes": 865,
+      "sha256": "1147da2d17a27fed04c7fc5baea1ccb5c2e7aaa658906887ed4659e883cf3350"
     }
   ],
   "integrity": {
@@ -165,7 +185,9 @@
     "allDoctoralSchoolsLinked": true,
     "schemaValidationRequired": true,
     "usBenchmarkOnlyUsMasters": true,
-    "usBenchmarkAllRulesProvisional": true
+    "usBenchmarkAllRulesProvisional": true,
+    "northAmericaBenchmarkComplete": true,
+    "northAmericaBenchmarkAllRulesProvisional": true
   },
   "usBenchmark": {
     "benchmarkVersion": "europe-legacy-26-v1",
@@ -173,5 +195,14 @@
     "benchmarkPrograms": 26,
     "scope": "United States masters only; Canada and doctoral records excluded",
     "sourceDatasetGeneratedAt": "2026-12-18T20:21:46+08:00"
+  },
+  "northAmericaBenchmark": {
+    "benchmarkVersion": "europe-legacy-26-v1",
+    "benchmarkPrograms": 26,
+    "scope": "All North America masters and direct doctoral programs",
+    "usPrograms": 289,
+    "canadaPrograms": 17,
+    "doctoralPrograms": 132,
+    "usAuditRetainedSeparately": true
   }
 }

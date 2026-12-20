@@ -15,7 +15,7 @@
       "required": ["programId", "schoolId", "benchmarkVersion", "values", "fieldStatus", "missingFields", "costItems", "narratives", "sourceRecordId"],
       "additionalProperties": false,
       "properties": {
-        "programId": {"type": "string", "pattern": "^masters\\.[A-Za-z0-9_$-]+$"},
+        "programId": {"type": "string", "pattern": "^(?:masters|phd)\\.[A-Za-z0-9_$-]+$"},
         "schoolId": {"$ref": "#/$defs/nonEmptyString"},
         "benchmarkVersion": {"const": "europe-legacy-26-v1"},
         "values": {
@@ -47,7 +47,7 @@
       "properties": {
         "id": {"type": "string", "pattern": "^rule\\.us-[a-f0-9]{12}$"},
         "kind": {"const": "applicationRule"},
-        "programId": {"type": "string", "pattern": "^masters\\.[A-Za-z0-9_$-]+$"},
+        "programId": {"type": "string", "pattern": "^(?:masters|phd)\\.[A-Za-z0-9_$-]+$"},
         "relatedProgramId": {"$ref": "#/$defs/nullableString"},
         "legacyRuleId": {"$ref": "#/$defs/nonEmptyString"},
         "legacyProgramId": {"$ref": "#/$defs/nonEmptyString"},
