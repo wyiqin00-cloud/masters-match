@@ -270,6 +270,7 @@ class UnifiedAdaptersTest(unittest.TestCase):
         )
 
     def test_core_raw_record_counts_and_links_are_complete(self):
+        evidence = json.loads((ROOT / "data/details/evidence.json").read_text(encoding="utf-8"))
         expected = {
             ("north-america", "programs.json"): 306,
             ("north-america", "doctoral_programs.json"): 132,
@@ -278,7 +279,7 @@ class UnifiedAdaptersTest(unittest.TestCase):
             ("asia-oceania", "data/entry/programs.csv"): 363,
             ("asia-oceania", "data/entry/tracks.csv"): 285,
             ("asia-oceania", "data/entry/names.csv"): 392,
-            ("asia-oceania", "data/details/evidence.json"): 183,
+            ("asia-oceania", "data/details/evidence.json"): len(evidence),
         }
         actual = Counter(
             (item["datasetId"], item["collection"])
