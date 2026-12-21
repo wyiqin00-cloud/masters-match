@@ -180,6 +180,65 @@ def parse_toefl(text: str) -> int | None:
     return None
 
 
+def build_tuition(costs: list[dict[str, Any]]) -> tuple[float | None, float | None, str, str]:
+    """Select a tuition record deterministically and keep its amount and note together."""
+    tuition_costs = sorted(
+        (cost for cost in costs if cost.get("costType") == "tuition"),
+        key=lambda cost: (str(cost.get("id") or ""), json.dumps(cost, sort_keys=True)),
+    )
+
+    # Prefer structured amounts. The canonical cost IDs also preserve the existing
+    # selection order when several tuition records have convertible amounts.
+    for cost in tuition_costs:
+        amount_min = cost.get("amountMin")
+        amount_max = cost.get("amountMax")
+        currency = (cost.get("currency") or "").upper()
+        fx = FX_TO_CNY_WAN.get(currency)
+        note = (cost.get("originalText") or "").strip()[:220]
+
+        # An explicit zero tuition amount does not need an exchange rate.
+        if amount_min == 0 and amount_max in (None, 0):
+            return 0.0, 0.0, "约 ¥0.0 万", note
+
+        if isinstance(amount_min, (int, float)) and amount_min >= 0 and fx:
+            val_min = round(float(amount_min) * fx, 1)
+            val_max = (
+                round(float(amount_max) * fx, 1)
+                if isinstance(amount_max, (int, float)) and amount_max >= amount_min
+                else val_min
+            )
+            display = (
+                f"约 ¥{val_min:.1f} 万"
+                if abs(val_max - val_min) < 0.5
+                else f"约 ¥{val_min:.1f}–{val_max:.1f} 万"
+            )
+            return val_min, val_max, display, note
+
+    # Preserve the existing text fallback, using only tuition records.
+    text_fallback = None
+    unknown_note = ""
+    for cost in tuition_costs:
+        raw_text = (cost.get("originalText") or "").strip()
+        if not raw_text:
+            continue
+        note = raw_text[:220]
+        if not unknown_note:
+            unknown_note = note
+        if not any(marker in raw_text for marker in ("万", "$", "£", "€")):
+            continue
+        currency = (cost.get("currency") or "").upper()
+        match = re.search(r"(\d{1,3}(?:\.\d+)?)\s*万", raw_text)
+        if match and currency in ("CNY", "RMB", ""):
+            value = float(match.group(1))
+            if 2 <= value <= 120:
+                return value, value, f"约 ¥{value:.1f} 万", note
+        if text_fallback is None:
+            display = raw_text[:36] + ("..." if len(raw_text) > 36 else "")
+            text_fallback = (None, None, display, note)
+
+    return text_fallback or (None, None, "待核", unknown_note)
+
+
 def main() -> None:
     institutions = load_json("institutions.json")
     admin_units = load_json("adminUnits.json")
@@ -336,34 +395,7 @@ def main() -> None:
         it_rules = rules_by_intake.get(it_id) or []
         it_events = events_by_intake.get(it_id) or []
 
-        # Build compact tuition (never null -> 0!)
-        min_wan, max_wan, tuition_display, tuition_note = None, None, "待核", ""
-        for co in it_costs:
-            raw_txt = (co.get("originalText") or "").strip()
-            if raw_txt and not tuition_note:
-                tuition_note = raw_txt[:220]
-            a_min = co.get("amountMin")
-            a_max = co.get("amountMax")
-            cur = (co.get("currency") or "").upper()
-            fx = FX_TO_CNY_WAN.get(cur)
-            if isinstance(a_min, (int, float)) and a_min > 0 and fx:
-                val_min = round(float(a_min) * fx, 1)
-                val_max = round(float(a_max) * fx, 1) if isinstance(a_max, (int, float)) and a_max > 0 else val_min
-                min_wan, max_wan = val_min, val_max
-                tuition_display = (
-                    f"约 ¥{val_min:.1f} 万" if abs(val_max - val_min) < 0.5 else f"约 ¥{val_min:.1f}–{val_max:.1f} 万"
-                )
-                break
-            elif raw_txt and ("万" in raw_txt or "$" in raw_txt or "£" in raw_txt or "€" in raw_txt or "HK$" in raw_txt or "S$" in raw_txt or "A$" in raw_txt):
-                # Extract clean fallback numeric tuition when clearly formatted
-                m_cny = re.search(r"(\d{1,3}(?:\.\d+)?)\s*万", raw_txt)
-                if m_cny and cur in ("CNY", "RMB", ""):
-                    v = float(m_cny.group(1))
-                    if 2 <= v <= 120:
-                        min_wan, max_wan = v, v
-                        tuition_display = f"约 ¥{v:.1f} 万"
-                        break
-                tuition_display = raw_txt[:36] + ("..." if len(raw_txt) > 36 else "")
+        min_wan, max_wan, tuition_display, tuition_note = build_tuition(it_costs)
 
         # Aggregate key admissions text from provisional rules (clean & readable!)
         gpa_txt, eng_txt, test_txt, prereq_txt, major_txt, dead_txt, res_txt, int_txt, rec_txt, mat_txt = (
