@@ -6,9 +6,9 @@
   "excludedDoctoralPrograms": 132,
   "applicationRules": 5528,
   "missingFieldCounts": {
-    "admissions_deadline_date": 252,
-    "application_fee_original": 271,
-    "application_open_month": 274,
+    "admissions_deadline_date": 258,
+    "application_fee_original": 269,
+    "application_open_month": 272,
     "autumn_term_start_date": 286,
     "degree": 289,
     "duration_months": 156,
@@ -17,10 +17,10 @@
     "program_name_zh": 289,
     "teaching_language": 289,
     "total_budget_cny_estimate": 289,
-    "tuition_total_original": 269
+    "tuition_total_original": 270
   },
   "ruleCategories": {
-    "住宿": 56,
+    "住宿": 50,
     "先修": 289,
     "学历": 867,
     "时间": 1211,
@@ -28,6 +28,6 @@
     "标化": 289,
     "背景": 578,
     "语言": 803,
-    "费用": 634
+    "费用": 640
   }
 }

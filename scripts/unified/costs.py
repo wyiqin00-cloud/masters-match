@@ -28,7 +28,7 @@ COST_KEYWORDS = [
     ("housing", ("住宿", "住房", "accommodation")),
     ("living", ("生活", "living")),
     ("deposit", ("留位费", "押金", "deposit")),
-    ("other", ("国际生费", "国际学生费", "学期杂费", "杂费", "注册费")),
+    ("other", ("国际生费", "国际学生费", "学期杂费", "注册费")),
     ("tuition", ("学费", "费率", "tuition")),
 ]
 
@@ -50,25 +50,19 @@ def normalize_currency(value: str | None, default: str | None = None):
 
 
 def cost_type_for(clause: str, start: int, end: int, default_type: str):
-    window_start = max(0, start - 50)
-    before = clause[window_start:start]
-    after = clause[end:end + 16]
+    post = re.match(r"\s*(?:/|／)?\s*(学期杂费|杂费|(?:入学)?注册费)", clause[end:])
+    if post:
+        return "other", post.group(1)
+    prefix = re.sub(r"学生活动", "学生XX", clause[max(0, start - 50):start])
     matches = []
     for cost_type, keywords in COST_KEYWORDS:
         for keyword in keywords:
-            lower_keyword = keyword.lower()
-            for region, offset, side in ((before, window_start, 0), (after, end, 1)):
-                lower_region = region.lower()
-                position = lower_region.find(lower_keyword)
-                while position >= 0:
-                    keyword_start = offset + position
-                    keyword_end = keyword_start + len(keyword)
-                    gap = start - keyword_end if side == 0 else keyword_start - end
-                    matches.append((gap, side, keyword_start, cost_type, keyword))
-                    position = lower_region.find(lower_keyword, position + 1)
+            position = prefix.lower().rfind(keyword.lower())
+            if position >= 0:
+                matches.append((position, cost_type, keyword))
     if not matches:
         return default_type, default_type
-    _, _, _, cost_type, label = min(matches)
+    _, cost_type, label = max(matches, key=lambda item: item[0])
     return cost_type, label
 
 
@@ -96,6 +90,8 @@ def period_for(clause: str, start: int, end: int, cost_type: str):
     combined = before + after
     if re.search(r"(?:/|／)\s*(?:项目|全程)|每项目|项目总|全程学费|总学费|两年四学期学费|(?:两|三|四)学期(?:总)?学费", combined):
         return "total"
+    if re.search(r"(?:/|／)\s*学期|每学期", after):
+        return "term"
     if re.search(r"(?:/|／)\s*(?:年|学年)|每年|每学年|第[一二12]年", combined):
         return "year"
     if re.search(r"(?:/|／)\s*学期|每学期", combined):

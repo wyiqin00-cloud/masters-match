@@ -172,7 +172,7 @@
         "id": "e4b0420f-a81f-5bf9-9402-a3d682c2e888",
         "intakeId": "masters.reczz28lQgITsSC9",
         "routeId": null,
-        "costType": "living",
+        "costType": "tuition",
         "amountMin": 210.0,
         "amountMax": null,
         "currency": "USD",
@@ -186,7 +186,7 @@
         ],
         "applicantGroup": null,
         "amountStatus": "published",
-        "label": "生活"
+        "label": "学费"
       },
       {
         "id": "a2fe9dc1-2cb4-52b9-9bad-7398cb4846ae",
@@ -583,7 +583,7 @@
         ],
         "applicantGroup": null,
         "amountStatus": "published",
-        "label": "学费"
+        "label": "tuition"
       }
     ],
     "narratives": {
@@ -899,13 +899,13 @@
         ],
         "applicantGroup": null,
         "amountStatus": "published",
-        "label": "健康保险"
+        "label": "保险"
       },
       {
         "id": "6b60051e-6ce3-5019-a564-ed7d435fd0a5",
         "intakeId": "masters.reczz28lQgITsSUf",
         "routeId": null,
-        "costType": "tuition",
+        "costType": "health_insurance",
         "amountMin": 69430.0,
         "amountMax": null,
         "currency": "USD",
@@ -919,7 +919,7 @@
         ],
         "applicantGroup": null,
         "amountStatus": "published",
-        "label": "费率"
+        "label": "保险"
       },
       {
         "id": "2c34cd66-c01f-5794-8682-00f06845f462",
@@ -1104,7 +1104,7 @@
         "id": "95ff14a3-0524-5403-a664-4f067134d26a",
         "intakeId": "masters.reczz28lQgITsSnP",
         "routeId": null,
-        "costType": "other",
+        "costType": "tuition",
         "amountMin": 91400.0,
         "amountMax": null,
         "currency": "USD",
@@ -1118,7 +1118,7 @@
         ],
         "applicantGroup": null,
         "amountStatus": "published",
-        "label": "杂费"
+        "label": "学费"
       },
       {
         "id": "cc0bdb2c-69e0-5c1d-9ee8-21ab634f7475",
@@ -1144,7 +1144,7 @@
         "id": "577017dc-ab4b-5fda-9e35-0294ad135d87",
         "intakeId": "masters.reczz28lQgITsSnP",
         "routeId": null,
-        "costType": "other",
+        "costType": "housing",
         "amountMin": 22991.0,
         "amountMax": null,
         "currency": "USD",
@@ -1158,13 +1158,13 @@
         ],
         "applicantGroup": null,
         "amountStatus": "published",
-        "label": "杂费"
+        "label": "住宿"
       },
       {
         "id": "28e9533d-171b-5c49-9e92-0584ea4f12c5",
         "intakeId": "masters.reczz28lQgITsSnP",
         "routeId": null,
-        "costType": "other",
+        "costType": "housing",
         "amountMin": 5525.0,
         "amountMax": null,
         "currency": "USD",
@@ -1178,13 +1178,13 @@
         ],
         "applicantGroup": null,
         "amountStatus": "published",
-        "label": "杂费"
+        "label": "住宿"
       },
       {
         "id": "95c1bdf1-f07d-57f4-9881-6d8eb602e5d6",
         "intakeId": "masters.reczz28lQgITsSnP",
         "routeId": null,
-        "costType": "other",
+        "costType": "housing",
         "amountMin": 3856.0,
         "amountMax": null,
         "currency": "USD",
@@ -1198,13 +1198,13 @@
         ],
         "applicantGroup": null,
         "amountStatus": "published",
-        "label": "杂费"
+        "label": "住宿"
       },
       {
         "id": "070871b3-a80e-53d8-a8ce-a2dd968dcf95",
         "intakeId": "masters.reczz28lQgITsSnP",
         "routeId": null,
-        "costType": "other",
+        "costType": "housing",
         "amountMin": 1440.0,
         "amountMax": null,
         "currency": "USD",
@@ -1218,13 +1218,13 @@
         ],
         "applicantGroup": null,
         "amountStatus": "published",
-        "label": "杂费"
+        "label": "住宿"
       },
       {
         "id": "c45950c5-9926-5cd0-a592-b1d61f916cb0",
         "intakeId": "masters.reczz28lQgITsSnP",
         "routeId": null,
-        "costType": "other",
+        "costType": "housing",
         "amountMin": 3764.0,
         "amountMax": null,
         "currency": "USD",
@@ -1238,13 +1238,13 @@
         ],
         "applicantGroup": null,
         "amountStatus": "published",
-        "label": "杂费"
+        "label": "住宿"
       },
       {
         "id": "8e989adb-f7af-5986-8312-342fb503e6d6",
         "intakeId": "masters.reczz28lQgITsSnP",
         "routeId": null,
-        "costType": "other",
+        "costType": "tuition",
         "amountMin": 128976.0,
         "amountMax": null,
         "currency": "USD",
@@ -1258,7 +1258,7 @@
         ],
         "applicantGroup": null,
         "amountStatus": "published",
-        "label": "杂费"
+        "label": "tuition"
       },
       {
         "id": "09d64770-6224-5926-b4ac-7ee8d2a955dc",
@@ -1278,7 +1278,7 @@
         ],
         "applicantGroup": null,
         "amountStatus": "published",
-        "label": "学费"
+        "label": "tuition"
       }
     ],
     "narratives": {
@@ -1622,7 +1622,7 @@
       "admissions_status_at_check": "published",
       "application_open_month": "missing",
       "admissions_deadline_type": "published",
-      "admissions_deadline_date": "missing",
+      "admissions_deadline_date": "qualitative_only",
       "autumn_term_start_date": "missing",
       "tuition_total_original": "missing",
       "currency": "published",
@@ -1820,7 +1820,7 @@
       "admissions_status_at_check": "published",
       "application_open_month": "missing",
       "admissions_deadline_type": "published",
-      "admissions_deadline_date": "missing",
+      "admissions_deadline_date": "qualitative_only",
       "autumn_term_start_date": "missing",
       "tuition_total_original": "missing",
       "currency": "published",
@@ -3500,7 +3500,7 @@
         "id": "c0b2243a-da11-55f5-af80-c7e95160c149",
         "intakeId": "masters.reczz28lQgITsUCT",
         "routeId": null,
-        "costType": "other",
+        "costType": "tuition",
         "amountMin": 78500.0,
         "amountMax": null,
         "currency": "USD",
@@ -3514,7 +3514,7 @@
         ],
         "applicantGroup": null,
         "amountStatus": "published",
-        "label": "注册费"
+        "label": "学费"
       },
       {
         "id": "bafe1609-c5fa-57de-a090-4bcea2ef9efc",
@@ -4132,11 +4132,11 @@
         "id": "42e87527-3ab2-5ee4-a716-5e1be283c13a",
         "intakeId": "masters.reczz28lQgITsUK5",
         "routeId": null,
-        "costType": "other",
+        "costType": "tuition",
         "amountMin": 34335.0,
         "amountMax": null,
         "currency": "USD",
-        "period": "year",
+        "period": "term",
         "academicYear": "2026-27",
         "isEstimate": false,
         "originalText": "Krieger School 2026-27学年全日制研究生学费 USD $68,670/年（$34,335/学期），入学注册费$500，医保$3,936/年",
@@ -4146,7 +4146,7 @@
         ],
         "applicantGroup": null,
         "amountStatus": "published",
-        "label": "注册费"
+        "label": "学费"
       },
       {
         "id": "2f7d8703-9565-5edb-9e86-412454e271f9",
@@ -4215,7 +4215,7 @@
       "checked_on": "2026-12-17",
       "admissions_status_at_check": "已核验",
       "application_open_month": null,
-      "admissions_deadline_type": "unknown",
+      "admissions_deadline_type": "fixed_or_rounded_dates",
       "admissions_deadline_date": null,
       "autumn_term_start_date": null,
       "tuition_total_original": null,
@@ -4252,7 +4252,7 @@
       "admissions_status_at_check": "published",
       "application_open_month": "missing",
       "admissions_deadline_type": "published",
-      "admissions_deadline_date": "missing",
+      "admissions_deadline_date": "qualitative_only",
       "autumn_term_start_date": "missing",
       "tuition_total_original": "missing",
       "currency": "published",
@@ -4334,7 +4334,7 @@
       "checked_on": "2026-12-17",
       "admissions_status_at_check": "已核验",
       "application_open_month": null,
-      "admissions_deadline_type": "unknown",
+      "admissions_deadline_type": "fixed_or_rounded_dates",
       "admissions_deadline_date": null,
       "autumn_term_start_date": null,
       "tuition_total_original": null,
@@ -4371,7 +4371,7 @@
       "admissions_status_at_check": "published",
       "application_open_month": "missing",
       "admissions_deadline_type": "published",
-      "admissions_deadline_date": "missing",
+      "admissions_deadline_date": "qualitative_only",
       "autumn_term_start_date": "missing",
       "tuition_total_original": "missing",
       "currency": "published",
@@ -4508,7 +4508,7 @@
       "admissions_status_at_check": "published",
       "application_open_month": "missing",
       "admissions_deadline_type": "published",
-      "admissions_deadline_date": "missing",
+      "admissions_deadline_date": "qualitative_only",
       "autumn_term_start_date": "missing",
       "tuition_total_original": "missing",
       "currency": "published",
@@ -4646,7 +4646,7 @@
       "admissions_status_at_check": "published",
       "application_open_month": "missing",
       "admissions_deadline_type": "published",
-      "admissions_deadline_date": "missing",
+      "admissions_deadline_date": "qualitative_only",
       "autumn_term_start_date": "missing",
       "tuition_total_original": "missing",
       "currency": "published",
@@ -4926,7 +4926,7 @@
       "admissions_status_at_check": "已核验",
       "application_open_month": null,
       "admissions_deadline_type": "rolling",
-      "admissions_deadline_date": "2027-01-07",
+      "admissions_deadline_date": null,
       "autumn_term_start_date": null,
       "tuition_total_original": null,
       "currency": "USD",
@@ -4962,7 +4962,7 @@
       "admissions_status_at_check": "published",
       "application_open_month": "missing",
       "admissions_deadline_type": "published",
-      "admissions_deadline_date": "published",
+      "admissions_deadline_date": "qualitative_only",
       "autumn_term_start_date": "missing",
       "tuition_total_original": "missing",
       "currency": "published",
@@ -4983,6 +4983,7 @@
       "application_profile_basis": "published"
     },
     "missingFields": [
+      "admissions_deadline_date",
       "application_fee_original",
       "application_open_month",
       "autumn_term_start_date",
@@ -5139,7 +5140,7 @@
       "admissions_status_at_check": "published",
       "application_open_month": "missing",
       "admissions_deadline_type": "published",
-      "admissions_deadline_date": "missing",
+      "admissions_deadline_date": "qualitative_only",
       "autumn_term_start_date": "missing",
       "tuition_total_original": "missing",
       "currency": "published",
@@ -6202,7 +6203,7 @@
         "id": "6f6b2a74-0148-5d93-98ea-b938455d1525",
         "intakeId": "masters.reczz28lQgITsVHd",
         "routeId": null,
-        "costType": "application_fee",
+        "costType": "tuition",
         "amountMin": 102888.0,
         "amountMax": null,
         "currency": "USD",
@@ -6216,7 +6217,7 @@
         ],
         "applicantGroup": null,
         "amountStatus": "published",
-        "label": "申请费"
+        "label": "学费"
       },
       {
         "id": "757f2b16-40d2-5fa4-a294-688a47317844",
@@ -6460,7 +6461,7 @@
         "id": "e6190cdc-a959-502e-9018-68656ffeec09",
         "intakeId": "masters.reczz28lQgITsVJP",
         "routeId": null,
-        "costType": "other",
+        "costType": "tuition",
         "amountMin": 71697.0,
         "amountMax": null,
         "currency": "USD",
@@ -6474,13 +6475,13 @@
         ],
         "applicantGroup": null,
         "amountStatus": "published",
-        "label": "杂费"
+        "label": "学费"
       },
       {
         "id": "5899aeba-1d69-5492-a4eb-f79e3e56f85f",
         "intakeId": "masters.reczz28lQgITsVJP",
         "routeId": null,
-        "costType": "other",
+        "costType": "tuition",
         "amountMin": 142.0,
         "amountMax": null,
         "currency": "USD",
@@ -6494,13 +6495,13 @@
         ],
         "applicantGroup": null,
         "amountStatus": "published",
-        "label": "杂费"
+        "label": "学费"
       },
       {
         "id": "4a26064c-1afd-586f-a5db-b686f95ced38",
         "intakeId": "masters.reczz28lQgITsVJP",
         "routeId": null,
-        "costType": "other",
+        "costType": "tuition",
         "amountMin": 80.0,
         "amountMax": null,
         "currency": "USD",
@@ -6514,7 +6515,7 @@
         ],
         "applicantGroup": null,
         "amountStatus": "published",
-        "label": "国际生费"
+        "label": "学费"
       },
       {
         "id": "a54718df-8a7d-5283-a400-147aa252efda",
@@ -6854,11 +6855,11 @@
         "id": "d90240e3-9378-5457-a78f-c922103be591",
         "intakeId": "masters.reczz28lQgITsVQa",
         "routeId": null,
-        "costType": "other",
+        "costType": "tuition",
         "amountMin": 520.0,
         "amountMax": null,
         "currency": "USD",
-        "period": "year",
+        "period": "term",
         "academicYear": null,
         "isEstimate": false,
         "originalText": "第一年匹兹堡杂费 $520/学期，第二年洛杉矶杂费 $367/学期",
@@ -6868,17 +6869,17 @@
         ],
         "applicantGroup": null,
         "amountStatus": "published",
-        "label": "杂费"
+        "label": "tuition"
       },
       {
         "id": "7f93f15f-9fbf-5637-a2d4-ec13c5bafbb1",
         "intakeId": "masters.reczz28lQgITsVQa",
         "routeId": null,
-        "costType": "other",
+        "costType": "tuition",
         "amountMin": 367.0,
         "amountMax": null,
         "currency": "USD",
-        "period": "year",
+        "period": "term",
         "academicYear": null,
         "isEstimate": false,
         "originalText": "第一年匹兹堡杂费 $520/学期，第二年洛杉矶杂费 $367/学期",
@@ -6888,7 +6889,7 @@
         ],
         "applicantGroup": null,
         "amountStatus": "published",
-        "label": "杂费"
+        "label": "tuition"
       },
       {
         "id": "3f9792d7-7aaa-5d0b-b343-7f9d39ab403b",
@@ -7303,7 +7304,7 @@
         ],
         "applicantGroup": null,
         "amountStatus": "published",
-        "label": "费率"
+        "label": "tuition"
       },
       {
         "id": "093ccb25-228c-5b1c-beed-33d10c7eb785",
@@ -7500,7 +7501,7 @@
         ],
         "applicantGroup": null,
         "amountStatus": "published",
-        "label": "费率"
+        "label": "tuition"
       },
       {
         "id": "75559c90-f4bc-5e78-b5fa-4c8cd3d40558",
@@ -7586,7 +7587,7 @@
       "admissions_status_at_check": "published",
       "application_open_month": "missing",
       "admissions_deadline_type": "published",
-      "admissions_deadline_date": "missing",
+      "admissions_deadline_date": "qualitative_only",
       "autumn_term_start_date": "missing",
       "tuition_total_original": "missing",
       "currency": "published",
@@ -7725,7 +7726,7 @@
       "admissions_status_at_check": "published",
       "application_open_month": "missing",
       "admissions_deadline_type": "published",
-      "admissions_deadline_date": "missing",
+      "admissions_deadline_date": "qualitative_only",
       "autumn_term_start_date": "missing",
       "tuition_total_original": "missing",
       "currency": "published",
@@ -7944,7 +7945,7 @@
       "admissions_status_at_check": "published",
       "application_open_month": "missing",
       "admissions_deadline_type": "published",
-      "admissions_deadline_date": "missing",
+      "admissions_deadline_date": "qualitative_only",
       "autumn_term_start_date": "missing",
       "tuition_total_original": "missing",
       "currency": "published",
@@ -8045,8 +8046,8 @@
       "checked_on": "2026-12-17",
       "admissions_status_at_check": "待核验",
       "application_open_month": null,
-      "admissions_deadline_type": "unknown",
-      "admissions_deadline_date": null,
+      "admissions_deadline_type": "fixed_or_rounded_dates",
+      "admissions_deadline_date": "2026-12-17",
       "autumn_term_start_date": null,
       "tuition_total_original": null,
       "currency": "USD",
@@ -8082,7 +8083,7 @@
       "admissions_status_at_check": "pending_verification",
       "application_open_month": "missing",
       "admissions_deadline_type": "published",
-      "admissions_deadline_date": "missing",
+      "admissions_deadline_date": "published",
       "autumn_term_start_date": "missing",
       "tuition_total_original": "missing",
       "currency": "published",
@@ -8103,7 +8104,6 @@
       "application_profile_basis": "published"
     },
     "missingFields": [
-      "admissions_deadline_date",
       "application_fee_original",
       "application_open_month",
       "autumn_term_start_date",
@@ -8363,7 +8363,7 @@
       "admissions_status_at_check": "已核验",
       "application_open_month": null,
       "admissions_deadline_type": "fixed_or_rounded_dates",
-      "admissions_deadline_date": "2027-02-01",
+      "admissions_deadline_date": null,
       "autumn_term_start_date": null,
       "tuition_total_original": null,
       "currency": "USD",
@@ -8399,7 +8399,7 @@
       "admissions_status_at_check": "published",
       "application_open_month": "missing",
       "admissions_deadline_type": "published",
-      "admissions_deadline_date": "published",
+      "admissions_deadline_date": "qualitative_only",
       "autumn_term_start_date": "missing",
       "tuition_total_original": "missing",
       "currency": "published",
@@ -8420,6 +8420,7 @@
       "application_profile_basis": "published"
     },
     "missingFields": [
+      "admissions_deadline_date",
       "application_fee_original",
       "application_open_month",
       "autumn_term_start_date",
@@ -8517,7 +8518,7 @@
         "id": "908385fd-7ed6-5f57-9721-9ea470265213",
         "intakeId": "masters.reczz28lQgITsW19",
         "routeId": null,
-        "costType": "living",
+        "costType": "tuition",
         "amountMin": 101.0,
         "amountMax": null,
         "currency": "USD",
@@ -8531,7 +8532,7 @@
         ],
         "applicantGroup": null,
         "amountStatus": "published",
-        "label": "生活"
+        "label": "tuition"
       },
       {
         "id": "e05365f6-7677-51eb-a690-2ea019232a2e",
@@ -8617,7 +8618,7 @@
       "admissions_status_at_check": "pending_verification",
       "application_open_month": "missing",
       "admissions_deadline_type": "published",
-      "admissions_deadline_date": "missing",
+      "admissions_deadline_date": "qualitative_only",
       "autumn_term_start_date": "missing",
       "tuition_total_original": "missing",
       "currency": "published",
@@ -8696,7 +8697,7 @@
         "id": "6e00c21b-14d0-5353-bd20-9a15ed4e4c21",
         "intakeId": "masters.reczz28lQgITsW2w",
         "routeId": null,
-        "costType": "living",
+        "costType": "tuition",
         "amountMin": 101.0,
         "amountMax": null,
         "currency": "USD",
@@ -8710,7 +8711,7 @@
         ],
         "applicantGroup": null,
         "amountStatus": "published",
-        "label": "生活"
+        "label": "tuition"
       }
     ],
     "narratives": {
@@ -8848,13 +8849,13 @@
         ],
         "applicantGroup": null,
         "amountStatus": "published",
-        "label": "学费"
+        "label": "tuition"
       },
       {
         "id": "67e75549-51a1-5b53-a12a-dc856fb35f7a",
         "intakeId": "masters.reczz28lQgITsW4i",
         "routeId": null,
-        "costType": "living",
+        "costType": "tuition",
         "amountMin": 101.0,
         "amountMax": null,
         "currency": "USD",
@@ -8868,7 +8869,7 @@
         ],
         "applicantGroup": null,
         "amountStatus": "published",
-        "label": "生活"
+        "label": "tuition"
       }
     ],
     "narratives": {
@@ -9007,7 +9008,7 @@
         ],
         "applicantGroup": null,
         "amountStatus": "published",
-        "label": "学费"
+        "label": "tuition"
       }
     ],
     "narratives": {
@@ -9146,7 +9147,7 @@
         ],
         "applicantGroup": null,
         "amountStatus": "published",
-        "label": "学费"
+        "label": "tuition"
       }
     ],
     "narratives": {
@@ -9285,7 +9286,7 @@
         ],
         "applicantGroup": null,
         "amountStatus": "published",
-        "label": "学费"
+        "label": "tuition"
       }
     ],
     "narratives": {
@@ -9588,7 +9589,7 @@
       "admissions_status_at_check": "pending_verification",
       "application_open_month": "missing",
       "admissions_deadline_type": "published",
-      "admissions_deadline_date": "missing",
+      "admissions_deadline_date": "qualitative_only",
       "autumn_term_start_date": "missing",
       "tuition_total_original": "missing",
       "currency": "published",
@@ -10377,9 +10378,9 @@
       "duration_months": 12.0,
       "checked_on": "2026-12-17",
       "admissions_status_at_check": "已核验",
-      "application_open_month": "2026-12",
+      "application_open_month": null,
       "admissions_deadline_type": "fixed_or_rounded_dates",
-      "admissions_deadline_date": "2027-02-01",
+      "admissions_deadline_date": null,
       "autumn_term_start_date": null,
       "tuition_total_original": null,
       "currency": "USD",
@@ -10413,9 +10414,9 @@
       "duration_months": "published",
       "checked_on": "published",
       "admissions_status_at_check": "published",
-      "application_open_month": "published",
+      "application_open_month": "missing",
       "admissions_deadline_type": "published",
-      "admissions_deadline_date": "published",
+      "admissions_deadline_date": "qualitative_only",
       "autumn_term_start_date": "missing",
       "tuition_total_original": "missing",
       "currency": "published",
@@ -10436,7 +10437,9 @@
       "application_profile_basis": "published"
     },
     "missingFields": [
+      "admissions_deadline_date",
       "application_fee_original",
+      "application_open_month",
       "autumn_term_start_date",
       "degree",
       "monthly_living_original_estimate",
@@ -10612,8 +10615,8 @@
       "duration_months": 10.0,
       "checked_on": "2026-12-17",
       "admissions_status_at_check": "已核验",
-      "application_open_month": null,
-      "admissions_deadline_type": "unknown",
+      "application_open_month": "2026-06",
+      "admissions_deadline_type": "fixed_or_rounded_dates",
       "admissions_deadline_date": null,
       "autumn_term_start_date": null,
       "tuition_total_original": null,
@@ -10648,9 +10651,9 @@
       "duration_months": "published",
       "checked_on": "published",
       "admissions_status_at_check": "published",
-      "application_open_month": "missing",
+      "application_open_month": "published",
       "admissions_deadline_type": "published",
-      "admissions_deadline_date": "missing",
+      "admissions_deadline_date": "qualitative_only",
       "autumn_term_start_date": "missing",
       "tuition_total_original": "missing",
       "currency": "published",
@@ -10673,7 +10676,6 @@
     "missingFields": [
       "admissions_deadline_date",
       "application_fee_original",
-      "application_open_month",
       "autumn_term_start_date",
       "degree",
       "monthly_living_original_estimate",
@@ -11005,7 +11007,7 @@
       "admissions_status_at_check": "pending_verification",
       "application_open_month": "missing",
       "admissions_deadline_type": "published",
-      "admissions_deadline_date": "missing",
+      "admissions_deadline_date": "qualitative_only",
       "autumn_term_start_date": "missing",
       "tuition_total_original": "missing",
       "currency": "published",
@@ -11123,7 +11125,7 @@
       "admissions_status_at_check": "published",
       "application_open_month": "missing",
       "admissions_deadline_type": "published",
-      "admissions_deadline_date": "missing",
+      "admissions_deadline_date": "qualitative_only",
       "autumn_term_start_date": "missing",
       "tuition_total_original": "missing",
       "currency": "published",
@@ -11241,7 +11243,7 @@
       "admissions_status_at_check": "pending_verification",
       "application_open_month": "missing",
       "admissions_deadline_type": "published",
-      "admissions_deadline_date": "missing",
+      "admissions_deadline_date": "qualitative_only",
       "autumn_term_start_date": "missing",
       "tuition_total_original": "missing",
       "currency": "published",
@@ -11360,7 +11362,7 @@
       "admissions_status_at_check": "published",
       "application_open_month": "missing",
       "admissions_deadline_type": "published",
-      "admissions_deadline_date": "missing",
+      "admissions_deadline_date": "qualitative_only",
       "autumn_term_start_date": "missing",
       "tuition_total_original": "missing",
       "currency": "published",
@@ -11479,7 +11481,7 @@
       "admissions_status_at_check": "published",
       "application_open_month": "missing",
       "admissions_deadline_type": "published",
-      "admissions_deadline_date": "missing",
+      "admissions_deadline_date": "qualitative_only",
       "autumn_term_start_date": "missing",
       "tuition_total_original": "missing",
       "currency": "published",
@@ -11598,7 +11600,7 @@
       "admissions_status_at_check": "published",
       "application_open_month": "missing",
       "admissions_deadline_type": "published",
-      "admissions_deadline_date": "missing",
+      "admissions_deadline_date": "qualitative_only",
       "autumn_term_start_date": "missing",
       "tuition_total_original": "missing",
       "currency": "published",
@@ -11717,7 +11719,7 @@
       "admissions_status_at_check": "pending_verification",
       "application_open_month": "missing",
       "admissions_deadline_type": "published",
-      "admissions_deadline_date": "missing",
+      "admissions_deadline_date": "qualitative_only",
       "autumn_term_start_date": "missing",
       "tuition_total_original": "missing",
       "currency": "published",
@@ -11836,7 +11838,7 @@
       "admissions_status_at_check": "published",
       "application_open_month": "missing",
       "admissions_deadline_type": "published",
-      "admissions_deadline_date": "missing",
+      "admissions_deadline_date": "qualitative_only",
       "autumn_term_start_date": "missing",
       "tuition_total_original": "missing",
       "currency": "published",
@@ -11955,7 +11957,7 @@
       "admissions_status_at_check": "pending_verification",
       "application_open_month": "missing",
       "admissions_deadline_type": "published",
-      "admissions_deadline_date": "missing",
+      "admissions_deadline_date": "qualitative_only",
       "autumn_term_start_date": "missing",
       "tuition_total_original": "missing",
       "currency": "published",
@@ -12074,7 +12076,7 @@
       "admissions_status_at_check": "published",
       "application_open_month": "missing",
       "admissions_deadline_type": "published",
-      "admissions_deadline_date": "missing",
+      "admissions_deadline_date": "qualitative_only",
       "autumn_term_start_date": "missing",
       "tuition_total_original": "missing",
       "currency": "published",
@@ -12155,7 +12157,7 @@
       "checked_on": "2026-12-17",
       "admissions_status_at_check": "已核验",
       "application_open_month": null,
-      "admissions_deadline_type": "unknown",
+      "admissions_deadline_type": "fixed_or_rounded_dates",
       "admissions_deadline_date": null,
       "autumn_term_start_date": null,
       "tuition_total_original": null,
@@ -12192,7 +12194,7 @@
       "admissions_status_at_check": "published",
       "application_open_month": "missing",
       "admissions_deadline_type": "published",
-      "admissions_deadline_date": "missing",
+      "admissions_deadline_date": "qualitative_only",
       "autumn_term_start_date": "missing",
       "tuition_total_original": "missing",
       "currency": "published",
@@ -12274,7 +12276,7 @@
       "admissions_status_at_check": "已核验",
       "application_open_month": null,
       "admissions_deadline_type": "rolling",
-      "admissions_deadline_date": "2027-06-30",
+      "admissions_deadline_date": null,
       "autumn_term_start_date": null,
       "tuition_total_original": null,
       "currency": "USD",
@@ -12310,7 +12312,7 @@
       "admissions_status_at_check": "published",
       "application_open_month": "missing",
       "admissions_deadline_type": "published",
-      "admissions_deadline_date": "published",
+      "admissions_deadline_date": "qualitative_only",
       "autumn_term_start_date": "missing",
       "tuition_total_original": "missing",
       "currency": "published",
@@ -12331,6 +12333,7 @@
       "application_profile_basis": "published"
     },
     "missingFields": [
+      "admissions_deadline_date",
       "application_fee_original",
       "application_open_month",
       "autumn_term_start_date",
@@ -12391,7 +12394,7 @@
       "checked_on": "2026-12-17",
       "admissions_status_at_check": "已核验",
       "application_open_month": null,
-      "admissions_deadline_type": "unknown",
+      "admissions_deadline_type": "fixed_or_rounded_dates",
       "admissions_deadline_date": null,
       "autumn_term_start_date": null,
       "tuition_total_original": null,
@@ -12428,7 +12431,7 @@
       "admissions_status_at_check": "published",
       "application_open_month": "missing",
       "admissions_deadline_type": "published",
-      "admissions_deadline_date": "missing",
+      "admissions_deadline_date": "qualitative_only",
       "autumn_term_start_date": "missing",
       "tuition_total_original": "missing",
       "currency": "published",
@@ -12509,7 +12512,7 @@
       "checked_on": "2026-12-17",
       "admissions_status_at_check": "已核验",
       "application_open_month": null,
-      "admissions_deadline_type": "unknown",
+      "admissions_deadline_type": "fixed_or_rounded_dates",
       "admissions_deadline_date": null,
       "autumn_term_start_date": null,
       "tuition_total_original": null,
@@ -12546,7 +12549,7 @@
       "admissions_status_at_check": "published",
       "application_open_month": "missing",
       "admissions_deadline_type": "published",
-      "admissions_deadline_date": "missing",
+      "admissions_deadline_date": "qualitative_only",
       "autumn_term_start_date": "missing",
       "tuition_total_original": "missing",
       "currency": "published",
@@ -12627,7 +12630,7 @@
       "checked_on": "2026-12-17",
       "admissions_status_at_check": "已核验",
       "application_open_month": null,
-      "admissions_deadline_type": "unknown",
+      "admissions_deadline_type": "fixed_or_rounded_dates",
       "admissions_deadline_date": null,
       "autumn_term_start_date": null,
       "tuition_total_original": null,
@@ -12664,7 +12667,7 @@
       "admissions_status_at_check": "published",
       "application_open_month": "missing",
       "admissions_deadline_type": "published",
-      "admissions_deadline_date": "missing",
+      "admissions_deadline_date": "qualitative_only",
       "autumn_term_start_date": "missing",
       "tuition_total_original": "missing",
       "currency": "published",
@@ -12745,7 +12748,7 @@
       "checked_on": "2026-12-17",
       "admissions_status_at_check": "已核验",
       "application_open_month": null,
-      "admissions_deadline_type": "unknown",
+      "admissions_deadline_type": "fixed_or_rounded_dates",
       "admissions_deadline_date": null,
       "autumn_term_start_date": null,
       "tuition_total_original": null,
@@ -12782,7 +12785,7 @@
       "admissions_status_at_check": "published",
       "application_open_month": "missing",
       "admissions_deadline_type": "published",
-      "admissions_deadline_date": "missing",
+      "admissions_deadline_date": "qualitative_only",
       "autumn_term_start_date": "missing",
       "tuition_total_original": "missing",
       "currency": "published",
@@ -12863,7 +12866,7 @@
       "checked_on": "2026-12-17",
       "admissions_status_at_check": "已核验",
       "application_open_month": null,
-      "admissions_deadline_type": "unknown",
+      "admissions_deadline_type": "fixed_or_rounded_dates",
       "admissions_deadline_date": null,
       "autumn_term_start_date": null,
       "tuition_total_original": null,
@@ -12900,7 +12903,7 @@
       "admissions_status_at_check": "published",
       "application_open_month": "missing",
       "admissions_deadline_type": "published",
-      "admissions_deadline_date": "missing",
+      "admissions_deadline_date": "qualitative_only",
       "autumn_term_start_date": "missing",
       "tuition_total_original": "missing",
       "currency": "published",
@@ -12981,7 +12984,7 @@
       "checked_on": "2026-12-17",
       "admissions_status_at_check": "已核验",
       "application_open_month": null,
-      "admissions_deadline_type": "unknown",
+      "admissions_deadline_type": "fixed_or_rounded_dates",
       "admissions_deadline_date": null,
       "autumn_term_start_date": null,
       "tuition_total_original": null,
@@ -13018,7 +13021,7 @@
       "admissions_status_at_check": "published",
       "application_open_month": "missing",
       "admissions_deadline_type": "published",
-      "admissions_deadline_date": "missing",
+      "admissions_deadline_date": "qualitative_only",
       "autumn_term_start_date": "missing",
       "tuition_total_original": "missing",
       "currency": "published",
@@ -13099,7 +13102,7 @@
       "checked_on": "2026-12-17",
       "admissions_status_at_check": "已核验",
       "application_open_month": null,
-      "admissions_deadline_type": "unknown",
+      "admissions_deadline_type": "fixed_or_rounded_dates",
       "admissions_deadline_date": null,
       "autumn_term_start_date": null,
       "tuition_total_original": null,
@@ -13136,7 +13139,7 @@
       "admissions_status_at_check": "published",
       "application_open_month": "missing",
       "admissions_deadline_type": "published",
-      "admissions_deadline_date": "missing",
+      "admissions_deadline_date": "qualitative_only",
       "autumn_term_start_date": "missing",
       "tuition_total_original": "missing",
       "currency": "published",
@@ -13254,7 +13257,7 @@
       "admissions_status_at_check": "published",
       "application_open_month": "missing",
       "admissions_deadline_type": "published",
-      "admissions_deadline_date": "missing",
+      "admissions_deadline_date": "qualitative_only",
       "autumn_term_start_date": "missing",
       "tuition_total_original": "missing",
       "currency": "published",
@@ -13372,7 +13375,7 @@
       "admissions_status_at_check": "published",
       "application_open_month": "missing",
       "admissions_deadline_type": "published",
-      "admissions_deadline_date": "missing",
+      "admissions_deadline_date": "qualitative_only",
       "autumn_term_start_date": "missing",
       "tuition_total_original": "missing",
       "currency": "published",
@@ -13490,7 +13493,7 @@
       "admissions_status_at_check": "published",
       "application_open_month": "missing",
       "admissions_deadline_type": "published",
-      "admissions_deadline_date": "missing",
+      "admissions_deadline_date": "qualitative_only",
       "autumn_term_start_date": "missing",
       "tuition_total_original": "missing",
       "currency": "published",
@@ -13572,7 +13575,7 @@
       "checked_on": "2026-12-17",
       "admissions_status_at_check": "已核验",
       "application_open_month": null,
-      "admissions_deadline_type": "unknown",
+      "admissions_deadline_type": "fixed_or_rounded_dates",
       "admissions_deadline_date": null,
       "autumn_term_start_date": null,
       "tuition_total_original": null,
@@ -13609,7 +13612,7 @@
       "admissions_status_at_check": "published",
       "application_open_month": "missing",
       "admissions_deadline_type": "published",
-      "admissions_deadline_date": "missing",
+      "admissions_deadline_date": "qualitative_only",
       "autumn_term_start_date": "missing",
       "tuition_total_original": "missing",
       "currency": "published",
@@ -13810,7 +13813,7 @@
       "checked_on": "2026-12-17",
       "admissions_status_at_check": "已核验",
       "application_open_month": null,
-      "admissions_deadline_type": "unknown",
+      "admissions_deadline_type": "fixed_or_rounded_dates",
       "admissions_deadline_date": null,
       "autumn_term_start_date": null,
       "tuition_total_original": null,
@@ -13847,7 +13850,7 @@
       "admissions_status_at_check": "published",
       "application_open_month": "missing",
       "admissions_deadline_type": "published",
-      "admissions_deadline_date": "missing",
+      "admissions_deadline_date": "qualitative_only",
       "autumn_term_start_date": "missing",
       "tuition_total_original": "missing",
       "currency": "published",
@@ -13930,7 +13933,7 @@
       "admissions_status_at_check": "已核验",
       "application_open_month": null,
       "admissions_deadline_type": "rolling",
-      "admissions_deadline_date": "2027-06-25",
+      "admissions_deadline_date": null,
       "autumn_term_start_date": null,
       "tuition_total_original": null,
       "currency": "USD",
@@ -13966,7 +13969,7 @@
       "admissions_status_at_check": "published",
       "application_open_month": "missing",
       "admissions_deadline_type": "published",
-      "admissions_deadline_date": "published",
+      "admissions_deadline_date": "qualitative_only",
       "autumn_term_start_date": "missing",
       "tuition_total_original": "missing",
       "currency": "published",
@@ -13987,6 +13990,7 @@
       "application_profile_basis": "published"
     },
     "missingFields": [
+      "admissions_deadline_date",
       "application_fee_original",
       "application_open_month",
       "autumn_term_start_date",
@@ -14084,7 +14088,7 @@
       "admissions_status_at_check": "published",
       "application_open_month": "missing",
       "admissions_deadline_type": "published",
-      "admissions_deadline_date": "missing",
+      "admissions_deadline_date": "qualitative_only",
       "autumn_term_start_date": "missing",
       "tuition_total_original": "missing",
       "currency": "published",
@@ -14166,7 +14170,7 @@
       "admissions_status_at_check": "已核验",
       "application_open_month": null,
       "admissions_deadline_type": "rolling",
-      "admissions_deadline_date": "2027-06-25",
+      "admissions_deadline_date": null,
       "autumn_term_start_date": null,
       "tuition_total_original": null,
       "currency": "USD",
@@ -14202,7 +14206,7 @@
       "admissions_status_at_check": "published",
       "application_open_month": "missing",
       "admissions_deadline_type": "published",
-      "admissions_deadline_date": "published",
+      "admissions_deadline_date": "qualitative_only",
       "autumn_term_start_date": "missing",
       "tuition_total_original": "missing",
       "currency": "published",
@@ -14223,6 +14227,7 @@
       "application_profile_basis": "published"
     },
     "missingFields": [
+      "admissions_deadline_date",
       "application_fee_original",
       "application_open_month",
       "autumn_term_start_date",
@@ -14283,7 +14288,7 @@
       "admissions_status_at_check": "已核验",
       "application_open_month": null,
       "admissions_deadline_type": "rolling",
-      "admissions_deadline_date": "2027-06-25",
+      "admissions_deadline_date": null,
       "autumn_term_start_date": null,
       "tuition_total_original": null,
       "currency": "USD",
@@ -14319,7 +14324,7 @@
       "admissions_status_at_check": "published",
       "application_open_month": "missing",
       "admissions_deadline_type": "published",
-      "admissions_deadline_date": "published",
+      "admissions_deadline_date": "qualitative_only",
       "autumn_term_start_date": "missing",
       "tuition_total_original": "missing",
       "currency": "published",
@@ -14340,6 +14345,7 @@
       "application_profile_basis": "published"
     },
     "missingFields": [
+      "admissions_deadline_date",
       "application_fee_original",
       "application_open_month",
       "autumn_term_start_date",
@@ -14554,7 +14560,7 @@
       "admissions_status_at_check": "published",
       "application_open_month": "missing",
       "admissions_deadline_type": "published",
-      "admissions_deadline_date": "missing",
+      "admissions_deadline_date": "qualitative_only",
       "autumn_term_start_date": "missing",
       "tuition_total_original": "missing",
       "currency": "published",
@@ -14672,7 +14678,7 @@
       "admissions_status_at_check": "published",
       "application_open_month": "missing",
       "admissions_deadline_type": "published",
-      "admissions_deadline_date": "missing",
+      "admissions_deadline_date": "qualitative_only",
       "autumn_term_start_date": "missing",
       "tuition_total_original": "missing",
       "currency": "published",
@@ -14790,7 +14796,7 @@
       "admissions_status_at_check": "published",
       "application_open_month": "missing",
       "admissions_deadline_type": "published",
-      "admissions_deadline_date": "missing",
+      "admissions_deadline_date": "qualitative_only",
       "autumn_term_start_date": "missing",
       "tuition_total_original": "missing",
       "currency": "published",
@@ -14908,7 +14914,7 @@
       "admissions_status_at_check": "published",
       "application_open_month": "missing",
       "admissions_deadline_type": "published",
-      "admissions_deadline_date": "missing",
+      "admissions_deadline_date": "qualitative_only",
       "autumn_term_start_date": "missing",
       "tuition_total_original": "missing",
       "currency": "published",
@@ -15343,7 +15349,7 @@
       "checked_on": "2026-12-17",
       "admissions_status_at_check": "已核验",
       "application_open_month": null,
-      "admissions_deadline_type": "unknown",
+      "admissions_deadline_type": "fixed_or_rounded_dates",
       "admissions_deadline_date": null,
       "autumn_term_start_date": null,
       "tuition_total_original": null,
@@ -15380,7 +15386,7 @@
       "admissions_status_at_check": "published",
       "application_open_month": "missing",
       "admissions_deadline_type": "published",
-      "admissions_deadline_date": "missing",
+      "admissions_deadline_date": "qualitative_only",
       "autumn_term_start_date": "missing",
       "tuition_total_original": "missing",
       "currency": "published",
@@ -15461,8 +15467,8 @@
       "checked_on": "2026-12-17",
       "admissions_status_at_check": "已核验",
       "application_open_month": null,
-      "admissions_deadline_type": "unknown",
-      "admissions_deadline_date": null,
+      "admissions_deadline_type": "fixed_or_rounded_dates",
+      "admissions_deadline_date": "2027-02-08",
       "autumn_term_start_date": null,
       "tuition_total_original": null,
       "currency": "USD",
@@ -15498,7 +15504,7 @@
       "admissions_status_at_check": "published",
       "application_open_month": "missing",
       "admissions_deadline_type": "published",
-      "admissions_deadline_date": "missing",
+      "admissions_deadline_date": "published",
       "autumn_term_start_date": "missing",
       "tuition_total_original": "missing",
       "currency": "published",
@@ -15519,7 +15525,6 @@
       "application_profile_basis": "published"
     },
     "missingFields": [
-      "admissions_deadline_date",
       "application_fee_original",
       "application_open_month",
       "autumn_term_start_date",
@@ -15697,7 +15702,7 @@
       "admissions_status_at_check": "已核验",
       "application_open_month": null,
       "admissions_deadline_type": "fixed_or_rounded_dates",
-      "admissions_deadline_date": "2027-04-15",
+      "admissions_deadline_date": null,
       "autumn_term_start_date": null,
       "tuition_total_original": null,
       "currency": "USD",
@@ -15733,7 +15738,7 @@
       "admissions_status_at_check": "published",
       "application_open_month": "missing",
       "admissions_deadline_type": "published",
-      "admissions_deadline_date": "published",
+      "admissions_deadline_date": "qualitative_only",
       "autumn_term_start_date": "missing",
       "tuition_total_original": "missing",
       "currency": "published",
@@ -15754,6 +15759,7 @@
       "application_profile_basis": "published"
     },
     "missingFields": [
+      "admissions_deadline_date",
       "application_fee_original",
       "application_open_month",
       "autumn_term_start_date",
@@ -15814,7 +15820,7 @@
       "checked_on": "2026-12-17",
       "admissions_status_at_check": "已核验",
       "application_open_month": null,
-      "admissions_deadline_type": "unknown",
+      "admissions_deadline_type": "fixed_or_rounded_dates",
       "admissions_deadline_date": null,
       "autumn_term_start_date": null,
       "tuition_total_original": null,
@@ -15851,7 +15857,7 @@
       "admissions_status_at_check": "published",
       "application_open_month": "missing",
       "admissions_deadline_type": "published",
-      "admissions_deadline_date": "missing",
+      "admissions_deadline_date": "qualitative_only",
       "autumn_term_start_date": "missing",
       "tuition_total_original": "missing",
       "currency": "published",
@@ -15933,7 +15939,7 @@
       "admissions_status_at_check": "已核验",
       "application_open_month": null,
       "admissions_deadline_type": "rolling",
-      "admissions_deadline_date": null,
+      "admissions_deadline_date": "2027-06-05",
       "autumn_term_start_date": null,
       "tuition_total_original": null,
       "currency": "USD",
@@ -15969,7 +15975,7 @@
       "admissions_status_at_check": "published",
       "application_open_month": "missing",
       "admissions_deadline_type": "published",
-      "admissions_deadline_date": "missing",
+      "admissions_deadline_date": "published",
       "autumn_term_start_date": "missing",
       "tuition_total_original": "missing",
       "currency": "published",
@@ -15990,7 +15996,6 @@
       "application_profile_basis": "published"
     },
     "missingFields": [
-      "admissions_deadline_date",
       "application_fee_original",
       "application_open_month",
       "autumn_term_start_date",
@@ -16087,7 +16092,7 @@
       "admissions_status_at_check": "published",
       "application_open_month": "missing",
       "admissions_deadline_type": "published",
-      "admissions_deadline_date": "missing",
+      "admissions_deadline_date": "qualitative_only",
       "autumn_term_start_date": "missing",
       "tuition_total_original": "missing",
       "currency": "published",
@@ -16206,7 +16211,7 @@
       "admissions_status_at_check": "published",
       "application_open_month": "missing",
       "admissions_deadline_type": "published",
-      "admissions_deadline_date": "missing",
+      "admissions_deadline_date": "qualitative_only",
       "autumn_term_start_date": "missing",
       "tuition_total_original": "missing",
       "currency": "published",
@@ -16325,7 +16330,7 @@
       "admissions_status_at_check": "published",
       "application_open_month": "missing",
       "admissions_deadline_type": "published",
-      "admissions_deadline_date": "missing",
+      "admissions_deadline_date": "qualitative_only",
       "autumn_term_start_date": "missing",
       "tuition_total_original": "missing",
       "currency": "published",
@@ -16443,7 +16448,7 @@
       "admissions_status_at_check": "published",
       "application_open_month": "missing",
       "admissions_deadline_type": "published",
-      "admissions_deadline_date": "missing",
+      "admissions_deadline_date": "qualitative_only",
       "autumn_term_start_date": "missing",
       "tuition_total_original": "missing",
       "currency": "published",
@@ -16561,7 +16566,7 @@
       "admissions_status_at_check": "published",
       "application_open_month": "missing",
       "admissions_deadline_type": "published",
-      "admissions_deadline_date": "missing",
+      "admissions_deadline_date": "qualitative_only",
       "autumn_term_start_date": "missing",
       "tuition_total_original": "missing",
       "currency": "published",
@@ -16680,7 +16685,7 @@
       "admissions_status_at_check": "published",
       "application_open_month": "missing",
       "admissions_deadline_type": "published",
-      "admissions_deadline_date": "missing",
+      "admissions_deadline_date": "qualitative_only",
       "autumn_term_start_date": "missing",
       "tuition_total_original": "missing",
       "currency": "published",
@@ -16799,7 +16804,7 @@
       "admissions_status_at_check": "published",
       "application_open_month": "missing",
       "admissions_deadline_type": "published",
-      "admissions_deadline_date": "missing",
+      "admissions_deadline_date": "qualitative_only",
       "autumn_term_start_date": "missing",
       "tuition_total_original": "missing",
       "currency": "published",
@@ -17156,7 +17161,7 @@
       "admissions_status_at_check": "published",
       "application_open_month": "missing",
       "admissions_deadline_type": "published",
-      "admissions_deadline_date": "missing",
+      "admissions_deadline_date": "qualitative_only",
       "autumn_term_start_date": "missing",
       "tuition_total_original": "missing",
       "currency": "published",
@@ -17274,7 +17279,7 @@
       "admissions_status_at_check": "published",
       "application_open_month": "missing",
       "admissions_deadline_type": "published",
-      "admissions_deadline_date": "missing",
+      "admissions_deadline_date": "qualitative_only",
       "autumn_term_start_date": "missing",
       "tuition_total_original": "missing",
       "currency": "published",
@@ -17392,7 +17397,7 @@
       "admissions_status_at_check": "published",
       "application_open_month": "missing",
       "admissions_deadline_type": "published",
-      "admissions_deadline_date": "missing",
+      "admissions_deadline_date": "qualitative_only",
       "autumn_term_start_date": "missing",
       "tuition_total_original": "missing",
       "currency": "published",
@@ -17474,7 +17479,7 @@
       "checked_on": "2026-12-17",
       "admissions_status_at_check": "已核验",
       "application_open_month": null,
-      "admissions_deadline_type": "unknown",
+      "admissions_deadline_type": "fixed_or_rounded_dates",
       "admissions_deadline_date": null,
       "autumn_term_start_date": null,
       "tuition_total_original": null,
@@ -17511,7 +17516,7 @@
       "admissions_status_at_check": "published",
       "application_open_month": "missing",
       "admissions_deadline_type": "published",
-      "admissions_deadline_date": "missing",
+      "admissions_deadline_date": "qualitative_only",
       "autumn_term_start_date": "missing",
       "tuition_total_original": "missing",
       "currency": "published",
@@ -17592,7 +17597,7 @@
       "checked_on": "2026-12-17",
       "admissions_status_at_check": "已核验",
       "application_open_month": null,
-      "admissions_deadline_type": "unknown",
+      "admissions_deadline_type": "fixed_or_rounded_dates",
       "admissions_deadline_date": null,
       "autumn_term_start_date": null,
       "tuition_total_original": null,
@@ -17629,7 +17634,7 @@
       "admissions_status_at_check": "published",
       "application_open_month": "missing",
       "admissions_deadline_type": "published",
-      "admissions_deadline_date": "missing",
+      "admissions_deadline_date": "qualitative_only",
       "autumn_term_start_date": "missing",
       "tuition_total_original": "missing",
       "currency": "published",
@@ -17829,8 +17834,8 @@
       "checked_on": "2026-12-17",
       "admissions_status_at_check": "已核验",
       "application_open_month": null,
-      "admissions_deadline_type": "unknown",
-      "admissions_deadline_date": null,
+      "admissions_deadline_type": "fixed_or_rounded_dates",
+      "admissions_deadline_date": "2027-02-12",
       "autumn_term_start_date": null,
       "tuition_total_original": null,
       "currency": "USD",
@@ -17866,7 +17871,7 @@
       "admissions_status_at_check": "published",
       "application_open_month": "missing",
       "admissions_deadline_type": "published",
-      "admissions_deadline_date": "missing",
+      "admissions_deadline_date": "published",
       "autumn_term_start_date": "missing",
       "tuition_total_original": "missing",
       "currency": "published",
@@ -17887,7 +17892,6 @@
       "application_profile_basis": "published"
     },
     "missingFields": [
-      "admissions_deadline_date",
       "application_open_month",
       "autumn_term_start_date",
       "degree",
@@ -18340,7 +18344,7 @@
         "id": "92c760fc-b3cc-57ca-bbf7-20f4a03ccb82",
         "intakeId": "masters.reczz28lQgITsaEu",
         "routeId": null,
-        "costType": "housing",
+        "costType": "tuition",
         "amountMin": 79784.0,
         "amountMax": null,
         "currency": "USD",
@@ -18354,13 +18358,13 @@
         ],
         "applicantGroup": null,
         "amountStatus": "published",
-        "label": "住宿"
+        "label": "tuition"
       },
       {
         "id": "57d64795-6051-51ca-829d-556e337e64ee",
         "intakeId": "masters.reczz28lQgITsaEu",
         "routeId": null,
-        "costType": "housing",
+        "costType": "tuition",
         "amountMin": 84033.0,
         "amountMax": null,
         "currency": "USD",
@@ -18374,7 +18378,7 @@
         ],
         "applicantGroup": null,
         "amountStatus": "published",
-        "label": "住宿"
+        "label": "tuition"
       },
       {
         "id": "dacf87eb-5699-50bf-a941-725724c33ef2",
@@ -18618,7 +18622,7 @@
         "id": "a26ea7e8-15e2-53c8-b0bb-9c2e111ce830",
         "intakeId": "masters.reczz28lQgITsaKH",
         "routeId": null,
-        "costType": "housing",
+        "costType": "tuition",
         "amountMin": 79784.0,
         "amountMax": null,
         "currency": "USD",
@@ -18632,13 +18636,13 @@
         ],
         "applicantGroup": null,
         "amountStatus": "published",
-        "label": "住宿"
+        "label": "tuition"
       },
       {
         "id": "d7518124-c18e-595b-b251-c88a1df54b39",
         "intakeId": "masters.reczz28lQgITsaKH",
         "routeId": null,
-        "costType": "housing",
+        "costType": "tuition",
         "amountMin": 84033.0,
         "amountMax": null,
         "currency": "USD",
@@ -18652,7 +18656,7 @@
         ],
         "applicantGroup": null,
         "amountStatus": "published",
-        "label": "住宿"
+        "label": "tuition"
       },
       {
         "id": "cc894866-1189-5199-99da-fbe80a640f2a",
@@ -18896,7 +18900,7 @@
         "id": "b139a938-75c1-57d6-a185-0fa50075433f",
         "intakeId": "masters.reczz28lQgITsaM3",
         "routeId": null,
-        "costType": "housing",
+        "costType": "tuition",
         "amountMin": 79784.0,
         "amountMax": null,
         "currency": "USD",
@@ -18910,13 +18914,13 @@
         ],
         "applicantGroup": null,
         "amountStatus": "published",
-        "label": "住宿"
+        "label": "tuition"
       },
       {
         "id": "e6ffdc8e-cfbf-5fd0-bcab-df07ed000e2b",
         "intakeId": "masters.reczz28lQgITsaM3",
         "routeId": null,
-        "costType": "housing",
+        "costType": "tuition",
         "amountMin": 84033.0,
         "amountMax": null,
         "currency": "USD",
@@ -18930,7 +18934,7 @@
         ],
         "applicantGroup": null,
         "amountStatus": "published",
-        "label": "住宿"
+        "label": "tuition"
       },
       {
         "id": "1adc7802-ced5-59a4-b74e-4c74e12e700c",
@@ -19292,7 +19296,7 @@
         "id": "737050e0-ec9f-5583-a8fe-a240a22e11bd",
         "intakeId": "masters.reczz28lQgITsaQ1",
         "routeId": null,
-        "costType": "housing",
+        "costType": "tuition",
         "amountMin": 79784.0,
         "amountMax": null,
         "currency": "USD",
@@ -19306,13 +19310,13 @@
         ],
         "applicantGroup": null,
         "amountStatus": "published",
-        "label": "住宿"
+        "label": "tuition"
       },
       {
         "id": "7435e83d-e990-50a7-a254-947c41145a92",
         "intakeId": "masters.reczz28lQgITsaQ1",
         "routeId": null,
-        "costType": "housing",
+        "costType": "tuition",
         "amountMin": 84033.0,
         "amountMax": null,
         "currency": "USD",
@@ -19326,7 +19330,7 @@
         ],
         "applicantGroup": null,
         "amountStatus": "published",
-        "label": "住宿"
+        "label": "tuition"
       },
       {
         "id": "8c914682-2a9c-5386-b394-595cad2fafe6",
@@ -20043,7 +20047,7 @@
         "id": "6a5f2226-4ad9-5c11-8df3-148b2f3c9e29",
         "intakeId": "masters.reczz28lQgITsahp",
         "routeId": null,
-        "costType": "living",
+        "costType": "tuition",
         "amountMin": 1288.0,
         "amountMax": null,
         "currency": "USD",
@@ -20057,13 +20061,13 @@
         ],
         "applicantGroup": null,
         "amountStatus": "published",
-        "label": "生活"
+        "label": "学费"
       },
       {
         "id": "a0ee71b5-e4fa-5c2b-adb2-fcfc2f9502e5",
         "intakeId": "masters.reczz28lQgITsahp",
         "routeId": null,
-        "costType": "health_insurance",
+        "costType": "tuition",
         "amountMin": 150.0,
         "amountMax": null,
         "currency": "USD",
@@ -20077,7 +20081,7 @@
         ],
         "applicantGroup": null,
         "amountStatus": "published",
-        "label": "医疗保险"
+        "label": "学费"
       },
       {
         "id": "388f6836-111e-504e-b2f2-b02dbbed7802",
@@ -20097,7 +20101,7 @@
         ],
         "applicantGroup": null,
         "amountStatus": "published",
-        "label": "医疗保险"
+        "label": "保险"
       }
     ],
     "narratives": {
@@ -20222,7 +20226,7 @@
         "id": "a8446909-983d-5fe5-84e8-56028523a954",
         "intakeId": "masters.reczz28lQgITsajb",
         "routeId": null,
-        "costType": "living",
+        "costType": "tuition",
         "amountMin": 1288.0,
         "amountMax": null,
         "currency": "USD",
@@ -20236,13 +20240,13 @@
         ],
         "applicantGroup": null,
         "amountStatus": "published",
-        "label": "生活"
+        "label": "tuition"
       },
       {
         "id": "285fe404-dd51-5d73-b155-558faf906186",
         "intakeId": "masters.reczz28lQgITsajb",
         "routeId": null,
-        "costType": "health_insurance",
+        "costType": "tuition",
         "amountMin": 150.0,
         "amountMax": null,
         "currency": "USD",
@@ -20256,7 +20260,7 @@
         ],
         "applicantGroup": null,
         "amountStatus": "published",
-        "label": "医疗保险"
+        "label": "tuition"
       },
       {
         "id": "901d7002-0df0-5afb-88f1-7ce8dd790ac2",
@@ -20276,7 +20280,7 @@
         ],
         "applicantGroup": null,
         "amountStatus": "published",
-        "label": "医疗保险"
+        "label": "保险"
       }
     ],
     "narratives": {
@@ -20401,7 +20405,7 @@
         "id": "c05958b9-4655-5710-b806-e55eed103af6",
         "intakeId": "masters.reczz28lQgITsalN",
         "routeId": null,
-        "costType": "living",
+        "costType": "tuition",
         "amountMin": 1288.0,
         "amountMax": null,
         "currency": "USD",
@@ -20415,13 +20419,13 @@
         ],
         "applicantGroup": null,
         "amountStatus": "published",
-        "label": "生活"
+        "label": "tuition"
       },
       {
         "id": "e7083aca-8ec4-583c-b231-6ed1f4f36011",
         "intakeId": "masters.reczz28lQgITsalN",
         "routeId": null,
-        "costType": "health_insurance",
+        "costType": "tuition",
         "amountMin": 150.0,
         "amountMax": null,
         "currency": "USD",
@@ -20435,7 +20439,7 @@
         ],
         "applicantGroup": null,
         "amountStatus": "published",
-        "label": "医疗保险"
+        "label": "tuition"
       },
       {
         "id": "a5d47aeb-49e6-5432-8d56-9e5ac8025694",
@@ -20455,7 +20459,7 @@
         ],
         "applicantGroup": null,
         "amountStatus": "published",
-        "label": "医疗保险"
+        "label": "保险"
       }
     ],
     "narratives": {
@@ -20997,7 +21001,7 @@
       "admissions_status_at_check": "published",
       "application_open_month": "missing",
       "admissions_deadline_type": "published",
-      "admissions_deadline_date": "missing",
+      "admissions_deadline_date": "qualitative_only",
       "autumn_term_start_date": "missing",
       "tuition_total_original": "missing",
       "currency": "published",
@@ -21078,7 +21082,7 @@
       "checked_on": "2026-12-17",
       "admissions_status_at_check": "已核验",
       "application_open_month": null,
-      "admissions_deadline_type": "unknown",
+      "admissions_deadline_type": "fixed_or_rounded_dates",
       "admissions_deadline_date": null,
       "autumn_term_start_date": null,
       "tuition_total_original": null,
@@ -21115,7 +21119,7 @@
       "admissions_status_at_check": "published",
       "application_open_month": "missing",
       "admissions_deadline_type": "published",
-      "admissions_deadline_date": "missing",
+      "admissions_deadline_date": "qualitative_only",
       "autumn_term_start_date": "missing",
       "tuition_total_original": "missing",
       "currency": "published",
@@ -21234,7 +21238,7 @@
       "admissions_status_at_check": "published",
       "application_open_month": "missing",
       "admissions_deadline_type": "published",
-      "admissions_deadline_date": "missing",
+      "admissions_deadline_date": "qualitative_only",
       "autumn_term_start_date": "missing",
       "tuition_total_original": "missing",
       "currency": "published",
@@ -21352,7 +21356,7 @@
       "admissions_status_at_check": "published",
       "application_open_month": "missing",
       "admissions_deadline_type": "published",
-      "admissions_deadline_date": "missing",
+      "admissions_deadline_date": "qualitative_only",
       "autumn_term_start_date": "missing",
       "tuition_total_original": "missing",
       "currency": "published",
@@ -23808,7 +23812,7 @@
       "admissions_status_at_check": "已核验",
       "application_open_month": null,
       "admissions_deadline_type": "rolling",
-      "admissions_deadline_date": "2027-03-31",
+      "admissions_deadline_date": null,
       "autumn_term_start_date": null,
       "tuition_total_original": null,
       "currency": "USD",
@@ -23844,7 +23848,7 @@
       "admissions_status_at_check": "published",
       "application_open_month": "missing",
       "admissions_deadline_type": "published",
-      "admissions_deadline_date": "published",
+      "admissions_deadline_date": "qualitative_only",
       "autumn_term_start_date": "missing",
       "tuition_total_original": "missing",
       "currency": "published",
@@ -23865,6 +23869,7 @@
       "application_profile_basis": "published"
     },
     "missingFields": [
+      "admissions_deadline_date",
       "application_fee_original",
       "application_open_month",
       "autumn_term_start_date",
@@ -23925,7 +23930,7 @@
       "admissions_status_at_check": "已核验",
       "application_open_month": null,
       "admissions_deadline_type": "rolling",
-      "admissions_deadline_date": "2027-06-09",
+      "admissions_deadline_date": null,
       "autumn_term_start_date": null,
       "tuition_total_original": null,
       "currency": "USD",
@@ -23961,7 +23966,7 @@
       "admissions_status_at_check": "published",
       "application_open_month": "missing",
       "admissions_deadline_type": "published",
-      "admissions_deadline_date": "published",
+      "admissions_deadline_date": "qualitative_only",
       "autumn_term_start_date": "missing",
       "tuition_total_original": "missing",
       "currency": "published",
@@ -23982,6 +23987,7 @@
       "application_profile_basis": "published"
     },
     "missingFields": [
+      "admissions_deadline_date",
       "application_fee_original",
       "application_open_month",
       "autumn_term_start_date",
@@ -24279,7 +24285,7 @@
       "admissions_status_at_check": "已核验",
       "application_open_month": null,
       "admissions_deadline_type": "rolling",
-      "admissions_deadline_date": "2027-06-09",
+      "admissions_deadline_date": null,
       "autumn_term_start_date": null,
       "tuition_total_original": null,
       "currency": "USD",
@@ -24315,7 +24321,7 @@
       "admissions_status_at_check": "published",
       "application_open_month": "missing",
       "admissions_deadline_type": "published",
-      "admissions_deadline_date": "published",
+      "admissions_deadline_date": "qualitative_only",
       "autumn_term_start_date": "missing",
       "tuition_total_original": "missing",
       "currency": "published",
@@ -24336,6 +24342,7 @@
       "application_profile_basis": "published"
     },
     "missingFields": [
+      "admissions_deadline_date",
       "application_fee_original",
       "application_open_month",
       "autumn_term_start_date",
@@ -26285,7 +26292,7 @@
         ],
         "applicantGroup": null,
         "amountStatus": "published",
-        "label": "学费"
+        "label": "tuition"
       },
       {
         "id": "a126ff9b-c741-59b8-9381-b17466451124",
@@ -26331,7 +26338,7 @@
         "id": "39931af8-563b-5418-bce0-d04060eae5aa",
         "intakeId": "masters.reczz28lQgITsd1s",
         "routeId": null,
-        "costType": "other",
+        "costType": "tuition",
         "amountMin": 700.0,
         "amountMax": null,
         "currency": "USD",
@@ -26345,13 +26352,13 @@
         ],
         "applicantGroup": null,
         "amountStatus": "published",
-        "label": "杂费"
+        "label": "tuition"
       },
       {
         "id": "c338a5b0-b9e1-51e2-8319-2e9424be61fd",
         "intakeId": "masters.reczz28lQgITsd1s",
         "routeId": null,
-        "costType": "other",
+        "costType": "tuition",
         "amountMin": 16956.0,
         "amountMax": null,
         "currency": "USD",
@@ -26365,13 +26372,13 @@
         ],
         "applicantGroup": null,
         "amountStatus": "published",
-        "label": "杂费"
+        "label": "tuition"
       },
       {
         "id": "00b99ef9-e41a-5feb-9e1e-c5c4a90a7cfd",
         "intakeId": "masters.reczz28lQgITsd1s",
         "routeId": null,
-        "costType": "other",
+        "costType": "tuition",
         "amountMin": 6500.0,
         "amountMax": null,
         "currency": "USD",
@@ -26385,13 +26392,13 @@
         ],
         "applicantGroup": null,
         "amountStatus": "published",
-        "label": "杂费"
+        "label": "tuition"
       },
       {
         "id": "2ee85f09-555a-5698-8d29-565582771727",
         "intakeId": "masters.reczz28lQgITsd1s",
         "routeId": null,
-        "costType": "other",
+        "costType": "tuition",
         "amountMin": 1500.0,
         "amountMax": null,
         "currency": "USD",
@@ -26405,13 +26412,13 @@
         ],
         "applicantGroup": null,
         "amountStatus": "published",
-        "label": "杂费"
+        "label": "tuition"
       },
       {
         "id": "5653e255-b5fd-5a37-beca-746a17adcfa6",
         "intakeId": "masters.reczz28lQgITsd1s",
         "routeId": null,
-        "costType": "deposit",
+        "costType": "tuition",
         "amountMin": 1500.0,
         "amountMax": null,
         "currency": "USD",
@@ -26425,7 +26432,7 @@
         ],
         "applicantGroup": null,
         "amountStatus": "published",
-        "label": "押金"
+        "label": "tuition"
       }
     ],
     "narratives": {
@@ -26563,7 +26570,7 @@
         ],
         "applicantGroup": null,
         "amountStatus": "published",
-        "label": "学费"
+        "label": "tuition"
       },
       {
         "id": "f0261a57-7a9e-524b-a8f7-d954f80098bd",
@@ -26609,7 +26616,7 @@
         "id": "91bfb870-6fa5-5b21-a7f8-df749f83dc50",
         "intakeId": "masters.reczz28lQgITsd3e",
         "routeId": null,
-        "costType": "other",
+        "costType": "tuition",
         "amountMin": 700.0,
         "amountMax": null,
         "currency": "USD",
@@ -26623,13 +26630,13 @@
         ],
         "applicantGroup": null,
         "amountStatus": "published",
-        "label": "杂费"
+        "label": "tuition"
       },
       {
         "id": "38be658e-3b96-5d83-9749-6f3918108e43",
         "intakeId": "masters.reczz28lQgITsd3e",
         "routeId": null,
-        "costType": "other",
+        "costType": "tuition",
         "amountMin": 16956.0,
         "amountMax": null,
         "currency": "USD",
@@ -26643,13 +26650,13 @@
         ],
         "applicantGroup": null,
         "amountStatus": "published",
-        "label": "杂费"
+        "label": "tuition"
       },
       {
         "id": "903f4d4d-3668-5374-b221-3c1b47165599",
         "intakeId": "masters.reczz28lQgITsd3e",
         "routeId": null,
-        "costType": "other",
+        "costType": "tuition",
         "amountMin": 6500.0,
         "amountMax": null,
         "currency": "USD",
@@ -26663,13 +26670,13 @@
         ],
         "applicantGroup": null,
         "amountStatus": "published",
-        "label": "杂费"
+        "label": "tuition"
       },
       {
         "id": "376edcfe-f92a-55d3-98f2-3883560e608e",
         "intakeId": "masters.reczz28lQgITsd3e",
         "routeId": null,
-        "costType": "other",
+        "costType": "tuition",
         "amountMin": 1500.0,
         "amountMax": null,
         "currency": "USD",
@@ -26683,7 +26690,7 @@
         ],
         "applicantGroup": null,
         "amountStatus": "published",
-        "label": "杂费"
+        "label": "tuition"
       }
     ],
     "narratives": {
@@ -26713,7 +26720,7 @@
       "admissions_status_at_check": "已核验",
       "application_open_month": "2026-08",
       "admissions_deadline_type": "fixed_or_rounded_dates",
-      "admissions_deadline_date": "2027-07-31",
+      "admissions_deadline_date": null,
       "autumn_term_start_date": null,
       "tuition_total_original": null,
       "currency": "USD",
@@ -26749,7 +26756,7 @@
       "admissions_status_at_check": "published",
       "application_open_month": "published",
       "admissions_deadline_type": "published",
-      "admissions_deadline_date": "published",
+      "admissions_deadline_date": "qualitative_only",
       "autumn_term_start_date": "missing",
       "tuition_total_original": "missing",
       "currency": "published",
@@ -26770,6 +26777,7 @@
       "application_profile_basis": "published"
     },
     "missingFields": [
+      "admissions_deadline_date",
       "application_fee_original",
       "autumn_term_start_date",
       "degree",
@@ -27008,8 +27016,8 @@
       "duration_months": null,
       "checked_on": "2026-12-17",
       "admissions_status_at_check": "已核验",
-      "application_open_month": null,
-      "admissions_deadline_type": "unknown",
+      "application_open_month": "2026-08",
+      "admissions_deadline_type": "fixed_or_rounded_dates",
       "admissions_deadline_date": null,
       "autumn_term_start_date": null,
       "tuition_total_original": null,
@@ -27044,9 +27052,9 @@
       "duration_months": "missing",
       "checked_on": "published",
       "admissions_status_at_check": "published",
-      "application_open_month": "missing",
+      "application_open_month": "published",
       "admissions_deadline_type": "published",
-      "admissions_deadline_date": "missing",
+      "admissions_deadline_date": "qualitative_only",
       "autumn_term_start_date": "missing",
       "tuition_total_original": "missing",
       "currency": "published",
@@ -27069,7 +27077,6 @@
     "missingFields": [
       "admissions_deadline_date",
       "application_fee_original",
-      "application_open_month",
       "autumn_term_start_date",
       "degree",
       "duration_months",
@@ -27267,8 +27274,8 @@
       "duration_months": 10.0,
       "checked_on": "2026-12-17",
       "admissions_status_at_check": "已核验",
-      "application_open_month": null,
-      "admissions_deadline_type": "unknown",
+      "application_open_month": "2026-08",
+      "admissions_deadline_type": "fixed_or_rounded_dates",
       "admissions_deadline_date": null,
       "autumn_term_start_date": null,
       "tuition_total_original": null,
@@ -27303,9 +27310,9 @@
       "duration_months": "published",
       "checked_on": "published",
       "admissions_status_at_check": "published",
-      "application_open_month": "missing",
+      "application_open_month": "published",
       "admissions_deadline_type": "published",
-      "admissions_deadline_date": "missing",
+      "admissions_deadline_date": "qualitative_only",
       "autumn_term_start_date": "missing",
       "tuition_total_original": "missing",
       "currency": "published",
@@ -27328,7 +27335,6 @@
     "missingFields": [
       "admissions_deadline_date",
       "application_fee_original",
-      "application_open_month",
       "autumn_term_start_date",
       "degree",
       "monthly_living_original_estimate",
@@ -27563,7 +27569,7 @@
       "admissions_status_at_check": "pending_verification",
       "application_open_month": "missing",
       "admissions_deadline_type": "published",
-      "admissions_deadline_date": "missing",
+      "admissions_deadline_date": "qualitative_only",
       "autumn_term_start_date": "missing",
       "tuition_total_original": "published",
       "currency": "published",
@@ -27665,7 +27671,7 @@
       "admissions_status_at_check": "待核验",
       "application_open_month": null,
       "admissions_deadline_type": "rolling",
-      "admissions_deadline_date": "2027-03-25",
+      "admissions_deadline_date": null,
       "autumn_term_start_date": null,
       "tuition_total_original": null,
       "currency": "USD",
@@ -27701,7 +27707,7 @@
       "admissions_status_at_check": "pending_verification",
       "application_open_month": "missing",
       "admissions_deadline_type": "published",
-      "admissions_deadline_date": "published",
+      "admissions_deadline_date": "qualitative_only",
       "autumn_term_start_date": "missing",
       "tuition_total_original": "missing",
       "currency": "published",
@@ -27722,6 +27728,7 @@
       "application_profile_basis": "published"
     },
     "missingFields": [
+      "admissions_deadline_date",
       "application_fee_original",
       "application_open_month",
       "autumn_term_start_date",
@@ -27781,7 +27788,7 @@
       "checked_on": "2026-12-17",
       "admissions_status_at_check": "待核验",
       "application_open_month": null,
-      "admissions_deadline_type": "unknown",
+      "admissions_deadline_type": "fixed_or_rounded_dates",
       "admissions_deadline_date": null,
       "autumn_term_start_date": null,
       "tuition_total_original": 57930.0,
@@ -27818,7 +27825,7 @@
       "admissions_status_at_check": "pending_verification",
       "application_open_month": "missing",
       "admissions_deadline_type": "published",
-      "admissions_deadline_date": "missing",
+      "admissions_deadline_date": "qualitative_only",
       "autumn_term_start_date": "missing",
       "tuition_total_original": "published",
       "currency": "published",
@@ -27918,7 +27925,7 @@
       "checked_on": "2026-12-17",
       "admissions_status_at_check": "待核验",
       "application_open_month": null,
-      "admissions_deadline_type": "unknown",
+      "admissions_deadline_type": "fixed_or_rounded_dates",
       "admissions_deadline_date": null,
       "autumn_term_start_date": null,
       "tuition_total_original": 57930.0,
@@ -27955,7 +27962,7 @@
       "admissions_status_at_check": "pending_verification",
       "application_open_month": "missing",
       "admissions_deadline_type": "published",
-      "admissions_deadline_date": "missing",
+      "admissions_deadline_date": "qualitative_only",
       "autumn_term_start_date": "missing",
       "tuition_total_original": "published",
       "currency": "published",
@@ -28092,7 +28099,7 @@
       "admissions_status_at_check": "pending_verification",
       "application_open_month": "missing",
       "admissions_deadline_type": "published",
-      "admissions_deadline_date": "missing",
+      "admissions_deadline_date": "qualitative_only",
       "autumn_term_start_date": "missing",
       "tuition_total_original": "published",
       "currency": "published",
@@ -28229,7 +28236,7 @@
       "admissions_status_at_check": "pending_verification",
       "application_open_month": "missing",
       "admissions_deadline_type": "published",
-      "admissions_deadline_date": "missing",
+      "admissions_deadline_date": "qualitative_only",
       "autumn_term_start_date": "missing",
       "tuition_total_original": "published",
       "currency": "published",
@@ -28366,7 +28373,7 @@
       "admissions_status_at_check": "pending_verification",
       "application_open_month": "missing",
       "admissions_deadline_type": "published",
-      "admissions_deadline_date": "missing",
+      "admissions_deadline_date": "qualitative_only",
       "autumn_term_start_date": "missing",
       "tuition_total_original": "published",
       "currency": "published",
@@ -28503,7 +28510,7 @@
       "admissions_status_at_check": "pending_verification",
       "application_open_month": "missing",
       "admissions_deadline_type": "published",
-      "admissions_deadline_date": "missing",
+      "admissions_deadline_date": "qualitative_only",
       "autumn_term_start_date": "missing",
       "tuition_total_original": "published",
       "currency": "published",
@@ -28777,7 +28784,7 @@
       "admissions_status_at_check": "published",
       "application_open_month": "missing",
       "admissions_deadline_type": "published",
-      "admissions_deadline_date": "missing",
+      "admissions_deadline_date": "qualitative_only",
       "autumn_term_start_date": "missing",
       "tuition_total_original": "missing",
       "currency": "published",
@@ -28955,7 +28962,7 @@
       "admissions_status_at_check": "pending_verification",
       "application_open_month": "missing",
       "admissions_deadline_type": "published",
-      "admissions_deadline_date": "missing",
+      "admissions_deadline_date": "qualitative_only",
       "autumn_term_start_date": "missing",
       "tuition_total_original": "missing",
       "currency": "published",
@@ -29291,7 +29298,7 @@
       "admissions_status_at_check": "published",
       "application_open_month": "missing",
       "admissions_deadline_type": "published",
-      "admissions_deadline_date": "missing",
+      "admissions_deadline_date": "qualitative_only",
       "autumn_term_start_date": "missing",
       "tuition_total_original": "missing",
       "currency": "published",
@@ -29412,7 +29419,7 @@
       "checked_on": "2026-12-17",
       "admissions_status_at_check": "已核验",
       "application_open_month": null,
-      "admissions_deadline_type": "unknown",
+      "admissions_deadline_type": "fixed_or_rounded_dates",
       "admissions_deadline_date": null,
       "autumn_term_start_date": "2027-01-11",
       "tuition_total_original": null,
@@ -29449,7 +29456,7 @@
       "admissions_status_at_check": "published",
       "application_open_month": "missing",
       "admissions_deadline_type": "published",
-      "admissions_deadline_date": "missing",
+      "admissions_deadline_date": "qualitative_only",
       "autumn_term_start_date": "published",
       "tuition_total_original": "missing",
       "currency": "published",
@@ -29690,7 +29697,7 @@
       "checked_on": "2026-12-17",
       "admissions_status_at_check": "已核验",
       "application_open_month": null,
-      "admissions_deadline_type": "unknown",
+      "admissions_deadline_type": "fixed_or_rounded_dates",
       "admissions_deadline_date": null,
       "autumn_term_start_date": null,
       "tuition_total_original": null,
@@ -29727,7 +29734,7 @@
       "admissions_status_at_check": "published",
       "application_open_month": "missing",
       "admissions_deadline_type": "published",
-      "admissions_deadline_date": "missing",
+      "admissions_deadline_date": "qualitative_only",
       "autumn_term_start_date": "missing",
       "tuition_total_original": "missing",
       "currency": "published",
@@ -29806,7 +29813,7 @@
         "id": "f2562a86-8693-585e-836d-57c3aafb4683",
         "intakeId": "masters.reczz28lQgITsdxz",
         "routeId": null,
-        "costType": "other",
+        "costType": "tuition",
         "amountMin": 944.5,
         "amountMax": null,
         "currency": "USD",
@@ -29820,13 +29827,13 @@
         ],
         "applicantGroup": null,
         "amountStatus": "published",
-        "label": "杂费"
+        "label": "学费"
       },
       {
         "id": "b11ce2b9-21d9-549c-ae06-1fc65f22b821",
         "intakeId": "masters.reczz28lQgITsdxz",
         "routeId": null,
-        "costType": "other",
+        "costType": "tuition",
         "amountMin": 2110.0,
         "amountMax": null,
         "currency": "USD",
@@ -29840,7 +29847,7 @@
         ],
         "applicantGroup": null,
         "amountStatus": "published",
-        "label": "杂费"
+        "label": "tuition"
       }
     ],
     "narratives": {
@@ -29869,7 +29876,7 @@
       "checked_on": "2026-12-17",
       "admissions_status_at_check": "待核验",
       "application_open_month": null,
-      "admissions_deadline_type": "unknown",
+      "admissions_deadline_type": "fixed_or_rounded_dates",
       "admissions_deadline_date": null,
       "autumn_term_start_date": null,
       "tuition_total_original": 51750.0,
@@ -29906,7 +29913,7 @@
       "admissions_status_at_check": "pending_verification",
       "application_open_month": "missing",
       "admissions_deadline_type": "published",
-      "admissions_deadline_date": "missing",
+      "admissions_deadline_date": "qualitative_only",
       "autumn_term_start_date": "missing",
       "tuition_total_original": "published",
       "currency": "published",
@@ -30027,7 +30034,7 @@
       "checked_on": "2026-12-17",
       "admissions_status_at_check": "待核验",
       "application_open_month": null,
-      "admissions_deadline_type": "unknown",
+      "admissions_deadline_type": "fixed_or_rounded_dates",
       "admissions_deadline_date": null,
       "autumn_term_start_date": null,
       "tuition_total_original": null,
@@ -30064,7 +30071,7 @@
       "admissions_status_at_check": "pending_verification",
       "application_open_month": "missing",
       "admissions_deadline_type": "published",
-      "admissions_deadline_date": "missing",
+      "admissions_deadline_date": "qualitative_only",
       "autumn_term_start_date": "missing",
       "tuition_total_original": "missing",
       "currency": "published",
@@ -30123,7 +30130,7 @@
         "id": "c80e26c7-2324-5647-85d3-b1483c87086d",
         "intakeId": "masters.reczz28lQgITse3Q",
         "routeId": null,
-        "costType": "other",
+        "costType": "tuition",
         "amountMin": 944.5,
         "amountMax": null,
         "currency": "USD",
@@ -30137,7 +30144,7 @@
         ],
         "applicantGroup": null,
         "amountStatus": "published",
-        "label": "杂费"
+        "label": "学费"
       }
     ],
     "narratives": {
@@ -30261,7 +30268,7 @@
         "id": "d088655c-ef08-56e1-8f49-e1751bafbc88",
         "intakeId": "masters.reczz28lQgITse8r",
         "routeId": null,
-        "costType": "other",
+        "costType": "tuition",
         "amountMin": 43200.0,
         "amountMax": null,
         "currency": "USD",
@@ -30275,13 +30282,13 @@
         ],
         "applicantGroup": null,
         "amountStatus": "published",
-        "label": "杂费"
+        "label": "学费"
       },
       {
         "id": "edda652e-8f7c-506d-8da1-3ed56994b421",
         "intakeId": "masters.reczz28lQgITse8r",
         "routeId": null,
-        "costType": "deposit",
+        "costType": "tuition",
         "amountMin": 1000.0,
         "amountMax": null,
         "currency": "USD",
@@ -30295,7 +30302,7 @@
         ],
         "applicantGroup": null,
         "amountStatus": "published",
-        "label": "押金"
+        "label": "tuition"
       }
     ],
     "narratives": {
@@ -30420,7 +30427,7 @@
         "id": "16d37eda-013e-550c-b267-9948f40e43c3",
         "intakeId": "masters.reczz28lQgITseAg",
         "routeId": null,
-        "costType": "other",
+        "costType": "tuition",
         "amountMin": 57460.0,
         "amountMax": null,
         "currency": "USD",
@@ -30434,13 +30441,13 @@
         ],
         "applicantGroup": null,
         "amountStatus": "published",
-        "label": "杂费"
+        "label": "学费"
       },
       {
         "id": "04474ecf-98e3-535f-b952-f1ddf4cf1960",
         "intakeId": "masters.reczz28lQgITseAg",
         "routeId": null,
-        "costType": "deposit",
+        "costType": "tuition",
         "amountMin": 1000.0,
         "amountMax": null,
         "currency": "USD",
@@ -30454,7 +30461,7 @@
         ],
         "applicantGroup": null,
         "amountStatus": "published",
-        "label": "押金"
+        "label": "tuition"
       }
     ],
     "narratives": {
@@ -30578,7 +30585,7 @@
         "id": "3cca2f09-ff8f-587d-94f8-fc5bbce8f9dd",
         "intakeId": "masters.reczz28lQgITseCT",
         "routeId": null,
-        "costType": "other",
+        "costType": "tuition",
         "amountMin": 55770.0,
         "amountMax": null,
         "currency": "USD",
@@ -30592,13 +30599,13 @@
         ],
         "applicantGroup": null,
         "amountStatus": "published",
-        "label": "杂费"
+        "label": "学费"
       },
       {
         "id": "1947c0f9-d315-550c-afd0-bfc2feb100ab",
         "intakeId": "masters.reczz28lQgITseCT",
         "routeId": null,
-        "costType": "deposit",
+        "costType": "tuition",
         "amountMin": 1000.0,
         "amountMax": null,
         "currency": "USD",
@@ -30612,7 +30619,7 @@
         ],
         "applicantGroup": null,
         "amountStatus": "published",
-        "label": "押金"
+        "label": "tuition"
       }
     ],
     "narratives": {
@@ -30952,7 +30959,7 @@
         "id": "70f509d7-fdc2-5d31-b21d-59435f330bab",
         "intakeId": "masters.reczz28lQgITseNz",
         "routeId": null,
-        "costType": "other",
+        "costType": "tuition",
         "amountMin": 64242.0,
         "amountMax": null,
         "currency": "USD",
@@ -30966,13 +30973,13 @@
         ],
         "applicantGroup": "international",
         "amountStatus": "published",
-        "label": "杂费"
+        "label": "学费"
       },
       {
         "id": "7a5faa82-d834-5835-988e-6b4bd99be149",
         "intakeId": "masters.reczz28lQgITseNz",
         "routeId": null,
-        "costType": "other",
+        "costType": "tuition",
         "amountMin": 4108.0,
         "amountMax": null,
         "currency": "USD",
@@ -30986,7 +30993,7 @@
         ],
         "applicantGroup": "international",
         "amountStatus": "published",
-        "label": "杂费"
+        "label": "学费"
       }
     ],
     "narratives": {
@@ -31091,7 +31098,7 @@
         "id": "b5bf9fa7-9186-5522-b42e-8d09148a70be",
         "intakeId": "masters.reczz28lQgITseRY",
         "routeId": null,
-        "costType": "other",
+        "costType": "tuition",
         "amountMin": 55137.0,
         "amountMax": null,
         "currency": "USD",
@@ -31105,13 +31112,13 @@
         ],
         "applicantGroup": "international",
         "amountStatus": "published",
-        "label": "杂费"
+        "label": "学费"
       },
       {
         "id": "a07f19f8-9c08-5784-bb8f-f6d184b04de5",
         "intakeId": "masters.reczz28lQgITseRY",
         "routeId": null,
-        "costType": "other",
+        "costType": "tuition",
         "amountMin": 4108.0,
         "amountMax": null,
         "currency": "USD",
@@ -31125,7 +31132,7 @@
         ],
         "applicantGroup": "international",
         "amountStatus": "published",
-        "label": "杂费"
+        "label": "学费"
       }
     ],
     "narratives": {
@@ -31228,7 +31235,7 @@
         "id": "9e87d07c-9f02-5ade-a514-6cfb2fb71ac4",
         "intakeId": "masters.reczz28lQgITseYl",
         "routeId": null,
-        "costType": "other",
+        "costType": "tuition",
         "amountMin": 68093.0,
         "amountMax": null,
         "currency": "USD",
@@ -31242,13 +31249,13 @@
         ],
         "applicantGroup": "international",
         "amountStatus": "published",
-        "label": "杂费"
+        "label": "学费"
       },
       {
         "id": "5f5a0c8f-9fad-5fab-8571-0d5052f58ebb",
         "intakeId": "masters.reczz28lQgITseYl",
         "routeId": null,
-        "costType": "other",
+        "costType": "tuition",
         "amountMin": 4108.0,
         "amountMax": null,
         "currency": "USD",
@@ -31262,7 +31269,7 @@
         ],
         "applicantGroup": "international",
         "amountStatus": "published",
-        "label": "杂费"
+        "label": "学费"
       }
     ],
     "narratives": {
@@ -31292,7 +31299,7 @@
       "admissions_status_at_check": "待核验",
       "application_open_month": null,
       "admissions_deadline_type": "rolling",
-      "admissions_deadline_date": null,
+      "admissions_deadline_date": "2026-12-15",
       "autumn_term_start_date": null,
       "tuition_total_original": null,
       "currency": "USD",
@@ -31328,7 +31335,7 @@
       "admissions_status_at_check": "pending_verification",
       "application_open_month": "missing",
       "admissions_deadline_type": "published",
-      "admissions_deadline_date": "missing",
+      "admissions_deadline_date": "published",
       "autumn_term_start_date": "missing",
       "tuition_total_original": "missing",
       "currency": "published",
@@ -31349,7 +31356,6 @@
       "application_profile_basis": "published"
     },
     "missingFields": [
-      "admissions_deadline_date",
       "application_fee_original",
       "application_open_month",
       "autumn_term_start_date",
@@ -31451,7 +31457,7 @@
       "admissions_status_at_check": "待核验",
       "application_open_month": null,
       "admissions_deadline_type": "rolling",
-      "admissions_deadline_date": null,
+      "admissions_deadline_date": "2027-01-05",
       "autumn_term_start_date": null,
       "tuition_total_original": null,
       "currency": "USD",
@@ -31487,7 +31493,7 @@
       "admissions_status_at_check": "pending_verification",
       "application_open_month": "missing",
       "admissions_deadline_type": "published",
-      "admissions_deadline_date": "missing",
+      "admissions_deadline_date": "published",
       "autumn_term_start_date": "missing",
       "tuition_total_original": "missing",
       "currency": "published",
@@ -31508,7 +31514,6 @@
       "application_profile_basis": "published"
     },
     "missingFields": [
-      "admissions_deadline_date",
       "application_fee_original",
       "application_open_month",
       "autumn_term_start_date",
@@ -31569,7 +31574,7 @@
       "admissions_status_at_check": "待核验",
       "application_open_month": null,
       "admissions_deadline_type": "rolling",
-      "admissions_deadline_date": null,
+      "admissions_deadline_date": "2026-12-15",
       "autumn_term_start_date": null,
       "tuition_total_original": null,
       "currency": "USD",
@@ -31605,7 +31610,7 @@
       "admissions_status_at_check": "pending_verification",
       "application_open_month": "missing",
       "admissions_deadline_type": "published",
-      "admissions_deadline_date": "missing",
+      "admissions_deadline_date": "published",
       "autumn_term_start_date": "missing",
       "tuition_total_original": "missing",
       "currency": "published",
@@ -31626,7 +31631,6 @@
       "application_profile_basis": "published"
     },
     "missingFields": [
-      "admissions_deadline_date",
       "application_fee_original",
       "application_open_month",
       "autumn_term_start_date",
@@ -31664,7 +31668,7 @@
         "id": "a4febea4-0274-505d-b530-875e3b0b1e8d",
         "intakeId": "masters.reczz28lQgITsee8",
         "routeId": null,
-        "costType": "other",
+        "costType": "tuition",
         "amountMin": 2389.0,
         "amountMax": null,
         "currency": "USD",
@@ -31678,7 +31682,7 @@
         ],
         "applicantGroup": null,
         "amountStatus": "published",
-        "label": "学期杂费"
+        "label": "学费"
       }
     ],
     "narratives": {
@@ -31867,7 +31871,7 @@
       "admissions_status_at_check": "待核验",
       "application_open_month": null,
       "admissions_deadline_type": "rolling",
-      "admissions_deadline_date": null,
+      "admissions_deadline_date": "2026-12-15",
       "autumn_term_start_date": null,
       "tuition_total_original": null,
       "currency": "USD",
@@ -31903,7 +31907,7 @@
       "admissions_status_at_check": "pending_verification",
       "application_open_month": "missing",
       "admissions_deadline_type": "published",
-      "admissions_deadline_date": "missing",
+      "admissions_deadline_date": "published",
       "autumn_term_start_date": "missing",
       "tuition_total_original": "missing",
       "currency": "published",
@@ -31924,7 +31928,6 @@
       "application_profile_basis": "published"
     },
     "missingFields": [
-      "admissions_deadline_date",
       "application_fee_original",
       "application_open_month",
       "autumn_term_start_date",
@@ -31956,7 +31959,7 @@
         ],
         "applicantGroup": null,
         "amountStatus": "published",
-        "label": "费率"
+        "label": "tuition"
       }
     ],
     "narratives": {
@@ -32081,7 +32084,7 @@
         "id": "c21527d6-e7a5-5161-91ff-de3b3e4bc355",
         "intakeId": "masters.reczz28lQgITselK",
         "routeId": null,
-        "costType": "other",
+        "costType": "tuition",
         "amountMin": 25140.0,
         "amountMax": null,
         "currency": "USD",
@@ -32095,7 +32098,7 @@
         ],
         "applicantGroup": "international",
         "amountStatus": "published",
-        "label": "杂费"
+        "label": "学费"
       }
     ],
     "narratives": {
@@ -32234,7 +32237,7 @@
         ],
         "applicantGroup": null,
         "amountStatus": "published",
-        "label": "学费"
+        "label": "费率"
       },
       {
         "id": "bc789aa9-246c-58f0-8594-cf4670083279",
@@ -32284,7 +32287,7 @@
       "admissions_status_at_check": "待核验",
       "application_open_month": null,
       "admissions_deadline_type": "rolling",
-      "admissions_deadline_date": null,
+      "admissions_deadline_date": "2026-12-15",
       "autumn_term_start_date": null,
       "tuition_total_original": null,
       "currency": "USD",
@@ -32320,7 +32323,7 @@
       "admissions_status_at_check": "pending_verification",
       "application_open_month": "missing",
       "admissions_deadline_type": "published",
-      "admissions_deadline_date": "missing",
+      "admissions_deadline_date": "published",
       "autumn_term_start_date": "missing",
       "tuition_total_original": "missing",
       "currency": "published",
@@ -32341,7 +32344,6 @@
       "application_profile_basis": "published"
     },
     "missingFields": [
-      "admissions_deadline_date",
       "application_fee_original",
       "application_open_month",
       "autumn_term_start_date",
@@ -32379,7 +32381,7 @@
         "id": "c8dfacf9-90a6-58ae-9442-2cf8d243a336",
         "intakeId": "masters.reczz28lQgITseow",
         "routeId": null,
-        "costType": "other",
+        "costType": "tuition",
         "amountMin": 2914.5,
         "amountMax": null,
         "currency": "USD",
@@ -32393,13 +32395,13 @@
         ],
         "applicantGroup": "international",
         "amountStatus": "published",
-        "label": "杂费"
+        "label": "学费"
       },
       {
         "id": "b0a46cda-bb4f-56fe-94b4-a9b0deaa96d1",
         "intakeId": "masters.reczz28lQgITseow",
         "routeId": null,
-        "costType": "living",
+        "costType": "tuition",
         "amountMin": 84163.5,
         "amountMax": null,
         "currency": "USD",
@@ -32413,7 +32415,7 @@
         ],
         "applicantGroup": null,
         "amountStatus": "published",
-        "label": "生活"
+        "label": "tuition"
       }
     ],
     "narratives": {
@@ -32445,7 +32447,7 @@
       "admissions_deadline_type": "rolling",
       "admissions_deadline_date": null,
       "autumn_term_start_date": null,
-      "tuition_total_original": 58.0,
+      "tuition_total_original": null,
       "currency": "USD",
       "monthly_living_original_estimate": null,
       "application_fee_original": null,
@@ -32481,7 +32483,7 @@
       "admissions_deadline_type": "published",
       "admissions_deadline_date": "missing",
       "autumn_term_start_date": "missing",
-      "tuition_total_original": "published",
+      "tuition_total_original": "missing",
       "currency": "published",
       "monthly_living_original_estimate": "missing",
       "application_fee_original": "missing",
@@ -32510,7 +32512,8 @@
       "program_code",
       "program_name_zh",
       "teaching_language",
-      "total_budget_cny_estimate"
+      "total_budget_cny_estimate",
+      "tuition_total_original"
     ],
     "costItems": [
       {
@@ -32557,7 +32560,7 @@
         "id": "3e4096e9-2fe6-55f6-898a-a2f4c10a6102",
         "intakeId": "masters.reczz28lQgITseqk",
         "routeId": null,
-        "costType": "other",
+        "costType": "tuition",
         "amountMin": 25140.0,
         "amountMax": null,
         "currency": "USD",
@@ -32571,13 +32574,13 @@
         ],
         "applicantGroup": null,
         "amountStatus": "published",
-        "label": "杂费"
+        "label": "tuition"
       },
       {
         "id": "c6a0d704-b64a-5e5d-9b85-8db72849c19e",
         "intakeId": "masters.reczz28lQgITseqk",
         "routeId": null,
-        "costType": "other",
+        "costType": "tuition",
         "amountMin": 2914.5,
         "amountMax": null,
         "currency": "USD",
@@ -32591,7 +32594,7 @@
         ],
         "applicantGroup": null,
         "amountStatus": "published",
-        "label": "杂费"
+        "label": "tuition"
       },
       {
         "id": "65de09dd-910a-58b2-861c-8def03cacba8",
@@ -32660,7 +32663,7 @@
       "checked_on": "2026-12-17",
       "admissions_status_at_check": "待核验",
       "application_open_month": null,
-      "admissions_deadline_type": "unknown",
+      "admissions_deadline_type": "fixed_or_rounded_dates",
       "admissions_deadline_date": null,
       "autumn_term_start_date": null,
       "tuition_total_original": null,
@@ -32697,7 +32700,7 @@
       "admissions_status_at_check": "pending_verification",
       "application_open_month": "missing",
       "admissions_deadline_type": "published",
-      "admissions_deadline_date": "missing",
+      "admissions_deadline_date": "qualitative_only",
       "autumn_term_start_date": "missing",
       "tuition_total_original": "missing",
       "currency": "published",
@@ -32854,7 +32857,7 @@
         "id": "4d7942d0-c071-5f0b-aa92-3c9f1ce2d222",
         "intakeId": "masters.reczz28lQgITsf02",
         "routeId": null,
-        "costType": "other",
+        "costType": "tuition",
         "amountMin": 62093.0,
         "amountMax": null,
         "currency": "USD",
@@ -32868,13 +32871,13 @@
         ],
         "applicantGroup": null,
         "amountStatus": "published",
-        "label": "杂费"
+        "label": "学费"
       },
       {
         "id": "ddda3dae-b194-599c-95da-3d4e87af6a7a",
         "intakeId": "masters.reczz28lQgITsf02",
         "routeId": null,
-        "costType": "other",
+        "costType": "tuition",
         "amountMin": 75224.0,
         "amountMax": null,
         "currency": "USD",
@@ -32888,7 +32891,7 @@
         ],
         "applicantGroup": "international",
         "amountStatus": "published",
-        "label": "杂费"
+        "label": "学费"
       },
       {
         "id": "64b1e71b-03ba-5e8a-9def-9dd248385f33",
@@ -32977,7 +32980,7 @@
       "checked_on": "2026-12-17",
       "admissions_status_at_check": "已核验",
       "application_open_month": null,
-      "admissions_deadline_type": "unknown",
+      "admissions_deadline_type": "fixed_or_rounded_dates",
       "admissions_deadline_date": null,
       "autumn_term_start_date": null,
       "tuition_total_original": null,
@@ -33014,7 +33017,7 @@
       "admissions_status_at_check": "published",
       "application_open_month": "missing",
       "admissions_deadline_type": "published",
-      "admissions_deadline_date": "missing",
+      "admissions_deadline_date": "qualitative_only",
       "autumn_term_start_date": "missing",
       "tuition_total_original": "missing",
       "currency": "published",
@@ -33113,7 +33116,7 @@
         "id": "13f52bb3-e620-5bea-a4ff-ca3ccb2ba7cd",
         "intakeId": "masters.reczz28lQgITsf3a",
         "routeId": null,
-        "costType": "housing",
+        "costType": "tuition",
         "amountMin": 102000.0,
         "amountMax": null,
         "currency": "USD",
@@ -33127,7 +33130,7 @@
         ],
         "applicantGroup": "international",
         "amountStatus": "published",
-        "label": "住宿"
+        "label": "tuition"
       },
       {
         "id": "c2f944b8-f582-52b1-9b56-d3f8377f46de",
@@ -33213,7 +33216,7 @@
       "admissions_status_at_check": "published",
       "application_open_month": "missing",
       "admissions_deadline_type": "published",
-      "admissions_deadline_date": "missing",
+      "admissions_deadline_date": "qualitative_only",
       "autumn_term_start_date": "missing",
       "tuition_total_original": "missing",
       "currency": "published",
@@ -33371,7 +33374,7 @@
         "id": "1ed66fb8-3d17-5b62-b70c-1dcf55393d3c",
         "intakeId": "masters.reczz28lQgITsf78",
         "routeId": null,
-        "costType": "other",
+        "costType": "tuition",
         "amountMin": 738.0,
         "amountMax": null,
         "currency": "USD",
@@ -33385,13 +33388,13 @@
         ],
         "applicantGroup": null,
         "amountStatus": "published",
-        "label": "杂费"
+        "label": "tuition"
       },
       {
         "id": "1417598d-c328-5ed0-8584-3f18b8ce8c70",
         "intakeId": "masters.reczz28lQgITsf78",
         "routeId": null,
-        "costType": "other",
+        "costType": "tuition",
         "amountMin": 90.0,
         "amountMax": null,
         "currency": "USD",
@@ -33405,7 +33408,7 @@
         ],
         "applicantGroup": null,
         "amountStatus": "published",
-        "label": "国际生费"
+        "label": "tuition"
       },
       {
         "id": "fc60c0dc-1c25-52ae-b33b-c3f154203bde",
@@ -33415,7 +33418,7 @@
         "amountMin": 125.0,
         "amountMax": null,
         "currency": "USD",
-        "period": "year",
+        "period": "term",
         "academicYear": null,
         "isEstimate": false,
         "originalText": "另收强制杂费 $738/学期、MS Association Fee $90/学年（秋+春）、国际生费 $125/学期",
@@ -33511,7 +33514,7 @@
       "admissions_status_at_check": "published",
       "application_open_month": "missing",
       "admissions_deadline_type": "published",
-      "admissions_deadline_date": "missing",
+      "admissions_deadline_date": "qualitative_only",
       "autumn_term_start_date": "missing",
       "tuition_total_original": "missing",
       "currency": "published",
@@ -33669,7 +33672,7 @@
         "id": "884473f7-7612-5cbd-b718-0c391d7e929e",
         "intakeId": "masters.reczz28lQgITsf8u",
         "routeId": null,
-        "costType": "other",
+        "costType": "tuition",
         "amountMin": 738.0,
         "amountMax": null,
         "currency": "USD",
@@ -33683,13 +33686,13 @@
         ],
         "applicantGroup": null,
         "amountStatus": "published",
-        "label": "杂费"
+        "label": "tuition"
       },
       {
         "id": "d6fcb279-9c62-51be-946b-92320c651703",
         "intakeId": "masters.reczz28lQgITsf8u",
         "routeId": null,
-        "costType": "other",
+        "costType": "tuition",
         "amountMin": 90.0,
         "amountMax": null,
         "currency": "USD",
@@ -33703,7 +33706,7 @@
         ],
         "applicantGroup": null,
         "amountStatus": "published",
-        "label": "国际生费"
+        "label": "tuition"
       },
       {
         "id": "f78e446d-c900-5300-8530-3bcfe8217669",
@@ -33713,7 +33716,7 @@
         "amountMin": 125.0,
         "amountMax": null,
         "currency": "USD",
-        "period": "year",
+        "period": "term",
         "academicYear": null,
         "isEstimate": false,
         "originalText": "另收强制杂费 $738/学期、MS Association Fee $90/学年（秋+春）、国际生费 $125/学期",
@@ -33809,7 +33812,7 @@
       "admissions_status_at_check": "published",
       "application_open_month": "missing",
       "admissions_deadline_type": "published",
-      "admissions_deadline_date": "missing",
+      "admissions_deadline_date": "qualitative_only",
       "autumn_term_start_date": "missing",
       "tuition_total_original": "missing",
       "currency": "published",
@@ -33927,7 +33930,7 @@
         "id": "4dd82f52-14ca-53ae-b452-804436644d98",
         "intakeId": "masters.reczz28lQgITsfAg",
         "routeId": null,
-        "costType": "other",
+        "costType": "tuition",
         "amountMin": 738.0,
         "amountMax": null,
         "currency": "USD",
@@ -33941,13 +33944,13 @@
         ],
         "applicantGroup": null,
         "amountStatus": "published",
-        "label": "杂费"
+        "label": "tuition"
       },
       {
         "id": "f7fbd327-335c-5560-bfde-1b2b02d07b2c",
         "intakeId": "masters.reczz28lQgITsfAg",
         "routeId": null,
-        "costType": "other",
+        "costType": "tuition",
         "amountMin": 90.0,
         "amountMax": null,
         "currency": "USD",
@@ -33961,7 +33964,7 @@
         ],
         "applicantGroup": null,
         "amountStatus": "published",
-        "label": "国际生费"
+        "label": "tuition"
       },
       {
         "id": "e6814751-cc44-50c4-8b61-f088c4b8d037",
@@ -33971,7 +33974,7 @@
         "amountMin": 125.0,
         "amountMax": null,
         "currency": "USD",
-        "period": "year",
+        "period": "term",
         "academicYear": null,
         "isEstimate": false,
         "originalText": "另收强制杂费 $738/学期、MS Association Fee $90/学年、国际生费 $125/学期",
@@ -34067,7 +34070,7 @@
       "admissions_status_at_check": "published",
       "application_open_month": "missing",
       "admissions_deadline_type": "published",
-      "admissions_deadline_date": "missing",
+      "admissions_deadline_date": "qualitative_only",
       "autumn_term_start_date": "missing",
       "tuition_total_original": "missing",
       "currency": "published",
@@ -34225,7 +34228,7 @@
         "id": "3d50ae85-0bef-5c8b-a6dd-becfe9650d61",
         "intakeId": "masters.reczz28lQgITsfCT",
         "routeId": null,
-        "costType": "other",
+        "costType": "tuition",
         "amountMin": 738.0,
         "amountMax": null,
         "currency": "USD",
@@ -34239,13 +34242,13 @@
         ],
         "applicantGroup": null,
         "amountStatus": "published",
-        "label": "杂费"
+        "label": "tuition"
       },
       {
         "id": "cccb4923-14ab-5011-bcbe-d4b066f806c3",
         "intakeId": "masters.reczz28lQgITsfCT",
         "routeId": null,
-        "costType": "other",
+        "costType": "tuition",
         "amountMin": 90.0,
         "amountMax": null,
         "currency": "USD",
@@ -34259,7 +34262,7 @@
         ],
         "applicantGroup": null,
         "amountStatus": "published",
-        "label": "国际生费"
+        "label": "tuition"
       },
       {
         "id": "1fc2eced-8a31-5762-85e9-f9e516eb769c",
@@ -34269,7 +34272,7 @@
         "amountMin": 125.0,
         "amountMax": null,
         "currency": "USD",
-        "period": "year",
+        "period": "term",
         "academicYear": null,
         "isEstimate": false,
         "originalText": "另收强制杂费 $738/学期、MS Association Fee $90/学年（秋+春）、国际生费 $125/学期",
@@ -34365,7 +34368,7 @@
       "admissions_status_at_check": "published",
       "application_open_month": "missing",
       "admissions_deadline_type": "published",
-      "admissions_deadline_date": "missing",
+      "admissions_deadline_date": "qualitative_only",
       "autumn_term_start_date": "missing",
       "tuition_total_original": "missing",
       "currency": "published",
@@ -34523,7 +34526,7 @@
         "id": "7114b6d8-c75e-5f8a-a2d4-35203d993e38",
         "intakeId": "masters.reczz28lQgITsfEb",
         "routeId": null,
-        "costType": "other",
+        "costType": "tuition",
         "amountMin": 738.0,
         "amountMax": null,
         "currency": "USD",
@@ -34537,13 +34540,13 @@
         ],
         "applicantGroup": null,
         "amountStatus": "published",
-        "label": "杂费"
+        "label": "tuition"
       },
       {
         "id": "25bb60d1-f26a-5be5-baa2-124c2796fe57",
         "intakeId": "masters.reczz28lQgITsfEb",
         "routeId": null,
-        "costType": "other",
+        "costType": "tuition",
         "amountMin": 90.0,
         "amountMax": null,
         "currency": "USD",
@@ -34557,7 +34560,7 @@
         ],
         "applicantGroup": null,
         "amountStatus": "published",
-        "label": "国际生费"
+        "label": "tuition"
       },
       {
         "id": "e9c64a21-9ed0-50bf-9351-b4ab10479847",
@@ -34567,7 +34570,7 @@
         "amountMin": 125.0,
         "amountMax": null,
         "currency": "USD",
-        "period": "year",
+        "period": "term",
         "academicYear": null,
         "isEstimate": false,
         "originalText": "另收强制杂费 $738/学期、MS Association Fee $90/学年（秋+春）、国际生费 $125/学期",
@@ -34663,7 +34666,7 @@
       "admissions_status_at_check": "pending_verification",
       "application_open_month": "missing",
       "admissions_deadline_type": "published",
-      "admissions_deadline_date": "missing",
+      "admissions_deadline_date": "qualitative_only",
       "autumn_term_start_date": "missing",
       "tuition_total_original": "missing",
       "currency": "published",
@@ -34781,7 +34784,7 @@
         "id": "f12711b6-49c0-559e-ad17-23d60f50f53d",
         "intakeId": "masters.reczz28lQgITsfGM",
         "routeId": null,
-        "costType": "other",
+        "costType": "tuition",
         "amountMin": 738.0,
         "amountMax": null,
         "currency": "USD",
@@ -34795,13 +34798,13 @@
         ],
         "applicantGroup": null,
         "amountStatus": "published",
-        "label": "杂费"
+        "label": "费率"
       },
       {
         "id": "2c8663fb-7f38-5664-8c3b-63ef3ea82529",
         "intakeId": "masters.reczz28lQgITsfGM",
         "routeId": null,
-        "costType": "other",
+        "costType": "tuition",
         "amountMin": 90.0,
         "amountMax": null,
         "currency": "USD",
@@ -34815,7 +34818,7 @@
         ],
         "applicantGroup": null,
         "amountStatus": "published",
-        "label": "国际生费"
+        "label": "费率"
       },
       {
         "id": "4fd18c80-811d-514f-ba1b-fac0064905ca",
@@ -34825,7 +34828,7 @@
         "amountMin": 125.0,
         "amountMax": null,
         "currency": "USD",
-        "period": "year",
+        "period": "term",
         "academicYear": "2025",
         "isEstimate": false,
         "originalText": "共享招生页标注 Fall 2025/Spring 2026 同费率，另收强制杂费 $738/学期、MS Association Fee $90/学年、国际生费 $125/学期",
@@ -35301,7 +35304,7 @@
       "admissions_status_at_check": "已核验",
       "application_open_month": null,
       "admissions_deadline_type": "rolling",
-      "admissions_deadline_date": "2027-05-01",
+      "admissions_deadline_date": null,
       "autumn_term_start_date": null,
       "tuition_total_original": null,
       "currency": "USD",
@@ -35337,7 +35340,7 @@
       "admissions_status_at_check": "published",
       "application_open_month": "missing",
       "admissions_deadline_type": "published",
-      "admissions_deadline_date": "published",
+      "admissions_deadline_date": "qualitative_only",
       "autumn_term_start_date": "missing",
       "tuition_total_original": "missing",
       "currency": "published",
@@ -35358,6 +35361,7 @@
       "application_profile_basis": "published"
     },
     "missingFields": [
+      "admissions_deadline_date",
       "application_fee_original",
       "application_open_month",
       "autumn_term_start_date",
@@ -35389,7 +35393,7 @@
         ],
         "applicantGroup": null,
         "amountStatus": "published",
-        "label": "学费"
+        "label": "tuition"
       },
       {
         "id": "b5fe7b20-df8e-57de-8ae9-7c5e010a3431",
@@ -35648,7 +35652,7 @@
         ],
         "applicantGroup": null,
         "amountStatus": "published",
-        "label": "学费"
+        "label": "tuition"
       },
       {
         "id": "3b3f4876-10a6-5290-ad5b-5132e81f3269",
@@ -35818,7 +35822,7 @@
       "admissions_status_at_check": "已核验",
       "application_open_month": null,
       "admissions_deadline_type": "rolling",
-      "admissions_deadline_date": "2027-05-01",
+      "admissions_deadline_date": null,
       "autumn_term_start_date": null,
       "tuition_total_original": null,
       "currency": "USD",
@@ -35854,7 +35858,7 @@
       "admissions_status_at_check": "published",
       "application_open_month": "missing",
       "admissions_deadline_type": "published",
-      "admissions_deadline_date": "published",
+      "admissions_deadline_date": "qualitative_only",
       "autumn_term_start_date": "missing",
       "tuition_total_original": "missing",
       "currency": "published",
@@ -35875,6 +35879,7 @@
       "application_profile_basis": "published"
     },
     "missingFields": [
+      "admissions_deadline_date",
       "application_fee_original",
       "application_open_month",
       "autumn_term_start_date",
@@ -35906,7 +35911,7 @@
         ],
         "applicantGroup": null,
         "amountStatus": "published",
-        "label": "学费"
+        "label": "tuition"
       },
       {
         "id": "1934b0df-1cdf-5627-b3ae-d27e1f02150b",
@@ -36112,7 +36117,7 @@
       "admissions_status_at_check": "pending_verification",
       "application_open_month": "missing",
       "admissions_deadline_type": "published",
-      "admissions_deadline_date": "missing",
+      "admissions_deadline_date": "qualitative_only",
       "autumn_term_start_date": "missing",
       "tuition_total_original": "missing",
       "currency": "published",
@@ -36165,7 +36170,7 @@
         ],
         "applicantGroup": null,
         "amountStatus": "published",
-        "label": "学费"
+        "label": "tuition"
       },
       {
         "id": "324a4a89-feac-50a7-9d91-bea9d7cd23ac",
@@ -36404,7 +36409,7 @@
         ],
         "applicantGroup": null,
         "amountStatus": "published",
-        "label": "学费"
+        "label": "tuition"
       },
       {
         "id": "8991cc9f-fb04-54dc-bf5a-2891b7bc72a6",
@@ -36610,7 +36615,7 @@
       "admissions_status_at_check": "pending_verification",
       "application_open_month": "missing",
       "admissions_deadline_type": "published",
-      "admissions_deadline_date": "missing",
+      "admissions_deadline_date": "qualitative_only",
       "autumn_term_start_date": "missing",
       "tuition_total_original": "missing",
       "currency": "published",
@@ -36768,7 +36773,7 @@
       "admissions_status_at_check": "published",
       "application_open_month": "missing",
       "admissions_deadline_type": "published",
-      "admissions_deadline_date": "missing",
+      "admissions_deadline_date": "qualitative_only",
       "autumn_term_start_date": "missing",
       "tuition_total_original": "missing",
       "currency": "published",
@@ -37302,7 +37307,7 @@
       "admissions_status_at_check": "published",
       "application_open_month": "published",
       "admissions_deadline_type": "published",
-      "admissions_deadline_date": "missing",
+      "admissions_deadline_date": "qualitative_only",
       "autumn_term_start_date": "missing",
       "tuition_total_original": "missing",
       "currency": "published",
@@ -37373,7 +37378,7 @@
         ],
         "applicantGroup": null,
         "amountStatus": "published",
-        "label": "学费"
+        "label": "tuition"
       },
       {
         "id": "483d265f-31cb-5f8f-a7b8-c1b79ffcabbe",
@@ -37755,7 +37760,7 @@
       "admissions_status_at_check": "published",
       "application_open_month": "missing",
       "admissions_deadline_type": "published",
-      "admissions_deadline_date": "missing",
+      "admissions_deadline_date": "qualitative_only",
       "autumn_term_start_date": "missing",
       "tuition_total_original": "missing",
       "currency": "published",
@@ -37813,7 +37818,7 @@
         "id": "6c2ad5b1-0e51-5bfb-bcc8-27ccdc5ea2a4",
         "intakeId": "masters.reczz28lQgITsfr2",
         "routeId": null,
-        "costType": "other",
+        "costType": "tuition",
         "amountMin": 67680.0,
         "amountMax": null,
         "currency": "USD",
@@ -37827,13 +37832,13 @@
         ],
         "applicantGroup": null,
         "amountStatus": "published",
-        "label": "杂费"
+        "label": "tuition"
       },
       {
         "id": "4b7d9d03-b3d1-534d-a107-9575bfe2835f",
         "intakeId": "masters.reczz28lQgITsfr2",
         "routeId": null,
-        "costType": "other",
+        "costType": "tuition",
         "amountMin": 458.0,
         "amountMax": null,
         "currency": "USD",
@@ -37847,13 +37852,13 @@
         ],
         "applicantGroup": null,
         "amountStatus": "published",
-        "label": "杂费"
+        "label": "tuition"
       },
       {
         "id": "a10aef54-2bc2-50df-82f8-0eddd3707d23",
         "intakeId": "masters.reczz28lQgITsfr2",
         "routeId": null,
-        "costType": "other",
+        "costType": "tuition",
         "amountMin": 70428.0,
         "amountMax": null,
         "currency": "USD",
@@ -37867,7 +37872,7 @@
         ],
         "applicantGroup": null,
         "amountStatus": "published",
-        "label": "杂费"
+        "label": "tuition"
       },
       {
         "id": "295fd865-4ef9-5a9f-b139-0198b924fa29",
@@ -37893,7 +37898,7 @@
         "id": "79692062-06a5-5396-8048-0859e759c2be",
         "intakeId": "masters.reczz28lQgITsfr2",
         "routeId": null,
-        "costType": "other",
+        "costType": "tuition",
         "amountMin": 1260.0,
         "amountMax": null,
         "currency": "USD",
@@ -37907,13 +37912,13 @@
         ],
         "applicantGroup": null,
         "amountStatus": "published",
-        "label": "杂费"
+        "label": "tuition"
       },
       {
         "id": "650623a4-c8f6-53b0-80e8-2c3da93cda6f",
         "intakeId": "masters.reczz28lQgITsfr2",
         "routeId": null,
-        "costType": "other",
+        "costType": "tuition",
         "amountMin": 418.0,
         "amountMax": null,
         "currency": "USD",
@@ -37927,7 +37932,7 @@
         ],
         "applicantGroup": null,
         "amountStatus": "published",
-        "label": "杂费"
+        "label": "tuition"
       }
     ],
     "narratives": {
@@ -38169,7 +38174,7 @@
       "admissions_status_at_check": "published",
       "application_open_month": "missing",
       "admissions_deadline_type": "published",
-      "admissions_deadline_date": "missing",
+      "admissions_deadline_date": "qualitative_only",
       "autumn_term_start_date": "missing",
       "tuition_total_original": "missing",
       "currency": "published",
@@ -38241,7 +38246,7 @@
         ],
         "applicantGroup": null,
         "amountStatus": "published",
-        "label": "学费"
+        "label": "tuition"
       },
       {
         "id": "14be915a-f275-5f43-a2d3-4eb54ee1b23a",
@@ -38627,7 +38632,7 @@
       "admissions_status_at_check": "已核验",
       "application_open_month": null,
       "admissions_deadline_type": "rolling",
-      "admissions_deadline_date": null,
+      "admissions_deadline_date": "2026-12-31",
       "autumn_term_start_date": null,
       "tuition_total_original": null,
       "currency": "USD",
@@ -38663,7 +38668,7 @@
       "admissions_status_at_check": "published",
       "application_open_month": "missing",
       "admissions_deadline_type": "published",
-      "admissions_deadline_date": "missing",
+      "admissions_deadline_date": "published",
       "autumn_term_start_date": "missing",
       "tuition_total_original": "missing",
       "currency": "published",
@@ -38684,7 +38689,6 @@
       "application_profile_basis": "published"
     },
     "missingFields": [
-      "admissions_deadline_date",
       "application_open_month",
       "autumn_term_start_date",
       "degree",
@@ -38880,7 +38884,7 @@
       "admissions_status_at_check": "published",
       "application_open_month": "missing",
       "admissions_deadline_type": "published",
-      "admissions_deadline_date": "missing",
+      "admissions_deadline_date": "qualitative_only",
       "autumn_term_start_date": "missing",
       "tuition_total_original": "missing",
       "currency": "published",
@@ -38952,7 +38956,7 @@
         ],
         "applicantGroup": null,
         "amountStatus": "published",
-        "label": "学费"
+        "label": "tuition"
       },
       {
         "id": "bf56517e-8d56-56f5-aec9-c509a0931972",
@@ -39018,7 +39022,7 @@
         "id": "3e09ebfe-b1d7-5b46-8ba8-d09728ef1c5c",
         "intakeId": "masters.reczz28lQgITsg7L",
         "routeId": null,
-        "costType": "health_insurance",
+        "costType": "tuition",
         "amountMin": 249.0,
         "amountMax": null,
         "currency": "USD",
@@ -39032,7 +39036,7 @@
         ],
         "applicantGroup": null,
         "amountStatus": "published",
-        "label": "健康保险"
+        "label": "tuition"
       },
       {
         "id": "e6889189-f09b-5dbc-ab43-037411c62123",
@@ -39052,7 +39056,7 @@
         ],
         "applicantGroup": null,
         "amountStatus": "published",
-        "label": "健康保险"
+        "label": "保险"
       },
       {
         "id": "38cf787e-98bb-5ae9-9622-2b17c01fad38",
@@ -39072,7 +39076,7 @@
         ],
         "applicantGroup": null,
         "amountStatus": "published",
-        "label": "健康保险"
+        "label": "保险"
       },
       {
         "id": "fe254caa-983e-50e6-81a5-17cc1403c8a9",
@@ -39092,7 +39096,7 @@
         ],
         "applicantGroup": "international",
         "amountStatus": "published",
-        "label": "健康保险"
+        "label": "保险"
       }
     ],
     "narratives": {
@@ -39158,7 +39162,7 @@
       "admissions_status_at_check": "published",
       "application_open_month": "missing",
       "admissions_deadline_type": "published",
-      "admissions_deadline_date": "missing",
+      "admissions_deadline_date": "qualitative_only",
       "autumn_term_start_date": "missing",
       "tuition_total_original": "missing",
       "currency": "published",
@@ -39231,7 +39235,7 @@
         ],
         "applicantGroup": null,
         "amountStatus": "published",
-        "label": "学费"
+        "label": "tuition"
       },
       {
         "id": "06d859ea-0138-5285-a22f-5c3a194f7850",
@@ -39297,7 +39301,7 @@
         "id": "ef7c568f-de19-5e5a-a930-1391c9ec11d8",
         "intakeId": "masters.reczz28lQgITsg96",
         "routeId": null,
-        "costType": "health_insurance",
+        "costType": "tuition",
         "amountMin": 249.0,
         "amountMax": null,
         "currency": "USD",
@@ -39311,7 +39315,7 @@
         ],
         "applicantGroup": null,
         "amountStatus": "published",
-        "label": "健康保险"
+        "label": "tuition"
       },
       {
         "id": "949cf43a-0514-565d-935c-271857c63f05",
@@ -39331,7 +39335,7 @@
         ],
         "applicantGroup": null,
         "amountStatus": "published",
-        "label": "健康保险"
+        "label": "保险"
       },
       {
         "id": "1d2bb563-c175-5a52-b894-be96ef0ababf",
@@ -39351,7 +39355,7 @@
         ],
         "applicantGroup": null,
         "amountStatus": "published",
-        "label": "健康保险"
+        "label": "保险"
       },
       {
         "id": "88ae8dbf-83be-5762-b151-cd29ececf84f",
@@ -39371,7 +39375,7 @@
         ],
         "applicantGroup": "international",
         "amountStatus": "published",
-        "label": "健康保险"
+        "label": "保险"
       }
     ],
     "narratives": {
@@ -39437,7 +39441,7 @@
       "admissions_status_at_check": "published",
       "application_open_month": "missing",
       "admissions_deadline_type": "published",
-      "admissions_deadline_date": "missing",
+      "admissions_deadline_date": "qualitative_only",
       "autumn_term_start_date": "missing",
       "tuition_total_original": "missing",
       "currency": "published",
@@ -39510,7 +39514,7 @@
         ],
         "applicantGroup": null,
         "amountStatus": "published",
-        "label": "学费"
+        "label": "tuition"
       },
       {
         "id": "6473016a-ea6a-568a-a149-79295aef4785",
@@ -39576,7 +39580,7 @@
         "id": "38001f3c-cce4-5c39-a2b0-ac67aecfb00d",
         "intakeId": "masters.reczz28lQgITsgAs",
         "routeId": null,
-        "costType": "health_insurance",
+        "costType": "tuition",
         "amountMin": 249.0,
         "amountMax": null,
         "currency": "USD",
@@ -39590,7 +39594,7 @@
         ],
         "applicantGroup": null,
         "amountStatus": "published",
-        "label": "健康保险"
+        "label": "tuition"
       },
       {
         "id": "6dfe57c8-b36b-5517-9352-428f0816606d",
@@ -39610,7 +39614,7 @@
         ],
         "applicantGroup": null,
         "amountStatus": "published",
-        "label": "健康保险"
+        "label": "保险"
       },
       {
         "id": "c0baafb8-2545-5963-b494-b3df15650594",
@@ -39630,7 +39634,7 @@
         ],
         "applicantGroup": null,
         "amountStatus": "published",
-        "label": "健康保险"
+        "label": "保险"
       },
       {
         "id": "f28aea32-733c-57b1-838a-17c7fe2e152c",
@@ -39650,7 +39654,7 @@
         ],
         "applicantGroup": "international",
         "amountStatus": "published",
-        "label": "健康保险"
+        "label": "保险"
       }
     ],
     "narratives": {
@@ -39716,7 +39720,7 @@
       "admissions_status_at_check": "published",
       "application_open_month": "missing",
       "admissions_deadline_type": "published",
-      "admissions_deadline_date": "missing",
+      "admissions_deadline_date": "qualitative_only",
       "autumn_term_start_date": "missing",
       "tuition_total_original": "missing",
       "currency": "published",
@@ -39789,7 +39793,7 @@
         ],
         "applicantGroup": null,
         "amountStatus": "published",
-        "label": "学费"
+        "label": "tuition"
       },
       {
         "id": "843bc173-45fe-5467-afbf-85e4a4b2f389",
@@ -39855,7 +39859,7 @@
         "id": "3c880392-e34e-5f0a-8aac-ecb6db415f55",
         "intakeId": "masters.reczz28lQgITsgCd",
         "routeId": null,
-        "costType": "health_insurance",
+        "costType": "tuition",
         "amountMin": 249.0,
         "amountMax": null,
         "currency": "USD",
@@ -39869,7 +39873,7 @@
         ],
         "applicantGroup": null,
         "amountStatus": "published",
-        "label": "健康保险"
+        "label": "tuition"
       },
       {
         "id": "3c575d7d-c0da-5f5d-bbd8-00c52c75e3bc",
@@ -39889,7 +39893,7 @@
         ],
         "applicantGroup": null,
         "amountStatus": "published",
-        "label": "健康保险"
+        "label": "保险"
       },
       {
         "id": "a7d1364b-4c36-5c21-b049-de941a5acde2",
@@ -39909,7 +39913,7 @@
         ],
         "applicantGroup": null,
         "amountStatus": "published",
-        "label": "健康保险"
+        "label": "保险"
       },
       {
         "id": "3aae08bf-b47c-5b57-86bd-b6a054792cc9",
@@ -39929,7 +39933,7 @@
         ],
         "applicantGroup": "international",
         "amountStatus": "published",
-        "label": "健康保险"
+        "label": "保险"
       }
     ],
     "narratives": {
@@ -39995,7 +39999,7 @@
       "admissions_status_at_check": "published",
       "application_open_month": "missing",
       "admissions_deadline_type": "published",
-      "admissions_deadline_date": "missing",
+      "admissions_deadline_date": "qualitative_only",
       "autumn_term_start_date": "missing",
       "tuition_total_original": "missing",
       "currency": "published",
@@ -40068,7 +40072,7 @@
         ],
         "applicantGroup": null,
         "amountStatus": "published",
-        "label": "学费"
+        "label": "tuition"
       },
       {
         "id": "7b1210ee-e394-5f61-b3c0-f580d1005b53",
@@ -40134,7 +40138,7 @@
         "id": "e71e374a-0f1e-5b5a-b185-4179e5085fc3",
         "intakeId": "masters.reczz28lQgITsgEO",
         "routeId": null,
-        "costType": "health_insurance",
+        "costType": "tuition",
         "amountMin": 249.0,
         "amountMax": null,
         "currency": "USD",
@@ -40148,7 +40152,7 @@
         ],
         "applicantGroup": null,
         "amountStatus": "published",
-        "label": "健康保险"
+        "label": "tuition"
       },
       {
         "id": "7c3093c9-13be-56e3-8edc-29506650f2cd",
@@ -40168,7 +40172,7 @@
         ],
         "applicantGroup": null,
         "amountStatus": "published",
-        "label": "健康保险"
+        "label": "保险"
       },
       {
         "id": "4c38d890-d7fc-5120-9056-277214c4b057",
@@ -40188,7 +40192,7 @@
         ],
         "applicantGroup": null,
         "amountStatus": "published",
-        "label": "健康保险"
+        "label": "保险"
       },
       {
         "id": "4d7049b1-b124-508e-aad2-dcdb21371157",
@@ -40208,7 +40212,7 @@
         ],
         "applicantGroup": "international",
         "amountStatus": "published",
-        "label": "健康保险"
+        "label": "保险"
       }
     ],
     "narratives": {
@@ -40274,7 +40278,7 @@
       "admissions_status_at_check": "published",
       "application_open_month": "missing",
       "admissions_deadline_type": "published",
-      "admissions_deadline_date": "missing",
+      "admissions_deadline_date": "qualitative_only",
       "autumn_term_start_date": "missing",
       "tuition_total_original": "missing",
       "currency": "published",
@@ -40347,7 +40351,7 @@
         ],
         "applicantGroup": null,
         "amountStatus": "published",
-        "label": "学费"
+        "label": "tuition"
       },
       {
         "id": "c50be5d0-0b6e-5fbf-b939-333f452a7e8b",
@@ -40413,7 +40417,7 @@
         "id": "c056d41f-d00f-580c-9b49-91dc36f4ec49",
         "intakeId": "masters.reczz28lQgITsgGA",
         "routeId": null,
-        "costType": "health_insurance",
+        "costType": "tuition",
         "amountMin": 249.0,
         "amountMax": null,
         "currency": "USD",
@@ -40427,7 +40431,7 @@
         ],
         "applicantGroup": null,
         "amountStatus": "published",
-        "label": "健康保险"
+        "label": "tuition"
       },
       {
         "id": "af906d8b-2022-540b-ba96-73c12775f8fd",
@@ -40447,7 +40451,7 @@
         ],
         "applicantGroup": null,
         "amountStatus": "published",
-        "label": "健康保险"
+        "label": "保险"
       },
       {
         "id": "1f7a1c85-0e05-5d30-a314-716f1b9c16b0",
@@ -40467,7 +40471,7 @@
         ],
         "applicantGroup": null,
         "amountStatus": "published",
-        "label": "健康保险"
+        "label": "保险"
       },
       {
         "id": "0622f468-b360-5f43-968c-5079fa02359c",
@@ -40487,7 +40491,7 @@
         ],
         "applicantGroup": "international",
         "amountStatus": "published",
-        "label": "健康保险"
+        "label": "保险"
       }
     ],
     "narratives": {
@@ -40553,7 +40557,7 @@
       "admissions_status_at_check": "published",
       "application_open_month": "missing",
       "admissions_deadline_type": "published",
-      "admissions_deadline_date": "missing",
+      "admissions_deadline_date": "qualitative_only",
       "autumn_term_start_date": "missing",
       "tuition_total_original": "missing",
       "currency": "published",
@@ -40626,7 +40630,7 @@
         ],
         "applicantGroup": null,
         "amountStatus": "published",
-        "label": "学费"
+        "label": "tuition"
       },
       {
         "id": "5e3f48e2-13eb-5e83-8ada-2cc0aabac69a",
@@ -40692,7 +40696,7 @@
         "id": "61597cd3-9923-5150-8c9e-9e265f164727",
         "intakeId": "masters.reczz28lQgITsgHv",
         "routeId": null,
-        "costType": "health_insurance",
+        "costType": "tuition",
         "amountMin": 249.0,
         "amountMax": null,
         "currency": "USD",
@@ -40706,7 +40710,7 @@
         ],
         "applicantGroup": null,
         "amountStatus": "published",
-        "label": "健康保险"
+        "label": "tuition"
       },
       {
         "id": "f0cc2b62-bd70-5ec6-99a3-24a0ef6b66c3",
@@ -40726,7 +40730,7 @@
         ],
         "applicantGroup": null,
         "amountStatus": "published",
-        "label": "健康保险"
+        "label": "保险"
       },
       {
         "id": "f41ea651-77bb-59da-8b52-9b0b2914de3a",
@@ -40746,7 +40750,7 @@
         ],
         "applicantGroup": null,
         "amountStatus": "published",
-        "label": "健康保险"
+        "label": "保险"
       },
       {
         "id": "a0c93f19-55d1-56ea-87da-08d9ac81fe62",
@@ -40766,7 +40770,7 @@
         ],
         "applicantGroup": "international",
         "amountStatus": "published",
-        "label": "健康保险"
+        "label": "保险"
       }
     ],
     "narratives": {
@@ -40832,7 +40836,7 @@
       "admissions_status_at_check": "published",
       "application_open_month": "missing",
       "admissions_deadline_type": "published",
-      "admissions_deadline_date": "missing",
+      "admissions_deadline_date": "qualitative_only",
       "autumn_term_start_date": "missing",
       "tuition_total_original": "missing",
       "currency": "published",
@@ -40905,7 +40909,7 @@
         ],
         "applicantGroup": null,
         "amountStatus": "published",
-        "label": "学费"
+        "label": "tuition"
       },
       {
         "id": "9fa4e7d3-2925-5823-99bd-c374d1fc30f5",
@@ -40971,7 +40975,7 @@
         "id": "8cd88e6d-6582-5ef4-b575-ea1498cc15d9",
         "intakeId": "masters.reczz28lQgITsgJg",
         "routeId": null,
-        "costType": "health_insurance",
+        "costType": "tuition",
         "amountMin": 249.0,
         "amountMax": null,
         "currency": "USD",
@@ -40985,7 +40989,7 @@
         ],
         "applicantGroup": null,
         "amountStatus": "published",
-        "label": "健康保险"
+        "label": "tuition"
       },
       {
         "id": "90bcd9fd-3f88-5ced-9cf2-41025b6ee83e",
@@ -41005,7 +41009,7 @@
         ],
         "applicantGroup": null,
         "amountStatus": "published",
-        "label": "健康保险"
+        "label": "保险"
       },
       {
         "id": "acaccbbf-b824-50af-b91b-010ae37ade24",
@@ -41025,7 +41029,7 @@
         ],
         "applicantGroup": null,
         "amountStatus": "published",
-        "label": "健康保险"
+        "label": "保险"
       },
       {
         "id": "6278e521-1682-5c0b-b67e-7fd24112a3ad",
@@ -41045,7 +41049,7 @@
         ],
         "applicantGroup": "international",
         "amountStatus": "published",
-        "label": "健康保险"
+        "label": "保险"
       }
     ],
     "narratives": {
@@ -41111,7 +41115,7 @@
       "admissions_status_at_check": "pending_verification",
       "application_open_month": "missing",
       "admissions_deadline_type": "published",
-      "admissions_deadline_date": "missing",
+      "admissions_deadline_date": "qualitative_only",
       "autumn_term_start_date": "missing",
       "tuition_total_original": "missing",
       "currency": "published",
@@ -41183,7 +41187,7 @@
         ],
         "applicantGroup": null,
         "amountStatus": "published",
-        "label": "学费"
+        "label": "tuition"
       },
       {
         "id": "ba1743f8-2670-5944-9a33-ec51a92f3490",
@@ -41249,7 +41253,7 @@
         "id": "24388bb0-cbcc-5908-ab11-16d0734ab728",
         "intakeId": "masters.reczz28lQgITsgLR",
         "routeId": null,
-        "costType": "health_insurance",
+        "costType": "tuition",
         "amountMin": 249.0,
         "amountMax": null,
         "currency": "USD",
@@ -41263,7 +41267,7 @@
         ],
         "applicantGroup": null,
         "amountStatus": "published",
-        "label": "健康保险"
+        "label": "tuition"
       },
       {
         "id": "55ef4fec-4f12-5792-912f-d17193a86980",
@@ -41283,7 +41287,7 @@
         ],
         "applicantGroup": null,
         "amountStatus": "published",
-        "label": "健康保险"
+        "label": "保险"
       },
       {
         "id": "52f12e40-9025-5003-aabe-6acacbcad3e2",
@@ -41303,7 +41307,7 @@
         ],
         "applicantGroup": null,
         "amountStatus": "published",
-        "label": "健康保险"
+        "label": "保险"
       },
       {
         "id": "634ad7f4-1796-5463-97cf-f6813f697ff9",
@@ -41323,7 +41327,7 @@
         ],
         "applicantGroup": "international",
         "amountStatus": "published",
-        "label": "健康保险"
+        "label": "保险"
       }
     ],
     "narratives": {
@@ -41353,7 +41357,7 @@
       "admissions_status_at_check": "已核验",
       "application_open_month": null,
       "admissions_deadline_type": "rounds",
-      "admissions_deadline_date": "2027-03-19",
+      "admissions_deadline_date": null,
       "autumn_term_start_date": null,
       "tuition_total_original": null,
       "currency": "USD",
@@ -41389,7 +41393,7 @@
       "admissions_status_at_check": "published",
       "application_open_month": "missing",
       "admissions_deadline_type": "published",
-      "admissions_deadline_date": "published",
+      "admissions_deadline_date": "qualitative_only",
       "autumn_term_start_date": "missing",
       "tuition_total_original": "missing",
       "currency": "published",
@@ -41410,6 +41414,7 @@
       "application_profile_basis": "published"
     },
     "missingFields": [
+      "admissions_deadline_date",
       "application_fee_original",
       "application_open_month",
       "autumn_term_start_date",
@@ -41461,7 +41466,7 @@
         ],
         "applicantGroup": null,
         "amountStatus": "published",
-        "label": "学费"
+        "label": "tuition"
       },
       {
         "id": "72af5d64-dd68-538a-bd61-a44dce0a5802",
@@ -41527,7 +41532,7 @@
         "id": "12593b13-e754-5768-b5ef-2961a74be6bd",
         "intakeId": "masters.reczz28lQgITsgNC",
         "routeId": null,
-        "costType": "health_insurance",
+        "costType": "tuition",
         "amountMin": 249.0,
         "amountMax": null,
         "currency": "USD",
@@ -41541,7 +41546,7 @@
         ],
         "applicantGroup": null,
         "amountStatus": "published",
-        "label": "健康保险"
+        "label": "tuition"
       },
       {
         "id": "2d7c8134-69cc-59d9-b124-fe22a60189aa",
@@ -41561,7 +41566,7 @@
         ],
         "applicantGroup": null,
         "amountStatus": "published",
-        "label": "健康保险"
+        "label": "保险"
       },
       {
         "id": "7d15250c-9e26-5fdb-b3f1-67dd788d9bbf",
@@ -41581,7 +41586,7 @@
         ],
         "applicantGroup": null,
         "amountStatus": "published",
-        "label": "健康保险"
+        "label": "保险"
       },
       {
         "id": "6d621c69-3e10-5fd4-811c-24926a3cd4c4",
@@ -41601,7 +41606,7 @@
         ],
         "applicantGroup": "international",
         "amountStatus": "published",
-        "label": "健康保险"
+        "label": "保险"
       }
     ],
     "narratives": {
@@ -41630,13 +41635,13 @@
       "checked_on": "2026-12-17",
       "admissions_status_at_check": "已核验",
       "application_open_month": null,
-      "admissions_deadline_type": "unknown",
+      "admissions_deadline_type": "fixed_or_rounded_dates",
       "admissions_deadline_date": null,
       "autumn_term_start_date": null,
       "tuition_total_original": null,
       "currency": "USD",
       "monthly_living_original_estimate": null,
-      "application_fee_original": null,
+      "application_fee_original": 89.0,
       "total_budget_cny_estimate": null,
       "budget_assumptions": "2027–2028学年费率官网尚未公布；现行2026–2027学年（USD）：$1,882/学分，30学分学费约 $56,460；另General Fee $242/学期、Technology Fee $372/学期、申请费$89、健康保险（≥6学分强制，秋季$1,890／春季含夏季$3,342）、国际生服务费$76/学期",
       "curriculum_summary": "10门课（4门核心＋6门选修），含数学预备课、计量经济学及发展、国际、金融、货币经济学等方向；量化强度中高",
@@ -41667,12 +41672,12 @@
       "admissions_status_at_check": "published",
       "application_open_month": "missing",
       "admissions_deadline_type": "published",
-      "admissions_deadline_date": "missing",
+      "admissions_deadline_date": "qualitative_only",
       "autumn_term_start_date": "missing",
       "tuition_total_original": "missing",
       "currency": "published",
       "monthly_living_original_estimate": "missing",
-      "application_fee_original": "missing",
+      "application_fee_original": "published",
       "total_budget_cny_estimate": "missing",
       "budget_assumptions": "not_published",
       "curriculum_summary": "published",
@@ -41689,7 +41694,6 @@
     },
     "missingFields": [
       "admissions_deadline_date",
-      "application_fee_original",
       "application_open_month",
       "autumn_term_start_date",
       "degree",
@@ -41739,7 +41743,7 @@
         ],
         "applicantGroup": null,
         "amountStatus": "published",
-        "label": "学费"
+        "label": "tuition"
       },
       {
         "id": "89526e56-6bdb-5b3e-8ba5-251c03381f1f",
@@ -41785,7 +41789,7 @@
         "id": "510bc54f-ebf9-57ed-a16d-3ddb0aaafe49",
         "intakeId": "masters.reczz28lQgITsgVz",
         "routeId": null,
-        "costType": "application_fee",
+        "costType": "tuition",
         "amountMin": 372.0,
         "amountMax": null,
         "currency": "USD",
@@ -41799,7 +41803,7 @@
         ],
         "applicantGroup": null,
         "amountStatus": "published",
-        "label": "申请费"
+        "label": "tuition"
       },
       {
         "id": "c55610ef-aa73-5999-9097-1f381534ac98",
@@ -41839,7 +41843,7 @@
         ],
         "applicantGroup": null,
         "amountStatus": "published",
-        "label": "健康保险"
+        "label": "保险"
       },
       {
         "id": "7da79f15-e9af-5f0d-8ff6-a960bc1ff1b0",
@@ -41859,7 +41863,7 @@
         ],
         "applicantGroup": null,
         "amountStatus": "published",
-        "label": "健康保险"
+        "label": "保险"
       },
       {
         "id": "c6008591-9aaf-5a86-b918-247d16fbd56c",
@@ -41879,7 +41883,7 @@
         ],
         "applicantGroup": "international",
         "amountStatus": "published",
-        "label": "健康保险"
+        "label": "保险"
       }
     ],
     "narratives": {
@@ -41908,13 +41912,13 @@
       "checked_on": "2026-12-17",
       "admissions_status_at_check": "已核验",
       "application_open_month": null,
-      "admissions_deadline_type": "unknown",
+      "admissions_deadline_type": "fixed_or_rounded_dates",
       "admissions_deadline_date": null,
       "autumn_term_start_date": null,
       "tuition_total_original": null,
       "currency": "USD",
       "monthly_living_original_estimate": null,
-      "application_fee_original": null,
+      "application_fee_original": 89.0,
       "total_budget_cny_estimate": null,
       "budget_assumptions": "2027–2028学年费率官网尚未公布；现行2026–2027学年（USD）：$1,882/学分，30学分学费约 $56,460；另General Fee $242/学期、Technology Fee $372/学期、申请费$89、健康保险、国际生服务费$76/学期",
       "curriculum_summary": "10门课：3门经济学核心＋2门数据科学核心＋1门数学课（CISC 5450或ECON 5710）＋3门选修＋1门Capstone/Practicum/论文；量化强度高",
@@ -41945,12 +41949,12 @@
       "admissions_status_at_check": "published",
       "application_open_month": "missing",
       "admissions_deadline_type": "published",
-      "admissions_deadline_date": "missing",
+      "admissions_deadline_date": "qualitative_only",
       "autumn_term_start_date": "missing",
       "tuition_total_original": "missing",
       "currency": "published",
       "monthly_living_original_estimate": "missing",
-      "application_fee_original": "missing",
+      "application_fee_original": "published",
       "total_budget_cny_estimate": "missing",
       "budget_assumptions": "not_published",
       "curriculum_summary": "published",
@@ -41967,7 +41971,6 @@
     },
     "missingFields": [
       "admissions_deadline_date",
-      "application_fee_original",
       "application_open_month",
       "autumn_term_start_date",
       "degree",
@@ -42018,7 +42021,7 @@
         ],
         "applicantGroup": null,
         "amountStatus": "published",
-        "label": "学费"
+        "label": "tuition"
       },
       {
         "id": "00f538de-3237-5ae1-84ca-7c88673e09e2",
@@ -42064,7 +42067,7 @@
         "id": "bfbbb21e-a979-52bf-878b-dbbb63bb7298",
         "intakeId": "masters.reczz28lQgITsgY7",
         "routeId": null,
-        "costType": "application_fee",
+        "costType": "tuition",
         "amountMin": 372.0,
         "amountMax": null,
         "currency": "USD",
@@ -42078,7 +42081,7 @@
         ],
         "applicantGroup": null,
         "amountStatus": "published",
-        "label": "申请费"
+        "label": "tuition"
       },
       {
         "id": "c06ea00f-8bc4-59b1-bc31-36c82ec419c4",
@@ -42118,7 +42121,7 @@
         ],
         "applicantGroup": "international",
         "amountStatus": "published",
-        "label": "健康保险"
+        "label": "保险"
       }
     ],
     "narratives": {
@@ -42256,7 +42259,7 @@
         ],
         "applicantGroup": null,
         "amountStatus": "published",
-        "label": "学费"
+        "label": "tuition"
       },
       {
         "id": "e12e3f3a-b8e4-57fc-854b-505e7d2d1548",
@@ -42302,7 +42305,7 @@
         "id": "efc1dd1b-4fbf-5208-baa9-98ed6107a743",
         "intakeId": "masters.reczz28lQgITsgbf",
         "routeId": null,
-        "costType": "health_insurance",
+        "costType": "living",
         "amountMin": 27085.0,
         "amountMax": null,
         "currency": "USD",
@@ -42316,7 +42319,7 @@
         ],
         "applicantGroup": "international",
         "amountStatus": "published",
-        "label": "健康保险"
+        "label": "生活"
       },
       {
         "id": "c40600b5-7087-52c0-bd84-4a891d1c9e1a",
@@ -42336,7 +42339,7 @@
         ],
         "applicantGroup": "international",
         "amountStatus": "published",
-        "label": "健康保险"
+        "label": "保险"
       },
       {
         "id": "c9e7c0f1-7386-5fe0-ae6e-d321dedabf82",
@@ -42514,7 +42517,7 @@
         ],
         "applicantGroup": null,
         "amountStatus": "published",
-        "label": "学费"
+        "label": "tuition"
       },
       {
         "id": "734a6f70-bc7e-5a95-a7a9-5f8fa20bf7ed",
@@ -42560,7 +42563,7 @@
         "id": "f84157c8-eb85-57c7-af93-fac20d34faf6",
         "intakeId": "masters.reczz28lQgITsgdQ",
         "routeId": null,
-        "costType": "health_insurance",
+        "costType": "living",
         "amountMin": 27085.0,
         "amountMax": null,
         "currency": "USD",
@@ -42574,7 +42577,7 @@
         ],
         "applicantGroup": "international",
         "amountStatus": "published",
-        "label": "健康保险"
+        "label": "生活"
       },
       {
         "id": "0ac06608-a20c-589d-83a4-e23b3a7cd1a4",
@@ -42594,7 +42597,7 @@
         ],
         "applicantGroup": "international",
         "amountStatus": "published",
-        "label": "健康保险"
+        "label": "保险"
       },
       {
         "id": "13006641-dab3-50db-bf6f-b0a50337fac2",
@@ -42772,7 +42775,7 @@
         ],
         "applicantGroup": null,
         "amountStatus": "published",
-        "label": "学费"
+        "label": "tuition"
       },
       {
         "id": "8cb3dc81-c3ae-5573-813e-948c7a5b0f06",
@@ -42818,7 +42821,7 @@
         "id": "ceefd700-2ae4-5622-8244-303947d0bb1a",
         "intakeId": "masters.reczz28lQgITsgfX",
         "routeId": null,
-        "costType": "health_insurance",
+        "costType": "living",
         "amountMin": 27085.0,
         "amountMax": null,
         "currency": "USD",
@@ -42832,7 +42835,7 @@
         ],
         "applicantGroup": "international",
         "amountStatus": "published",
-        "label": "健康保险"
+        "label": "生活"
       },
       {
         "id": "67436150-3006-5f90-bb0c-07843c71b0cb",
@@ -42852,7 +42855,7 @@
         ],
         "applicantGroup": "international",
         "amountStatus": "published",
-        "label": "健康保险"
+        "label": "保险"
       },
       {
         "id": "705b2322-3803-53d5-98a1-06275999cf7a",
@@ -43030,7 +43033,7 @@
         ],
         "applicantGroup": null,
         "amountStatus": "published",
-        "label": "学费"
+        "label": "tuition"
       },
       {
         "id": "36251c85-2d74-556d-bf5c-8e09a355aaeb",
@@ -43076,7 +43079,7 @@
         "id": "30efb5e6-229d-5666-b3b0-2ed93c00efe9",
         "intakeId": "masters.reczz28lQgITsghH",
         "routeId": null,
-        "costType": "health_insurance",
+        "costType": "living",
         "amountMin": 27085.0,
         "amountMax": null,
         "currency": "USD",
@@ -43090,7 +43093,7 @@
         ],
         "applicantGroup": "international",
         "amountStatus": "published",
-        "label": "健康保险"
+        "label": "生活"
       },
       {
         "id": "1901feff-dd9d-5b62-92e9-7ee38bfd226c",
@@ -43110,7 +43113,7 @@
         ],
         "applicantGroup": "international",
         "amountStatus": "published",
-        "label": "健康保险"
+        "label": "保险"
       },
       {
         "id": "0f9a5eb9-f6cb-5b80-a935-f234f74c1fc5",
@@ -43334,7 +43337,7 @@
         "id": "b5ec4f4a-77e1-581f-b66e-2a790dc157bd",
         "intakeId": "masters.reczz28lQgITsgoL",
         "routeId": null,
-        "costType": "health_insurance",
+        "costType": "tuition",
         "amountMin": 37543.0,
         "amountMax": null,
         "currency": "USD",
@@ -43348,7 +43351,7 @@
         ],
         "applicantGroup": null,
         "amountStatus": "published",
-        "label": "健康保险"
+        "label": "tuition"
       }
     ],
     "narratives": {
@@ -43533,7 +43536,7 @@
         "id": "e46d9658-8527-586e-b3e5-04f0c8097d0b",
         "intakeId": "masters.reczz28lQgITsgrq",
         "routeId": null,
-        "costType": "health_insurance",
+        "costType": "tuition",
         "amountMin": 37543.0,
         "amountMax": null,
         "currency": "USD",
@@ -43547,7 +43550,7 @@
         ],
         "applicantGroup": null,
         "amountStatus": "published",
-        "label": "健康保险"
+        "label": "tuition"
       }
     ],
     "narratives": {
@@ -43731,7 +43734,7 @@
         "id": "a1e29fff-8c53-5039-b4a4-2b49b25f8e5d",
         "intakeId": "masters.reczz28lQgITsgtb",
         "routeId": null,
-        "costType": "health_insurance",
+        "costType": "tuition",
         "amountMin": 37298.0,
         "amountMax": null,
         "currency": "USD",
@@ -43745,7 +43748,7 @@
         ],
         "applicantGroup": null,
         "amountStatus": "published",
-        "label": "保险"
+        "label": "tuition"
       }
     ],
     "narratives": {
@@ -43930,7 +43933,7 @@
         "id": "2601699b-ed89-5c89-8db2-851142548872",
         "intakeId": "masters.reczz28lQgITsgvM",
         "routeId": null,
-        "costType": "health_insurance",
+        "costType": "tuition",
         "amountMin": 37543.0,
         "amountMax": null,
         "currency": "USD",
@@ -43944,7 +43947,7 @@
         ],
         "applicantGroup": null,
         "amountStatus": "published",
-        "label": "健康保险"
+        "label": "tuition"
       }
     ],
     "narratives": {
@@ -44225,7 +44228,7 @@
         "id": "1674ba7a-8a8f-52a7-8957-3ba34b3d6b09",
         "intakeId": "masters.reczz28lQgITsh0f",
         "routeId": null,
-        "costType": "health_insurance",
+        "costType": "tuition",
         "amountMin": 51776.0,
         "amountMax": null,
         "currency": "USD",
@@ -44239,7 +44242,7 @@
         ],
         "applicantGroup": "international",
         "amountStatus": "published",
-        "label": "健康保险"
+        "label": "tuition"
       },
       {
         "id": "4d1a1fda-4381-5058-a136-d612d9ba50cd",
@@ -44678,7 +44681,7 @@
         "id": "c49bd9d8-9361-56dc-a678-e2adb19487c7",
         "intakeId": "masters.reczz28lQgITsh5x",
         "routeId": null,
-        "costType": "health_insurance",
+        "costType": "tuition",
         "amountMin": 51499.0,
         "amountMax": null,
         "currency": "USD",
@@ -44692,7 +44695,7 @@
         ],
         "applicantGroup": "international",
         "amountStatus": "published",
-        "label": "健康保险"
+        "label": "tuition"
       },
       {
         "id": "3998f188-c0d8-5736-b8e4-57acd573693f",
@@ -44798,7 +44801,7 @@
       "admissions_status_at_check": "published",
       "application_open_month": "missing",
       "admissions_deadline_type": "published",
-      "admissions_deadline_date": "missing",
+      "admissions_deadline_date": "qualitative_only",
       "autumn_term_start_date": "missing",
       "tuition_total_original": "missing",
       "currency": "published",
@@ -45304,7 +45307,7 @@
         ],
         "applicantGroup": null,
         "amountStatus": "published",
-        "label": "学费"
+        "label": "tuition"
       },
       {
         "id": "de832209-a860-5383-a3b3-d9fbb482a351",
@@ -45370,7 +45373,7 @@
         "id": "353a62d9-a79f-58b3-953b-1ac5cdc4aa97",
         "intakeId": "masters.reczz28lQgITshGs",
         "routeId": null,
-        "costType": "health_insurance",
+        "costType": "housing",
         "amountMin": 750.0,
         "amountMax": null,
         "currency": "USD",
@@ -45384,7 +45387,7 @@
         ],
         "applicantGroup": null,
         "amountStatus": "published",
-        "label": "健康保险"
+        "label": "住宿"
       },
       {
         "id": "fbb1d178-ca69-5b5e-8a63-525bab16dd04",
@@ -45404,7 +45407,7 @@
         ],
         "applicantGroup": null,
         "amountStatus": "published",
-        "label": "健康保险"
+        "label": "保险"
       }
     ],
     "narratives": {
@@ -45609,7 +45612,7 @@
         "id": "c4ca3f7b-75b1-5261-a7ea-771e472cebe7",
         "intakeId": "masters.reczz28lQgITshIc",
         "routeId": null,
-        "costType": "health_insurance",
+        "costType": "housing",
         "amountMin": 750.0,
         "amountMax": null,
         "currency": "USD",
@@ -45623,7 +45626,7 @@
         ],
         "applicantGroup": null,
         "amountStatus": "published",
-        "label": "健康保险"
+        "label": "住宿"
       },
       {
         "id": "8b836b92-a72b-5b48-8fed-4b300de6f7fd",
@@ -45643,7 +45646,7 @@
         ],
         "applicantGroup": null,
         "amountStatus": "published",
-        "label": "健康保险"
+        "label": "保险"
       }
     ],
     "narratives": {
@@ -45709,7 +45712,7 @@
       "admissions_status_at_check": "published",
       "application_open_month": "missing",
       "admissions_deadline_type": "published",
-      "admissions_deadline_date": "missing",
+      "admissions_deadline_date": "qualitative_only",
       "autumn_term_start_date": "missing",
       "tuition_total_original": "published",
       "currency": "published",
@@ -45781,7 +45784,7 @@
         ],
         "applicantGroup": null,
         "amountStatus": "published",
-        "label": "学费"
+        "label": "tuition"
       },
       {
         "id": "28486a9e-085b-5cc0-bee4-eda5742f7bb5",
@@ -45847,7 +45850,7 @@
         "id": "8b7892d9-2b2d-57f0-bbd0-06a4f3e950c7",
         "intakeId": "masters.reczz28mcb7AOCBj",
         "routeId": null,
-        "costType": "deposit",
+        "costType": "tuition",
         "amountMin": 1500.0,
         "amountMax": null,
         "currency": "USD",
@@ -45861,13 +45864,13 @@
         ],
         "applicantGroup": null,
         "amountStatus": "published",
-        "label": "押金"
+        "label": "tuition"
       },
       {
         "id": "bf116022-ccf9-545e-8b54-60002c3a5b02",
         "intakeId": "masters.reczz28mcb7AOCBj",
         "routeId": null,
-        "costType": "other",
+        "costType": "tuition",
         "amountMin": 700.0,
         "amountMax": null,
         "currency": "USD",
@@ -45881,13 +45884,13 @@
         ],
         "applicantGroup": null,
         "amountStatus": "published",
-        "label": "杂费"
+        "label": "tuition"
       },
       {
         "id": "61999faf-b055-5ec1-9c76-4a245cad1662",
         "intakeId": "masters.reczz28mcb7AOCBj",
         "routeId": null,
-        "costType": "other",
+        "costType": "tuition",
         "amountMin": 16956.0,
         "amountMax": null,
         "currency": "USD",
@@ -45901,13 +45904,13 @@
         ],
         "applicantGroup": null,
         "amountStatus": "published",
-        "label": "杂费"
+        "label": "tuition"
       },
       {
         "id": "372dec1e-3270-5c7b-8a48-b112db29cb0a",
         "intakeId": "masters.reczz28mcb7AOCBj",
         "routeId": null,
-        "costType": "other",
+        "costType": "tuition",
         "amountMin": 6500.0,
         "amountMax": null,
         "currency": "USD",
@@ -45921,13 +45924,13 @@
         ],
         "applicantGroup": null,
         "amountStatus": "published",
-        "label": "杂费"
+        "label": "tuition"
       },
       {
         "id": "912f3267-dd1e-5661-99b2-9f23f6f84901",
         "intakeId": "masters.reczz28mcb7AOCBj",
         "routeId": null,
-        "costType": "other",
+        "costType": "tuition",
         "amountMin": 1500.0,
         "amountMax": null,
         "currency": "USD",
@@ -45941,7 +45944,7 @@
         ],
         "applicantGroup": null,
         "amountStatus": "published",
-        "label": "杂费"
+        "label": "tuition"
       }
     ],
     "narratives": {
@@ -46206,7 +46209,7 @@
         "id": "7e328f7d-74a6-5ff0-b037-20a8c55024d5",
         "intakeId": "masters.reczz28mcb9qWtB4",
         "routeId": null,
-        "costType": "other",
+        "costType": "tuition",
         "amountMin": 700.0,
         "amountMax": null,
         "currency": "USD",
@@ -46220,13 +46223,13 @@
         ],
         "applicantGroup": null,
         "amountStatus": "published",
-        "label": "杂费"
+        "label": "tuition"
       },
       {
         "id": "5e5d3a19-9eab-55c2-bd03-eab1ea4b115d",
         "intakeId": "masters.reczz28mcb9qWtB4",
         "routeId": null,
-        "costType": "other",
+        "costType": "tuition",
         "amountMin": 16956.0,
         "amountMax": null,
         "currency": "USD",
@@ -46240,13 +46243,13 @@
         ],
         "applicantGroup": null,
         "amountStatus": "published",
-        "label": "杂费"
+        "label": "tuition"
       },
       {
         "id": "7e142a7f-473e-5af7-847e-25ec6a11109e",
         "intakeId": "masters.reczz28mcb9qWtB4",
         "routeId": null,
-        "costType": "other",
+        "costType": "tuition",
         "amountMin": 6500.0,
         "amountMax": null,
         "currency": "USD",
@@ -46260,13 +46263,13 @@
         ],
         "applicantGroup": null,
         "amountStatus": "published",
-        "label": "杂费"
+        "label": "tuition"
       },
       {
         "id": "b9547639-0ede-5fb1-b113-86cf425f35b1",
         "intakeId": "masters.reczz28mcb9qWtB4",
         "routeId": null,
-        "costType": "other",
+        "costType": "tuition",
         "amountMin": 1500.0,
         "amountMax": null,
         "currency": "USD",
@@ -46280,7 +46283,7 @@
         ],
         "applicantGroup": null,
         "amountStatus": "published",
-        "label": "杂费"
+        "label": "tuition"
       }
     ],
     "narratives": {
