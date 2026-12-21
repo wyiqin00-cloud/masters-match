@@ -26,11 +26,11 @@ ENGLISH_RE = re.compile(
 )
 ENGLISH_SCORE_MAX = {"TOEFL": 120, "IELTS": 9, "DUOLINGO": 160, "PTE": 90, "CET": 710}
 DATE_RE = re.compile(r"20\d{2}-\d{2}-\d{2}")
-DATE_FIELD_MARKERS = [
-    ("application_open_date", ("开放", "开始申请", "申请开始", "opens")),
-    ("decision_date", ("放榜", "决定", "结果", "通知", "decision", "notification", "release")),
-    ("intake_start_date", ("开学", "入学", "开课", "报到", "term start", "classes begin")),
-    ("application_deadline", ("截止", "关闭", "deadline", "closes")),
+DATE_FIELD_PATTERNS = [
+    ("application_open_date", re.compile(r"(?:开放(?:申请|日期|时间)?[：:\s]*<DATE>|<DATE>\s*(?:开放申请|开放))", re.IGNORECASE)),
+    ("decision_date", re.compile(r"(?:(?:放榜|决定|通知|结果)(?:日期|时间|约|预计)?[：:\s]*<DATE>|<DATE>\s*[（(]?\s*(?:通知|放榜|决定|出结果)(?!\s*(?:约|预计)?\s*20\d{2}-\d{2}-\d{2}))", re.IGNORECASE)),
+    ("intake_start_date", re.compile(r"(?:(?:开学|入学|开课|报到)(?:日期|时间|约|预计)?[：:\s]*<DATE>|<DATE>\s*(?:开学|入学|开课|报到))", re.IGNORECASE)),
+    ("application_deadline", re.compile(r"(?:(?:截止|关闭|deadline|closes)(?:日期|时间)?[：:\s]*<DATE>|<DATE>\s*[（(]?\s*(?:截止|deadline))", re.IGNORECASE)),
 ]
 DATE_FIELD_TITLES = {
     "application_open_date": "申请开放日期",
@@ -45,25 +45,14 @@ def date_context(text: str, match: re.Match):
 
 
 def application_date_field(context: str):
-    token = re.search(r"<DATE>", context) or DATE_RE.search(context)
-    token_start, token_end = (token.span() if token else (len(context) // 2, len(context) // 2))
-    lower = context.lower()
-    best = None
-    for field, markers in DATE_FIELD_MARKERS:
-        for marker in markers:
-            position = lower.find(marker.lower())
-            while position >= 0:
-                if position + len(marker) <= token_start:
-                    gap = token_start - (position + len(marker))
-                elif position >= token_end:
-                    gap = position - token_end
-                else:
-                    gap = 0
-                candidate = (gap, position, field)
-                if best is None or candidate < best:
-                    best = candidate
-                position = lower.find(marker.lower(), position + 1)
-    return best[2] if best else "application_event_date"
+    if "<DATE>" not in context:
+        date_match = DATE_RE.search(context)
+        if date_match:
+            context = f"{context[:date_match.start()]}<DATE>{context[date_match.end():]}"
+    for field, pattern in DATE_FIELD_PATTERNS:
+        if pattern.search(context):
+            return field
+    return "application_deadline"
 BENCHMARK_FIELDS = [
     "program_id", "program_code", "institution", "country", "campus", "intake_year",
     "program_name_zh", "program_name_en", "department", "teaching_language",
@@ -209,12 +198,12 @@ def build_rules(program):
             ),
             default=len(english_text),
         )
-        context = english_text[
-            max(context_start, match.start() - 28):min(context_end, match.end() + 36)
-        ].lower()
+        clause = english_text[context_start:context_end].lower()
         match_context = english_text[
             max(context_start, match.start() - 8):min(context_end, match.end() + 28)
         ].lower()
+        match_text = match.group(0).lower()
+        leading = english_text[max(context_start, match.start() - 8):match.start()].lower()
         max_score = ENGLISH_SCORE_MAX.get(prefix)
         invalid = bool(
             (max_score is not None and not 0 < score <= max_score)
@@ -223,10 +212,13 @@ def build_rules(program):
             or re.search(r"新制|旧制|revised", match_context, re.IGNORECASE)
         )
         competitive = bool(
-            re.search(r"平均|均值|中位|往届|录取画像|class profile|average|median|competitive", context, re.IGNORECASE)
+            re.search(r"平均|均值|中位|往届|录取画像|班级汇总|class profile|average|median|competitive", clause, re.IGNORECASE)
         )
-        recommended = bool(
-            re.search(r"建议|推荐|recommended|suggested|preferred", context, re.IGNORECASE)
+        minimum_marker = bool(
+            re.search(r"最低|至少|minimum|at least|≥|不低于", match_text + " " + leading, re.IGNORECASE)
+        )
+        recommended = (not minimum_marker) and bool(
+            re.search(r"建议|推荐|recommended|suggested|preferred", match_text + " " + leading, re.IGNORECASE)
         )
         overrides = {}
         if invalid or competitive:
@@ -287,22 +279,13 @@ def build_rules(program):
             rules.append(make_rule(program, field, 0, category, title, text, sourceSection=field))
 
     recommendation_text = admissions.get("recommendations", "")
+    optional_prefix = re.compile(
+        r"(?:可选|非必需|不必|不强制|建议(?:提交|提供)?)\s*[：:（(]?\s*[,，;；]?\s*$"
+    )
     recommender_count = re.search(r"(\d+)\s*位\s*推荐人", recommendation_text)
     if recommender_count:
-        context_start = max(
-            (recommendation_text.rfind(separator, 0, recommender_count.start()) for separator in "；;。\n"),
-            default=-1,
-        ) + 1
-        context_end = min(
-            (
-                position
-                for separator in "；;。\n"
-                if (position := recommendation_text.find(separator, recommender_count.end())) >= 0
-            ),
-            default=len(recommendation_text),
-        )
-        context = recommendation_text[context_start:context_end]
-        optional = bool(re.search(r"可选|非必需|不必|不强制|建议", context))
+        prefix = recommendation_text[max(0, recommender_count.start() - 24):recommender_count.start()]
+        optional = bool(optional_prefix.search(prefix))
         rules.append(
             make_rule(
                 program, "recommender_count", 0, "材料", "推荐人数", recommendation_text,
@@ -314,20 +297,8 @@ def build_rules(program):
         )
     count = re.search(r"(\d+)\s*封", recommendation_text)
     if count:
-        context_start = max(
-            (recommendation_text.rfind(separator, 0, count.start()) for separator in "；;。\n"),
-            default=-1,
-        ) + 1
-        context_end = min(
-            (
-                position
-                for separator in "；;。\n"
-                if (position := recommendation_text.find(separator, count.end())) >= 0
-            ),
-            default=len(recommendation_text),
-        )
-        context = recommendation_text[context_start:context_end]
-        optional = bool(re.search(r"可选|非必需|不必|不强制|建议", context))
+        prefix = recommendation_text[max(0, count.start() - 24):count.start()]
+        optional = bool(optional_prefix.search(prefix))
         rules.append(
             make_rule(
                 program, "recommendation_letters", 0, "材料",

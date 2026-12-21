@@ -11,6 +11,14 @@ COLUMBIA_FINANCE = "masters.reczz28lQgITsV7I"
 OHIO_STATE_FINANCE = "masters.reczz28lQgITseYl"
 JHU_REAL_ESTATE = "masters.reczz28lQgITsUGB"
 JHU_COST_URL = "https://carey.jhu.edu/admissions/tuition-fees"
+EMORY_FINANCE = "masters.reczz28lQgITsY0k"
+UW_MSCM = "masters.reczz28lQgITsfua"
+UNC_MANAGEMENT = "masters.reczz28lQgITsZ5O"
+BROWN_PRIME = "masters.reczz28lQgITsWen"
+ROCHESTER_BUSINESS = "masters.reczz28lQgITsfT8"
+MIN_WITH_SUGGESTION = "masters.reczz28lQgITsfjy"
+JHU_BUSINESS_ANALYTICS = "masters.reczz28lQgITsU56"
+CORNELL_MEM = "masters.reczz28lQgITsW19"
 
 
 class UsBenchmarkAlignmentTest(unittest.TestCase):
@@ -225,6 +233,77 @@ class UsBenchmarkAlignmentTest(unittest.TestCase):
         self.assertTrue(
             all(item["studentField"] != "tuition_original" or item["thresholdNumber"] != 1000 for item in cost_rules)
         )
+
+    def test_date_markers_do_not_leak_across_adjacent_dates(self):
+        def dated(program_id):
+            return {
+                (item["studentField"], item["eventDatetime"])
+                for item in self.result["rules"]
+                if item["programId"] == program_id and item["eventDatetime"]
+            }
+
+        emory = dated(EMORY_FINANCE)
+        self.assertIn(("application_deadline", "2026-10-14"), emory)
+        self.assertIn(("decision_date", "2026-12-03"), emory)
+        self.assertIn(("application_deadline", "2027-01-13"), emory)
+        self.assertIn(("decision_date", "2027-03-25"), emory)
+        uw = dated(UW_MSCM)
+        self.assertIn(("application_deadline", "2027-01-05"), uw)
+        self.assertIn(("decision_date", "2027-02-22"), uw)
+        unc = dated(UNC_MANAGEMENT)
+        self.assertIn(("application_deadline", "2026-08-10"), unc)
+        self.assertIn(("application_deadline", "2026-11-09"), unc)
+        brown = dated(BROWN_PRIME)
+        self.assertIn(("application_deadline", "2026-12-01"), brown)
+        self.assertNotIn("application_open_date", {field for field, _ in brown})
+        brown_program = next(item for item in self.result["programs"] if item["programId"] == BROWN_PRIME)
+        self.assertIsNone(brown_program["values"]["application_open_month"])
+        bentley = dated(BENTLEY)
+        self.assertIn(("application_deadline", "2026-10-01"), bentley)
+        self.assertIn(("application_deadline", "2027-06-01"), bentley)
+        self.assertNotIn(("decision_date", "2027-06-01"), bentley)
+
+    def test_language_context_handles_average_and_minimum_with_suggestion(self):
+        rochester = [
+            item
+            for item in self.result["rules"]
+            if item["programId"] == ROCHESTER_BUSINESS and item["category"] == "语言"
+        ]
+        self.assertTrue(all(item["thresholdNumber"] is None for item in rochester))
+        self.assertTrue(all(item["evidenceClass"] != "官方硬性要求" for item in rochester))
+        minimum = [
+            item
+            for item in self.result["rules"]
+            if item["programId"] == MIN_WITH_SUGGESTION and item["category"] == "语言"
+        ]
+        hard = {
+            (item["studentField"], item["thresholdNumber"]): item
+            for item in minimum
+            if item["thresholdNumber"] is not None
+        }
+        for key in (("toefl_ibt_total", 92), ("ielts_total", 7.0), ("duolingo_total", 125)):
+            self.assertIn(key, hard)
+            self.assertEqual(hard[key]["requirementLevel"], "必需")
+            self.assertEqual(hard[key]["evidenceClass"], "官方硬性要求")
+        self.assertNotIn(("duolingo_total", 130), hard)
+
+    def test_recommendation_advice_does_not_make_required_letters_optional(self):
+        for program_id, expected_count in ((JHU_BUSINESS_ANALYTICS, 1), (CORNELL_MEM, 3)):
+            letters = [
+                item
+                for item in self.result["rules"]
+                if item["programId"] == program_id
+                and item["studentField"] == "recommendation_letters"
+            ]
+            self.assertTrue(
+                any(
+                    item["thresholdNumber"] == expected_count
+                    and item["requirementLevel"] == "必需"
+                    and item["evidenceClass"] == "官方硬性要求"
+                    for item in letters
+                ),
+                program_id,
+            )
 
     def test_outputs_match_independent_benchmark_schema(self):
         from jsonschema import Draft202012Validator

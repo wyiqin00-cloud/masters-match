@@ -246,6 +246,57 @@ class CostParsingTest(unittest.TestCase):
         self.assertEqual(kcl[0]["academicYear"], "2026/27")
         self.assertTrue(kcl[0]["isEstimate"])
 
+    def test_following_amount_labels_do_not_relabel_the_preceding_charge(self):
+        def parsed(text, currency="USD"):
+            rows = self.parse(
+                text,
+                source_record_id="record",
+                intake_id="intake",
+                default_currency=currency,
+                id_prefix="context-labels",
+            )
+            return {row["amountMin"]: row for row in rows if row["amountMin"] is not None}
+
+        self.assertEqual(parsed("国际生$51,499（另需ISSS健康保险）")[51499]["costType"], "tuition")
+        self.assertEqual(
+            parsed("3 学期合计约 $84,163.50 USD（不含生活费）")[84163.5]["costType"],
+            "tuition",
+        )
+        columbia = parsed(
+            "2026-27学年学费为 USD $2,858/学分（36学分总计约$102,888），另收申请费$150。"
+        )
+        self.assertEqual(columbia[2858]["costType"], "tuition")
+        self.assertEqual(columbia[102888]["costType"], "tuition")
+        self.assertEqual(columbia[150]["costType"], "application_fee")
+        jhu = parsed("同院标准为$78,500 + $1,000注册费")
+        self.assertEqual(jhu[78500]["costType"], "tuition")
+        self.assertEqual(jhu[1000]["costType"], "other")
+        self.assertEqual(
+            parsed("学费与必修杂费合计 $68,093 USD")[68093]["costType"],
+            "tuition",
+        )
+        self.assertEqual(
+            parsed("接受Offer押金 CAD $1,000（抵扣学费）", "CAD")[1000]["costType"],
+            "deposit",
+        )
+        totals = parsed("学费$90,900 + Program Fee $500 = 学费及杂费合计$91,400")
+        self.assertTrue(all(totals[amount]["costType"] == "tuition" for amount in (90900, 500, 91400)))
+        activities = parsed("另计健康服务费 $1,288、学生活动费 $150")
+        self.assertNotIn(activities[1288]["costType"], {"health_insurance", "living"})
+        self.assertNotIn(activities[150]["costType"], {"health_insurance", "living"})
+
+    def test_explicit_term_suffix_beats_program_year_label(self):
+        rows = self.parse(
+            "第一年匹兹堡杂费 $520/学期，第二年洛杉矶杂费 $367/学期",
+            source_record_id="record",
+            intake_id="intake",
+            default_currency="USD",
+            id_prefix="cmu-meim",
+        )
+        periods = {row["amountMin"]: row["period"] for row in rows if row["amountMin"] is not None}
+        self.assertEqual(periods[520], "term")
+        self.assertEqual(periods[367], "term")
+
 
 if __name__ == "__main__":
     unittest.main()
