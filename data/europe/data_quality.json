@@ -3,7 +3,7 @@
     "input": {
       "system": "Excel + historical CSV",
       "workbook": "硕士升学项目总表（岭院通用版）.xlsx",
-      "workbookSha256": "30cafe2730b0e87a12cfb8b2c674125e95d02160bbe69793e86d808c01603f0b",
+      "workbookSha256": "607081e0b1b37404f00f582176efbdfdd43ac89fd24e874a3e23f3835e5e52ff",
       "legacyFiles": [
         {
           "name": "01_programs.csv",
@@ -5447,7 +5447,6 @@
       "uncertainFields": [
         "admissions.gpa.competitiveReference",
         "admissions.internationalStudentEligibility",
-        "admissions.internshipAndWorkExperience",
         "admissions.otherMaterials",
         "admissions.recommendations",
         "admissions.researchAndThesis",
@@ -9998,7 +9997,7 @@
       "curriculum.practicumAndCapstone": 233,
       "admissions.internationalStudentEligibility": 233,
       "outcomes.salaryAndBasis": 232,
-      "admissions.internshipAndWorkExperience": 228,
+      "admissions.internshipAndWorkExperience": 227,
       "outcomes.roles": 227,
       "outcomes.employers": 226,
       "outcomes.regions": 226,
@@ -11601,7 +11600,7 @@
         "missingOrUnknown": 234
       },
       "实习／工作经验（明确规则）": {
-        "missingOrUnknown": 228
+        "missingOrUnknown": 227
       },
       "班级画像／规模": {
         "missingOrUnknown": 222

@@ -467,6 +467,12 @@
         "entityId": "masters.eu-6394b16e83ed",
         "fields": [
           "admissions.sources",
+          "europe.sourceFields.官方申请专页／来源ID",
+          "europe.sourceFields.实习／工作经验（明确规则）",
+          "europe.sourceFields.更新记录",
+          "europe.sourceFields.本科与先修",
+          "europe.sourceFields.本科专业限制",
+          "europe.sourceFields.核验范围与具体缺口",
           "europe.sourceFields.申请流程政策来源",
           "europe.sourceFields.项目官网或来源"
         ]

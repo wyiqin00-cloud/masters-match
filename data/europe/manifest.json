@@ -1,11 +1,11 @@
 {
   "datasetId": "europe-masters-match",
   "schemaVersion": "1.0.0-europe.1",
-  "generatedAt": "2026-12-20T03:33:17+00:00",
+  "generatedAt": "2026-12-21T09:33:13+00:00",
   "source": {
     "system": "Excel + historical CSV",
     "workbook": "硕士升学项目总表（岭院通用版）.xlsx",
-    "workbookSha256": "30cafe2730b0e87a12cfb8b2c674125e95d02160bbe69793e86d808c01603f0b",
+    "workbookSha256": "607081e0b1b37404f00f582176efbdfdd43ac89fd24e874a3e23f3835e5e52ff",
     "legacyFiles": [
       {
         "name": "01_programs.csv",
@@ -117,8 +117,8 @@
     {
       "path": "data_quality.json",
       "records": null,
-      "bytes": 437454,
-      "sha256": "6ed534a95793c31816709d4f22ecabbd9705385cf5122699d07a24235a2ba62d"
+      "bytes": 437404,
+      "sha256": "73d6e8f10d5eede916a98b199d6462b0361d8ef1fef0cdbb5c8ff72791ee0ef2"
     },
     {
       "path": "doctoral_programs.json",
@@ -135,8 +135,8 @@
     {
       "path": "programs.json",
       "records": 234,
-      "bytes": 5717361,
-      "sha256": "28ef6e4956281c694916685d26d45ac2e4f987288e6bb2625c09517fa96d9f13"
+      "bytes": 5721250,
+      "sha256": "d856f952a2c03dc59bb4d4dfdd9e33fd03779940034f5f93ecef10d8e5eb6fe2"
     },
     {
       "path": "retrieval/doctoral_chunks.jsonl",
@@ -148,13 +148,13 @@
       "path": "retrieval/manifest.json",
       "records": null,
       "bytes": 893,
-      "sha256": "97b5a6dad54106aaa49fbbcaabc3903e444d9977bd9d2f8873b3cfb80975ece8"
+      "sha256": "f3d89bfde5c16f16e332db35c6aa8855f18ef78c144a79f8e4ee4d071e5c61e8"
     },
     {
       "path": "retrieval/master_chunks.jsonl",
       "records": 702,
-      "bytes": 3161618,
-      "sha256": "cba4b95dff56511efbf657016354593ab69211e830d25a6be8173ff9bb827292"
+      "bytes": 3163463,
+      "sha256": "fa9a9230ec7c0f9d5cfb95ea29fd7b9aff928f51754060d50aa1b5d4aaa3bcdd"
     },
     {
       "path": "retrieval/school_chunks.jsonl",
@@ -183,8 +183,8 @@
     {
       "path": "sources.json",
       "records": 786,
-      "bytes": 1026267,
-      "sha256": "486223a33d277411d5e7eb7534453a6cecff496939ab547be942946d87689de2"
+      "bytes": 1026611,
+      "sha256": "356da3ee4b1c0cddb22a8aa35c86d5f533b3bcd2971196de6e6101a706312843"
     },
     {
       "path": "taxonomies.json",
