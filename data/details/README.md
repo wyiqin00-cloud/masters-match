@@ -1,5 +1,13 @@
 # 申请详情与证据
 
+[第二轮逐路径核验表](round2.csv) · [统计、口径及复核样例](../../docs/data/apac-round2.md)
+
+复合路径的证据可用 `routeType` 限定 `national_exam` 或 `recommendation_exemption`。旧数据的“仅推免”仍按推免关联。字段级核验保存在 `fieldReview.confirmed`，仅确认所列结论，原始记录随 sourceRecords 保留，不提升整块状态或改变费用审批状态。学费以外的方向价、参考价和上限只供核对。通用页如有明确的 2027 分项来源，在 scope 里注明年份，保留原路径适用期。
+
+人工审核以单块证据为单位。未提供结论时默认为 `pending`。如需标记 `verified`，请同时提供 `humanReview`，其中 `decision` 为 `verified`，`reviewerId` 使用非实名复核编号，`reviewedAt` 使用 ISO 日期，`reference` 指向可复查的审核记录。显式 `verificationStatus` 如与审核结论冲突，校验失败。结构校验不能证明记录真实性。不得写入个人联系方式。
+
+`reviewOnly: true` 的历史或跨渠道线索只在复核队列和原始证据中保留，不生成正式路径关联、规则、事件或费用。原表与覆盖表仍计入线索。复合路径的统考初试及同一目录块中的复试只投影到统考；原始摘录保留全文，展示请读路径字段。
+
 [阅读版](../../docs/details/README.md) · [覆盖表](coverage.csv) · [结构化证据](evidence.json)
 
 按 `key` 中的学校ID、招生入口、专业、路径依序关联 `data/entry/programs.csv`。方向和适用人群见 `scope`。先选路径再取字段，不能把同专业下不同方向的条件取并集。例如复旦经院的排名例外只用于推免。央财金融学院的05、06不出现在统考方向。专业目录里的复试科目不代表每一轮推免的实际面试安排。
@@ -17,4 +25,4 @@ python3 scripts/check_details.py --write
 python3 scripts/check_pilot.py
 ```
 
-待核条目仍留在第三阶段隔离表。细节摘录未经人工复核，接口仅供浏览。组员实际导入与高风险字段复核需分别留证。
+待核条目仍留在第三阶段隔离表。未列明的细节待人工复核，接口仅供浏览。组员实际导入与高风险字段复核需分别留证。
