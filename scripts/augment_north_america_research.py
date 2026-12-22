@@ -76,6 +76,10 @@ def augment(research_path: Path, manual_path: Path):
                     checks.append(manual_by_key[key]["checks"][0])
                     existing.add(key)
             else:
+                if check.get("candidateCosts") and all(
+                    candidate.get("id") == "manual" for candidate in check["candidateCosts"]
+                ):
+                    continue
                 checks.append(check)
         if checks:
             results.append({**result, "checks": checks})

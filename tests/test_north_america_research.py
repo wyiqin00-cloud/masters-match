@@ -67,6 +67,53 @@ class NorthAmericaResearchTest(unittest.TestCase):
         self.assertEqual(result["results"][0]["checks"][0]["title"], "Manually verified rate")
         self.assertEqual(result["results"][0]["checks"][0]["candidateCosts"][0]["amountMin"], 50000)
 
+    def test_retired_curated_check_is_removed_without_touching_automatic_checks(self):
+        retired_manual = {
+            "programId": "masters.retired",
+            "schoolId": "example-university",
+            "living": False,
+            "checks": [{
+                "status": "fetched",
+                "finalUrl": "https://example.edu/retired-manual",
+                "title": "Retired manual check",
+                "candidateCostCount": 2,
+                "candidateCosts": [
+                    {"id": "manual", "amountMin": 1042},
+                    {"id": "manual", "amountMin": 1549},
+                ],
+                "academicYears": ["2025-2026"],
+                "textExcerpt": "Retired manual tuition rates",
+            }],
+        }
+        automatic = {
+            "programId": "masters.automatic",
+            "schoolId": "example-university",
+            "living": False,
+            "checks": [{
+                "status": "fetched",
+                "finalUrl": "https://example.edu/automatic",
+                "title": "Automatic extraction",
+                "candidateCostCount": 1,
+                "candidateCosts": [{"id": "auto-1", "amountMin": 50000}],
+                "academicYears": ["2025-2026"],
+                "textExcerpt": "Automatic tuition rate",
+            }],
+        }
+        research_path = Path(self.enterContext(tempfile.TemporaryDirectory())) / "research.json"
+        research_path.write_text(
+            json.dumps({"results": [retired_manual, automatic], "summary": {}}),
+            encoding="utf-8",
+        )
+        manual_path = research_path.with_name("manual.json")
+        manual_path.write_text("[]", encoding="utf-8")
+
+        result = augment(research_path, manual_path)
+
+        self.assertEqual(len(result["results"]), 1)
+        self.assertEqual(result["results"][0]["programId"], "masters.automatic")
+        self.assertEqual(result["results"][0]["checks"][0]["finalUrl"], "https://example.edu/automatic")
+        self.assertEqual(result["results"][0]["checks"][0]["candidateCosts"][0]["id"], "auto-1")
+
     def test_failed_fetch_keeps_original_url_when_sorting(self):
         failed = {
             "programId": "masters.example",
