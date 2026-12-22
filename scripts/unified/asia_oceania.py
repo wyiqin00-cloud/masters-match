@@ -45,6 +45,17 @@ def route_types(path: str):
     return result or ["unknown"]
 
 
+def route_fields(raw, kind):
+    specific = "recommendation_exemption" if raw["scope"] == "仅推免" else raw.get("routeType")
+    if raw.get("reviewOnly") or (specific and specific != kind):
+        return {}
+    fields = dict(raw["fields"])
+    if kind == "recommendation_exemption" and "统考初试" in fields:
+        fields.pop("统考初试")
+        fields.pop("复试", None)
+    return fields
+
+
 def country_or_region(raw_region: str):
     return {"大陆": "中国大陆", "香港": "中国香港", "新加坡": "新加坡", "澳洲": "澳大利亚"}.get(raw_region, raw_region or "待核验")
 
@@ -88,13 +99,14 @@ def add_scoped_rule(builder: Builder, rid: str, intake_id: str, route_id: str, f
 
 def build_asia_oceania(builder: Builder, root: Path):
     dataset = "asia-oceania"
+    evidence_rows = load_json(root / "data/details/evidence.json")
     descriptor = dict(DATASETS[dataset])
     descriptor["counts"] = {
         "schools": 28,
         "entryPaths": 363,
         "tracks": 285,
         "names": 392,
-        "evidence": 183,
+        "evidence": len(evidence_rows),
     }
     builder.add("datasets", descriptor)
 
@@ -443,7 +455,7 @@ def build_asia_oceania(builder: Builder, root: Path):
             )
             builder.record(dataset, "data/entry/tracks.csv", "track", external_key, raw, "review", [("reviewItem", review_id)] + links)
 
-    for index, raw in enumerate(load_json(root / "data/details/evidence.json")):
+    for index, raw in enumerate(evidence_rows):
         path_key = tuple(raw["key"])
         external_key = f"{index}:" + ":".join(path_key) + f":{raw.get('scope', '')}"
         rid = builder.record_id(dataset, "data/details/evidence.json", external_key)
@@ -475,11 +487,7 @@ def build_asia_oceania(builder: Builder, root: Path):
         for route_id in route_ids:
             route = next(item for item in builder.data["admissionRoutes"] if item["id"] == route_id)
             updated = dict(route)
-            fields = dict(raw["fields"])
-            # Keep the original excerpt intact. Project only applicable fields onto each route.
-            if route["routeType"] == "recommendation_exemption" and "统考初试" in fields:
-                fields.pop("统考初试")
-                fields.pop("复试", None)  # Exam directory, not a recommendation interview notice.
+            fields = route_fields(raw, route["routeType"])
             fields["_scope"] = raw.get("scope", "")
             fields["_cycle"] = raw["cycle"]
             updated["details"] = {**route["details"], "evidenceFields": route["details"]["evidenceFields"] + [fields]}

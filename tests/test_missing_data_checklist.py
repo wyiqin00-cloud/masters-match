@@ -17,7 +17,7 @@ class MissingDataChecklistTest(unittest.TestCase):
     def test_summary_uses_real_baseline_counts(self):
         self.assertEqual(self.summary["asia"]["paths"], 363)
         self.assertEqual(self.summary["asia"].get("detailsMissing", 0), 0)
-        self.assertEqual(self.summary["asia"]["feeTextPresent"], 280)
+        self.assertEqual(self.summary["asia"]["feeTextPresent"], 282)
         self.assertEqual(self.summary["asia"]["livingMissing"], 19)
         self.assertEqual(self.summary["northAmerica"]["currentFeeVerify"], 147)
         self.assertEqual(self.summary["northAmerica"]["livingMissing"], 216)
@@ -41,24 +41,24 @@ class MissingDataChecklistTest(unittest.TestCase):
         markdown, _ = build_checklist(
             ROOT,
             {
-                "pendingNumeric": 44,
+                "pendingNumeric": 38,
                 "byDataset": {
                     "north-america": {"rows": 995, "numeric": 767, "textOnly": 228},
                     "europe": {"rows": 602, "numeric": 235, "textOnly": 367},
-                    "asia-oceania": {"rows": 294, "numeric": 294},
+                    "asia-oceania": {"rows": 296, "numeric": 296},
                 },
             },
         )
         self.assertIn("已完成本轮结构化解析", markdown)
         self.assertIn("- [x] 北美 306", markdown)
         self.assertIn("767", markdown)
-        self.assertIn("- [x] 亚太 280", markdown)
+        self.assertIn("- [x] 亚太 282", markdown)
 
     def test_existing_text_is_not_reclassified_as_missing(self):
         self.assertIn("已有原文，不是缺失", self.markdown)
         self.assertIn("306", self.markdown)
         self.assertIn("90", self.markdown)
-        self.assertIn("亚太 280 条", self.markdown)
+        self.assertIn("亚太 282 条", self.markdown)
 
 
 if __name__ == "__main__":

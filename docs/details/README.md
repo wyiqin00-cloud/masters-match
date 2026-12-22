@@ -1,6 +1,6 @@
 # 申请详情与核验进度
 
-2026-12-21 · 2027入学 · [逐校项目目录](../profiles/README.md) · [字段进度表](../../data/details/coverage.csv) · [证据原表](../../data/details/evidence.json)
+2026-12-22 · 2027入学 · [逐校项目目录](../profiles/README.md) · [字段进度表](../../data/details/coverage.csv) · [证据原表](../../data/details/evidence.json)
 
 每条证据仅用于列明的入学期和途径。部分采集表示已有至少一个来源片段，仍须查缺和复核。学院通知的下一轮不代表各项目均有余位。
 

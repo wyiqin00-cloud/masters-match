@@ -13400,13 +13400,13 @@
       "MSc Business and Data Analytics",
       "网申"
     ],
-    "cycle": "通用",
-    "scope": "MSc Business and Data Analytics · 学院费表（通用）",
-    "source": "https://www.cb.cityu.edu.hk/en/masters/admissions/tuition-fees-scholarship",
-    "section": "学院费表（通用）",
-    "checked": "2026-12-18",
+    "cycle": "2027",
+    "scope": "2027 · MSc Business and Data Analytics · 项目学费",
+    "source": "https://www.cb.cityu.edu.hk/masters/our-programmes/department-of-decision-analytics-and-operations/msc-business-and-data-analytics-quantitative-analysis-for-business-qab-stream",
+    "section": "2027 · Tuition Fee",
+    "checked": "2026-12-22",
     "fields": {
-      "学费待核": "HKD 360,000。费表未明确年级，须对照入学年。"
+      "学费": "HKD 360,000/项目"
     },
     "events": [],
     "verificationStatus": "pending"
@@ -13418,13 +13418,13 @@
       "MSc Financial Engineering",
       "网申"
     ],
-    "cycle": "通用",
-    "scope": "MSc Financial Engineering · 学院费表（通用）",
-    "source": "https://www.cb.cityu.edu.hk/en/masters/admissions/tuition-fees-scholarship",
-    "section": "学院费表（通用）",
-    "checked": "2026-12-18",
+    "cycle": "2027",
+    "scope": "2027 · MSc Financial Engineering · 项目学费",
+    "source": "https://www.cb.cityu.edu.hk/en/masters/our-programmes/department-of-economics-and-finance/msc-financial-engineering",
+    "section": "2027 · Tuition Fee",
+    "checked": "2026-12-22",
     "fields": {
-      "学费待核": "HKD 402,000。费表未明确年级，须对照入学年。"
+      "学费": "HKD 402,000/项目"
     },
     "events": [],
     "verificationStatus": "pending"
@@ -13436,13 +13436,13 @@
       "MSc in FinTech and Digital Assets",
       "网申"
     ],
-    "cycle": "通用",
-    "scope": "MSc in FinTech and Digital Assets · 学院费表（通用）",
-    "source": "https://www.cb.cityu.edu.hk/en/masters/admissions/tuition-fees-scholarship",
-    "section": "学院费表（通用）",
-    "checked": "2026-12-18",
+    "cycle": "2027",
+    "scope": "2027 · MSc in FinTech and Digital Assets · 项目学费",
+    "source": "https://www.cb.cityu.edu.hk/masters/our-programmes/college-of-business/msc-in-fintech-and-digital-assets",
+    "section": "2027 · Tuition Fee",
+    "checked": "2026-12-22",
     "fields": {
-      "学费待核": "HKD 384,000。费表未明确年级，须对照入学年。"
+      "学费": "HKD 384,000/项目"
     },
     "events": [],
     "verificationStatus": "pending"
@@ -13454,13 +13454,13 @@
       "MA International Accounting",
       "网申"
     ],
-    "cycle": "通用",
-    "scope": "MA International Accounting · 学院费表（通用）",
-    "source": "https://www.cb.cityu.edu.hk/en/masters/admissions/tuition-fees-scholarship",
-    "section": "学院费表（通用）",
-    "checked": "2026-12-18",
+    "cycle": "2027",
+    "scope": "2027 · MA International Accounting · 项目学费",
+    "source": "https://www.cb.cityu.edu.hk/en/masters/our-programmes/department-of-accountancy/ma-international-accounting",
+    "section": "2027 · Tuition Fee",
+    "checked": "2026-12-22",
     "fields": {
-      "学费待核": "HKD 348,000。费表未明确年级，须对照入学年。"
+      "学费": "HKD 348,000/项目"
     },
     "events": [],
     "verificationStatus": "pending"
@@ -13472,13 +13472,13 @@
       "MSc Professional Accounting and Corporate Governance",
       "网申"
     ],
-    "cycle": "通用",
-    "scope": "MSc Professional Accounting and Corporate Governance · 学院费表（通用）",
-    "source": "https://www.cb.cityu.edu.hk/en/masters/admissions/tuition-fees-scholarship",
-    "section": "学院费表（通用）",
-    "checked": "2026-12-18",
+    "cycle": "2027",
+    "scope": "2027 · MSc Professional Accounting and Corporate Governance · 项目学费",
+    "source": "https://www.cb.cityu.edu.hk/en/masters/our-programmes/department-of-accountancy/msc-professional-accounting-and-corporate-governance",
+    "section": "2027 · Tuition Fee",
+    "checked": "2026-12-22",
     "fields": {
-      "学费待核": "HKD 348,000。费表未明确年级，须对照入学年。"
+      "学费": "HKD 348,000/项目"
     },
     "events": [],
     "verificationStatus": "pending"
@@ -13490,13 +13490,13 @@
       "MSc Operations and Supply Chain Management",
       "网申"
     ],
-    "cycle": "通用",
-    "scope": "MSc Operations and Supply Chain Management · 学院费表（通用）",
-    "source": "https://www.cb.cityu.edu.hk/en/masters/admissions/tuition-fees-scholarship",
-    "section": "学院费表（通用）",
-    "checked": "2026-12-18",
+    "cycle": "2027",
+    "scope": "2027 · MSc Operations and Supply Chain Management · 项目学费",
+    "source": "https://www.cb.cityu.edu.hk/en/masters/our-programmes/department-of-decision-analytics-and-operations/msc-operations-and-supply-chain-management",
+    "section": "2027 · Tuition Fee",
+    "checked": "2026-12-22",
     "fields": {
-      "学费待核": "HKD 330,000。费表未明确年级，须对照入学年。"
+      "学费": "HKD 330,000/项目"
     },
     "events": [],
     "verificationStatus": "pending"
@@ -13508,13 +13508,13 @@
       "MSc Artificial Intelligence in Business",
       "网申"
     ],
-    "cycle": "通用",
-    "scope": "MSc Artificial Intelligence in Business · 学院费表（通用）",
-    "source": "https://www.cb.cityu.edu.hk/en/masters/admissions/tuition-fees-scholarship",
-    "section": "学院费表（通用）",
-    "checked": "2026-12-18",
+    "cycle": "2027",
+    "scope": "2027 · MSc Artificial Intelligence in Business · 项目学费",
+    "source": "https://www.cb.cityu.edu.hk/en/masters/our-programmes/department-of-information-systems/msc-artificial-intelligence-in-business",
+    "section": "2027 · Tuition Fee",
+    "checked": "2026-12-22",
     "fields": {
-      "学费待核": "HKD 393,000。费表未明确年级，须对照入学年。"
+      "学费": "HKD 393,000/项目"
     },
     "events": [],
     "verificationStatus": "pending"
@@ -13544,13 +13544,13 @@
       "MSc Digital Transformation and Technological Innovation",
       "网申"
     ],
-    "cycle": "通用",
-    "scope": "MSc Digital Transformation and Technological Innovation · 学院费表（通用）",
-    "source": "https://www.cb.cityu.edu.hk/en/masters/admissions/tuition-fees-scholarship",
-    "section": "学院费表（通用）",
-    "checked": "2026-12-18",
+    "cycle": "2027",
+    "scope": "2027 · MSc Digital Transformation and Technological Innovation · 项目学费",
+    "source": "https://www.cb.cityu.edu.hk/en/masters/our-programmes/department-of-information-systems/msc-digital-transformation-and-technological-innovation",
+    "section": "2027 · Tuition Fee",
+    "checked": "2026-12-22",
     "fields": {
-      "学费待核": "HKD 306,000。费表未明确年级，须对照入学年。"
+      "学费": "HKD 306,000/项目"
     },
     "events": [],
     "verificationStatus": "pending"
@@ -18882,7 +18882,7 @@
     "section": "Academic Year 2027/28 · Tuition Fee per credit",
     "checked": "2026-12-20",
     "fields": {
-      "学费": "HKD 12,000/学分，学位总额待核"
+      "学分单价": "HKD 12,000/学分，不得另加至项目学费"
     },
     "events": [],
     "verificationStatus": "pending"
@@ -18900,7 +18900,7 @@
     "section": "Academic Year 2027/28 · Tuition Fee per credit",
     "checked": "2026-12-20",
     "fields": {
-      "学费": "HKD 12,800/学分，学位总额待核"
+      "学分单价": "HKD 12,800/学分，不得另加至项目学费"
     },
     "events": [],
     "verificationStatus": "pending"
@@ -18918,7 +18918,7 @@
     "section": "Academic Year 2027/28 · Tuition Fee per credit",
     "checked": "2026-12-20",
     "fields": {
-      "学费": "HKD 11,600/学分，学位总额待核"
+      "学分单价": "HKD 11,600/学分，不得另加至项目学费"
     },
     "events": [],
     "verificationStatus": "pending"
@@ -18936,7 +18936,7 @@
     "section": "Academic Year 2027/28 · Tuition Fee per credit",
     "checked": "2026-12-20",
     "fields": {
-      "学费": "HKD 11,600/学分，学位总额待核"
+      "学分单价": "HKD 11,600/学分，不得另加至项目学费"
     },
     "events": [],
     "verificationStatus": "pending"
@@ -18954,7 +18954,7 @@
     "section": "Academic Year 2027/28 · Tuition Fee per credit",
     "checked": "2026-12-20",
     "fields": {
-      "学费": "HKD 11,000/学分，学位总额待核"
+      "学分单价": "HKD 11,000/学分，不得另加至项目学费"
     },
     "events": [],
     "verificationStatus": "pending"
@@ -18972,7 +18972,7 @@
     "section": "Academic Year 2027/28 · Tuition Fee per credit",
     "checked": "2026-12-20",
     "fields": {
-      "学费": "HKD 10,200/学分，学位总额待核"
+      "学分单价": "HKD 10,200/学分，不得另加至项目学费"
     },
     "events": [],
     "verificationStatus": "pending"

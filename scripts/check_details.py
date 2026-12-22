@@ -27,7 +27,7 @@ def review_label(blocks):
 
 
 root = Path(__file__).resolve().parents[1]
-as_of = date(2026, 12, 21)
+as_of = date(2026, 12, 22)
 def read(path):
     with (root/'data'/path).open(encoding='utf-8-sig') as f:
         return list(csv.reader(f))[1:]
@@ -94,7 +94,7 @@ for r in read('entry/programs.csv'):
         options=[t[4][:2] for t in tracks if t[:4]==r[:4]]
         evidence=[x['scope'][:2] for x in items.get(tuple(r[:4]),[]) if '复试' in x['fields']]
         check(sorted(options)==sorted(evidence) and evidence,r[:4])
-summary=['# 申请详情与核验进度','','2026-12-21 · 2027入学 · [逐校项目目录](../profiles/README.md) · [字段进度表](../../data/details/coverage.csv) · [证据原表](../../data/details/evidence.json)','',
+summary=['# 申请详情与核验进度','','2026-12-22 · 2027入学 · [逐校项目目录](../profiles/README.md) · [字段进度表](../../data/details/coverage.csv) · [证据原表](../../data/details/evidence.json)','',
          '每条证据仅用于列明的入学期和途径。部分采集表示已有至少一个来源片段，仍须查缺和复核。学院通知的下一轮不代表各项目均有余位。','',
          '## 后续日期（仅供核对）','','未标时区或时刻时保持未知。补件与申请截止分别显示。没有启用提醒。','',
          '| 日期 | 公示时刻及所在时区 | 学校 | 事项 | 适用项目 |','|---|---|---|---|---|']

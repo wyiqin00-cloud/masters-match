@@ -75,6 +75,8 @@ class UnifiedRealScenarioTest(unittest.TestCase):
         builder = Builder()
         with patch("scripts.unified.asia_oceania.load_json", side_effect=fixture):
             build_asia_oceania(builder, ROOT)
+        descriptor = next(d for d in builder.data["datasets"] if d["id"] == "asia-oceania")
+        self.assertEqual(descriptor["counts"]["evidence"], 2)
         records = {r["id"]: r["rawPayload"] for r in builder.data["sourceRecords"]
                    if r["collection"] == "data/details/evidence.json"}
         output = {e["verificationStatus"]: records[e["sourceRecordIds"][0]]
