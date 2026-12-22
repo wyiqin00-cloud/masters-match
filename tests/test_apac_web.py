@@ -1,0 +1,74 @@
+import io
+import json
+import tempfile
+import unittest
+from contextlib import redirect_stdout
+from pathlib import Path
+from unittest.mock import patch
+
+from scripts import build_canonical, build_from_unified
+from scripts.apac_display import apac_costs
+from scripts.unified import build_dataset
+
+ROOT = Path(__file__).resolve().parents[1]
+
+
+class ApacWebTests(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        cls.dataset = build_dataset(ROOT)
+        cls.pages = []
+        with tempfile.TemporaryDirectory() as tmp, redirect_stdout(io.StringIO()):
+            def read(name):
+                return cls.dataset[Path(name).stem]
+
+            for module in (build_canonical, build_from_unified):
+                with patch.object(module, "OUT_DIR", Path(tmp)), patch.object(build_from_unified, "load_json", read):
+                    module.main()
+                    cls.pages.append(json.loads((Path(tmp) / "programs.json").read_text()))
+
+    def test_cityu_project_totals_from_published_fees(self):
+        expected = {
+            "MSc Professional Accounting and Corporate Governance": 348000,
+            "MA International Accounting": 348000,
+            "MSc Business and Data Analytics": 360000,
+            "MSc in FinTech and Digital Assets": 384000,
+            "MSc Operations and Supply Chain Management": 330000,
+            "MSc Digital Transformation and Technological Innovation": 306000,
+        }
+        for page in self.pages:
+            found = {}
+            for p in page:
+                if "香港城市大学" in p["schoolNameZh"] and p["name"] in expected:
+                    found[p["name"]] = p["tuitionRaw"]
+                    self.assertGreater(p["tuition"]["minWan"], 25)
+            self.assertEqual(found, {k: f"HKD {v:,}/项目" for k, v in expected.items()})
+
+    def test_no_unit_price_as_total(self):
+        for period in ("credit", "year", "unknown", "EFTSL"):
+            rows, quote = apac_costs([dict(costType="tuition", period=period, originalText="HKD 11,600")])
+            self.assertFalse(rows)
+            self.assertIsNone(quote["minWan"])
+        for page in self.pages:
+            units = [p for p in page if p["branch"] in ("asia_oceania", "asia-oceania")
+                     and any(unit in p["tuitionRaw"] for unit in ("/年", "/EFTSL", "/学分"))]
+            self.assertTrue(units)
+            for p in units:
+                self.assertIsNone(p["tuition"]["minWan"], p["name"])
+                self.assertIsNone(p["tuition"]["maxWan"])
+
+    def test_fudan_rank_and_exam_are_not_shared(self):
+        for page in self.pages:
+            count = 0
+            for p in page:
+                if "复旦" not in p["schoolNameZh"]:
+                    continue
+                groups = {s["label"]: str(s["lines"]) for s in p.get("routeRequirements", [])}
+                if "前20%" not in groups.get("推免", "") or "统考" not in groups:
+                    continue
+                count += 1
+                self.assertNotIn("前20%", str(p["admissions"]))
+                self.assertNotIn("前20%", groups["统考"])
+                self.assertNotIn("统考初试", groups["推免"])
+                self.assertIn("统考初试", groups["统考"])
+            self.assertEqual(count, 5)

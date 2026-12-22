@@ -46,7 +46,7 @@ function recordBadge(item: ProgramListItem) {
     return { label: "资料齐全", cls: "bg-sage-soft text-sage border-sage/25" };
   if (item.completeness >= 50)
     return { label: "资料较全", cls: "bg-oxford-soft text-oxford border-oxford-border" };
-  if (item.completeness >= 25)
+  if (item.completeness >= 25 || (!item.isShell && item.branch.startsWith("asia")))
     return { label: "资料不全", cls: "bg-brass-soft text-brass border-brass-border/60" };
   return { label: "仅有条目", cls: "bg-paper-well text-ink-muted border-rule" };
 }
@@ -543,7 +543,7 @@ export function MapClient({
                   </div>
                 </div>
                 <div className="p-4">
-                  <FieldLabel>估算学费（折算）</FieldLabel>
+                  <FieldLabel>{selected.tuitionWan === null ? "学费口径（总额待核）" : "估算学费（折算）"}</FieldLabel>
                   <div className="text-ink font-medium tabular-nums">
                     {selected.tuitionDisplay || "待核"}
                   </div>
