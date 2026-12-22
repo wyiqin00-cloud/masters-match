@@ -208,6 +208,98 @@ class UnifiedAdaptersTest(unittest.TestCase):
         self.assertEqual(len(programs), 2)
         self.assertEqual({item["degreeLevel"] for item in programs}, {"master", "doctorate"})
 
+    def test_north_america_existing_cost_text_is_structured_by_type(self):
+        intake_id = "17a47358-bba4-5dfd-95c9-df58e1626c4f"
+        costs = [item for item in self.dataset["costs"] if item["intakeId"] == intake_id]
+        by_amount = {item["amountMin"]: item for item in costs if item["amountMin"] is not None}
+        self.assertEqual(by_amount[6335]["period"], "course")
+        self.assertEqual(by_amount[26835]["costType"], "living")
+        self.assertEqual(by_amount[27085]["applicantGroup"], "international")
+        self.assertEqual(by_amount[2650]["costType"], "health_insurance")
+        self.assertEqual(by_amount[133]["costType"], "application_fee")
+        self.assertTrue(
+            any(
+                item["amountMin"] is None and item["amountStatus"] == "not_published"
+                for item in costs
+            )
+        )
+
+    def test_asia_existing_fee_text_is_route_scoped(self):
+        exam_route = "476ebd4d-cad0-5250-81e5-8d3d2666bce7"
+        recommendation_route = "904d0aac-534b-5787-a067-5a189a42bdde"
+        exam_costs = [item for item in self.dataset["costs"] if item["routeId"] == exam_route]
+        recommendation_costs = [
+            item for item in self.dataset["costs"] if item["routeId"] == recommendation_route
+        ]
+        exam_tuition = next(item for item in exam_costs if item["costType"] == "tuition")
+        recommendation_tuition = next(
+            item for item in recommendation_costs if item["costType"] == "tuition"
+        )
+        self.assertEqual(exam_tuition["amountMin"], 48000)
+        self.assertEqual(exam_tuition["currency"], "CNY")
+        self.assertEqual(exam_tuition["period"], "year")
+        self.assertEqual(exam_tuition["amountStatus"], "pending_verification")
+        self.assertNotEqual(exam_tuition["id"], recommendation_tuition["id"])
+
+    def test_europe_existing_budget_and_symbol_fee_are_structured(self):
+        budgets = [item for item in self.dataset["costs"] if item["costType"] == "total_budget"]
+        self.assertTrue(budgets)
+        self.assertTrue(all(item["currency"] == "CNY" for item in budgets))
+        # LSE MSc Finance and Risk: resolve the original programme ID to its canonical intake.
+        program_source = next(
+            item
+            for item in self.dataset["sourceRecords"]
+            if item["datasetId"] == "europe"
+            and item["collection"] == "programs.json"
+            and item["externalKey"] == "masters.eu-92a238216d75"
+        )
+        program_id = next(
+            link["entityId"]
+            for link in program_source["canonicalLinks"]
+            if link["entityType"] == "program"
+        )
+        lse_intakes = [
+            item for item in self.dataset["intakes"] if item["programId"] == program_id
+        ]
+        self.assertEqual(len(lse_intakes), 1)
+        lse_intake_id = lse_intakes[0]["id"]
+        lse_budgets = [item for item in budgets if item["intakeId"] == lse_intake_id]
+        self.assertEqual(len(lse_budgets), 1)
+        budget = lse_budgets[0]
+        self.assertIn(program_source["id"], budget["sourceRecordIds"])
+        self.assertEqual(budget["amountMin"], 634300)
+        self.assertEqual(budget["amountMax"], 694100)
+        self.assertEqual(budget["currency"], "CNY")
+        self.assertEqual(budget["period"], "total")
+        self.assertTrue(budget["isEstimate"])
+        # The canonical cost stores the range; the midpoint is retained in the raw source.
+        raw_costs = program_source["rawPayload"]["europe"]["costs"]
+        self.assertEqual(raw_costs["totalBudgetCnyEstimate"], 664200)
+        self.assertEqual((budget["amountMin"] + budget["amountMax"]) / 2, 664200)
+
+        lse_living = [
+            item
+            for item in self.dataset["costs"]
+            if item["intakeId"] == lse_intake_id
+            and item["costType"] == "living"
+        ]
+        self.assertTrue(
+            any(
+                item["amountMin"] == 1821
+                and item["amountMax"] == 1893
+                and item["period"] == "month"
+                for item in lse_living
+            )
+        )
+        self.assertTrue(
+            any(
+                item["costType"] == "application_fee"
+                and item["amountMin"] == 85
+                and item["currency"] == "GBP"
+                for item in self.dataset["costs"]
+            )
+        )
+
     def test_core_raw_record_counts_and_links_are_complete(self):
         expected = {
             ("north-america", "programs.json"): 306,
