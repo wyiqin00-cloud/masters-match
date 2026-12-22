@@ -599,7 +599,7 @@
     "alignedPrograms": 289,
     "excludedCanadaPrograms": 17,
     "excludedDoctoralPrograms": 132,
-    "applicationRules": 5528,
+    "applicationRules": 7198,
     "missingFieldCounts": {
       "admissions_deadline_date": 258,
       "application_fee_original": 269,
@@ -615,7 +615,7 @@
       "tuition_total_original": 270
     },
     "ruleCategories": {
-      "住宿": 50,
+      "住宿": 339,
       "先修": 289,
       "学历": 867,
       "时间": 1211,
@@ -623,7 +623,71 @@
       "标化": 289,
       "背景": 578,
       "语言": 803,
-      "费用": 640
+      "费用": 2021
+    }
+  },
+  "northAmericaBenchmarkAlignment": {
+    "benchmarkVersion": "europe-legacy-26-v1",
+    "benchmarkPrograms": 26,
+    "alignedPrograms": 438,
+    "usPrograms": 289,
+    "canadaPrograms": 17,
+    "doctoralPrograms": 132,
+    "applicationRules": 8947,
+    "missingFieldCounts": {
+      "admissions_deadline_date": 368,
+      "application_fee_original": 405,
+      "application_open_month": 415,
+      "attendance": 132,
+      "autumn_term_start_date": 435,
+      "campus": 132,
+      "degree": 438,
+      "duration_months": 291,
+      "monthly_living_original_estimate": 438,
+      "program_code": 438,
+      "program_name_zh": 438,
+      "teaching_language": 438,
+      "total_budget_cny_estimate": 438,
+      "tuition_total_original": 419
+    },
+    "ruleCategories": {
+      "住宿": 383,
+      "先修": 306,
+      "学历": 1050,
+      "时间": 1458,
+      "材料": 1240,
+      "标化": 438,
+      "背景": 612,
+      "语言": 1158,
+      "费用": 2302
+    }
+  },
+  "northAmericaCostEnrichment": {
+    "evidenceRecords": 615,
+    "costItems": 1923,
+    "schoolsCompleted": 53,
+    "schoolsWithEvidence": 58,
+    "usRuleCategories": {
+      "住宿": 339,
+      "先修": 289,
+      "学历": 867,
+      "时间": 1211,
+      "材料": 801,
+      "标化": 289,
+      "背景": 578,
+      "语言": 803,
+      "费用": 2021
+    },
+    "northAmericaRuleCategories": {
+      "住宿": 383,
+      "先修": 306,
+      "学历": 1050,
+      "时间": 1458,
+      "材料": 1240,
+      "标化": 438,
+      "背景": 612,
+      "语言": 1158,
+      "费用": 2302
     }
   }
 }

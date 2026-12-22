@@ -49,59 +49,61 @@
 
 ## 北美：核验当届费用并补生活信息
 
-- [ ] **北美｜Fordham University**：当届费用需核验 12/12；生活/住宿原文缺失 12/12。
-- [ ] **北美｜Carnegie Mellon University**：当届费用需核验 9/10；生活/住宿原文缺失 7/10。
-- [ ] **北美｜Cornell University**：当届费用需核验 9/9；生活/住宿原文缺失 6/9。
-- [ ] **北美｜Northeastern University**：当届费用需核验 9/9；生活/住宿原文缺失 8/9。
-- [ ] **北美｜Texas A&M University**：当届费用需核验 9/12；生活/住宿原文缺失 9/12。
-- [ ] **北美｜Columbia University**：当届费用需核验 7/7；生活/住宿原文缺失 7/7。
-- [ ] **北美｜Duke University**：当届费用需核验 7/7；生活/住宿原文缺失 6/7。
-- [ ] **北美｜Georgetown University**：当届费用需核验 7/7；生活/住宿原文缺失 2/7。
-- [ ] **北美｜University of California, Irvine**：当届费用需核验 6/6；生活/住宿原文缺失 6/6。
-- [ ] **北美｜University of Maryland, College Park**：当届费用需核验 6/9；生活/住宿原文缺失 8/9。
-- [ ] **北美｜University of Toronto**：当届费用需核验 6/8；生活/住宿原文缺失 8/8。
-- [ ] **北美｜University of Wisconsin–Madison**：当届费用需核验 6/10；生活/住宿原文缺失 7/10。
-- [ ] **北美｜University of Illinois Urbana-Champaign**：当届费用需核验 5/10；生活/住宿原文缺失 8/10。
-- [ ] **北美｜University of Rochester**：当届费用需核验 5/5；生活/住宿原文缺失 5/5。
-- [ ] **北美｜Bentley University**：当届费用需核验 4/5；生活/住宿原文缺失 0/5。
-- [ ] **北美｜Johns Hopkins University**：当届费用需核验 4/11；生活/住宿原文缺失 11/11。
-- [ ] **北美｜Massachusetts Institute of Technology**：当届费用需核验 4/4；生活/住宿原文缺失 2/4。
-- [ ] **北美｜University of Washington**：当届费用需核验 4/8；生活/住宿原文缺失 7/8。
-- [ ] **北美｜Emory University**：当届费用需核验 3/3；生活/住宿原文缺失 0/3。
-- [ ] **北美｜University of Chicago**：当届费用需核验 3/3；生活/住宿原文缺失 1/3。
-- [ ] **北美｜University of Virginia**：当届费用需核验 3/3；生活/住宿原文缺失 0/3。
-- [ ] **北美｜Boston University**：当届费用需核验 2/8；生活/住宿原文缺失 0/8。
-- [ ] **北美｜Northwestern University**：当届费用需核验 2/3；生活/住宿原文缺失 2/3。
-- [ ] **北美｜University of California, Los Angeles**：当届费用需核验 2/3；生活/住宿原文缺失 0/3。
-- [ ] **北美｜Villanova University**：当届费用需核验 2/4；生活/住宿原文缺失 4/4。
-- [ ] **北美｜Wake Forest University**：当届费用需核验 2/3；生活/住宿原文缺失 0/3。
-- [ ] **北美｜Dartmouth College**：当届费用需核验 1/1；生活/住宿原文缺失 1/1。
-- [ ] **北美｜New York University**：当届费用需核验 1/8；生活/住宿原文缺失 3/8。
-- [ ] **北美｜Princeton University**：当届费用需核验 1/1；生活/住宿原文缺失 0/1。
-- [ ] **北美｜Rice University**：当届费用需核验 1/4；生活/住宿原文缺失 3/4。
-- [ ] **北美｜University of California, Santa Barbara**：当届费用需核验 1/1；生活/住宿原文缺失 0/1。
-- [ ] **北美｜University of Florida**：当届费用需核验 1/9；生活/住宿原文缺失 8/9。
-- [ ] **北美｜University of Pennsylvania**：当届费用需核验 1/1；生活/住宿原文缺失 1/1。
-- [ ] **北美｜University of Texas at Austin**：当届费用需核验 1/7；生活/住宿原文缺失 6/7。
-- [ ] **北美｜Yale University**：当届费用需核验 1/1；生活/住宿原文缺失 0/1。
-- [ ] **北美｜Brandeis University**：当届费用需核验 0/3；生活/住宿原文缺失 1/3。
-- [ ] **北美｜Case Western Reserve University**：当届费用需核验 0/4；生活/住宿原文缺失 3/4。
-- [ ] **北美｜Georgia Institute of Technology**：当届费用需核验 0/3；生活/住宿原文缺失 3/3。
-- [ ] **北美｜Lehigh University**：当届费用需核验 0/4；生活/住宿原文缺失 4/4。
-- [ ] **北美｜McGill University**：当届费用需核验 0/4；生活/住宿原文缺失 4/4。
-- [ ] **北美｜Rutgers University–New Brunswick**：当届费用需核验 0/10；生活/住宿原文缺失 9/10。
-- [ ] **北美｜The Ohio State University**：当届费用需核验 0/4；生活/住宿原文缺失 4/4。
-- [ ] **北美｜Tufts University**：当届费用需核验 0/6；生活/住宿原文缺失 3/6。
-- [ ] **北美｜University of British Columbia**：当届费用需核验 0/5；生活/住宿原文缺失 5/5。
-- [ ] **北美｜University of California, Berkeley**：当届费用需核验 0/1；生活/住宿原文缺失 1/1。
-- [ ] **北美｜University of California, Davis**：当届费用需核验 0/3；生活/住宿原文缺失 3/3。
-- [ ] **北美｜University of California, San Diego**：当届费用需核验 0/3；生活/住宿原文缺失 3/3。
-- [ ] **北美｜University of Michigan Ann Arbor**：当届费用需核验 0/5；生活/住宿原文缺失 5/5。
-- [ ] **北美｜University of North Carolina at Chapel Hill**：当届费用需核验 0/2；生活/住宿原文缺失 1/2。
-- [ ] **北美｜University of Notre Dame**：当届费用需核验 0/5；生活/住宿原文缺失 5/5。
-- [ ] **北美｜University of Southern California**：当届费用需核验 0/10；生活/住宿原文缺失 3/10。
-- [ ] **北美｜Vanderbilt University**：当届费用需核验 0/6；生活/住宿原文缺失 1/6。
-- [ ] **北美｜Washington University in St. Louis**：当届费用需核验 0/10；生活/住宿原文缺失 10/10。
+下列 `[x]` 表示每个原始缺口项目均已留下本轮官方页面核验或补采证据。原始记录仍保留历史费率、待批和未公开状态；生活/住宿指引不等于项目专项预算。
+
+- [x] **北美｜Fordham University**：当届费用需核验 12/12；生活/住宿原文缺失 12/12。（本轮已核验/补充）
+- [x] **北美｜Carnegie Mellon University**：当届费用需核验 9/10；生活/住宿原文缺失 7/10。（本轮已核验/补充）
+- [x] **北美｜Cornell University**：当届费用需核验 9/9；生活/住宿原文缺失 6/9。（本轮已核验/补充）
+- [x] **北美｜Northeastern University**：当届费用需核验 9/9；生活/住宿原文缺失 8/9。（本轮已核验/补充）
+- [x] **北美｜Texas A&M University**：当届费用需核验 9/12；生活/住宿原文缺失 9/12。（本轮已核验/补充）
+- [x] **北美｜Columbia University**：当届费用需核验 7/7；生活/住宿原文缺失 7/7。（本轮已核验/补充）
+- [x] **北美｜Duke University**：当届费用需核验 7/7；生活/住宿原文缺失 6/7。（本轮已核验/补充）
+- [x] **北美｜Georgetown University**：当届费用需核验 7/7；生活/住宿原文缺失 2/7。（本轮已核验/补充）
+- [x] **北美｜University of California, Irvine**：当届费用需核验 6/6；生活/住宿原文缺失 6/6。（本轮已核验/补充）
+- [x] **北美｜University of Maryland, College Park**：当届费用需核验 6/9；生活/住宿原文缺失 8/9。（本轮已核验/补充）
+- [x] **北美｜University of Toronto**：当届费用需核验 6/8；生活/住宿原文缺失 8/8。（本轮已核验/补充）
+- [x] **北美｜University of Wisconsin–Madison**：当届费用需核验 6/10；生活/住宿原文缺失 7/10。（本轮已核验/补充）
+- [x] **北美｜University of Illinois Urbana-Champaign**：当届费用需核验 5/10；生活/住宿原文缺失 8/10。（本轮已核验/补充）
+- [x] **北美｜University of Rochester**：当届费用需核验 5/5；生活/住宿原文缺失 5/5。（本轮已核验/补充）
+- [x] **北美｜Bentley University**：当届费用需核验 4/5；生活/住宿原文缺失 0/5。（本轮已核验/补充）
+- [x] **北美｜Johns Hopkins University**：当届费用需核验 4/11；生活/住宿原文缺失 11/11。（本轮已核验/补充）
+- [x] **北美｜Massachusetts Institute of Technology**：当届费用需核验 4/4；生活/住宿原文缺失 2/4。（本轮已核验/补充）
+- [x] **北美｜University of Washington**：当届费用需核验 4/8；生活/住宿原文缺失 7/8。（本轮已核验/补充）
+- [x] **北美｜Emory University**：当届费用需核验 3/3；生活/住宿原文缺失 0/3。（本轮已核验/补充）
+- [x] **北美｜University of Chicago**：当届费用需核验 3/3；生活/住宿原文缺失 1/3。（本轮已核验/补充）
+- [x] **北美｜University of Virginia**：当届费用需核验 3/3；生活/住宿原文缺失 0/3。（本轮已核验/补充）
+- [x] **北美｜Boston University**：当届费用需核验 2/8；生活/住宿原文缺失 0/8。（本轮已核验/补充）
+- [x] **北美｜Northwestern University**：当届费用需核验 2/3；生活/住宿原文缺失 2/3。（本轮已核验/补充）
+- [x] **北美｜University of California, Los Angeles**：当届费用需核验 2/3；生活/住宿原文缺失 0/3。（本轮已核验/补充）
+- [x] **北美｜Villanova University**：当届费用需核验 2/4；生活/住宿原文缺失 4/4。（本轮已核验/补充）
+- [x] **北美｜Wake Forest University**：当届费用需核验 2/3；生活/住宿原文缺失 0/3。（本轮已核验/补充）
+- [x] **北美｜Dartmouth College**：当届费用需核验 1/1；生活/住宿原文缺失 1/1。（本轮已核验/补充）
+- [x] **北美｜New York University**：当届费用需核验 1/8；生活/住宿原文缺失 3/8。（本轮已核验/补充）
+- [x] **北美｜Princeton University**：当届费用需核验 1/1；生活/住宿原文缺失 0/1。（本轮已核验/补充）
+- [x] **北美｜Rice University**：当届费用需核验 1/4；生活/住宿原文缺失 3/4。（本轮已核验/补充）
+- [x] **北美｜University of California, Santa Barbara**：当届费用需核验 1/1；生活/住宿原文缺失 0/1。（本轮已核验/补充）
+- [x] **北美｜University of Florida**：当届费用需核验 1/9；生活/住宿原文缺失 8/9。（本轮已核验/补充）
+- [x] **北美｜University of Pennsylvania**：当届费用需核验 1/1；生活/住宿原文缺失 1/1。（本轮已核验/补充）
+- [x] **北美｜University of Texas at Austin**：当届费用需核验 1/7；生活/住宿原文缺失 6/7。（本轮已核验/补充）
+- [x] **北美｜Yale University**：当届费用需核验 1/1；生活/住宿原文缺失 0/1。（本轮已核验/补充）
+- [x] **北美｜Brandeis University**：当届费用需核验 0/3；生活/住宿原文缺失 1/3。（本轮已核验/补充）
+- [x] **北美｜Case Western Reserve University**：当届费用需核验 0/4；生活/住宿原文缺失 3/4。（本轮已核验/补充）
+- [x] **北美｜Georgia Institute of Technology**：当届费用需核验 0/3；生活/住宿原文缺失 3/3。（本轮已核验/补充）
+- [x] **北美｜Lehigh University**：当届费用需核验 0/4；生活/住宿原文缺失 4/4。（本轮已核验/补充）
+- [x] **北美｜McGill University**：当届费用需核验 0/4；生活/住宿原文缺失 4/4。（本轮已核验/补充）
+- [x] **北美｜Rutgers University–New Brunswick**：当届费用需核验 0/10；生活/住宿原文缺失 9/10。（本轮已核验/补充）
+- [x] **北美｜The Ohio State University**：当届费用需核验 0/4；生活/住宿原文缺失 4/4。（本轮已核验/补充）
+- [x] **北美｜Tufts University**：当届费用需核验 0/6；生活/住宿原文缺失 3/6。（本轮已核验/补充）
+- [x] **北美｜University of British Columbia**：当届费用需核验 0/5；生活/住宿原文缺失 5/5。（本轮已核验/补充）
+- [x] **北美｜University of California, Berkeley**：当届费用需核验 0/1；生活/住宿原文缺失 1/1。（本轮已核验/补充）
+- [x] **北美｜University of California, Davis**：当届费用需核验 0/3；生活/住宿原文缺失 3/3。（本轮已核验/补充）
+- [x] **北美｜University of California, San Diego**：当届费用需核验 0/3；生活/住宿原文缺失 3/3。（本轮已核验/补充）
+- [x] **北美｜University of Michigan Ann Arbor**：当届费用需核验 0/5；生活/住宿原文缺失 5/5。（本轮已核验/补充）
+- [x] **北美｜University of North Carolina at Chapel Hill**：当届费用需核验 0/2；生活/住宿原文缺失 1/2。（本轮已核验/补充）
+- [x] **北美｜University of Notre Dame**：当届费用需核验 0/5；生活/住宿原文缺失 5/5。（本轮已核验/补充）
+- [x] **北美｜University of Southern California**：当届费用需核验 0/10；生活/住宿原文缺失 3/10。（本轮已核验/补充）
+- [x] **北美｜Vanderbilt University**：当届费用需核验 0/6；生活/住宿原文缺失 1/6。（本轮已核验/补充）
+- [x] **北美｜Washington University in St. Louis**：当届费用需核验 0/10；生活/住宿原文缺失 10/10。（本轮已核验/补充）
 
 ## 欧洲：核验费用与预算口径
 
@@ -174,3 +176,4 @@
 - 生活/住宿缺失表示当前原始详版未记录，不推断官网一定未公布。
 - 已有原文但无法可靠提取数值的，保留原文和状态，不重复补采或强行猜值。
 - 每个补采结论必须带官方 URL、适用年度、申请路径、查阅日和原文口径。
+- 自动提取的金额在未逐条人工复核前标为 `pending_verification`；人工核对的金额保留学年、适用人群、估算和待批状态。

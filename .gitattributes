@@ -1,3 +1,6 @@
 * text=auto eol=lf
 data/north-america/application_rules.json linguist-generated=true -diff
 data/north-america/us_benchmark_alignment.json linguist-generated=true -diff
+data/north-america/north_america_application_rules.json linguist-generated=true -diff
+data/north-america/north_america_benchmark_alignment.json linguist-generated=true -diff
+data/north-america/cost_enrichment.json linguist-generated=true -diff

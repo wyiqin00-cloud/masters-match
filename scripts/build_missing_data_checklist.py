@@ -29,6 +29,20 @@ def has_any(text: str, markers) -> bool:
     return any(marker in text for marker in markers)
 
 
+def completed_north_america_schools(na_schools, records):
+    evidence = defaultdict(lambda: defaultdict(set))
+    for record in records:
+        raw = record["rawPayload"]
+        evidence[raw["schoolId"]][raw["kind"]].add(raw["programId"])
+    return {
+        school for school, stats in na_schools.items()
+        if all(
+            len(evidence[school][kind]) >= stats[field]
+            for kind, field in (("fee", "currentFeeVerify"), ("living", "livingMissing"))
+        )
+    }
+
+
 def build_checklist(root: Path, cost_coverage=None):
     root = Path(root).resolve()
     entry = read_csv(root / "data/entry/programs.csv")
@@ -185,15 +199,29 @@ def build_checklist(root: Path, cost_coverage=None):
             f"生活/住宿缺失 {stats['livingMissing']}/{stats['paths']}。"
         )
 
-    lines.extend(["", "## 北美：核验当届费用并补生活信息", ""])
+    enrichment_path = root / "data/north-america/cost_enrichment.json"
+    enrichment_completed = completed_north_america_schools(
+        na_schools,
+        read_json(enrichment_path) if enrichment_path.exists() else [],
+    )
+
+    lines.extend([
+        "",
+        "## 北美：核验当届费用并补生活信息",
+        "",
+        "下列 `[x]` 表示每个原始缺口项目均已留下本轮官方页面核验或补采证据。原始记录仍保留历史费率、待批和未公开状态；生活/住宿指引不等于项目专项预算。",
+        "",
+    ])
     for school_id in sorted(na_schools, key=lambda item: (-na_schools[item]["currentFeeVerify"], na_names.get(item, item))):
         stats = na_schools[school_id]
         if not stats["currentFeeVerify"] and not stats["livingMissing"]:
             continue
+        checked = school_id in enrichment_completed
         lines.append(
-            f"- [ ] **北美｜{na_names.get(school_id, school_id)}**："
+            f"- {'[x]' if checked else '[ ]'} **北美｜{na_names.get(school_id, school_id)}**："
             f"当届费用需核验 {stats['currentFeeVerify']}/{stats['programs']}；"
             f"生活/住宿原文缺失 {stats['livingMissing']}/{stats['programs']}。"
+            + ("（本轮已核验/补充）" if checked else "")
         )
 
     lines.extend(["", "## 欧洲：核验费用与预算口径", ""])
@@ -247,6 +275,7 @@ def build_checklist(root: Path, cost_coverage=None):
             "- 生活/住宿缺失表示当前原始详版未记录，不推断官网一定未公布。",
             "- 已有原文但无法可靠提取数值的，保留原文和状态，不重复补采或强行猜值。",
             "- 每个补采结论必须带官方 URL、适用年度、申请路径、查阅日和原文口径。",
+            "- 自动提取的金额在未逐条人工复核前标为 `pending_verification`；人工核对的金额保留学年、适用人群、估算和待批状态。",
             "",
         ]
     )

@@ -50,10 +50,11 @@
 3. `total_budget` 和 `isEstimate=true` 的记录不能展示为官方固定收费。
 4. 14 条已有金额但待批/待核的记录需要当届正式公告确认。
 5. 生活/住宿原始缺口不会因本轮解析自动消失，仍以 checklist 的学校项为准。
+6. Rutgers Camden MBS 的 10 条错误人工 fee 映射已解除，10 个非 MBS 项目的 20 条对应 published costItems 不再挂接；同 URL 的 living 记录保留。补采产物现有 615 条证据、1923 条 costItems 和 256 条人工检查，仍不纳入上表统一费用记录；Issue #5 的 147 条费用核验标记和 216 条生活/住宿缺口保持开放。
 
 ## 验证
 
 - 全量统一构建与关系校验通过，错误数 0。
-- 87 项测试覆盖解析器、三地真实记录、Schema、DDL、OpenAPI、路径一致性、checklist 和幂等。
+- 112 项测试覆盖解析器、三地真实记录、Schema、DDL、OpenAPI、路径一致性、checklist 和幂等。
 - Bentley 验证了学费、生活费、保险和申请费拆分；LSE 验证了原币学费、生活成本区间和总预算；央财验证了路径级费用隔离；港大验证了待批金额状态。
 - PostgreSQL DDL 同步增加 route、金额状态、适用人群和新费用类型，但当前环境仍未执行真实 PostgreSQL 建库。

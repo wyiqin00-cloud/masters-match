@@ -12,13 +12,13 @@ diff -qr --exclude=validation.json build/unified build/unified-second
 python -m unittest discover -s tests -v
 ```
 
-结果：统一构建与关系校验 `ok=true`、错误数 0；两次构建的所有集合文件和 manifest 完全一致；当前 68 项美国基准对齐、费用解析、统一 Schema、适配器、构建器、DDL、接口契约、地区校验兼容、缺失清单和真实场景测试全部通过。
+结果：统一构建与关系校验 `ok=true`、错误数 0；两次构建的所有集合文件和 manifest 完全一致；当前 112 项全北美与美国基准对齐、费用解析、补采生成、统一 Schema、适配器、构建器、DDL、接口契约、地区校验兼容、缺失清单和真实场景测试全部通过。
 
 ## 原始记录对账
 
 | 数据集 | 核心原始记录 | 其他保留记录 |
 | --- | --- | --- |
-| 北美 | 59 schools、306 masters、132 doctoral、76 archives、1694 sources | 13 scope、12 summary，以及 manifest/taxonomies/data_quality/field_mapping 各 1 |
+| 北美 | 59 schools、306 masters、132 doctoral、76 archives、1761 sources | 13 scope、12 summary，以及 manifest/taxonomies/data_quality/field_mapping 各 1 |
 | 欧洲 | 59 schools、234 masters、16 doctoral、51 archives、885 rules、213 cases/partnerships、602 sources | 11 scope、15 summary，以及 manifest/taxonomies/data_quality/field_mapping 各 1 |
 | 亚太 | 363 entry paths、285 tracks、392 names、183 evidence、62 hold、28 school hints、101 units | 85 discovery、4 CEIBS rounds、5 pilot routes、36 pilot scope、101+363 coverage 派生行 |
 
@@ -26,7 +26,7 @@ python -m unittest discover -s tests -v
 
 | 数据集 | formal | analysis | review | archive | derived_only |
 | --- | ---: | ---: | ---: | ---: | ---: |
-| 北美 | 2191 | 25 | 0 | 76 | 4 |
+| 北美 | 2258 | 25 | 0 | 76 | 4 |
 | 欧洲 | 1796 | 239 | 0 | 51 | 4 |
 | 亚太 | 1294 | 0 | 209 | 5 | 500 |
 
@@ -48,11 +48,13 @@ formal 只表示记录进入正式规范结构，不表示其所有规则已获�
 | 学位/证书记录及项目关系 | 235 / 235 | 仅记录原数据给出的学位名称或 CEIBS 双学位关系，不代表 235 个独立发证学位 |
 | 费用记录 | 1638 | 1037 条含数值、601 条仅文本/待核；含学费、申请费、生活、保险、预算等，详见[费用结构化报告](structured-cost-report.md) |
 | 申请规则 | 9802 | 全部为 provisional/pending review，可执行数为 0 |
-| 来源 / 证据 | 2653 / 1068 | 来源跨地区 URL 去重；证据含 885 条欧洲规则与 183 条亚太详情 |
+| 来源 / 证据 | 2720 / 1068 | 来源跨地区 URL 去重；证据含 885 条欧洲规则与 183 条亚太详情 |
 | 分析 / 案例合作 | 1916 / 213 | 与官方事实、硬门槛分开 |
 | 审核项 / 归档项 | 209 / 132 | 不进入默认候选 |
 
-美国原始数据另新增 289 条欧洲首批基准字段对齐和 5528 条同构申请规则；这些是北美审计/对齐产物，不加入上述规范实体计数，全部 provisional 且不可自动淘汰。加拿大 17 个硕士和 132 个博士未纳入该基准。
+美国原始数据另有 289 条欧洲首批基准字段对齐和 7198 条同构申请规则；全北美扩展另有 438 条对齐和 8947 条规则。这些是北美审计/对齐产物，不加入上述规范实体计数，全部 provisional 且不可自动淘汰。美国审计文件与全北美文件分别保留。
+
+issue #5 的北美补采生成 615 条官方页面证据，关联 1923 条 costItems，53 所清单学校均逐项目覆盖原始缺口。自动提取的金额统一保留 `pending_verification`；历史费率、估算和待批金额均保留原状态。Rutgers Camden MBS 的 10 条错误人工 fee 映射已退役，10 个非 MBS 项目的 20 条对应 published costItems 已从两个 alignment 文件中移除；同 URL 的 living 记录保留。补采证据和对齐产物不纳入上述规范费用记录统计；新增来源登记 URL 已计入原始来源和统一来源数。Issue #5 仍保持开放，原始 147 条费用核验标记和 216 条生活/住宿缺口尚未关闭。
 
 ## 亚太路径转换对账
 
