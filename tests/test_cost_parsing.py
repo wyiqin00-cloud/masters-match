@@ -122,6 +122,181 @@ class CostParsingTest(unittest.TestCase):
         self.assertEqual(rows[0]["period"], "month")
         self.assertTrue(rows[0]["isEstimate"])
 
+    def test_cmu_total_estimate_and_unpublished_year_keep_distinct_context(self):
+        rows = self.parse(
+            "CMU SFS 2026-27学年学费 $29,570/学期（MAM/MSISPM/MSHCA同表）；"
+            "2027-28学年学费尚未公布。按2026-27标准，两年四学期学费约 "
+            "$118,280（仅学费，未含约$520/学期杂费、保险与生活费用）。",
+            source_record_id="record",
+            intake_id="intake",
+            default_currency="USD",
+            academic_year="2027 Fall",
+            id_prefix="cmu",
+        )
+        by_amount = {row["amountMin"]: row for row in rows if row["amountMin"] is not None}
+        self.assertEqual(by_amount[29570]["period"], "term")
+        self.assertEqual(by_amount[29570]["academicYear"], "2026-27")
+        self.assertEqual(by_amount[118280]["period"], "total")
+        self.assertEqual(by_amount[118280]["academicYear"], "2026-27")
+        self.assertTrue(by_amount[118280]["isEstimate"])
+        unpublished = next(
+            row for row in rows if row["amountMin"] is None and row["academicYear"] == "2027-28"
+        )
+        self.assertEqual(unpublished["amountStatus"], "not_published")
+
+    def test_full_verification_date_is_not_an_academic_year(self):
+        rows = self.parse(
+            "EUR 120。院系FAQ规定每申请一个项目缴120欧元。\n"
+            "申请费年份：官网现行申请规则（2026-12-19核验）",
+            source_record_id="record",
+            intake_id="intake",
+            default_type="application_fee",
+            academic_year="2027/28",
+            id_prefix="ku-leuven-fee",
+        )
+        self.assertEqual(len(rows), 1)
+        self.assertEqual(rows[0]["amountMin"], 120)
+        self.assertEqual(rows[0]["currency"], "EUR")
+        self.assertIsNone(rows[0]["academicYear"])
+
+    def test_post_modifier_misc_fee_and_enrollment_charge_are_not_tuition(self):
+        cmu_rows = self.parse(
+            "按2026-27标准，两年四学期学费约 $118,280（仅学费，未含约$520/学期杂费、保险与生活费用）。",
+            source_record_id="record",
+            intake_id="intake",
+            default_currency="USD",
+            id_prefix="cmu-fees",
+        )
+        cmu_by_amount = {row["amountMin"]: row for row in cmu_rows}
+        self.assertEqual(cmu_by_amount[118280]["costType"], "tuition")
+        self.assertEqual(cmu_by_amount[520]["costType"], "other")
+        self.assertEqual(cmu_by_amount[520]["period"], "term")
+
+        jhu_rows = self.parse(
+            "9个月全日制学费 USD $78,500，另加入学注册费 USD $1,000。",
+            source_record_id="record",
+            intake_id="intake",
+            default_currency="USD",
+            id_prefix="jhu-fees",
+        )
+        jhu_by_amount = {row["amountMin"]: row for row in jhu_rows}
+        self.assertEqual(jhu_by_amount[78500]["costType"], "tuition")
+        self.assertEqual(jhu_by_amount[1000]["costType"], "other")
+
+    def test_mixed_currency_range_is_pending_without_numeric_interval(self):
+        original = "USD 30,000 – CAD 45,000"
+        rows = self.parse(
+            original,
+            source_record_id="record",
+            intake_id="intake",
+            id_prefix="mixed-currency",
+        )
+        self.assertEqual(len(rows), 1)
+        row = rows[0]
+        self.assertIsNone(row["amountMin"])
+        self.assertIsNone(row["amountMax"])
+        self.assertIsNone(row["currency"])
+        self.assertEqual(row["amountStatus"], "pending_verification")
+        self.assertEqual(row["originalText"], original)
+
+    def test_lbs_first_and_second_year_amounts_keep_currency_and_period(self):
+        rows = self.parse(
+            "GBP 54,950.00（第一年54950英镑，复旦第二年人民币168000元；"
+            "另学生会200英镑（两地生活费分开估算））\n费用年份：2027/28",
+            source_record_id="record",
+            intake_id="intake",
+            default_currency="GBP",
+            academic_year="2027/28",
+            id_prefix="lbs",
+        )
+        amounts = {
+            (row["amountMin"], row["currency"]): row
+            for row in rows
+            if row["amountMin"] is not None
+        }
+        self.assertIn((54950, "GBP"), amounts)
+        self.assertIn((168000, "CNY"), amounts)
+        for key in ((54950, "GBP"), (168000, "CNY")):
+            self.assertEqual(amounts[key]["period"], "year")
+            self.assertEqual(amounts[key]["academicYear"], "2027/28")
+            self.assertNotEqual(amounts[key]["period"], "total")
+
+    def test_nhh_year_and_kcl_historical_estimate_positive_controls(self):
+        nhh = self.parse(
+            "NOK 200,000/年，两年400,000（原表政策字段；费用年份与原文一致）",
+            source_record_id="record",
+            intake_id="intake",
+            default_currency="NOK",
+            id_prefix="nhh",
+        )
+        nhh_yearly = next(row for row in nhh if row["amountMin"] == 200000)
+        self.assertEqual(nhh_yearly["currency"], "NOK")
+        self.assertEqual(nhh_yearly["period"], "year")
+
+        kcl = self.parse(
+            "GBP 45,100.00（全日制国际生整个项目学费）\n"
+            "费用年份：2026/27\n费用状态：历史官方参考",
+            source_record_id="record",
+            intake_id="intake",
+            default_currency="GBP",
+            academic_year="2027/28",
+            id_prefix="kcl",
+        )
+        self.assertEqual(kcl[0]["amountMin"], 45100)
+        self.assertEqual(kcl[0]["academicYear"], "2026/27")
+        self.assertTrue(kcl[0]["isEstimate"])
+
+    def test_following_amount_labels_do_not_relabel_the_preceding_charge(self):
+        def parsed(text, currency="USD"):
+            rows = self.parse(
+                text,
+                source_record_id="record",
+                intake_id="intake",
+                default_currency=currency,
+                id_prefix="context-labels",
+            )
+            return {row["amountMin"]: row for row in rows if row["amountMin"] is not None}
+
+        self.assertEqual(parsed("国际生$51,499（另需ISSS健康保险）")[51499]["costType"], "tuition")
+        self.assertEqual(
+            parsed("3 学期合计约 $84,163.50 USD（不含生活费）")[84163.5]["costType"],
+            "tuition",
+        )
+        columbia = parsed(
+            "2026-27学年学费为 USD $2,858/学分（36学分总计约$102,888），另收申请费$150。"
+        )
+        self.assertEqual(columbia[2858]["costType"], "tuition")
+        self.assertEqual(columbia[102888]["costType"], "tuition")
+        self.assertEqual(columbia[150]["costType"], "application_fee")
+        jhu = parsed("同院标准为$78,500 + $1,000注册费")
+        self.assertEqual(jhu[78500]["costType"], "tuition")
+        self.assertEqual(jhu[1000]["costType"], "other")
+        self.assertEqual(
+            parsed("学费与必修杂费合计 $68,093 USD")[68093]["costType"],
+            "tuition",
+        )
+        self.assertEqual(
+            parsed("接受Offer押金 CAD $1,000（抵扣学费）", "CAD")[1000]["costType"],
+            "deposit",
+        )
+        totals = parsed("学费$90,900 + Program Fee $500 = 学费及杂费合计$91,400")
+        self.assertTrue(all(totals[amount]["costType"] == "tuition" for amount in (90900, 500, 91400)))
+        activities = parsed("另计健康服务费 $1,288、学生活动费 $150")
+        self.assertNotIn(activities[1288]["costType"], {"health_insurance", "living"})
+        self.assertNotIn(activities[150]["costType"], {"health_insurance", "living"})
+
+    def test_explicit_term_suffix_beats_program_year_label(self):
+        rows = self.parse(
+            "第一年匹兹堡杂费 $520/学期，第二年洛杉矶杂费 $367/学期",
+            source_record_id="record",
+            intake_id="intake",
+            default_currency="USD",
+            id_prefix="cmu-meim",
+        )
+        periods = {row["amountMin"]: row["period"] for row in rows if row["amountMin"] is not None}
+        self.assertEqual(periods[520], "term")
+        self.assertEqual(periods[367], "term")
+
 
 if __name__ == "__main__":
     unittest.main()

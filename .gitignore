@@ -1,17 +1,25 @@
-.env
-.env.*
-!.env.example
+# Dependencies
 node_modules/
+.pnp/
+.pnp.js
+
+# Next.js build
 .next/
+.next-*/
+out/
 dist/
-build/
-coverage/
-.DS_Store
-__pycache__/
-*.py[cod]
-.pytest_cache/
-.venv/
-venv/
+
+# Secrets & environment variables (NEVER commit!)
+.env
+.env.local
+.env*.local
+
+# Logs & OS
 *.log
-playwright-report/
-test-results/
+.DS_Store
+Thumbs.db
+
+# Raw uploads / PII (never commit)
+uploads/
+*.pdf
+*.docx

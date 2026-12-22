@@ -5,11 +5,11 @@
   "usPrograms": 289,
   "canadaPrograms": 17,
   "doctoralPrograms": 132,
-  "applicationRules": 8959,
+  "applicationRules": 8967,
   "missingFieldCounts": {
-    "admissions_deadline_date": 382,
+    "admissions_deadline_date": 368,
     "application_fee_original": 405,
-    "application_open_month": 438,
+    "application_open_month": 415,
     "attendance": 132,
     "autumn_term_start_date": 435,
     "campus": 132,
@@ -20,17 +20,17 @@
     "program_name_zh": 438,
     "teaching_language": 438,
     "total_budget_cny_estimate": 438,
-    "tuition_total_original": 423
+    "tuition_total_original": 419
   },
   "ruleCategories": {
-    "住宿": 389,
+    "住宿": 383,
     "先修": 306,
     "学历": 1050,
     "时间": 1458,
-    "材料": 1230,
+    "材料": 1240,
     "标化": 438,
     "背景": 612,
-    "语言": 1162,
-    "费用": 2314
+    "语言": 1158,
+    "费用": 2322
   }
 }

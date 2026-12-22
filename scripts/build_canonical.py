@@ -1,0 +1,1117 @@
+"""
+Unified Canonical Data Adapter for masters-match.
+Reads the merged regional data on GitHub main (data/ of wyiqin00-cloud/masters-match):
+  - data/north-america (Unified JSON 1.0.0)
+  - data/europe (Unified JSON 1.0.0-europe.1 + atomic rules + anonymized cases)
+  - data/entry + data/details (Asia-Pacific CSVs + Stage-4 evidence.json)
+  - data/discovery (only used to look up Asia-Pacific school names and regions)
+
+Outputs compact, normalized JSON files to apps/web/src/data/canonical/
+following the memo's A-H semantic grouping while preserving every source URL,
+verification status, and explicit unknown markers.
+"""
+
+from __future__ import annotations
+
+import csv
+import hashlib
+import json
+import os
+import re
+from collections import Counter, defaultdict
+from datetime import date
+from pathlib import Path
+from typing import Any
+
+ROOT = Path(__file__).resolve().parent.parent
+# Raw data defaults to <project>/data; copy the data/ folder of the latest GitHub main there to refresh.
+RAW_BASE = Path(os.environ.get("MASTERS_RAW_BASE", str(ROOT / "data")))
+OUT_DIR = ROOT / "apps" / "web" / "src" / "data" / "canonical"
+
+# Asia-Pacific school ID -> (English name, short name). Chinese names and regions come from
+# data/discovery/units.csv and programs.csv — the same lookup the team's build_unified_data.py uses.
+AO_SCHOOL_NAMES = {
+    "S34": ("Sun Yat-sen University", "SYSU"),
+    "S02": ("Peking University", "PKU"),
+    "S01": ("Tsinghua University", "THU"),
+    "S03": ("Fudan University", "FDU"),
+    "S05": ("Renmin University of China", "RUC"),
+    "S08": ("The Chinese University of Hong Kong, Shenzhen", "CUHK-Shenzhen"),
+    "S04": ("Shanghai Jiao Tong University", "SJTU"),
+    "S06": ("Zhejiang University", "ZJU"),
+    "S07": ("Nanjing University", "NJU"),
+    "S26": ("Central University of Finance and Economics", "CUFE"),
+    "S27": ("Shanghai University of Finance and Economics", "SUFE"),
+    "S11": ("The University of Hong Kong", "HKU"),
+    "S12": ("The Chinese University of Hong Kong", "CUHK"),
+    "S13": ("The Hong Kong University of Science and Technology", "HKUST"),
+    "S14": ("National University of Singapore", "NUS"),
+    "S15": ("Nanyang Technological University", "NTU"),
+    "S16": ("Singapore Management University", "SMU"),
+    "S17": ("University of New South Wales", "UNSW"),
+    "S18": ("The University of Melbourne", "UniMelb"),
+    "S19": ("The University of Sydney", "USYD"),
+    "S20": ("The Australian National University", "ANU"),
+    "S21": ("Monash University", "Monash"),
+    "S22": ("The University of Queensland", "UQ"),
+    "S09": ("NYU Shanghai", "NYU Shanghai"),
+    "S10": ("China Europe International Business School", "CEIBS"),
+    "X06": ("Duke Kunshan University", "DKU"),
+    "Y01": ("The Hong Kong Polytechnic University", "PolyU"),
+    "Y02": ("City University of Hong Kong", "CityUHK"),
+}
+# Match the official adapter's two overrides of the units.csv display names.
+AO_SCHOOL_ZH_OVERRIDES = {"S09": "上海纽约大学", "S10": "中欧国际工商学院"}
+# Y01/Y02 have no row in data/discovery/programs.csv, so their region has to be stated here.
+AO_REGION_FALLBACK = {"Y01": "香港", "Y02": "香港"}
+AO_COUNTRY_BY_REGION = {
+    "大陆": "中国大陆",
+    "香港": "中国香港",
+    "新加坡": "新加坡",
+    "澳洲": "澳大利亚",
+}
+AO_FOCUS_SCHOOLS = {"S34", "S02", "S01", "S03", "S04", "S08", "S10", "S11", "S12", "S13", "S14", "S15"}
+
+SCHOOL_ZH_NAMES = {
+    "london-school-of-economics-and-political-science": "伦敦政治经济学院",
+    "university-of-oxford": "牛津大学",
+    "university-of-cambridge": "剑桥大学",
+    "imperial-college-london": "帝国理工学院",
+    "university-college-london": "伦敦大学学院",
+    "london-business-school": "伦敦商学院",
+    "hec-paris": "巴黎高等商学院",
+    "essec-business-school": "埃塞克商学院",
+    "escp-business-school": "欧洲高等商学院",
+    "edhec-business-school": "北方高等商学院",
+    "emlyon-business-school": "里昂商学院",
+    "universita-bocconi": "博科尼大学",
+    "bocconi-university": "博科尼大学",
+    "eth-zurich": "苏黎世联邦理工学院",
+    "university-of-st-gallen": "圣加仑大学",
+    "ie-university": "IE 商学院",
+    "esade": "ESADE 商学院",
+    "university-of-amsterdam": "阿姆斯特丹大学",
+    "erasmus-university-rotterdam": "鹿特丹伊拉斯谟大学",
+    "tilburg-university": "蒂尔堡大学",
+    "technical-university-of-munich": "慕尼黑工业大学",
+    "lmu-munich": "慕尼黑大学",
+    "harvard-university": "哈佛大学",
+    "massachusetts-institute-of-technology": "麻省理工学院",
+    "stanford-university": "斯坦福大学",
+    "columbia-university": "哥伦比亚大学",
+    "university-of-chicago": "芝加哥大学",
+    "university-of-pennsylvania": "宾夕法尼亚大学",
+    "new-york-university": "纽约大学",
+    "yale-university": "耶鲁大学",
+    "princeton-university": "普林斯顿大学",
+    "cornell-university": "康奈尔大学",
+    "duke-university": "杜克大学",
+    "northwestern-university": "西北大学",
+    "university-of-california-berkeley": "加州大学伯克利分校",
+    "university-of-california-los-angeles": "加州大学洛杉矶分校",
+    "university-of-michigan": "密歇根大学安娜堡分校",
+    "university-of-michigan-ann-arbor": "密歇根大学安娜堡分校",
+    "carnegie-mellon-university": "卡内基梅隆大学",
+    "johns-hopkins-university": "约翰斯·霍普金斯大学",
+    "brown-university": "布朗大学",
+    "dartmouth-college": "达特茅斯学院",
+    "vanderbilt-university": "范德堡大学",
+    "rice-university": "莱斯大学",
+    "georgetown-university": "乔治城大学",
+    "boston-university": "波士顿大学",
+    "university-of-southern-california": "南加州大学",
+    "university-of-toronto": "多伦多大学",
+    "mcgill-university": "麦吉尔大学",
+    "university-of-british-columbia": "不列颠哥伦比亚大学",
+    "bentley-university": "本特利大学",
+}
+
+def src_id_for_url(url: str) -> str:
+    return "src." + hashlib.sha1(url.strip().encode("utf-8")).hexdigest()[:12]
+
+def clean_text(v: Any) -> str:
+    if v is None:
+        return ""
+    if isinstance(v, list):
+        return "；".join(str(x).strip() for x in v if x is not None and str(x).strip())
+    return str(v).strip()
+
+def clean_name(v: Any) -> str:
+    """School names are single-line labels: fold any embedded line breaks."""
+    return re.sub(r"\s+", " ", clean_text(v))
+
+def is_pending_text(text: str) -> bool:
+    if not text:
+        return True
+    lower = text.strip()
+    return bool(re.match(r"^(待核|待核验|官网未公开|未知|不适用|尚未公布)", lower)) and len(lower) < 40
+
+def parse_duration_months(text: str) -> int | None:
+    if not text:
+        return None
+    m = re.search(r"(\d+(?:\.\d+)?)\s*个月", text)
+    if m:
+        return int(round(float(m.group(1))))
+    m = re.search(r"(\d+(?:\.\d+)?)\s*年", text)
+    if m:
+        val = float(m.group(1))
+        if val <= 8:
+            return int(round(val * 12))
+    return None
+
+def parse_cny_tuition_wan(text: str, region: str) -> dict[str, Any]:
+    """Extract conservative CNY range (in 10k CNY / 万元) for filtering."""
+    if not text:
+        return {"minWan": None, "maxWan": None, "display": "待核", "note": ""}
+    # Direct RMB estimate (from EU dataset)
+    m = re.search(r"人民币学费估算\s*([\d,]+(?:\.\d+)?)\s*元", text)
+    if m:
+        yuan = float(m.group(1).replace(",", ""))
+        wan = round(yuan / 10000, 1)
+        return {"minWan": wan, "maxWan": wan, "display": f"约 ¥{wan}万", "note": "折算参考"}
+    # RMB / 元
+    m = re.search(r"(\d+(?:\.\d+)?)\s*万\s*元?", text)
+    if m and ("人民币" in text or "RMB" in text or "CNY" in text or "¥" in text or region == "大陆"):
+        wan = float(m.group(1))
+        return {"minWan": wan, "maxWan": wan, "display": f"约 ¥{wan}万", "note": "原币"}
+    # USD approximate (1 USD ≈ 7.2 CNY)
+    usd_matches = re.findall(r"\$\s*([\d,]+(?:\.\d+)?)", text)
+    if usd_matches:
+        vals = [float(x.replace(",", "")) for x in usd_matches if float(x.replace(",", "")) >= 8000]
+        if vals:
+            v = vals[0]
+            wan = round(v * 7.2 / 10000, 1)
+            return {"minWan": wan, "maxWan": wan, "display": f"约 ¥{wan}万 (按${int(v):,})", "note": "汇率参考 1 USD≈7.2 CNY"}
+    # GBP approximate (1 GBP ≈ 9.1 CNY)
+    m = re.search(r"(?:GBP|£)\s*([\d,]+(?:\.\d+)?)", text)
+    if m:
+        v = float(m.group(1).replace(",", ""))
+        if v >= 5000:
+            wan = round(v * 9.1 / 10000, 1)
+            return {"minWan": wan, "maxWan": wan, "display": f"约 ¥{wan}万 (按£{int(v):,})", "note": "汇率参考 1 GBP≈9.1 CNY"}
+    # EUR approximate (1 EUR ≈ 7.8 CNY)
+    m = re.search(r"(?:EUR|€)\s*([\d,]+(?:\.\d+)?)", text)
+    if m:
+        v = float(m.group(1).replace(",", ""))
+        if v >= 1000:
+            wan = round(v * 7.8 / 10000, 1)
+            return {"minWan": wan, "maxWan": wan, "display": f"约 ¥{wan}万 (按€{int(v):,})", "note": "汇率参考 1 EUR≈7.8 CNY"}
+    # HKD approximate (1 HKD ≈ 0.92 CNY)
+    m = re.search(r"(?:HKD|HK\$|港币)\s*([\d,]+(?:\.\d+)?)", text)
+    if m:
+        v = float(m.group(1).replace(",", ""))
+        if v >= 10000:
+            wan = round(v * 0.92 / 10000, 1)
+            return {"minWan": wan, "maxWan": wan, "display": f"约 ¥{wan}万", "note": "汇率参考 1 HKD≈0.92 CNY"}
+    # SGD approximate (1 SGD ≈ 5.4 CNY)
+    m = re.search(r"(?:SGD|(?<![A-Za-z])S\$|新币|新加坡元)\s*([\d,]+(?:\.\d+)?)", text)
+    if m:
+        v = float(m.group(1).replace(",", ""))
+        if v >= 5000:
+            wan = round(v * 5.4 / 10000, 1)
+            return {"minWan": wan, "maxWan": wan, "display": f"约 ¥{wan}万 (按S${int(v):,})", "note": "汇率参考 1 SGD≈5.4 CNY"}
+    # AUD approximate (1 AUD ≈ 4.7 CNY)
+    m = re.search(r"(?:AUD|A\$|澳元)\s*([\d,]+(?:\.\d+)?)", text)
+    if m:
+        v = float(m.group(1).replace(",", ""))
+        if v >= 5000:
+            wan = round(v * 4.7 / 10000, 1)
+            return {"minWan": wan, "maxWan": wan, "display": f"约 ¥{wan}万 (按A${int(v):,})", "note": "汇率参考 1 AUD≈4.7 CNY"}
+    return {"minWan": None, "maxWan": None, "display": "待核", "note": ""}
+
+def infer_ielts_min(text: str) -> tuple[float | None, float | None]:
+    if not text:
+        return None, None
+    overall = None
+    sub = None
+    m = re.search(r"(?:IELTS|雅思)[^\n；。]{0,24}?(\d(?:\.\d)?)", text, re.I)
+    if m:
+        val = float(m.group(1))
+        if 4.5 <= val <= 9.0:
+            overall = val
+    m2 = re.search(r"(?:单项|各项|四项)[^\d]{0,8}(\d(?:\.\d)?)", text)
+    if m2:
+        val = float(m2.group(1))
+        if 4.5 <= val <= 9.0:
+            sub = val
+    return overall, sub
+
+def infer_toefl_min(text: str) -> int | None:
+    if not text:
+        return None
+    m = re.search(r"(?:TOEFL|托福)[^\d]{0,20}(\d{2,3})", text, re.I)
+    if m:
+        val = int(m.group(1))
+        if 60 <= val <= 120:
+            return val
+    return None
+
+def infer_test_policy(text: str) -> str:
+    if not text:
+        return "待核"
+    if any(k in text for k in ["不要求", "无需", "不适用", "exempt", "免考"]):
+        return "免除/不要求"
+    if any(k in text for k in ["可选", "optional", "不强制", "waiver", "可豁免", "非必需"]):
+        return "可选/可豁免"
+    if any(k in text for k in ["必需", "必须", "required", "强制", "强烈优先"]):
+        if "可选" in text or "豁免" in text:
+            return "可选/可豁免"
+        return "必需"
+    if "待核" in text or "未公开" in text:
+        return "待核"
+    return "待核"
+
+def infer_deadline_status(intake_text: str, deadline_text: str, eu_availability: str | None = None) -> str:
+    if eu_availability == "closed":
+        return "已截止"
+    joined = f"{intake_text} {deadline_text}"
+    if "已截止" in joined or "关闭" in joined and "满额后可能关闭" not in joined:
+        return "已截止"
+    if "滚动" in joined or "rolling" in joined.lower():
+        return "滚动招生"
+    if "2027" in joined or "2026-" in joined or "2027-" in joined:
+        return "开放/待核具体截点" if ("待核" in joined or "未公布" in joined) else "当届有效"
+    return "待核"
+
+def infer_discipline_tag(raw: str, name: str) -> str:
+    s = f"{raw} {name}".lower()
+    if any(k in s for k in ["fin", "金融", "mif", "risk", "asset", "wealth", "fintech"]):
+        return "金融与投资"
+    if any(k in s for k in ["account", "tax", "audit", "会计", "税务", "审计"]):
+        return "会计与税务"
+    if any(k in s for k in ["econ", "经济", "econometric", "policy", "计量"]):
+        return "经济学"
+    if any(k in s for k in ["business analytics", "data", "quant", "stat", "math", "msba", "分析", "数据", "统计", "量化", "商业分析"]):
+        return "商业分析与量化"
+    if any(k in s for k in ["manage", "mim", "mba", "market", "strategy", "管理", "市场", "商业"]):
+        return "管理与商业"
+    if any(k in s for k in ["info", "computer", "ai", "信息", "计算"]):
+        return "信息与科技管理"
+    return "交叉商科/其他"
+
+def main() -> None:
+    OUT_DIR.mkdir(parents=True, exist_ok=True)
+    schools_map: dict[str, dict[str, Any]] = {}
+    programs_list: list[dict[str, Any]] = []
+    rules_by_program: dict[str, list[dict[str, Any]]] = defaultdict(list)
+    cases_list: list[dict[str, Any]] = []
+    sources_map: dict[str, dict[str, Any]] = {}
+
+    def register_source(url: str, title: str = "", checked: str = "", evidence_class: str = "official") -> str:
+        u = url.strip()
+        if not u or not u.startswith("http"):
+            return ""
+        sid = src_id_for_url(u)
+        if sid not in sources_map:
+            host = re.sub(r"^https?://", "", u).split("/")[0]
+            sources_map[sid] = {
+                "id": sid,
+                "url": u,
+                "host": host,
+                "title": title or host,
+                "checkedAt": checked or "",
+                "evidenceClass": evidence_class,
+            }
+        elif not sources_map[sid]["checkedAt"] and checked:
+            sources_map[sid]["checkedAt"] = checked
+        return sid
+
+    # ─────────────────────────────────────────────────────────
+    # 1. NORTH AMERICA (data/nor_am)
+    # ─────────────────────────────────────────────────────────
+    na_root = RAW_BASE / "north-america"
+    na_sources = json.load(open(na_root / "sources.json", encoding="utf-8"))
+    for s in na_sources:
+        register_source(s.get("url", ""), s.get("host", ""), "2026-12", "official")
+
+    na_schools = json.load(open(na_root / "schools.json", encoding="utf-8"))
+    for s in na_schools:
+        sid = s["id"]
+        qs = (s.get("rankings") or {}).get("qs2027World") or {}
+        usn = (s.get("rankings") or {}).get("usNews2027National") or {}
+        ft_mim = (s.get("rankings") or {}).get("ft2026MiM") or {}
+        ft_mif = (s.get("rankings") or {}).get("ft2026MiFPreExperience") or {}
+        schools_map[sid] = {
+            "id": sid,
+            "nameEn": clean_name(s["name"]),
+            "nameZh": clean_name(SCHOOL_ZH_NAMES.get(sid, "")),
+            "shortName": "",
+            "region": "北美",
+            "country": s.get("country") or "美国",
+            "departments": clean_text(s.get("businessSchoolOrDepartments")),
+            "rankings": {
+                "qs2027": qs.get("displayRank") or "待核",
+                "qs2027Num": qs.get("rank"),
+                "usNews2027": usn.get("displayRank") or "待核",
+                "ftMiM2026": ft_mim.get("displayRank") or "未上榜",
+                "ftMiF2026": ft_mif.get("displayRank") or "未上榜",
+            },
+            "branch": "nor_am",
+            "lingnanSummary": "",
+            "readingHint": "",
+        }
+
+    na_programs = json.load(open(na_root / "programs.json", encoding="utf-8"))
+    for p in na_programs:
+        sch = schools_map.get(p["schoolId"], {})
+        ident = p.get("identity") or {}
+        deliv = p.get("delivery") or {}
+        curr = p.get("curriculum") or {}
+        adm = p.get("admissions") or {}
+        outc = p.get("outcomes") or {}
+        rec = p.get("recommendation") or {}
+        prov = p.get("provenance") or {}
+        checked = prov.get("fieldsVerifiedAt") or prov.get("pageVerifiedAt") or ""
+        sids = []
+        for u in adm.get("sources") or []:
+            x = register_source(u, "", checked, "official")
+            if x:
+                sids.append(x)
+        if prov.get("sourceUrl"):
+            x = register_source(prov["sourceUrl"], "", checked, "official")
+            if x and x not in sids:
+                sids.append(x)
+        for u in outc.get("sources") or []:
+            x = register_source(u, "", checked, "official")
+            if x and x not in sids:
+                sids.append(x)
+
+        tuition_raw = clean_text(deliv.get("tuitionAndCosts2027"))
+        ielts_min, ielts_sub = infer_ielts_min(clean_text(adm.get("englishProficiency")))
+        toefl_min = infer_toefl_min(clean_text(adm.get("englishProficiency")))
+        test_raw = clean_text(adm.get("standardizedTests"))
+        dur_raw = clean_text(deliv.get("duration"))
+        dl_raw = clean_text(adm.get("applicationRoundsAndDeadlines2027"))
+        intake_raw = clean_text(deliv.get("intake"))
+        disp_raw = clean_text(ident.get("discipline"))
+
+        programs_list.append({
+            "id": p["id"],
+            "schoolId": p["schoolId"],
+            "schoolNameEn": sch.get("nameEn", p["schoolId"]),
+            "schoolNameZh": sch.get("nameZh", ""),
+            "region": "北美",
+            "country": sch.get("country", "美国"),
+            "branch": "nor_am",
+            "kind": "master",
+            "name": p["name"],
+            "nameZh": "",
+            "aliases": [p["name"], sch.get("nameEn", ""), sch.get("nameZh", ""), disp_raw],
+            "discipline": infer_discipline_tag(disp_raw, p["name"]),
+            "disciplineRaw": disp_raw,
+            "careerTracks": ident.get("careerTracks") or [],
+            "degreeType": clean_text(ident.get("degreeType") or ident.get("cultivationType") or "授课型硕士"),
+            "cultivationType": clean_text(ident.get("cultivationType") or "授课型硕士"),
+            "route": "境外网申",
+            "unit": clean_text(ident.get("college")),
+            "tracks": [],
+            "verificationStatus": clean_text(rec.get("infoStatus") or "待核验"),
+            "focusLevel": clean_text(rec.get("level") or "待核验"),
+            "riskNotes": clean_text(rec.get("riskNotes")),
+            "intake": intake_raw,
+            "deadlineStatus": infer_deadline_status(intake_raw, dl_raw),
+            "durationText": dur_raw,
+            "durationMonths": parse_duration_months(dur_raw),
+            "campus": clean_text(deliv.get("campus")),
+            "format": clean_text(deliv.get("format")),
+            "teachingLanguage": "英语",
+            "stem": clean_text(deliv.get("stem")),
+            "tuition": parse_cny_tuition_wan(tuition_raw, "北美"),
+            "tuitionRaw": tuition_raw,
+            "admissions": {
+                "gpaHard": clean_text((adm.get("gpa") or {}).get("hardRequirement")),
+                "gpaCompetitive": clean_text((adm.get("gpa") or {}).get("competitiveReference")),
+                "majorRestriction": clean_text(adm.get("undergraduateMajorRestriction")),
+                "prerequisites": clean_text(adm.get("prerequisites")),
+                "english": clean_text(adm.get("englishProficiency")),
+                "ieltsMin": ielts_min,
+                "ieltsSubMin": ielts_sub,
+                "toeflMin": toefl_min,
+                "standardizedTests": test_raw,
+                "testPolicy": infer_test_policy(test_raw),
+                "research": clean_text(adm.get("researchAndThesis")),
+                "internship": clean_text(adm.get("internshipAndWorkExperience")),
+                "recommendations": clean_text(adm.get("recommendations")),
+                "materials": clean_text(adm.get("otherMaterials")),
+                "deadlines": dl_raw,
+                "internationalEligibility": clean_text(adm.get("internationalStudentEligibility")),
+                "lingnanPrep": clean_text(adm.get("lingnanFitAndPreparation")),
+                "evidenceExcerpt": clean_text(adm.get("evidenceExcerpt")),
+            },
+            "curriculum": {
+                "overview": clean_text(curr.get("courseworkAndQuantIntensity")),
+                "practicum": clean_text(curr.get("practicumAndCapstone")),
+                "classProfile": clean_text(curr.get("classProfile")),
+            },
+            "outcomes": {
+                "evidenceType": clean_text(outc.get("evidenceType")),
+                "industries": clean_text(outc.get("industries")),
+                "roles": clean_text(outc.get("roles")),
+                "employers": clean_text(outc.get("employers")),
+                "regions": clean_text(outc.get("regions")),
+                "salary": clean_text(outc.get("salaryAndBasis")),
+                "summary": clean_text(outc.get("summary")),
+            },
+            "provenance": {
+                "checkedAt": checked,
+                "sourceUrl": prov.get("sourceUrl") or "",
+                "sourceIds": list(dict.fromkeys(sids))[:8],
+                "ruleCount": 0,
+                "caseCount": 0,
+            },
+            "events": [],
+            "lingnan": None,
+        })
+
+    na_phd = json.load(open(na_root / "doctoral_programs.json", encoding="utf-8"))
+    for p in na_phd:
+        sch = schools_map.get(p["schoolId"], {})
+        adm = p.get("admission") or {}
+        fund = p.get("funding") or {}
+        outc = p.get("outcomes") or {}
+        prov = p.get("provenance") or {}
+        checked = prov.get("fieldsVerifiedAt") or prov.get("pageVerifiedAt") or ""
+        sids = []
+        if prov.get("sourceUrl"):
+            x = register_source(prov["sourceUrl"], "", checked, "official")
+            if x:
+                sids.append(x)
+        disp_raw = clean_text(p.get("discipline"))
+        elig = clean_text(adm.get("directBachelorEligibility"))
+        ver_status = "待核验" if "待核" in elig else "已核验"
+        ielts_min, ielts_sub = infer_ielts_min(clean_text(adm.get("englishProficiency")))
+        toefl_min = infer_toefl_min(clean_text(adm.get("englishProficiency")))
+        test_raw = clean_text(adm.get("standardizedTests"))
+        programs_list.append({
+            "id": p["id"],
+            "schoolId": p["schoolId"],
+            "schoolNameEn": sch.get("nameEn", p["schoolId"]),
+            "schoolNameZh": sch.get("nameZh", ""),
+            "region": "北美",
+            "country": sch.get("country", "美国"),
+            "branch": "nor_am",
+            "kind": "doctoral",
+            "name": p["name"],
+            "nameZh": "",
+            "aliases": [p["name"], sch.get("nameEn", ""), sch.get("nameZh", ""), disp_raw, "PhD", "直博"],
+            "discipline": infer_discipline_tag(disp_raw, p["name"]),
+            "disciplineRaw": disp_raw,
+            "careerTracks": ["学术研究／博士"],
+            "degreeType": "本科直博（PhD）",
+            "cultivationType": "本科直博（PhD）",
+            "route": "本科直博",
+            "unit": clean_text(p.get("college")),
+            "tracks": [],
+            "verificationStatus": ver_status,
+            "focusLevel": "有条件关注" if ver_status == "已核验" else "待核验",
+            "riskNotes": elig if "待核" in elig else "",
+            "intake": "2027 Fall（待核具体开网）",
+            "deadlineStatus": infer_deadline_status("", clean_text(adm.get("deadline2027"))),
+            "durationText": "通常 5–6 年（PhD）",
+            "durationMonths": 60,
+            "campus": sch.get("country", "美国"),
+            "format": "全日制博士（直博）",
+            "teachingLanguage": "英语",
+            "stem": "",
+            "tuition": {"minWan": 0, "maxWan": 0, "display": "全奖资助/待核", "note": clean_text(fund.get("tuitionWaiverAndStipend"))[:60]},
+            "tuitionRaw": clean_text(fund.get("tuitionWaiverAndStipend")) or clean_text(fund.get("guaranteeAndDuration")),
+            "admissions": {
+                "gpaHard": clean_text(adm.get("gpaRequirement")),
+                "gpaCompetitive": "",
+                "majorRestriction": elig,
+                "prerequisites": clean_text(adm.get("prerequisites")),
+                "english": clean_text(adm.get("englishProficiency")),
+                "ieltsMin": ielts_min,
+                "ieltsSubMin": ielts_sub,
+                "toeflMin": toefl_min,
+                "standardizedTests": test_raw,
+                "testPolicy": infer_test_policy(test_raw),
+                "research": clean_text(adm.get("researchAndWriting")),
+                "internship": "",
+                "recommendations": clean_text(adm.get("academicRecommendations")),
+                "materials": clean_text(adm.get("supervisorContactPolicy")),
+                "deadlines": clean_text(adm.get("deadline2027")),
+                "internationalEligibility": elig,
+                "lingnanPrep": clean_text(adm.get("lingnanResearchFit")),
+                "evidenceExcerpt": clean_text(p.get("researchAreas")),
+            },
+            "curriculum": {
+                "overview": clean_text(p.get("researchAreas")),
+                "practicum": clean_text(fund.get("guaranteeAndDuration")),
+                "classProfile": "",
+            },
+            "outcomes": {
+                "evidenceType": "官方PhD placement",
+                "industries": "高校教职／研究机构",
+                "roles": "",
+                "employers": "",
+                "regions": "",
+                "salary": "",
+                "summary": clean_text(outc.get("academicPlacement")),
+            },
+            "provenance": {
+                "checkedAt": checked,
+                "sourceUrl": prov.get("sourceUrl") or "",
+                "sourceIds": sids[:8],
+                "ruleCount": 0,
+                "caseCount": 0,
+            },
+            "events": [],
+            "lingnan": None,
+        })
+
+    # ─────────────────────────────────────────────────────────
+    # 2. EUROPE (data/europe) — includes atomic rules + cases!
+    # ─────────────────────────────────────────────────────────
+    eu_root = RAW_BASE / "europe"
+    eu_sources = json.load(open(eu_root / "sources.json", encoding="utf-8"))
+    for s in eu_sources:
+        register_source(s.get("url", ""), s.get("host", ""), "2026-12-14", "official")
+
+    eu_schools = json.load(open(eu_root / "schools.json", encoding="utf-8"))
+    for s in eu_schools:
+        sid = s["id"]
+        eu_ext = s.get("europe") or {}
+        qs = (s.get("rankings") or {}).get("qs2027World") or {}
+        ft_mim = (s.get("rankings") or {}).get("ft2026MiM") or {}
+        ft_mif = (s.get("rankings") or {}).get("ft2026MiFPreExperience") or {}
+        schools_map[sid] = {
+            "id": sid,
+            "nameEn": clean_name(s["name"]),
+            "nameZh": clean_name(eu_ext.get("chineseName")) or SCHOOL_ZH_NAMES.get(sid, ""),
+            "shortName": "",
+            "region": "欧洲",
+            "country": s.get("country") or "欧洲",
+            "departments": clean_text(s.get("businessSchoolOrDepartments")),
+            "rankings": {
+                "qs2027": qs.get("displayRank") or "待核",
+                "qs2027Num": qs.get("rank"),
+                "usNews2027": "不适用",
+                "ftMiM2026": ft_mim.get("displayRank") or "待核",
+                "ftMiF2026": ft_mif.get("displayRank") or "待核",
+            },
+            "branch": "europe",
+            "lingnanSummary": clean_text(eu_ext.get("lingnanEvidence")),
+            "readingHint": clean_text(eu_ext.get("workVisa")),
+        }
+
+    # Index EU atomic rules
+    eu_rules = json.load(open(eu_root / "application_rules.json", encoding="utf-8"))
+    for r in eu_rules:
+        pid = r.get("programId")
+        if not pid:
+            continue
+        r_sids = []
+        for u in r.get("sources") or []:
+            x = register_source(u, r.get("sourceTitle", ""), r.get("checkedOn", ""), "official")
+            if x:
+                r_sids.append(x)
+        rules_by_program[pid].append({
+            "id": r["id"],
+            "programId": pid,
+            "category": r.get("category") or "其他",
+            "requirementLevel": r.get("requirementLevel") or "待核实",
+            "evidenceClass": r.get("evidenceClass") or "官方硬性要求",
+            "title": r.get("title") or "",
+            "detail": r.get("detail") or "",
+            "studentField": r.get("studentField") or "",
+            "comparison": r.get("comparison") or "MANUAL_REVIEW",
+            "thresholdNumber": r.get("thresholdNumber"),
+            "thresholdUnit": r.get("thresholdUnit"),
+            "thresholdText": r.get("thresholdText"),
+            "alternativeGroup": r.get("alternativeGroup"),
+            "alternativeOption": r.get("alternativeOption"),
+            "applicability": r.get("applicability") or "",
+            "isAdmissionGate": bool((r.get("reconciliation") or {}).get("isAdmissionGate")),
+            "checkedOn": r.get("checkedOn") or "",
+            "sourceSection": r.get("sourceSection") or "",
+            "sourceIds": r_sids,
+        })
+
+    # Index EU anonymized cases & partnerships
+    eu_cases = json.load(open(eu_root / "cases_and_partnerships.json", encoding="utf-8"))
+    case_count_by_prog: Counter[str] = Counter()
+    for c in eu_cases:
+        pid = c.get("programId") or c.get("candidateProgramId") or ""
+        c_sids = []
+        for u in c.get("sources") or []:
+            x = register_source(u, "岭院公开升学/合作资料", c.get("verifiedAt", ""), "case")
+            if x:
+                c_sids.append(x)
+        cases_list.append({
+            "id": c["id"],
+            "schoolId": c.get("schoolId") or "",
+            "programId": pid,
+            "evidenceType": c.get("evidenceType") or "案例",
+            "verificationStatus": c.get("verificationStatus") or "待核",
+            "relationshipType": c.get("relationshipType") or "",
+            "resultStatus": c.get("resultStatus") or "",
+            "summary": clean_text(c.get("summary")),
+            "undergraduateBackground": clean_text(c.get("undergraduateBackground")),
+            "academicScore": clean_text(c.get("academicScore")),
+            "languages": clean_text(c.get("languages")),
+            "standardizedTests": clean_text(c.get("standardizedTests")),
+            "experience": clean_text(c.get("experience")),
+            "verifiedAt": c.get("verifiedAt") or "",
+            "sourceIds": c_sids,
+            "anonymized": True,
+        })
+        if pid:
+            case_count_by_prog[pid] += 1
+
+    eu_programs = json.load(open(eu_root / "programs.json", encoding="utf-8"))
+    for p in eu_programs:
+        sch = schools_map.get(p["schoolId"], {})
+        ident = p.get("identity") or {}
+        deliv = p.get("delivery") or {}
+        curr = p.get("curriculum") or {}
+        adm = p.get("admissions") or {}
+        outc = p.get("outcomes") or {}
+        rec = p.get("recommendation") or {}
+        prov = p.get("provenance") or {}
+        eu_ext = p.get("europe") or {}
+        checked = prov.get("fieldsVerifiedAt") or prov.get("pageVerifiedAt") or ""
+        sids = []
+        for u in adm.get("sources") or []:
+            x = register_source(u, "", checked, "official")
+            if x:
+                sids.append(x)
+        if prov.get("sourceUrl"):
+            x = register_source(prov["sourceUrl"], "", checked, "official")
+            if x and x not in sids:
+                sids.append(x)
+        tuition_raw = clean_text(deliv.get("tuitionAndCosts2027"))
+        ielts_min, ielts_sub = infer_ielts_min(clean_text(adm.get("englishProficiency")))
+        toefl_min = infer_toefl_min(clean_text(adm.get("englishProficiency")))
+        test_raw = clean_text(adm.get("standardizedTests"))
+        dur_raw = clean_text(deliv.get("duration"))
+        dl_raw = clean_text(adm.get("applicationRoundsAndDeadlines2027"))
+        intake_raw = clean_text(deliv.get("intake"))
+        disp_raw = clean_text(ident.get("discipline"))
+        pid = p["id"]
+        ln = eu_ext.get("lingnan") or None
+        lingnan_obj = None
+        if ln and any(clean_text(ln.get(k)) for k in ["relationshipSummary", "caseSummary", "fitAnalysis"]):
+            lingnan_obj = {
+                "relationship": clean_text(ln.get("relationshipSummary")),
+                "caseSummary": clean_text(ln.get("caseSummary")),
+                "fitAnalysis": clean_text(ln.get("fitAnalysis")),
+                "evidenceStatus": clean_text(ln.get("evidenceStatus")),
+            }
+
+        programs_list.append({
+            "id": pid,
+            "schoolId": p["schoolId"],
+            "schoolNameEn": sch.get("nameEn", p["schoolId"]),
+            "schoolNameZh": sch.get("nameZh", ""),
+            "region": "欧洲",
+            "country": sch.get("country", "欧洲"),
+            "branch": "europe",
+            "kind": "master",
+            "name": p["name"],
+            "nameZh": "",
+            "aliases": [p["name"], clean_text(eu_ext.get("nameAsPublished")), sch.get("nameEn", ""), sch.get("nameZh", ""), disp_raw],
+            "discipline": infer_discipline_tag(disp_raw, p["name"]),
+            "disciplineRaw": disp_raw,
+            "careerTracks": ident.get("careerTracks") or [],
+            "degreeType": clean_text(ident.get("degreeType") or "授课型硕士"),
+            "cultivationType": clean_text(ident.get("cultivationType") or "授课型硕士"),
+            "route": "境外网申",
+            "unit": clean_text(ident.get("college")),
+            "tracks": [],
+            "verificationStatus": clean_text(rec.get("infoStatus") or "待核验"),
+            "focusLevel": clean_text(rec.get("level") or "待核验"),
+            "riskNotes": clean_text(rec.get("riskNotes")),
+            "intake": intake_raw,
+            "deadlineStatus": infer_deadline_status(intake_raw, dl_raw, eu_ext.get("intakeAvailability")),
+            "durationText": dur_raw,
+            "durationMonths": eu_ext.get("durationMonths") or parse_duration_months(dur_raw),
+            "campus": clean_text(deliv.get("campus")),
+            "format": clean_text(deliv.get("format")),
+            "teachingLanguage": "英语" if "英语" in clean_text(deliv.get("format")) else "待核",
+            "stem": "",
+            "tuition": parse_cny_tuition_wan(tuition_raw, "欧洲"),
+            "tuitionRaw": tuition_raw,
+            "admissions": {
+                "gpaHard": clean_text((adm.get("gpa") or {}).get("hardRequirement")),
+                "gpaCompetitive": clean_text((adm.get("gpa") or {}).get("competitiveReference")),
+                "majorRestriction": clean_text(adm.get("undergraduateMajorRestriction")),
+                "prerequisites": clean_text(adm.get("prerequisites")),
+                "english": clean_text(adm.get("englishProficiency")),
+                "ieltsMin": ielts_min,
+                "ieltsSubMin": ielts_sub,
+                "toeflMin": toefl_min,
+                "standardizedTests": test_raw,
+                "testPolicy": infer_test_policy(test_raw),
+                "research": clean_text(adm.get("researchAndThesis")),
+                "internship": clean_text(adm.get("internshipAndWorkExperience")),
+                "recommendations": clean_text(adm.get("recommendations")),
+                "materials": clean_text(adm.get("otherMaterials")),
+                "deadlines": dl_raw,
+                "internationalEligibility": clean_text(adm.get("internationalStudentEligibility")),
+                "lingnanPrep": clean_text(adm.get("lingnanFitAndPreparation")),
+                "evidenceExcerpt": clean_text(adm.get("evidenceExcerpt")),
+            },
+            "curriculum": {
+                "overview": clean_text(curr.get("courseworkAndQuantIntensity")),
+                "practicum": clean_text(curr.get("practicumAndCapstone")),
+                "classProfile": clean_text(curr.get("classProfile")),
+            },
+            "outcomes": {
+                "evidenceType": clean_text(outc.get("evidenceType")),
+                "industries": clean_text(outc.get("industries")),
+                "roles": clean_text(outc.get("roles")),
+                "employers": clean_text(outc.get("employers")),
+                "regions": clean_text(outc.get("regions")),
+                "salary": clean_text(outc.get("salaryAndBasis")),
+                "summary": clean_text(outc.get("summary")),
+            },
+            "provenance": {
+                "checkedAt": checked,
+                "sourceUrl": prov.get("sourceUrl") or "",
+                "sourceIds": list(dict.fromkeys(sids))[:8],
+                "ruleCount": len(rules_by_program.get(pid, [])),
+                "caseCount": case_count_by_prog.get(pid, 0),
+            },
+            "events": [],
+            "lingnan": lingnan_obj,
+        })
+
+    eu_phd = json.load(open(eu_root / "doctoral_programs.json", encoding="utf-8"))
+    for p in eu_phd:
+        sch = schools_map.get(p["schoolId"], {})
+        adm = p.get("admission") or {}
+        fund = p.get("funding") or {}
+        outc = p.get("outcomes") or {}
+        prov = p.get("provenance") or {}
+        checked = prov.get("fieldsVerifiedAt") or prov.get("pageVerifiedAt") or ""
+        sids = []
+        if prov.get("sourceUrl"):
+            x = register_source(prov["sourceUrl"], "", checked, "official")
+            if x:
+                sids.append(x)
+        disp_raw = clean_text(p.get("discipline"))
+        elig = clean_text(adm.get("directBachelorEligibility"))
+        ver_status = "待核验" if "待核" in elig else "已核验"
+        ielts_min, ielts_sub = infer_ielts_min(clean_text(adm.get("englishProficiency")))
+        toefl_min = infer_toefl_min(clean_text(adm.get("englishProficiency")))
+        pid = p["id"]
+        programs_list.append({
+            "id": pid,
+            "schoolId": p["schoolId"],
+            "schoolNameEn": sch.get("nameEn", p["schoolId"]),
+            "schoolNameZh": sch.get("nameZh", ""),
+            "region": "欧洲",
+            "country": sch.get("country", "欧洲"),
+            "branch": "europe",
+            "kind": "doctoral",
+            "name": p["name"],
+            "nameZh": "",
+            "aliases": [p["name"], sch.get("nameEn", ""), sch.get("nameZh", ""), disp_raw, "PhD", "直博"],
+            "discipline": infer_discipline_tag(disp_raw, p["name"]),
+            "disciplineRaw": disp_raw,
+            "careerTracks": ["学术研究／博士"],
+            "degreeType": "本科直博（PhD）",
+            "cultivationType": "本科直博（PhD）",
+            "route": "本科直博",
+            "unit": clean_text(p.get("college")),
+            "tracks": [],
+            "verificationStatus": ver_status,
+            "focusLevel": "重点关注" if ver_status == "已核验" else "待核验",
+            "riskNotes": "",
+            "intake": "2027/28",
+            "deadlineStatus": infer_deadline_status("", clean_text(adm.get("deadline2027"))),
+            "durationText": "通常 3–5 年（PhD）",
+            "durationMonths": 48,
+            "campus": sch.get("country", "欧洲"),
+            "format": "全日制博士（直博）",
+            "teachingLanguage": "英语",
+            "stem": "",
+            "tuition": {"minWan": 0, "maxWan": 0, "display": "奖学金/免学费待核", "note": ""},
+            "tuitionRaw": clean_text(fund.get("tuitionWaiverAndStipend")) or clean_text(fund.get("guaranteeAndDuration")),
+            "admissions": {
+                "gpaHard": clean_text(adm.get("gpaRequirement")),
+                "gpaCompetitive": "",
+                "majorRestriction": elig,
+                "prerequisites": clean_text(adm.get("prerequisites")),
+                "english": clean_text(adm.get("englishProficiency")),
+                "ieltsMin": ielts_min,
+                "ieltsSubMin": ielts_sub,
+                "toeflMin": toefl_min,
+                "standardizedTests": clean_text(adm.get("standardizedTests")),
+                "testPolicy": infer_test_policy(clean_text(adm.get("standardizedTests"))),
+                "research": clean_text(adm.get("researchAndWriting")),
+                "internship": "",
+                "recommendations": clean_text(adm.get("academicRecommendations")),
+                "materials": clean_text(adm.get("supervisorContactPolicy")),
+                "deadlines": clean_text(adm.get("deadline2027")),
+                "internationalEligibility": elig,
+                "lingnanPrep": clean_text(adm.get("lingnanResearchFit")),
+                "evidenceExcerpt": clean_text(p.get("researchAreas")),
+            },
+            "curriculum": {
+                "overview": clean_text(p.get("researchAreas")),
+                "practicum": clean_text(fund.get("guaranteeAndDuration")),
+                "classProfile": "",
+            },
+            "outcomes": {
+                "evidenceType": "官方PhD placement",
+                "industries": "高校教职／研究机构",
+                "roles": "",
+                "employers": "",
+                "regions": "",
+                "salary": "",
+                "summary": clean_text(outc.get("academicPlacement")),
+            },
+            "provenance": {
+                "checkedAt": checked,
+                "sourceUrl": prov.get("sourceUrl") or "",
+                "sourceIds": sids[:8],
+                "ruleCount": len(rules_by_program.get(pid, [])),
+                "caseCount": case_count_by_prog.get(pid, 0),
+            },
+            "events": [],
+            "lingnan": None,
+        })
+
+    # ─────────────────────────────────────────────────────────
+    # 3. ASIA-PACIFIC (data/entry + data/details)
+    # ─────────────────────────────────────────────────────────
+    ao_root = RAW_BASE
+    # School names / regions come from data/discovery — the same lookup build_unified_data.py does.
+    ao_region_by_id: dict[str, str] = {}
+    with open(ao_root / "discovery" / "programs.csv", encoding="utf-8-sig", newline="") as f:
+        for r in csv.DictReader(f):
+            ao_region_by_id.setdefault(r["范围ID"].strip(), r["地区"].strip())
+    ao_zh_by_id: dict[str, str] = {}
+    with open(ao_root / "discovery" / "units.csv", encoding="utf-8-sig", newline="") as f:
+        for r in csv.DictReader(f):
+            ao_zh_by_id.setdefault(r["ID"].strip(), r["学校"].strip())
+    ao_zh_by_id.update(AO_SCHOOL_ZH_OVERRIDES)
+
+    with open(ao_root / "entry" / "schools.csv", encoding="utf-8-sig") as f:
+        ao_schools_csv = list(csv.DictReader(f))
+    for r in ao_schools_csv:
+        sid = r["ID"].strip()
+        en, short = AO_SCHOOL_NAMES.get(sid, (r["学校检索名"], r["学校检索名"]))
+        zh = ao_zh_by_id.get(sid) or r["学校检索名"]
+        region = ao_region_by_id.get(sid) or AO_REGION_FALLBACK.get(sid, "大陆")
+        schools_map[sid.lower()] = {
+            "id": sid.lower(),
+            "nameEn": en,
+            "nameZh": zh,
+            "shortName": short,
+            "region": region,
+            "country": AO_COUNTRY_BY_REGION.get(region, "中国大陆"),
+            "departments": "",
+            "rankings": {
+                "qs2027": "待核",
+                "qs2027Num": None,
+                "usNews2027": "不适用",
+                "ftMiM2026": "待核",
+                "ftMiF2026": "待核",
+            },
+            "branch": "asia-oceania",
+            "lingnanSummary": "",
+            "readingHint": f"{clean_text(r.get('阅读提示'))} {clean_text(r.get('核验提醒'))}".strip(),
+        }
+
+    # Index names.csv & tracks.csv
+    names_idx: dict[tuple[str, str, str], dict[str, str]] = {}
+    with open(ao_root / "entry" / "names.csv", encoding="utf-8-sig") as f:
+        for r in csv.DictReader(f):
+            names_idx[(r["ID"].strip(), r["招生单位或入口"].strip(), r["项目或专业"].strip())] = r
+
+    tracks_idx: dict[tuple[str, str, str, str], list[str]] = defaultdict(list)
+    with open(ao_root / "entry" / "tracks.csv", encoding="utf-8-sig") as f:
+        for r in csv.DictReader(f):
+            key = (r["ID"].strip(), r["招生单位或入口"].strip(), r["项目或专业"].strip(), r["路径"].strip())
+            t = r.get("方向或培养选项", "").strip()
+            if t and t not in tracks_idx[key]:
+                tracks_idx[key].append(t)
+
+    # Index evidence.json (Stage 4 detailed fields!)
+    ev_list = json.load(open(ao_root / "details" / "evidence.json", encoding="utf-8"))
+    ev_idx: dict[tuple[str, str, str, str], list[dict[str, Any]]] = defaultdict(list)
+    for ev in ev_list:
+        k = ev.get("key") or []
+        if len(k) == 4:
+            ev_idx[(k[0], k[1], k[2], k[3])].append(ev)
+
+    with open(ao_root / "entry" / "programs.csv", encoding="utf-8-sig") as f:
+        ao_progs = list(csv.DictReader(f))
+
+    for idx, r in enumerate(ao_progs):
+        sc_code = r["ID"].strip()
+        unit = r["招生单位或入口"].strip()
+        prog_name = r["项目或专业"].strip()
+        route = r["路径"].strip()
+        sch_id = sc_code.lower()
+        sch = schools_map.get(sch_id, {})
+        region = sch.get("region", "大陆")
+
+        nm = names_idx.get((sc_code, unit, prog_name), {})
+        name_en = clean_text(nm.get("英文检索名"))
+        name_zh = clean_text(nm.get("中文检索名")) or prog_name
+        short_nm = clean_text(nm.get("简称"))
+        tracks = tracks_idx.get((sc_code, unit, prog_name, route), [])
+        evs = ev_idx.get((sc_code, unit, prog_name, route), [])
+
+        merged_fields: dict[str, list[str]] = defaultdict(list)
+        events: list[dict[str, str]] = []
+        sids: list[str] = []
+        checked = clean_text(r.get("查阅日"))
+        base_url = clean_text(r.get("来源"))
+        if base_url:
+            x = register_source(base_url, f"{sch.get('nameZh','')} {prog_name}", checked, "official")
+            if x:
+                sids.append(x)
+
+        for ev in evs:
+            ev_url = clean_text(ev.get("source"))
+            ev_chk = clean_text(ev.get("checked")) or checked
+            if ev_url:
+                x = register_source(ev_url, ev.get("section", ""), ev_chk, "official")
+                if x and x not in sids:
+                    sids.append(x)
+            for fk, fv in (ev.get("fields") or {}).items():
+                if clean_text(fv) and clean_text(fv) not in merged_fields[fk]:
+                    merged_fields[fk].append(clean_text(fv))
+            for evt in ev.get("events") or []:
+                events.append({
+                    "label": clean_text(evt.get("label")),
+                    "date": clean_text(evt.get("date")),
+                    "time": clean_text(evt.get("time")),
+                    "zone": clean_text(evt.get("zone")),
+                })
+            if ev_chk > checked:
+                checked = ev_chk
+
+        def mf(*keys: str) -> str:
+            parts = []
+            for k in keys:
+                parts.extend(merged_fields.get(k, []))
+            return "；".join(dict.fromkeys(parts))
+
+        pid = f"ao.{hashlib.sha1(f'{sc_code}|{unit}|{prog_name}|{route}'.encode('utf-8')).hexdigest()[:12]}"
+        tuition_raw = mf("学费", "费用边界", "申请费", "留位费")
+        lang_raw = mf("语言")
+        ielts_min, ielts_sub = infer_ielts_min(lang_raw)
+        toefl_min = infer_toefl_min(lang_raw)
+        dur_raw = mf("学制")
+        is_doc = "直博" in route or "硕博" in route
+        dl_text = "；".join(f"{e['label']} {e['date']} {e['time']}" for e in events) if events else clean_text(r.get("说明"))
+        ver_status = "已核验" if evs else "待核验"
+        display_title = f"{name_en} ({name_zh})" if name_en and name_en != name_zh else name_zh
+
+        programs_list.append({
+            "id": pid,
+            "schoolId": sch_id,
+            "schoolNameEn": sch.get("nameEn", sc_code),
+            "schoolNameZh": sch.get("nameZh", sc_code),
+            "region": region,
+            "country": sch.get("country", "中国大陆"),
+            "branch": "asia-oceania",
+            "kind": "doctoral" if is_doc else "master",
+            "name": name_en or prog_name,
+            "nameZh": name_zh,
+            "aliases": list(dict.fromkeys([prog_name, name_en, name_zh, short_nm, sch.get("nameZh", ""), sch.get("nameEn", ""), sch.get("shortName", "")] + tracks)),
+            "discipline": infer_discipline_tag(prog_name, display_title),
+            "disciplineRaw": prog_name,
+            "careerTracks": ["学术研究／博士"] if is_doc else ["金融／经济／商科"],
+            "degreeType": mf("学位类型") or ("本科直博" if "直博" in route else ("学术型硕士" if "学硕" in route else ("专业型硕士" if "专硕" in route else "硕士"))),
+            "cultivationType": route,
+            "route": route,
+            "unit": unit,
+            "tracks": tracks,
+            "verificationStatus": ver_status,
+            "focusLevel": "重点关注" if (sc_code in AO_FOCUS_SCHOOLS and evs) else ("有条件关注" if evs else "待核验"),
+            "riskNotes": mf("截止冲突"),
+            "intake": clean_text(r.get("适用期")) + (" " + mf("入学季") if mf("入学季") else ""),
+            "deadlineStatus": infer_deadline_status(clean_text(r.get("适用期")), dl_text),
+            "durationText": dur_raw or clean_text(r.get("说明"))[:40] or "待核",
+            "durationMonths": parse_duration_months(dur_raw or clean_text(r.get("说明"))),
+            "campus": mf("校区") or region,
+            "format": mf("修读") or route,
+            "teachingLanguage": mf("授课语言") or ("中文为主" if region == "大陆" else "待核"),
+            "stem": "",
+            "tuition": parse_cny_tuition_wan(tuition_raw, region),
+            "tuitionRaw": tuition_raw,
+            "admissions": {
+                "gpaHard": mf("学历", "成绩") or clean_text(r.get("说明")),
+                "gpaCompetitive": "",
+                "majorRestriction": mf("背景", "范围", "限报") or clean_text(r.get("说明")),
+                "prerequisites": "",
+                "english": lang_raw,
+                "ieltsMin": ielts_min,
+                "ieltsSubMin": ielts_sub,
+                "toeflMin": toefl_min,
+                "standardizedTests": mf("统考初试", "考试", "考核", "考试方式"),
+                "testPolicy": "统考初试" if "统考" in route else infer_test_policy(lang_raw),
+                "research": "",
+                "internship": "",
+                "recommendations": mf("推荐"),
+                "materials": mf("材料", "补件", "条件补件", "入口"),
+                "deadlines": dl_text,
+                "internationalEligibility": mf("范围"),
+                "lingnanPrep": "注意：本院申请人需优先核对本院专用条款。" if sc_code == "S34" else "",
+                "evidenceExcerpt": clean_text(r.get("说明")),
+            },
+            "curriculum": {
+                "overview": mf("开课", "学分", "联合培养", "方向规则", "版本"),
+                "practicum": mf("后续选拔", "复试"),
+                "classProfile": "",
+            },
+            "outcomes": {
+                "evidenceType": "待核",
+                "industries": "",
+                "roles": "",
+                "employers": "",
+                "regions": region,
+                "salary": "",
+                "summary": "",
+            },
+            "provenance": {
+                "checkedAt": checked,
+                "sourceUrl": base_url,
+                "sourceIds": list(dict.fromkeys(sids))[:8],
+                "ruleCount": 0,
+                "caseCount": 0,
+            },
+            "events": events,
+            "lingnan": {"relationship": "岭南学院本院/同校路径", "caseSummary": "", "fitAnalysis": clean_text(r.get("说明")), "evidenceStatus": "官方通知"} if sc_code == "S34" else None,
+        })
+
+    # Write canonical files
+    schools_out = sorted(schools_map.values(), key=lambda x: (x["region"], x["nameEn"]))
+    stats = {
+        "generatedAt": date.today().isoformat(),
+        "schoolCount": len(schools_out),
+        "programCount": len(programs_list),
+        "masterCount": sum(1 for p in programs_list if p["kind"] == "master"),
+        "doctoralCount": sum(1 for p in programs_list if p["kind"] == "doctoral"),
+        "verifiedCount": sum(1 for p in programs_list if p["verificationStatus"] == "已核验"),
+        "ruleCount": sum(len(v) for v in rules_by_program.values()),
+        "caseCount": len(cases_list),
+        "sourceCount": len(sources_map),
+        "byRegion": dict(Counter(p["region"] for p in programs_list)),
+        "byCountry": dict(Counter(p["country"] for p in programs_list)),
+        "byDiscipline": dict(Counter(p["discipline"] for p in programs_list)),
+        "byBranch": dict(Counter(p["branch"] for p in programs_list)),
+    }
+
+    (OUT_DIR / "schools.json").write_text(json.dumps(schools_out, ensure_ascii=False), encoding="utf-8")
+    (OUT_DIR / "programs.json").write_text(json.dumps(programs_list, ensure_ascii=False), encoding="utf-8")
+    (OUT_DIR / "rules.json").write_text(json.dumps(dict(rules_by_program), ensure_ascii=False), encoding="utf-8")
+    (OUT_DIR / "cases.json").write_text(json.dumps(cases_list, ensure_ascii=False), encoding="utf-8")
+    (OUT_DIR / "sources.json").write_text(json.dumps(sources_map, ensure_ascii=False), encoding="utf-8")
+    (OUT_DIR / "stats.json").write_text(json.dumps(stats, ensure_ascii=False, indent=2), encoding="utf-8")
+
+    print("=== Canonical dataset built successfully ===")
+    print(json.dumps(stats, ensure_ascii=False, indent=2))
+    for fn in ["schools.json", "programs.json", "rules.json", "cases.json", "sources.json", "stats.json"]:
+        sz = (OUT_DIR / fn).stat().st_size / 1024
+        print(f"  {fn}: {sz:.1f} KB")
+
+if __name__ == "__main__":
+    main()

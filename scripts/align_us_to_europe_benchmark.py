@@ -15,16 +15,44 @@ if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 
 from scripts.unified.costs import parse_cost_text
-from scripts.unified.common import value_status
+from scripts.unified.common import extract_urls, value_status
 
 
 BENCHMARK_VERSION = "europe-legacy-26-v1"
 ENGLISH_RE = re.compile(
     r"(?<![A-Za-z])(TOEFL(?:\s+iBT)?|IELTS(?:\s+Academic)?|Duolingo|PTE(?:\s+Academic)?|CET-?6)\b"
-    r"[^\d/;；]{0,20}(\d+(?:\.\d+)?)",
+    r"[^\d\n/／,，、;；|]{0,20}(\d+(?:\.\d+)?)",
     re.IGNORECASE,
 )
+ENGLISH_SCORE_MAX = {"TOEFL": 120, "IELTS": 9, "DUOLINGO": 160, "PTE": 90, "CET": 710}
 DATE_RE = re.compile(r"20\d{2}-\d{2}-\d{2}")
+DATE_FIELD_PATTERNS = [
+    ("application_open_date", re.compile(r"(?:开放(?:申请|日期|时间)?[：:\s]*<DATE>|<DATE>\s*(?:开放申请|开放))", re.IGNORECASE)),
+    ("decision_date", re.compile(r"(?:(?:放榜|决定|通知|结果)(?:日期|时间|约|预计)?[：:\s]*<DATE>|<DATE>\s*[（(]?\s*(?:通知|放榜|决定|出结果)(?!\s*(?:约|预计)?\s*20\d{2}-\d{2}-\d{2}))", re.IGNORECASE)),
+    ("intake_start_date", re.compile(r"(?:(?:开学|入学|开课|报到)(?:日期|时间|约|预计)?[：:\s]*<DATE>|<DATE>\s*(?:开学|入学|开课|报到))", re.IGNORECASE)),
+    ("application_deadline", re.compile(r"(?:(?:截止|关闭|deadline|closes)(?:日期|时间)?[：:\s]*<DATE>|<DATE>\s*[（(]?\s*(?:截止|deadline))", re.IGNORECASE)),
+]
+DATE_FIELD_TITLES = {
+    "application_open_date": "申请开放日期",
+    "application_deadline": "申请截止日期",
+    "decision_date": "放榜/决定日期",
+    "intake_start_date": "入学/开学日期",
+}
+
+
+def date_context(text: str, match: re.Match):
+    return f"{text[max(0, match.start() - 35):match.start()]}<DATE>{text[match.end():match.end() + 20]}"
+
+
+def application_date_field(context: str):
+    if "<DATE>" not in context:
+        date_match = DATE_RE.search(context)
+        if date_match:
+            context = f"{context[:date_match.start()]}<DATE>{context[date_match.end():]}"
+    for field, pattern in DATE_FIELD_PATTERNS:
+        if pattern.search(context):
+            return field
+    return "application_deadline"
 BENCHMARK_FIELDS = [
     "program_id", "program_code", "institution", "country", "campus", "intake_year",
     "program_name_zh", "program_name_en", "department", "teaching_language",
@@ -45,6 +73,17 @@ def load(path: Path):
 def rule_id(program_id: str, field: str, index: int, suffix: str = ""):
     digest = hashlib.sha1(f"{program_id}:{field}:{index}:{suffix}".encode("utf-8")).hexdigest()[:12]
     return f"rule.us-{digest}"
+
+
+def source_id(url: str):
+    return "src." + hashlib.sha1(url.encode("utf-8")).hexdigest()[:12]
+
+
+def known_source_ids():
+    path = ROOT / "data/north-america/sources.json"
+    if not path.exists():
+        return set()
+    return {item["id"] for item in load(path)}
 
 
 def duration_months(text: str):
@@ -147,15 +186,74 @@ def build_rules(program, default_currency="USD"):
         test = match.group(1)
         prefix = next((key for key in field_names if test.upper().startswith(key)), "ENGLISH")
         score = float(match.group(2))
+        context_start = max(
+            (english_text.rfind(separator, 0, match.start()) for separator in "；;。\n"),
+            default=-1,
+        ) + 1
+        context_end = min(
+            (
+                position
+                for separator in "；;。\n"
+                if (position := english_text.find(separator, match.end())) >= 0
+            ),
+            default=len(english_text),
+        )
+        clause = english_text[context_start:context_end].lower()
+        match_context = english_text[
+            max(context_start, match.start() - 8):min(context_end, match.end() + 28)
+        ].lower()
+        match_text = match.group(0).lower()
+        leading = english_text[max(context_start, match.start() - 8):match.start()].lower()
+        max_score = ENGLISH_SCORE_MAX.get(prefix)
+        invalid = bool(
+            (max_score is not None and not 0 < score <= max_score)
+            or 2000 <= score <= 2099
+            or re.search(r"送分|代码|\bcode\b|\bETS\b", match_context, re.IGNORECASE)
+            or re.search(r"新制|旧制|revised", match_context, re.IGNORECASE)
+        )
+        competitive = bool(
+            re.search(r"平均|均值|中位|往届|录取画像|班级汇总|class profile|average|median|competitive", clause, re.IGNORECASE)
+        )
+        minimum_marker = bool(
+            re.search(r"最低|至少|minimum|at least|≥|不低于", match_text + " " + leading, re.IGNORECASE)
+        )
+        recommended = (not minimum_marker) and bool(
+            re.search(r"建议|推荐|recommended|suggested|preferred", match_text + " " + leading, re.IGNORECASE)
+        )
+        overrides = {}
+        if invalid or competitive:
+            overrides = {
+                "requirementLevel": "待核实",
+                "evidenceClass": "待核验",
+                "systemAction": "人工核实",
+                "comparison": "TEXT_RULE",
+                "thresholdNumber": None,
+                "thresholdUnit": None,
+            }
+            title = f"{test} 成绩待核"
+        elif recommended:
+            overrides = {
+                "requirementLevel": "建议",
+                "evidenceClass": "官方建议",
+                "systemAction": "提示",
+            }
+            title = f"{test} 建议成绩"
+        else:
+            title = f"{test} 成绩要求"
         rules.append(
             make_rule(
                 program, field_names.get(prefix, "english_score"), index, "语言",
-                f"{test} 成绩要求", english_text,
-                requirementLevel="必需", evidenceClass="官方硬性要求", systemAction="适用时检查",
+                title, english_text,
+                requirementLevel=overrides.pop("requirementLevel", "必需"),
+                evidenceClass=overrides.pop("evidenceClass", "官方硬性要求"),
+                systemAction=overrides.pop("systemAction", "适用时检查"),
                 applicability="需要英语证明且未获豁免的申请者", applicabilityKey="english_proof_required",
                 alternativeGroup=english_group, alternativeOption=test,
-                comparison=">=", thresholdNumber=score, thresholdUnit="score",
+                comparison=overrides.pop("comparison", ">="),
+                thresholdNumber=overrides.pop("thresholdNumber", score),
+                thresholdUnit=overrides.pop("thresholdUnit", "score"),
                 sourceSection="English proficiency",
+                **overrides,
             )
         )
     rules.append(
@@ -181,36 +279,70 @@ def build_rules(program, default_currency="USD"):
             rules.append(make_rule(program, field, 0, category, title, text, sourceSection=field))
 
     recommendation_text = admissions.get("recommendations", "")
-    count = re.search(r"(\d+)\s*封", recommendation_text)
-    if count:
+    optional_prefix = re.compile(
+        r"(?:可选|非必需|不必|不强制|建议(?:提交|提供)?)\s*[：:（(]?\s*[,，;；]?\s*$"
+    )
+    recommender_count = re.search(r"(\d+)\s*位\s*推荐人", recommendation_text)
+    if recommender_count:
+        prefix = recommendation_text[max(0, recommender_count.start() - 24):recommender_count.start()]
+        optional = bool(optional_prefix.search(prefix))
         rules.append(
             make_rule(
-                program, "recommendation_letters", 0, "材料", "推荐信数量", recommendation_text,
-                requirementLevel="必需", evidenceClass="官方硬性要求", systemAction="适用时检查",
+                program, "recommender_count", 0, "材料", "推荐人数", recommendation_text,
+                requirementLevel="建议" if optional else "必需",
+                evidenceClass="官方建议" if optional else "官方硬性要求",
+                systemAction="提示" if optional else "适用时检查",
+                comparison="EQ", thresholdNumber=int(recommender_count.group(1)), thresholdUnit="people",
+            )
+        )
+    count = re.search(r"(\d+)\s*封", recommendation_text)
+    if count:
+        prefix = recommendation_text[max(0, count.start() - 24):count.start()]
+        optional = bool(optional_prefix.search(prefix))
+        rules.append(
+            make_rule(
+                program, "recommendation_letters", 0, "材料",
+                "可选推荐信数量" if optional else "推荐信数量",
+                recommendation_text,
+                requirementLevel="建议" if optional else "必需",
+                evidenceClass="官方建议" if optional else "官方硬性要求",
+                systemAction="提示" if optional else "适用时检查",
                 comparison="EQ", thresholdNumber=int(count.group(1)), thresholdUnit="letters",
             )
         )
 
     deadline_text = admissions.get("applicationRoundsAndDeadlines2027", "")
     for index, match in enumerate(DATE_RE.finditer(deadline_text)):
-        context = deadline_text[max(0, match.start() - 35):match.end() + 20]
+        context = date_context(deadline_text, match)
+        field = application_date_field(context)
         rules.append(
             make_rule(
-                program, "application_deadline", index, "时间", "申请相关日期", context,
-                requirementLevel="必需", evidenceClass="官方硬性要求", systemAction="提示",
+                program, field, index, "时间", DATE_FIELD_TITLES.get(field, "申请相关日期"), context,
+                requirementLevel="必需" if field == "application_deadline" else "建议",
+                evidenceClass="官方硬性要求" if field == "application_deadline" else "官方建议",
+                systemAction="提示",
                 comparison="DATE_EVIDENCE", eventDatetime=match.group(),
                 sourceSection="Application rounds and deadlines",
             )
         )
 
+    cost_text = program["delivery"]["tuitionAndCosts2027"]
     cost_rows = parse_cost_text(
-        program["delivery"]["tuitionAndCosts2027"],
+        cost_text,
         source_record_id=program["provenance"]["sourceRecordId"],
         intake_id=program["id"],
         default_currency=default_currency,
         academic_year="2027 Fall",
         id_prefix=f"benchmark:{program['id']}",
     )
+    existing_source_ids = known_source_ids()
+    cost_urls = [
+        url
+        for url in dict.fromkeys(extract_urls(cost_text))
+        if source_id(url) in existing_source_ids
+    ]
+    cost_sources = cost_urls or admissions["sources"]
+    cost_source_ids = [source_id(url) for url in cost_urls] if cost_urls else admissions["sourceIds"]
     for index, cost in enumerate(cost_rows):
         if cost["amountMin"] is None:
             continue
@@ -224,6 +356,7 @@ def build_rules(program, default_currency="USD"):
                 systemAction="适用时检查" if cost["costType"] == "application_fee" else "提示",
                 comparison="EQ", thresholdNumber=cost["amountMin"], thresholdUnit=cost["currency"],
                 thresholdText=cost["period"], sourceSection="Tuition and costs",
+                sources=cost_sources, sourceIds=cost_source_ids,
             )
         )
     return rules
@@ -233,7 +366,12 @@ def build_program(program, school, default_currency="USD"):
     admissions = program["admissions"]
     delivery = program["delivery"]
     deadline_text = admissions["applicationRoundsAndDeadlines2027"]
-    deadline_dates = sorted(set(DATE_RE.findall(deadline_text)))
+    application_dates = [
+        (application_date_field(date_context(deadline_text, match)), match.group())
+        for match in DATE_RE.finditer(deadline_text)
+    ]
+    deadline_dates = sorted({date for field, date in application_dates if field == "application_deadline"})
+    open_dates = sorted({date for field, date in application_dates if field == "application_open_date"})
     intake_dates = sorted(set(DATE_RE.findall(delivery["intake"])))
     if "滚动" in deadline_text:
         deadline_type = "rolling"
@@ -277,7 +415,7 @@ def build_program(program, school, default_currency="USD"):
         "duration_months": duration_months(delivery["duration"]),
         "checked_on": program["provenance"]["fieldsVerifiedAt"] or program["provenance"]["pageVerifiedAt"],
         "admissions_status_at_check": program["recommendation"]["infoStatus"],
-        "application_open_month": None,
+        "application_open_month": open_dates[0][:7] if len(open_dates) == 1 else None,
         "admissions_deadline_type": deadline_type,
         "admissions_deadline_date": deadline_dates[0] if len(deadline_dates) == 1 else None,
         "autumn_term_start_date": intake_dates[0] if len(intake_dates) == 1 else None,

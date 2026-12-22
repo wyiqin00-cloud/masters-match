@@ -1,0 +1,197 @@
+import type { CityLifestyle } from "./types";
+
+export type SchoolOrigin = "中山大学" | "其他";
+export type GpaBand = "<80" | "80-85" | "85-90" | "90+";
+export type LangStatus = "未考" | "6.5" | "7.0+";
+export type CareerGoal = "return" | "stay" | "phd";
+export type FeedbackKind = "too_hard" | "too_expensive" | "dislike" | "wrong_track";
+export type RegionFilter = "全球" | "欧洲" | "北美" | "香港" | "新加坡" | "澳洲" | "大陆";
+
+export interface SandboxState {
+  // Zero-typing baseline bar
+  school: SchoolOrigin;
+  customSchool?: string;
+  gpaBand: GpaBand;
+  language: LangStatus;
+  hasInternship: boolean;
+  discipline: string; // "全部" | canonical discipline name
+
+  // 3 core sandbox levers
+  rankingFloor: number; // 30 | 50 | 100 | 999 (unlimited)
+  budgetWan: number; // 25..100 or 999 (unlimited)
+  includeLiving: boolean;
+  careerGoal: CareerGoal;
+  regionFilter: RegionFilter;
+
+  // Action history (non-Q&A!)
+  rejectedIds: string[];
+  rejectedSchoolIds: string[];
+  dislikedTags: string[];
+  chosenIds: string[];
+  shownPairIds: string[];
+  preferences: {
+    dimension: string;
+    chosenLabel: string;
+    skippedLabel: string;
+    summary: string;
+  }[];
+  round: number; // number of pairwise picks completed
+}
+
+export const DEFAULT_SANDBOX_STATE: SandboxState = {
+  school: "中山大学",
+  gpaBand: "85-90",
+  language: "未考",
+  hasInternship: false,
+  discipline: "金融与投资",
+  rankingFloor: 100,
+  budgetWan: 55,
+  includeLiving: false,
+  careerGoal: "return",
+  regionFilter: "全球",
+  rejectedIds: [],
+  rejectedSchoolIds: [],
+  dislikedTags: [],
+  chosenIds: [],
+  shownPairIds: [],
+  preferences: [],
+  round: 0,
+};
+
+export interface SandboxProgramCard {
+  id: string;
+  schoolId: string;
+  schoolName: string;
+  schoolNameEn: string;
+  name: string;
+  nameZh: string;
+  region: string;
+  country: string;
+  kind: "master" | "doctoral";
+  discipline: string;
+  durationText: string;
+  durationMonths: number | null;
+  tuitionDisplay: string;
+  tuitionWan: number | null;
+  tuitionUnknown: boolean;
+  estimatedTotalWan: number | null;
+  qsRank: string;
+  qsNum: number | null;
+  testPolicy: string;
+  ieltsMin: number | null;
+  verificationStatus: string;
+  tier: "冲刺" | "匹配" | "保底";
+  cityInfo: CityLifestyle | null;
+  tags: string[];
+}
+
+export interface ContrastPair {
+  dimension: string;
+  prompt: string;
+  left: SandboxProgramCard;
+  right: SandboxProgramCard;
+}
+
+export interface HardGap {
+  id: string;
+  label: string;
+  detail: string;
+  severity: "high" | "mid";
+}
+
+export interface SandboxEvaluation {
+  totalBase: number;
+  matchedCount: number;
+  unknownFeeCount: number;
+  unknownRankCount: number;
+  overBudgetCount: number;
+  tiers: { reach: number; match: number; safety: number };
+  topCountries: { country: string; count: number }[];
+  countryCounts: Record<string, number>;
+  hardGaps: HardGap[];
+  insight: string;
+  pair: ContrastPair | null;
+  buckets: {
+    label: "冲刺" | "匹配" | "保底";
+    items: SandboxProgramCard[];
+  }[];
+  unknownFeeSamples: SandboxProgramCard[];
+  seal: {
+    title: string;
+    reason: string;
+  };
+  gmatRequiredInPool: number;
+  londonCutCount: number;
+}
+
+export interface TimelineConflict {
+  severity: "high" | "mid";
+  title: string;
+  advice: string;
+}
+
+export const TIMELINE_TASKS = [
+  { id: "ielts", label: "考雅思 / 托福" },
+  { id: "gmat", label: "考 GMAT / GRE" },
+  { id: "intern", label: "补一段实习" },
+  { id: "shortlist", label: "敲定冲稳保名单" },
+  { id: "essay", label: "打磨文书与推荐信" },
+  { id: "apply", label: "递交首轮网申" },
+] as const;
+
+export const TIMELINE_SLOTS = [
+  { id: "now", label: "近期（1–2 月内）", short: "近期" },
+  { id: "summer", label: "暑期", short: "暑期" },
+  { id: "autumn", label: "9–11 月（首轮）", short: "9–11月" },
+  { id: "winter", label: "12–1 月（二轮）", short: "12–1月" },
+] as const;
+
+export function detectTimelineConflicts(
+  placement: Record<string, string>,
+  state: SandboxState
+): TimelineConflict[] {
+  const conflicts: TimelineConflict[] = [];
+  if (placement.ielts === "autumn" && placement.apply === "autumn") {
+    conflicts.push({
+      severity: "high",
+      title: "语言考试与首轮网申撞在同一窗口",
+      advice: "港校/北美多数要求递交时带合格语言；把雅思前移到暑期或近期，才能赶上首轮红利。",
+    });
+  }
+  if (
+    placement.gmat === placement.intern &&
+    Boolean(placement.gmat) &&
+    placement.gmat !== "winter"
+  ) {
+    conflicts.push({
+      severity: "mid",
+      title: "标化备考与实习同时铺开，精力冲突大",
+      advice: "GMAT/GRE 短期高强度集中脱产更容易出分，建议先保一个核心主线，避免两头踩空。",
+    });
+  }
+  if (placement.essay === "autumn" && placement.shortlist === "winter") {
+    conflicts.push({
+      severity: "high",
+      title: "还没定校就写文书，容易返工",
+      advice: "先用沙盘锁 6–8 所主申项目，再按项目定制 Why Program，至少省一半改稿时间。",
+    });
+  }
+  if (
+    placement.apply === "winter" &&
+    (state.regionFilter === "香港" || state.regionFilter === "欧洲")
+  ) {
+    conflicts.push({
+      severity: "mid",
+      title: "英港部分热门商科采用滚动录取，二轮余位偏少",
+      advice: "若目标包含港三或英国头部，建议尽量在 9–11 月前把主申单先递出去。",
+    });
+  }
+  if (state.language === "未考" && !placement.ielts && state.regionFilter !== "大陆") {
+    conflicts.push({
+      severity: "mid",
+      title: "语言成绩还没放进时间轴",
+      advice: "先把「考雅思/托福」点进一个窗口，系统才能帮你判断有没有撞车。",
+    });
+  }
+  return conflicts;
+}

@@ -76,9 +76,9 @@
     "originalRecordsReconciled": 492,
     "originalRecordsUnique": 492,
     "usBenchmarkPrograms": 289,
-    "applicationRules": 7208,
+    "applicationRules": 7218,
     "northAmericaBenchmarkPrograms": 438,
-    "northAmericaBenchmarkRules": 8959,
+    "northAmericaBenchmarkRules": 8967,
     "costEnrichmentRecords": 625,
     "costEnrichmentCompletedSchools": 53
   },
@@ -135,7 +135,7 @@
       "path": "data_quality.json",
       "records": null,
       "bytes": 41268,
-      "sha256": "530e02529100dfa3d7025df6eb16734a0ace492bbdedf05f1a422e5f590310cd"
+      "sha256": "08dce5f803228b3372fcf89348f92492067788c0f9197e8db2aaaafc255dd3bb"
     },
     {
       "path": "field_mapping.json",
@@ -146,38 +146,38 @@
     {
       "path": "us_benchmark_alignment.json",
       "records": 289,
-      "bytes": 7709491,
-      "sha256": "6f6274405d746c0bf08c4a2963448c9668bfc46077b90e01a6a49cda2dde8b45"
+      "bytes": 7704531,
+      "sha256": "5df53a7bb5555fa97d484462d4314c92cf064d7fc6a0e612ceff7859346bb82a"
     },
     {
       "path": "application_rules.json",
-      "records": 7208,
-      "bytes": 26378618,
-      "sha256": "7120c330565f04d5211ebabacd0bef95764445b1feddc3e21cd437a2d803176b"
+      "records": 7218,
+      "bytes": 26349342,
+      "sha256": "4cdc29fbc16885a49a97cb159c53d5dd6bb2a6a6258521c9d512d57d73f179bc"
     },
     {
       "path": "us_benchmark_summary.json",
       "records": null,
       "bytes": 817,
-      "sha256": "5d37ecb2f3240fa6667fc7227396cedd45cde419832c461c59e223346806cd3f"
+      "sha256": "89442ee98852ace93e832672484f4a46c8412efd41623101e64d85b825aafff0"
     },
     {
       "path": "north_america_benchmark_alignment.json",
       "records": 438,
-      "bytes": 9016646,
-      "sha256": "e7791f9081a0c147d514ae953a5d3a66b2e9492c512937b86679968d2f05050e"
+      "bytes": 9009688,
+      "sha256": "8620d191591013afeec4e75ebc9c7103c6809157fe86d186c7b197ad3feaf7ae"
     },
     {
       "path": "north_america_application_rules.json",
-      "records": 8959,
-      "bytes": 30731053,
-      "sha256": "902f2ce38e4e8ccf041a61ddee7d396dd48f698b1d0ae487809814b65173e9c8"
+      "records": 8967,
+      "bytes": 30687325,
+      "sha256": "ebd1d5914da2a750fb09a2200b29a9211b9694f2aacd34619bec9255366bcbc6"
     },
     {
       "path": "north_america_benchmark_summary.json",
       "records": null,
       "bytes": 867,
-      "sha256": "5b81b5559d7511bb01f341fc7be59a9a8cf655cef35e29bd1612fe0750c01090"
+      "sha256": "0599138b40bf5c6b6e7e6d97c146cfc1541986bb67187387a512839769a86b64"
     },
     {
       "path": "cost_enrichment.json",
@@ -219,26 +219,26 @@
     "schoolsCompleted": 53,
     "schoolsWithEvidence": 58,
     "usRuleCategories": {
-      "住宿": 345,
+      "住宿": 339,
       "先修": 289,
       "学历": 867,
       "时间": 1211,
-      "材料": 791,
+      "材料": 801,
       "标化": 289,
       "背景": 578,
-      "语言": 805,
-      "费用": 2033
+      "语言": 803,
+      "费用": 2041
     },
     "northAmericaRuleCategories": {
-      "住宿": 389,
+      "住宿": 383,
       "先修": 306,
       "学历": 1050,
       "时间": 1458,
-      "材料": 1230,
+      "材料": 1240,
       "标化": 438,
       "背景": 612,
-      "语言": 1162,
-      "费用": 2314
+      "语言": 1158,
+      "费用": 2322
     }
   }
 }
