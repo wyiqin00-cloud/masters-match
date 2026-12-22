@@ -5,7 +5,7 @@
   "usPrograms": 289,
   "canadaPrograms": 17,
   "doctoralPrograms": 132,
-  "applicationRules": 8967,
+  "applicationRules": 8947,
   "missingFieldCounts": {
     "admissions_deadline_date": 368,
     "application_fee_original": 405,
@@ -31,6 +31,6 @@
     "标化": 438,
     "背景": 612,
     "语言": 1158,
-    "费用": 2322
+    "费用": 2302
   }
 }

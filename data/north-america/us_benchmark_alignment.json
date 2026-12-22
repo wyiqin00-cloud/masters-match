@@ -58850,46 +58850,6 @@
         "label": "学费"
       },
       {
-        "id": "5863a550-d9e7-5819-96f8-6327c57a7c39",
-        "intakeId": "masters.reczz28lQgITseaY",
-        "routeId": null,
-        "costType": "tuition",
-        "amountMin": 1042,
-        "amountMax": null,
-        "currency": "USD",
-        "period": "credit",
-        "academicYear": "2025-2026",
-        "isEstimate": false,
-        "originalText": "Business & Science (MBS) 2025-2026 rates: NJ Resident $1,042 per credit; Non-NJ Resident/International $1,549 per credit. 2026-2027 rates require current confirmation.",
-        "fx": null,
-        "sourceRecordIds": [
-          "96df7047-5e00-5bbc-843f-6721a35ff7e8"
-        ],
-        "applicantGroup": "nj_resident",
-        "amountStatus": "published",
-        "label": "NJ resident MBS per credit (2025-26)"
-      },
-      {
-        "id": "770aee15-7ddb-5a03-b9b0-57f7eeb71fcc",
-        "intakeId": "masters.reczz28lQgITseaY",
-        "routeId": null,
-        "costType": "tuition",
-        "amountMin": 1549,
-        "amountMax": null,
-        "currency": "USD",
-        "period": "credit",
-        "academicYear": "2025-2026",
-        "isEstimate": false,
-        "originalText": "Business & Science (MBS) 2025-2026 rates: NJ Resident $1,042 per credit; Non-NJ Resident/International $1,549 per credit. 2026-2027 rates require current confirmation.",
-        "fx": null,
-        "sourceRecordIds": [
-          "96df7047-5e00-5bbc-843f-6721a35ff7e8"
-        ],
-        "applicantGroup": "nonresident_or_international",
-        "amountStatus": "published",
-        "label": "Nonresident MBS per credit (2025-26)"
-      },
-      {
         "id": "532263d7-cbe6-56a0-8c63-288651aa1a61",
         "intakeId": "masters.reczz28lQgITseaY",
         "routeId": null,
@@ -59105,46 +59065,6 @@
         "applicantGroup": null,
         "amountStatus": "published",
         "label": "tuition"
-      },
-      {
-        "id": "9b13bc4e-0507-5e35-bd54-9ed55b9f71e1",
-        "intakeId": "masters.reczz28lQgITsecL",
-        "routeId": null,
-        "costType": "tuition",
-        "amountMin": 1042,
-        "amountMax": null,
-        "currency": "USD",
-        "period": "credit",
-        "academicYear": "2025-2026",
-        "isEstimate": false,
-        "originalText": "Business & Science (MBS) 2025-2026 rates: NJ Resident $1,042 per credit; Non-NJ Resident/International $1,549 per credit. 2026-2027 rates require current confirmation.",
-        "fx": null,
-        "sourceRecordIds": [
-          "14d1cda7-b89a-5067-aebb-61b9b6e1b368"
-        ],
-        "applicantGroup": "nj_resident",
-        "amountStatus": "published",
-        "label": "NJ resident MBS per credit (2025-26)"
-      },
-      {
-        "id": "65f80169-52a2-5288-8233-cfb21fa4c653",
-        "intakeId": "masters.reczz28lQgITsecL",
-        "routeId": null,
-        "costType": "tuition",
-        "amountMin": 1549,
-        "amountMax": null,
-        "currency": "USD",
-        "period": "credit",
-        "academicYear": "2025-2026",
-        "isEstimate": false,
-        "originalText": "Business & Science (MBS) 2025-2026 rates: NJ Resident $1,042 per credit; Non-NJ Resident/International $1,549 per credit. 2026-2027 rates require current confirmation.",
-        "fx": null,
-        "sourceRecordIds": [
-          "14d1cda7-b89a-5067-aebb-61b9b6e1b368"
-        ],
-        "applicantGroup": "nonresident_or_international",
-        "amountStatus": "published",
-        "label": "Nonresident MBS per credit (2025-26)"
       },
       {
         "id": "6b685c39-5930-5e10-b0cc-46cd7428711f",
@@ -59363,46 +59283,6 @@
         "applicantGroup": null,
         "amountStatus": "published",
         "label": "学费"
-      },
-      {
-        "id": "f74bb149-1371-5c07-b789-b614c9a03128",
-        "intakeId": "masters.reczz28lQgITsee8",
-        "routeId": null,
-        "costType": "tuition",
-        "amountMin": 1042,
-        "amountMax": null,
-        "currency": "USD",
-        "period": "credit",
-        "academicYear": "2025-2026",
-        "isEstimate": false,
-        "originalText": "Business & Science (MBS) 2025-2026 rates: NJ Resident $1,042 per credit; Non-NJ Resident/International $1,549 per credit. 2026-2027 rates require current confirmation.",
-        "fx": null,
-        "sourceRecordIds": [
-          "3760cd43-c167-5c4d-a90d-9086c55a51d8"
-        ],
-        "applicantGroup": "nj_resident",
-        "amountStatus": "published",
-        "label": "NJ resident MBS per credit (2025-26)"
-      },
-      {
-        "id": "474abae4-38f0-5f4e-bf65-e89e3deb59cb",
-        "intakeId": "masters.reczz28lQgITsee8",
-        "routeId": null,
-        "costType": "tuition",
-        "amountMin": 1549,
-        "amountMax": null,
-        "currency": "USD",
-        "period": "credit",
-        "academicYear": "2025-2026",
-        "isEstimate": false,
-        "originalText": "Business & Science (MBS) 2025-2026 rates: NJ Resident $1,042 per credit; Non-NJ Resident/International $1,549 per credit. 2026-2027 rates require current confirmation.",
-        "fx": null,
-        "sourceRecordIds": [
-          "3760cd43-c167-5c4d-a90d-9086c55a51d8"
-        ],
-        "applicantGroup": "nonresident_or_international",
-        "amountStatus": "published",
-        "label": "Nonresident MBS per credit (2025-26)"
       },
       {
         "id": "df686523-562f-55e5-9126-e886d5e7a7bd",
@@ -59644,46 +59524,6 @@
         "label": "学费"
       },
       {
-        "id": "8c56ee9f-7212-5f2b-b086-2a2818d79dc3",
-        "intakeId": "masters.reczz28lQgITsefw",
-        "routeId": null,
-        "costType": "tuition",
-        "amountMin": 1042,
-        "amountMax": null,
-        "currency": "USD",
-        "period": "credit",
-        "academicYear": "2025-2026",
-        "isEstimate": false,
-        "originalText": "Business & Science (MBS) 2025-2026 rates: NJ Resident $1,042 per credit; Non-NJ Resident/International $1,549 per credit. 2026-2027 rates require current confirmation.",
-        "fx": null,
-        "sourceRecordIds": [
-          "e07c8303-9934-588f-a99e-9489785ea72d"
-        ],
-        "applicantGroup": "nj_resident",
-        "amountStatus": "published",
-        "label": "NJ resident MBS per credit (2025-26)"
-      },
-      {
-        "id": "7793b1bb-b3da-5ad1-9ff4-0296939230d1",
-        "intakeId": "masters.reczz28lQgITsefw",
-        "routeId": null,
-        "costType": "tuition",
-        "amountMin": 1549,
-        "amountMax": null,
-        "currency": "USD",
-        "period": "credit",
-        "academicYear": "2025-2026",
-        "isEstimate": false,
-        "originalText": "Business & Science (MBS) 2025-2026 rates: NJ Resident $1,042 per credit; Non-NJ Resident/International $1,549 per credit. 2026-2027 rates require current confirmation.",
-        "fx": null,
-        "sourceRecordIds": [
-          "e07c8303-9934-588f-a99e-9489785ea72d"
-        ],
-        "applicantGroup": "nonresident_or_international",
-        "amountStatus": "published",
-        "label": "Nonresident MBS per credit (2025-26)"
-      },
-      {
         "id": "10a94f13-2977-5b88-ad56-e48248f6ad68",
         "intakeId": "masters.reczz28lQgITsefw",
         "routeId": null,
@@ -59880,46 +59720,6 @@
         "applicantGroup": null,
         "amountStatus": "published",
         "label": "tuition"
-      },
-      {
-        "id": "12cd029f-29f9-59cf-9ba9-2d2259ce8cf9",
-        "intakeId": "masters.reczz28lQgITsejX",
-        "routeId": null,
-        "costType": "tuition",
-        "amountMin": 1042,
-        "amountMax": null,
-        "currency": "USD",
-        "period": "credit",
-        "academicYear": "2025-2026",
-        "isEstimate": false,
-        "originalText": "Business & Science (MBS) 2025-2026 rates: NJ Resident $1,042 per credit; Non-NJ Resident/International $1,549 per credit. 2026-2027 rates require current confirmation.",
-        "fx": null,
-        "sourceRecordIds": [
-          "71464a1d-8e4b-5da7-aa9e-e36330bec1ae"
-        ],
-        "applicantGroup": "nj_resident",
-        "amountStatus": "published",
-        "label": "NJ resident MBS per credit (2025-26)"
-      },
-      {
-        "id": "33d044c7-f242-59c0-bd9f-d1a953f4ffc8",
-        "intakeId": "masters.reczz28lQgITsejX",
-        "routeId": null,
-        "costType": "tuition",
-        "amountMin": 1549,
-        "amountMax": null,
-        "currency": "USD",
-        "period": "credit",
-        "academicYear": "2025-2026",
-        "isEstimate": false,
-        "originalText": "Business & Science (MBS) 2025-2026 rates: NJ Resident $1,042 per credit; Non-NJ Resident/International $1,549 per credit. 2026-2027 rates require current confirmation.",
-        "fx": null,
-        "sourceRecordIds": [
-          "71464a1d-8e4b-5da7-aa9e-e36330bec1ae"
-        ],
-        "applicantGroup": "nonresident_or_international",
-        "amountStatus": "published",
-        "label": "Nonresident MBS per credit (2025-26)"
       },
       {
         "id": "23eec085-c941-5c8a-9a49-bfc2acb709c2",
@@ -60139,46 +59939,6 @@
         "applicantGroup": "international",
         "amountStatus": "published",
         "label": "学费"
-      },
-      {
-        "id": "1157b68f-2a05-50aa-af0f-c869b37d55bb",
-        "intakeId": "masters.reczz28lQgITselK",
-        "routeId": null,
-        "costType": "tuition",
-        "amountMin": 1042,
-        "amountMax": null,
-        "currency": "USD",
-        "period": "credit",
-        "academicYear": "2025-2026",
-        "isEstimate": false,
-        "originalText": "Business & Science (MBS) 2025-2026 rates: NJ Resident $1,042 per credit; Non-NJ Resident/International $1,549 per credit. 2026-2027 rates require current confirmation.",
-        "fx": null,
-        "sourceRecordIds": [
-          "c0c2b1ce-79fe-5667-81c2-41f3e14fbea6"
-        ],
-        "applicantGroup": "nj_resident",
-        "amountStatus": "published",
-        "label": "NJ resident MBS per credit (2025-26)"
-      },
-      {
-        "id": "0d121c81-784e-5b86-bda1-6c1fb4fb3ea2",
-        "intakeId": "masters.reczz28lQgITselK",
-        "routeId": null,
-        "costType": "tuition",
-        "amountMin": 1549,
-        "amountMax": null,
-        "currency": "USD",
-        "period": "credit",
-        "academicYear": "2025-2026",
-        "isEstimate": false,
-        "originalText": "Business & Science (MBS) 2025-2026 rates: NJ Resident $1,042 per credit; Non-NJ Resident/International $1,549 per credit. 2026-2027 rates require current confirmation.",
-        "fx": null,
-        "sourceRecordIds": [
-          "c0c2b1ce-79fe-5667-81c2-41f3e14fbea6"
-        ],
-        "applicantGroup": "nonresident_or_international",
-        "amountStatus": "published",
-        "label": "Nonresident MBS per credit (2025-26)"
       },
       {
         "id": "ed0a0fbc-de62-503d-ac7e-a99216d5821f",
@@ -60420,46 +60180,6 @@
         "label": "学费"
       },
       {
-        "id": "6dea4808-0182-5049-9b89-c0e90a98d264",
-        "intakeId": "masters.reczz28lQgITsen8",
-        "routeId": null,
-        "costType": "tuition",
-        "amountMin": 1042,
-        "amountMax": null,
-        "currency": "USD",
-        "period": "credit",
-        "academicYear": "2025-2026",
-        "isEstimate": false,
-        "originalText": "Business & Science (MBS) 2025-2026 rates: NJ Resident $1,042 per credit; Non-NJ Resident/International $1,549 per credit. 2026-2027 rates require current confirmation.",
-        "fx": null,
-        "sourceRecordIds": [
-          "e8c3fe90-1405-55a3-a0f9-ed188ae7a05c"
-        ],
-        "applicantGroup": "nj_resident",
-        "amountStatus": "published",
-        "label": "NJ resident MBS per credit (2025-26)"
-      },
-      {
-        "id": "6ad36213-f8d1-5712-b463-01e30939fdb4",
-        "intakeId": "masters.reczz28lQgITsen8",
-        "routeId": null,
-        "costType": "tuition",
-        "amountMin": 1549,
-        "amountMax": null,
-        "currency": "USD",
-        "period": "credit",
-        "academicYear": "2025-2026",
-        "isEstimate": false,
-        "originalText": "Business & Science (MBS) 2025-2026 rates: NJ Resident $1,042 per credit; Non-NJ Resident/International $1,549 per credit. 2026-2027 rates require current confirmation.",
-        "fx": null,
-        "sourceRecordIds": [
-          "e8c3fe90-1405-55a3-a0f9-ed188ae7a05c"
-        ],
-        "applicantGroup": "nonresident_or_international",
-        "amountStatus": "published",
-        "label": "Nonresident MBS per credit (2025-26)"
-      },
-      {
         "id": "11241ac2-5079-551b-abad-d9f7d5f05aaa",
         "intakeId": "masters.reczz28lQgITsen8",
         "routeId": null,
@@ -60696,46 +60416,6 @@
         "applicantGroup": null,
         "amountStatus": "published",
         "label": "tuition"
-      },
-      {
-        "id": "9089f8bc-ccb7-5f0f-a294-e896d9ce411e",
-        "intakeId": "masters.reczz28lQgITseow",
-        "routeId": null,
-        "costType": "tuition",
-        "amountMin": 1042,
-        "amountMax": null,
-        "currency": "USD",
-        "period": "credit",
-        "academicYear": "2025-2026",
-        "isEstimate": false,
-        "originalText": "Business & Science (MBS) 2025-2026 rates: NJ Resident $1,042 per credit; Non-NJ Resident/International $1,549 per credit. 2026-2027 rates require current confirmation.",
-        "fx": null,
-        "sourceRecordIds": [
-          "cd75ad82-caac-56b6-b6eb-256d561811f9"
-        ],
-        "applicantGroup": "nj_resident",
-        "amountStatus": "published",
-        "label": "NJ resident MBS per credit (2025-26)"
-      },
-      {
-        "id": "44c6d2cb-551c-5193-b1bb-a50b1babab72",
-        "intakeId": "masters.reczz28lQgITseow",
-        "routeId": null,
-        "costType": "tuition",
-        "amountMin": 1549,
-        "amountMax": null,
-        "currency": "USD",
-        "period": "credit",
-        "academicYear": "2025-2026",
-        "isEstimate": false,
-        "originalText": "Business & Science (MBS) 2025-2026 rates: NJ Resident $1,042 per credit; Non-NJ Resident/International $1,549 per credit. 2026-2027 rates require current confirmation.",
-        "fx": null,
-        "sourceRecordIds": [
-          "cd75ad82-caac-56b6-b6eb-256d561811f9"
-        ],
-        "applicantGroup": "nonresident_or_international",
-        "amountStatus": "published",
-        "label": "Nonresident MBS per credit (2025-26)"
       },
       {
         "id": "c2948dce-f6f4-5665-a38d-3a144c2c74b1",
@@ -61017,46 +60697,6 @@
         "label": "学费"
       },
       {
-        "id": "9d29922d-07ce-5767-aab2-aacd134d3bb0",
-        "intakeId": "masters.reczz28lQgITseqk",
-        "routeId": null,
-        "costType": "tuition",
-        "amountMin": 1042,
-        "amountMax": null,
-        "currency": "USD",
-        "period": "credit",
-        "academicYear": "2025-2026",
-        "isEstimate": false,
-        "originalText": "Business & Science (MBS) 2025-2026 rates: NJ Resident $1,042 per credit; Non-NJ Resident/International $1,549 per credit. 2026-2027 rates require current confirmation.",
-        "fx": null,
-        "sourceRecordIds": [
-          "6de35659-2098-5da1-9ffd-1962222e3407"
-        ],
-        "applicantGroup": "nj_resident",
-        "amountStatus": "published",
-        "label": "NJ resident MBS per credit (2025-26)"
-      },
-      {
-        "id": "3d3fdcaf-18cc-51bc-aba6-6aea9ffd3f12",
-        "intakeId": "masters.reczz28lQgITseqk",
-        "routeId": null,
-        "costType": "tuition",
-        "amountMin": 1549,
-        "amountMax": null,
-        "currency": "USD",
-        "period": "credit",
-        "academicYear": "2025-2026",
-        "isEstimate": false,
-        "originalText": "Business & Science (MBS) 2025-2026 rates: NJ Resident $1,042 per credit; Non-NJ Resident/International $1,549 per credit. 2026-2027 rates require current confirmation.",
-        "fx": null,
-        "sourceRecordIds": [
-          "6de35659-2098-5da1-9ffd-1962222e3407"
-        ],
-        "applicantGroup": "nonresident_or_international",
-        "amountStatus": "published",
-        "label": "Nonresident MBS per credit (2025-26)"
-      },
-      {
         "id": "7ad6c666-0c58-5de3-b31e-f46495bdf78a",
         "intakeId": "masters.reczz28lQgITseqk",
         "routeId": null,
@@ -61274,46 +60914,6 @@
         "applicantGroup": null,
         "amountStatus": "published",
         "label": "tuition"
-      },
-      {
-        "id": "5951d680-a67f-57f8-924e-e4e0623a5466",
-        "intakeId": "masters.reczz28lQgITseui",
-        "routeId": null,
-        "costType": "tuition",
-        "amountMin": 1042,
-        "amountMax": null,
-        "currency": "USD",
-        "period": "credit",
-        "academicYear": "2025-2026",
-        "isEstimate": false,
-        "originalText": "Business & Science (MBS) 2025-2026 rates: NJ Resident $1,042 per credit; Non-NJ Resident/International $1,549 per credit. 2026-2027 rates require current confirmation.",
-        "fx": null,
-        "sourceRecordIds": [
-          "5f69862d-a9ec-5ab0-b580-76bed16d0dc9"
-        ],
-        "applicantGroup": "nj_resident",
-        "amountStatus": "published",
-        "label": "NJ resident MBS per credit (2025-26)"
-      },
-      {
-        "id": "18ab5df9-1666-5f9d-9fbd-867a1d535586",
-        "intakeId": "masters.reczz28lQgITseui",
-        "routeId": null,
-        "costType": "tuition",
-        "amountMin": 1549,
-        "amountMax": null,
-        "currency": "USD",
-        "period": "credit",
-        "academicYear": "2025-2026",
-        "isEstimate": false,
-        "originalText": "Business & Science (MBS) 2025-2026 rates: NJ Resident $1,042 per credit; Non-NJ Resident/International $1,549 per credit. 2026-2027 rates require current confirmation.",
-        "fx": null,
-        "sourceRecordIds": [
-          "5f69862d-a9ec-5ab0-b580-76bed16d0dc9"
-        ],
-        "applicantGroup": "nonresident_or_international",
-        "amountStatus": "published",
-        "label": "Nonresident MBS per credit (2025-26)"
       },
       {
         "id": "0f257588-8b58-5b52-94a1-a4c09efe6b98",

@@ -76,10 +76,10 @@
     "originalRecordsReconciled": 492,
     "originalRecordsUnique": 492,
     "usBenchmarkPrograms": 289,
-    "applicationRules": 7218,
+    "applicationRules": 7198,
     "northAmericaBenchmarkPrograms": 438,
-    "northAmericaBenchmarkRules": 8967,
-    "costEnrichmentRecords": 625,
+    "northAmericaBenchmarkRules": 8947,
+    "costEnrichmentRecords": 615,
     "costEnrichmentCompletedSchools": 53
   },
   "files": [
@@ -110,8 +110,8 @@
     {
       "path": "sources.json",
       "records": 1761,
-      "bytes": 736637,
-      "sha256": "13cd55fde7a4564e92cb32740a81eb9ecdedd7788fbfae01b93c22c795406078"
+      "bytes": 734517,
+      "sha256": "5ef55f988c2498a4e208e6e4ae3eabc3d8255637121de169ecccfba9a8c72409"
     },
     {
       "path": "scope_and_sources.json",
@@ -135,7 +135,7 @@
       "path": "data_quality.json",
       "records": null,
       "bytes": 41268,
-      "sha256": "08dce5f803228b3372fcf89348f92492067788c0f9197e8db2aaaafc255dd3bb"
+      "sha256": "48b605e7ad444dd9d7f9dfd8af1e6a051f77bcd087ffaaf21643819e1e4a39f8"
     },
     {
       "path": "field_mapping.json",
@@ -146,44 +146,44 @@
     {
       "path": "us_benchmark_alignment.json",
       "records": 289,
-      "bytes": 7704531,
-      "sha256": "5df53a7bb5555fa97d484462d4314c92cf064d7fc6a0e612ceff7859346bb82a"
+      "bytes": 7688601,
+      "sha256": "d1af2aafc272d1769547fb1d7cac1588932337f92742fd7247e82b9d697def9c"
     },
     {
       "path": "application_rules.json",
-      "records": 7218,
-      "bytes": 26349342,
-      "sha256": "4cdc29fbc16885a49a97cb159c53d5dd6bb2a6a6258521c9d512d57d73f179bc"
+      "records": 7198,
+      "bytes": 26309218,
+      "sha256": "99da7ddb9b7cfff5d2ed496783c5e27864a2ff6497a88502668ed2a7f0bed7d8"
     },
     {
       "path": "us_benchmark_summary.json",
       "records": null,
       "bytes": 817,
-      "sha256": "89442ee98852ace93e832672484f4a46c8412efd41623101e64d85b825aafff0"
+      "sha256": "541960323ae488925d57aacdf3edf74179e962cf4f045b61b52eebe058df908b"
     },
     {
       "path": "north_america_benchmark_alignment.json",
       "records": 438,
-      "bytes": 9009688,
-      "sha256": "8620d191591013afeec4e75ebc9c7103c6809157fe86d186c7b197ad3feaf7ae"
+      "bytes": 8993758,
+      "sha256": "4888be472e034efa998d6777f7909682f367780d6c9c98190bb4bfc692979140"
     },
     {
       "path": "north_america_application_rules.json",
-      "records": 8967,
-      "bytes": 30687325,
-      "sha256": "ebd1d5914da2a750fb09a2200b29a9211b9694f2aacd34619bec9255366bcbc6"
+      "records": 8947,
+      "bytes": 30647201,
+      "sha256": "422447b97f2ac9e10b3c4be0a8ab662604dd97228ca1b97f99e9e728ab67d3e5"
     },
     {
       "path": "north_america_benchmark_summary.json",
       "records": null,
       "bytes": 867,
-      "sha256": "0599138b40bf5c6b6e7e6d97c146cfc1541986bb67187387a512839769a86b64"
+      "sha256": "2c1d85ca8726f3114edada683b977741e948f1000d068b7c84e26295783c5e02"
     },
     {
       "path": "cost_enrichment.json",
-      "records": 625,
-      "bytes": 1769333,
-      "sha256": "bbe8f5d4295ed10c7a0877de2946b6bd09243b1c4f25ecf65a27283ec61319ef"
+      "records": 615,
+      "bytes": 1757313,
+      "sha256": "bf06ab0394e82b1eb102008e75fd3e210f9318178f44fb0bc0c6a556aff3d603"
     }
   ],
   "integrity": {
@@ -214,8 +214,8 @@
     "usAuditRetainedSeparately": true
   },
   "northAmericaCostEnrichment": {
-    "evidenceRecords": 625,
-    "costItems": 1943,
+    "evidenceRecords": 615,
+    "costItems": 1923,
     "schoolsCompleted": 53,
     "schoolsWithEvidence": 58,
     "usRuleCategories": {
@@ -227,7 +227,7 @@
       "标化": 289,
       "背景": 578,
       "语言": 803,
-      "费用": 2041
+      "费用": 2021
     },
     "northAmericaRuleCategories": {
       "住宿": 383,
@@ -238,7 +238,7 @@
       "标化": 438,
       "背景": 612,
       "语言": 1158,
-      "费用": 2322
+      "费用": 2302
     }
   }
 }

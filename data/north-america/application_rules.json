@@ -25915,53 +25915,6 @@
     }
   },
   {
-    "id": "rule.us-13562c7dac9e",
-    "kind": "applicationRule",
-    "programId": "masters.reczz28lQgITsefw",
-    "relatedProgramId": null,
-    "legacyRuleId": "US-reczz28lQgITsefw-tuition_original-1",
-    "legacyProgramId": "masters.reczz28lQgITsefw",
-    "intakeYear": "2027 Fall",
-    "category": "费用",
-    "requirementLevel": "建议",
-    "evidenceClass": "官方建议",
-    "stage": "申请",
-    "systemAction": "提示",
-    "applicability": "按原始项目、申请人群与豁免条件适用",
-    "applicabilityKey": "source_scope_review",
-    "alternativeGroup": null,
-    "alternativeOption": null,
-    "title": "Nonresident MBS per credit (2025-26)",
-    "detail": "Business & Science (MBS) 2025-2026 rates: NJ Resident $1,042 per credit; Non-NJ Resident/International $1,549 per credit. 2026-2027 rates require current confirmation.",
-    "studentField": "tuition_original",
-    "comparison": "EQ",
-    "thresholdNumber": 1549,
-    "thresholdUnit": "USD",
-    "thresholdText": "credit",
-    "eventDatetime": null,
-    "sourceTitle": "MS in Marketing Analytics and Insights",
-    "sourceSection": "Official cost and living evidence",
-    "sources": [
-      "https://graduateschool.camden.rutgers.edu/tuition-and-fees/"
-    ],
-    "sourceIds": [
-      "src.7ab6f0c3a990"
-    ],
-    "checkedOn": "2026-12-20T21:24:53+08:00",
-    "reconciliation": {
-      "status": "snapshot_review",
-      "note": "Business & Science (MBS) 2025-2026 rates: NJ Resident $1,042 per credit; Non-NJ Resident/International $1,549 per credit. 2026-2027 rates require current confirmation.",
-      "evaluationStatus": "待人工核验",
-      "isAdmissionGate": false,
-      "provisional": true
-    },
-    "legacyFields": {
-      "sourceRecordId": "reczz28lQgITsefw",
-      "sourceField": "tuition_original",
-      "rawText": "Business & Science (MBS) 2025-2026 rates: NJ Resident $1,042 per credit; Non-NJ Resident/International $1,549 per credit. 2026-2027 rates require current confirmation."
-    }
-  },
-  {
     "id": "rule.us-1372264475c2",
     "kind": "applicationRule",
     "programId": "masters.reczz28lQgITscyK",
@@ -53086,53 +53039,6 @@
     }
   },
   {
-    "id": "rule.us-25e939f4c469",
-    "kind": "applicationRule",
-    "programId": "masters.reczz28lQgITseqk",
-    "relatedProgramId": null,
-    "legacyRuleId": "US-reczz28lQgITseqk-tuition_original-0",
-    "legacyProgramId": "masters.reczz28lQgITseqk",
-    "intakeYear": "2027 Fall",
-    "category": "费用",
-    "requirementLevel": "建议",
-    "evidenceClass": "官方建议",
-    "stage": "申请",
-    "systemAction": "提示",
-    "applicability": "按原始项目、申请人群与豁免条件适用",
-    "applicabilityKey": "source_scope_review",
-    "alternativeGroup": null,
-    "alternativeOption": null,
-    "title": "NJ resident MBS per credit (2025-26)",
-    "detail": "Business & Science (MBS) 2025-2026 rates: NJ Resident $1,042 per credit; Non-NJ Resident/International $1,549 per credit. 2026-2027 rates require current confirmation.",
-    "studentField": "tuition_original",
-    "comparison": "EQ",
-    "thresholdNumber": 1042,
-    "thresholdUnit": "USD",
-    "thresholdText": "credit",
-    "eventDatetime": null,
-    "sourceTitle": "Master of Supply Chain Analytics (MSCA)",
-    "sourceSection": "Official cost and living evidence",
-    "sources": [
-      "https://graduateschool.camden.rutgers.edu/tuition-and-fees/"
-    ],
-    "sourceIds": [
-      "src.7ab6f0c3a990"
-    ],
-    "checkedOn": "2026-12-20T21:24:53+08:00",
-    "reconciliation": {
-      "status": "consistent",
-      "note": "Business & Science (MBS) 2025-2026 rates: NJ Resident $1,042 per credit; Non-NJ Resident/International $1,549 per credit. 2026-2027 rates require current confirmation.",
-      "evaluationStatus": "保留适用规则",
-      "isAdmissionGate": false,
-      "provisional": true
-    },
-    "legacyFields": {
-      "sourceRecordId": "reczz28lQgITseqk",
-      "sourceField": "tuition_original",
-      "rawText": "Business & Science (MBS) 2025-2026 rates: NJ Resident $1,042 per credit; Non-NJ Resident/International $1,549 per credit. 2026-2027 rates require current confirmation."
-    }
-  },
-  {
     "id": "rule.us-25ea75881d5e",
     "kind": "applicationRule",
     "programId": "masters.reczz28lQgITsb22",
@@ -67972,53 +67878,6 @@
       "sourceRecordId": "reczz28lQgITsXDu",
       "sourceField": "toefl_ibt_total",
       "rawText": "TOEFL iBT 新制 5.0 或旧制 ≥90；IELTS Academic 6.5；GATEWAY 495；Duolingo 125。"
-    }
-  },
-  {
-    "id": "rule.us-30aadd631ab2",
-    "kind": "applicationRule",
-    "programId": "masters.reczz28lQgITsecL",
-    "relatedProgramId": null,
-    "legacyRuleId": "US-reczz28lQgITsecL-tuition_original-0",
-    "legacyProgramId": "masters.reczz28lQgITsecL",
-    "intakeYear": "2027 Fall",
-    "category": "费用",
-    "requirementLevel": "建议",
-    "evidenceClass": "官方建议",
-    "stage": "申请",
-    "systemAction": "提示",
-    "applicability": "按原始项目、申请人群与豁免条件适用",
-    "applicabilityKey": "source_scope_review",
-    "alternativeGroup": null,
-    "alternativeOption": null,
-    "title": "NJ resident MBS per credit (2025-26)",
-    "detail": "Business & Science (MBS) 2025-2026 rates: NJ Resident $1,042 per credit; Non-NJ Resident/International $1,549 per credit. 2026-2027 rates require current confirmation.",
-    "studentField": "tuition_original",
-    "comparison": "EQ",
-    "thresholdNumber": 1042,
-    "thresholdUnit": "USD",
-    "thresholdText": "credit",
-    "eventDatetime": null,
-    "sourceTitle": "MS in Digital Marketing (MSDM)",
-    "sourceSection": "Official cost and living evidence",
-    "sources": [
-      "https://graduateschool.camden.rutgers.edu/tuition-and-fees/"
-    ],
-    "sourceIds": [
-      "src.7ab6f0c3a990"
-    ],
-    "checkedOn": "2026-12-20T21:24:53+08:00",
-    "reconciliation": {
-      "status": "snapshot_review",
-      "note": "Business & Science (MBS) 2025-2026 rates: NJ Resident $1,042 per credit; Non-NJ Resident/International $1,549 per credit. 2026-2027 rates require current confirmation.",
-      "evaluationStatus": "待人工核验",
-      "isAdmissionGate": false,
-      "provisional": true
-    },
-    "legacyFields": {
-      "sourceRecordId": "reczz28lQgITsecL",
-      "sourceField": "tuition_original",
-      "rawText": "Business & Science (MBS) 2025-2026 rates: NJ Resident $1,042 per credit; Non-NJ Resident/International $1,549 per credit. 2026-2027 rates require current confirmation."
     }
   },
   {
@@ -89850,53 +89709,6 @@
     }
   },
   {
-    "id": "rule.us-40e8cfcde9ca",
-    "kind": "applicationRule",
-    "programId": "masters.reczz28lQgITseui",
-    "relatedProgramId": null,
-    "legacyRuleId": "US-reczz28lQgITseui-tuition_original-1",
-    "legacyProgramId": "masters.reczz28lQgITseui",
-    "intakeYear": "2027 Fall",
-    "category": "费用",
-    "requirementLevel": "建议",
-    "evidenceClass": "官方建议",
-    "stage": "申请",
-    "systemAction": "提示",
-    "applicability": "按原始项目、申请人群与豁免条件适用",
-    "applicabilityKey": "source_scope_review",
-    "alternativeGroup": null,
-    "alternativeOption": null,
-    "title": "Nonresident MBS per credit (2025-26)",
-    "detail": "Business & Science (MBS) 2025-2026 rates: NJ Resident $1,042 per credit; Non-NJ Resident/International $1,549 per credit. 2026-2027 rates require current confirmation.",
-    "studentField": "tuition_original",
-    "comparison": "EQ",
-    "thresholdNumber": 1549,
-    "thresholdUnit": "USD",
-    "thresholdText": "credit",
-    "eventDatetime": null,
-    "sourceTitle": "MA in Economics",
-    "sourceSection": "Official cost and living evidence",
-    "sources": [
-      "https://graduateschool.camden.rutgers.edu/tuition-and-fees/"
-    ],
-    "sourceIds": [
-      "src.7ab6f0c3a990"
-    ],
-    "checkedOn": "2026-12-20T21:24:53+08:00",
-    "reconciliation": {
-      "status": "snapshot_review",
-      "note": "Business & Science (MBS) 2025-2026 rates: NJ Resident $1,042 per credit; Non-NJ Resident/International $1,549 per credit. 2026-2027 rates require current confirmation.",
-      "evaluationStatus": "待人工核验",
-      "isAdmissionGate": false,
-      "provisional": true
-    },
-    "legacyFields": {
-      "sourceRecordId": "reczz28lQgITseui",
-      "sourceField": "tuition_original",
-      "rawText": "Business & Science (MBS) 2025-2026 rates: NJ Resident $1,042 per credit; Non-NJ Resident/International $1,549 per credit. 2026-2027 rates require current confirmation."
-    }
-  },
-  {
     "id": "rule.us-40f2d18f641b",
     "kind": "applicationRule",
     "programId": "masters.reczz28lQgITscX3",
@@ -91651,53 +91463,6 @@
       "sourceRecordId": "reczz28lQgITsaxn",
       "sourceField": "undergraduateMajorRestriction",
       "rawText": "无本科专业限制（官网明确open to applicants of any academic background）"
-    }
-  },
-  {
-    "id": "rule.us-422ce2d5d83e",
-    "kind": "applicationRule",
-    "programId": "masters.reczz28lQgITseow",
-    "relatedProgramId": null,
-    "legacyRuleId": "US-reczz28lQgITseow-tuition_original-1",
-    "legacyProgramId": "masters.reczz28lQgITseow",
-    "intakeYear": "2027 Fall",
-    "category": "费用",
-    "requirementLevel": "建议",
-    "evidenceClass": "官方建议",
-    "stage": "申请",
-    "systemAction": "提示",
-    "applicability": "按原始项目、申请人群与豁免条件适用",
-    "applicabilityKey": "source_scope_review",
-    "alternativeGroup": null,
-    "alternativeOption": null,
-    "title": "Nonresident MBS per credit (2025-26)",
-    "detail": "Business & Science (MBS) 2025-2026 rates: NJ Resident $1,042 per credit; Non-NJ Resident/International $1,549 per credit. 2026-2027 rates require current confirmation.",
-    "studentField": "tuition_original",
-    "comparison": "EQ",
-    "thresholdNumber": 1549,
-    "thresholdUnit": "USD",
-    "thresholdText": "credit",
-    "eventDatetime": null,
-    "sourceTitle": "Master of Quantitative Finance (MQF)",
-    "sourceSection": "Official cost and living evidence",
-    "sources": [
-      "https://graduateschool.camden.rutgers.edu/tuition-and-fees/"
-    ],
-    "sourceIds": [
-      "src.7ab6f0c3a990"
-    ],
-    "checkedOn": "2026-12-20T21:24:53+08:00",
-    "reconciliation": {
-      "status": "snapshot_review",
-      "note": "Business & Science (MBS) 2025-2026 rates: NJ Resident $1,042 per credit; Non-NJ Resident/International $1,549 per credit. 2026-2027 rates require current confirmation.",
-      "evaluationStatus": "待人工核验",
-      "isAdmissionGate": false,
-      "provisional": true
-    },
-    "legacyFields": {
-      "sourceRecordId": "reczz28lQgITseow",
-      "sourceField": "tuition_original",
-      "rawText": "Business & Science (MBS) 2025-2026 rates: NJ Resident $1,042 per credit; Non-NJ Resident/International $1,549 per credit. 2026-2027 rates require current confirmation."
     }
   },
   {
@@ -98977,53 +98742,6 @@
     }
   },
   {
-    "id": "rule.us-481cd1d5d73c",
-    "kind": "applicationRule",
-    "programId": "masters.reczz28lQgITsejX",
-    "relatedProgramId": null,
-    "legacyRuleId": "US-reczz28lQgITsejX-tuition_original-0",
-    "legacyProgramId": "masters.reczz28lQgITsejX",
-    "intakeYear": "2027 Fall",
-    "category": "费用",
-    "requirementLevel": "建议",
-    "evidenceClass": "官方建议",
-    "stage": "申请",
-    "systemAction": "提示",
-    "applicability": "按原始项目、申请人群与豁免条件适用",
-    "applicabilityKey": "source_scope_review",
-    "alternativeGroup": null,
-    "alternativeOption": null,
-    "title": "NJ resident MBS per credit (2025-26)",
-    "detail": "Business & Science (MBS) 2025-2026 rates: NJ Resident $1,042 per credit; Non-NJ Resident/International $1,549 per credit. 2026-2027 rates require current confirmation.",
-    "studentField": "tuition_original",
-    "comparison": "EQ",
-    "thresholdNumber": 1042,
-    "thresholdUnit": "USD",
-    "thresholdText": "credit",
-    "eventDatetime": null,
-    "sourceTitle": "Master of Accountancy in Accounting and Analytics (MACC)",
-    "sourceSection": "Official cost and living evidence",
-    "sources": [
-      "https://graduateschool.camden.rutgers.edu/tuition-and-fees/"
-    ],
-    "sourceIds": [
-      "src.7ab6f0c3a990"
-    ],
-    "checkedOn": "2026-12-20T21:24:53+08:00",
-    "reconciliation": {
-      "status": "snapshot_review",
-      "note": "Business & Science (MBS) 2025-2026 rates: NJ Resident $1,042 per credit; Non-NJ Resident/International $1,549 per credit. 2026-2027 rates require current confirmation.",
-      "evaluationStatus": "待人工核验",
-      "isAdmissionGate": false,
-      "provisional": true
-    },
-    "legacyFields": {
-      "sourceRecordId": "reczz28lQgITsejX",
-      "sourceField": "tuition_original",
-      "rawText": "Business & Science (MBS) 2025-2026 rates: NJ Resident $1,042 per credit; Non-NJ Resident/International $1,549 per credit. 2026-2027 rates require current confirmation."
-    }
-  },
-  {
     "id": "rule.us-481f3d31a56d",
     "kind": "applicationRule",
     "programId": "masters.reczz28lQgITsY0k",
@@ -103030,53 +102748,6 @@
       "sourceRecordId": "reczz28lQgITscH7",
       "sourceField": "researchAndThesis",
       "rawText": "非论文"
-    }
-  },
-  {
-    "id": "rule.us-4abf6b649bf5",
-    "kind": "applicationRule",
-    "programId": "masters.reczz28lQgITseui",
-    "relatedProgramId": null,
-    "legacyRuleId": "US-reczz28lQgITseui-tuition_original-0",
-    "legacyProgramId": "masters.reczz28lQgITseui",
-    "intakeYear": "2027 Fall",
-    "category": "费用",
-    "requirementLevel": "建议",
-    "evidenceClass": "官方建议",
-    "stage": "申请",
-    "systemAction": "提示",
-    "applicability": "按原始项目、申请人群与豁免条件适用",
-    "applicabilityKey": "source_scope_review",
-    "alternativeGroup": null,
-    "alternativeOption": null,
-    "title": "NJ resident MBS per credit (2025-26)",
-    "detail": "Business & Science (MBS) 2025-2026 rates: NJ Resident $1,042 per credit; Non-NJ Resident/International $1,549 per credit. 2026-2027 rates require current confirmation.",
-    "studentField": "tuition_original",
-    "comparison": "EQ",
-    "thresholdNumber": 1042,
-    "thresholdUnit": "USD",
-    "thresholdText": "credit",
-    "eventDatetime": null,
-    "sourceTitle": "MA in Economics",
-    "sourceSection": "Official cost and living evidence",
-    "sources": [
-      "https://graduateschool.camden.rutgers.edu/tuition-and-fees/"
-    ],
-    "sourceIds": [
-      "src.7ab6f0c3a990"
-    ],
-    "checkedOn": "2026-12-20T21:24:53+08:00",
-    "reconciliation": {
-      "status": "snapshot_review",
-      "note": "Business & Science (MBS) 2025-2026 rates: NJ Resident $1,042 per credit; Non-NJ Resident/International $1,549 per credit. 2026-2027 rates require current confirmation.",
-      "evaluationStatus": "待人工核验",
-      "isAdmissionGate": false,
-      "provisional": true
-    },
-    "legacyFields": {
-      "sourceRecordId": "reczz28lQgITseui",
-      "sourceField": "tuition_original",
-      "rawText": "Business & Science (MBS) 2025-2026 rates: NJ Resident $1,042 per credit; Non-NJ Resident/International $1,549 per credit. 2026-2027 rates require current confirmation."
     }
   },
   {
@@ -127131,53 +126802,6 @@
     }
   },
   {
-    "id": "rule.us-5b57bf7b30cd",
-    "kind": "applicationRule",
-    "programId": "masters.reczz28lQgITseqk",
-    "relatedProgramId": null,
-    "legacyRuleId": "US-reczz28lQgITseqk-tuition_original-1",
-    "legacyProgramId": "masters.reczz28lQgITseqk",
-    "intakeYear": "2027 Fall",
-    "category": "费用",
-    "requirementLevel": "建议",
-    "evidenceClass": "官方建议",
-    "stage": "申请",
-    "systemAction": "提示",
-    "applicability": "按原始项目、申请人群与豁免条件适用",
-    "applicabilityKey": "source_scope_review",
-    "alternativeGroup": null,
-    "alternativeOption": null,
-    "title": "Nonresident MBS per credit (2025-26)",
-    "detail": "Business & Science (MBS) 2025-2026 rates: NJ Resident $1,042 per credit; Non-NJ Resident/International $1,549 per credit. 2026-2027 rates require current confirmation.",
-    "studentField": "tuition_original",
-    "comparison": "EQ",
-    "thresholdNumber": 1549,
-    "thresholdUnit": "USD",
-    "thresholdText": "credit",
-    "eventDatetime": null,
-    "sourceTitle": "Master of Supply Chain Analytics (MSCA)",
-    "sourceSection": "Official cost and living evidence",
-    "sources": [
-      "https://graduateschool.camden.rutgers.edu/tuition-and-fees/"
-    ],
-    "sourceIds": [
-      "src.7ab6f0c3a990"
-    ],
-    "checkedOn": "2026-12-20T21:24:53+08:00",
-    "reconciliation": {
-      "status": "consistent",
-      "note": "Business & Science (MBS) 2025-2026 rates: NJ Resident $1,042 per credit; Non-NJ Resident/International $1,549 per credit. 2026-2027 rates require current confirmation.",
-      "evaluationStatus": "保留适用规则",
-      "isAdmissionGate": false,
-      "provisional": true
-    },
-    "legacyFields": {
-      "sourceRecordId": "reczz28lQgITseqk",
-      "sourceField": "tuition_original",
-      "rawText": "Business & Science (MBS) 2025-2026 rates: NJ Resident $1,042 per credit; Non-NJ Resident/International $1,549 per credit. 2026-2027 rates require current confirmation."
-    }
-  },
-  {
     "id": "rule.us-5b6eec8c5403",
     "kind": "applicationRule",
     "programId": "masters.reczz28lQgITsfCT",
@@ -135360,53 +134984,6 @@
       "sourceRecordId": "reczz28lQgITsd06",
       "sourceField": "tuition_original",
       "rawText": "Cost of Attendance – Office of Student Financial Aid – UW–Madison Skip to main content University of Wisconsin–Madison Net Price Calculator News Give Now crest Office of Student Financial Aid Search for: Menu Search for: Home Cost Eligibility Applying Types of Aid Your Offer Receiving Aid Leaving UW Services Contact Net Price Calculator News Give Now Home Cost of Attendance Cost of Attendance Your cost of attendance (COA) is an estimate of the expenses you might encounter while attending UW–Madison. It includes more than just tuition and fees – see the breakdowns by degree below. Although the actual cost of attending UW–Madison varies depending on your particular spending habits, the university bases your financial aid on your estimated COA. International students will have additional expenses including International Student Fees . Tuition & Fees are approved annually each summer by the Wisconsin Board of Regents and our estimated costs are updated shortly after, typically early August. To see actual tuition and fees for your specific degree and/or program, visit the Bursar’s Office, Tuition Rates page. Residency for tuition purposes is determined by the Registrar’s Office. To help you estimate how much financial aid you can expect to help cover your expenses – use our Net Price Calculator . Bursar’s Office, Tuition Rates Registrar’s Office, Residency for Tuition Purposes Net Price Calculator COA Breakdowns Expand All | Collapse All Undergraduate 2026-27 Estimated Academic Year Cost of Attendance Wisconsin Resident Nonresident Minnesota Resident Tuition & Fees $12,532 $45,518 $18,328 Required Course Material & Educational Supplies $700 $700 $700 Housing & Meals $14,994 $14,994 $14,994 Personal $2,618 $2,618 $2,618 Transportation $612 $1,222 $866 Loan Fees $68 $68 $68 Total COA $31,524 $65,120 $37,574 2025-26 Estimated Academic Year Cost of Attendance Wisconsin Resident Nonresident Minnesota Resident Tuition & Fees $12,186 $44,210 $17,584 Required Course Material & Educational Supplies $700 $700 $700 Housing & Meals $14,520 $14,520 $14,520 Personal $2,570 $2,570 $2,570 Transportation $600 $1,200 $850 Loan Fees $66 $66 $66 Total COA $30,644 $63,268 $36,292 Notes An estimated New Student Fee of $330 is charged for incoming First-Year students and $256 for new Transfer students. Estimates of tuition differentials. Graduate 2026-27 Estimated Academic Year Cost of Attendance Wisconsin Resident Nonresident Minnesota Resident Tuition & Fees $12,438 $25,766 $22,990 Required Course Material & Educational Supplies $700 $700 $700 Housing & Meals $16,956 $16,956 $16,956 Personal $5,174 $5,174 $5,174 Transportation $938 $1,528 $1,018 Loan Fees $276 $276 $276 Total COA $24,044 $50,400 $47,114 2025-26 Estimated Academic Year Cost of Attendance Wisconsin Resident Nonresident Minnesota Resident Tuition & Fees $12,404 $25,732 $21,478 Required Course Materials & Educational Supplies $700 $700 $700 Housing & Meals $16,414 $16,414 $16,414 Personal $5,000 $5,000 $5,000"
-    }
-  },
-  {
-    "id": "rule.us-612036dce3e2",
-    "kind": "applicationRule",
-    "programId": "masters.reczz28lQgITsee8",
-    "relatedProgramId": null,
-    "legacyRuleId": "US-reczz28lQgITsee8-tuition_original-1",
-    "legacyProgramId": "masters.reczz28lQgITsee8",
-    "intakeYear": "2027 Fall",
-    "category": "费用",
-    "requirementLevel": "建议",
-    "evidenceClass": "官方建议",
-    "stage": "申请",
-    "systemAction": "提示",
-    "applicability": "按原始项目、申请人群与豁免条件适用",
-    "applicabilityKey": "source_scope_review",
-    "alternativeGroup": null,
-    "alternativeOption": null,
-    "title": "Nonresident MBS per credit (2025-26)",
-    "detail": "Business & Science (MBS) 2025-2026 rates: NJ Resident $1,042 per credit; Non-NJ Resident/International $1,549 per credit. 2026-2027 rates require current confirmation.",
-    "studentField": "tuition_original",
-    "comparison": "EQ",
-    "thresholdNumber": 1549,
-    "thresholdUnit": "USD",
-    "thresholdText": "credit",
-    "eventDatetime": null,
-    "sourceTitle": "MS in Healthcare Analytics and Intelligence (MSHAI)",
-    "sourceSection": "Official cost and living evidence",
-    "sources": [
-      "https://graduateschool.camden.rutgers.edu/tuition-and-fees/"
-    ],
-    "sourceIds": [
-      "src.7ab6f0c3a990"
-    ],
-    "checkedOn": "2026-12-20T21:24:53+08:00",
-    "reconciliation": {
-      "status": "snapshot_review",
-      "note": "Business & Science (MBS) 2025-2026 rates: NJ Resident $1,042 per credit; Non-NJ Resident/International $1,549 per credit. 2026-2027 rates require current confirmation.",
-      "evaluationStatus": "待人工核验",
-      "isAdmissionGate": false,
-      "provisional": true
-    },
-    "legacyFields": {
-      "sourceRecordId": "reczz28lQgITsee8",
-      "sourceField": "tuition_original",
-      "rawText": "Business & Science (MBS) 2025-2026 rates: NJ Resident $1,042 per credit; Non-NJ Resident/International $1,549 per credit. 2026-2027 rates require current confirmation."
     }
   },
   {
@@ -149892,53 +149469,6 @@
       "sourceRecordId": "reczz28lQgITsZ5O",
       "sourceField": "prerequisites",
       "rawText": "无官方先修课要求；不限本科专业"
-    }
-  },
-  {
-    "id": "rule.us-6aa66fd1c0c7",
-    "kind": "applicationRule",
-    "programId": "masters.reczz28lQgITselK",
-    "relatedProgramId": null,
-    "legacyRuleId": "US-reczz28lQgITselK-tuition_original-1",
-    "legacyProgramId": "masters.reczz28lQgITselK",
-    "intakeYear": "2027 Fall",
-    "category": "费用",
-    "requirementLevel": "建议",
-    "evidenceClass": "官方建议",
-    "stage": "申请",
-    "systemAction": "提示",
-    "applicability": "按原始项目、申请人群与豁免条件适用",
-    "applicabilityKey": "source_scope_review",
-    "alternativeGroup": null,
-    "alternativeOption": null,
-    "title": "Nonresident MBS per credit (2025-26)",
-    "detail": "Business & Science (MBS) 2025-2026 rates: NJ Resident $1,042 per credit; Non-NJ Resident/International $1,549 per credit. 2026-2027 rates require current confirmation.",
-    "studentField": "tuition_original",
-    "comparison": "EQ",
-    "thresholdNumber": 1549,
-    "thresholdUnit": "USD",
-    "thresholdText": "credit",
-    "eventDatetime": null,
-    "sourceTitle": "Master of Financial Analysis (MFinA)",
-    "sourceSection": "Official cost and living evidence",
-    "sources": [
-      "https://graduateschool.camden.rutgers.edu/tuition-and-fees/"
-    ],
-    "sourceIds": [
-      "src.7ab6f0c3a990"
-    ],
-    "checkedOn": "2026-12-20T21:24:53+08:00",
-    "reconciliation": {
-      "status": "snapshot_review",
-      "note": "Business & Science (MBS) 2025-2026 rates: NJ Resident $1,042 per credit; Non-NJ Resident/International $1,549 per credit. 2026-2027 rates require current confirmation.",
-      "evaluationStatus": "待人工核验",
-      "isAdmissionGate": false,
-      "provisional": true
-    },
-    "legacyFields": {
-      "sourceRecordId": "reczz28lQgITselK",
-      "sourceField": "tuition_original",
-      "rawText": "Business & Science (MBS) 2025-2026 rates: NJ Resident $1,042 per credit; Non-NJ Resident/International $1,549 per credit. 2026-2027 rates require current confirmation."
     }
   },
   {
@@ -167838,100 +167368,6 @@
       "sourceRecordId": "reczz28mcb9qWtB4",
       "sourceField": "otherMaterials",
       "rawText": "在线申请；申请费$75（国际生另加$6；近5年内曾服美国现役军役可申请豁免）；3篇必答Essay各≤600词（日常接触的供应链及互动；团队合作案例；除AI外当前供应链管理者的重要议题）+可选Essay；3篇视频Essay（每题2分钟，提交申请后72小时内经申请状态门户提交，未完成不开始审核）；简历；非正式成绩单（录取后须官方件，最迟7月1日）；GMAT/GRE或豁免；TOEFL/IELTS/Duolingo（如需）；最多2封可选推荐信；面试可能由项目办公室或Grainger Center邀请"
-    }
-  },
-  {
-    "id": "rule.us-76bc5e62dfea",
-    "kind": "applicationRule",
-    "programId": "masters.reczz28lQgITsefw",
-    "relatedProgramId": null,
-    "legacyRuleId": "US-reczz28lQgITsefw-tuition_original-0",
-    "legacyProgramId": "masters.reczz28lQgITsefw",
-    "intakeYear": "2027 Fall",
-    "category": "费用",
-    "requirementLevel": "建议",
-    "evidenceClass": "官方建议",
-    "stage": "申请",
-    "systemAction": "提示",
-    "applicability": "按原始项目、申请人群与豁免条件适用",
-    "applicabilityKey": "source_scope_review",
-    "alternativeGroup": null,
-    "alternativeOption": null,
-    "title": "NJ resident MBS per credit (2025-26)",
-    "detail": "Business & Science (MBS) 2025-2026 rates: NJ Resident $1,042 per credit; Non-NJ Resident/International $1,549 per credit. 2026-2027 rates require current confirmation.",
-    "studentField": "tuition_original",
-    "comparison": "EQ",
-    "thresholdNumber": 1042,
-    "thresholdUnit": "USD",
-    "thresholdText": "credit",
-    "eventDatetime": null,
-    "sourceTitle": "MS in Marketing Analytics and Insights",
-    "sourceSection": "Official cost and living evidence",
-    "sources": [
-      "https://graduateschool.camden.rutgers.edu/tuition-and-fees/"
-    ],
-    "sourceIds": [
-      "src.7ab6f0c3a990"
-    ],
-    "checkedOn": "2026-12-20T21:24:53+08:00",
-    "reconciliation": {
-      "status": "snapshot_review",
-      "note": "Business & Science (MBS) 2025-2026 rates: NJ Resident $1,042 per credit; Non-NJ Resident/International $1,549 per credit. 2026-2027 rates require current confirmation.",
-      "evaluationStatus": "待人工核验",
-      "isAdmissionGate": false,
-      "provisional": true
-    },
-    "legacyFields": {
-      "sourceRecordId": "reczz28lQgITsefw",
-      "sourceField": "tuition_original",
-      "rawText": "Business & Science (MBS) 2025-2026 rates: NJ Resident $1,042 per credit; Non-NJ Resident/International $1,549 per credit. 2026-2027 rates require current confirmation."
-    }
-  },
-  {
-    "id": "rule.us-76c71d072e96",
-    "kind": "applicationRule",
-    "programId": "masters.reczz28lQgITsen8",
-    "relatedProgramId": null,
-    "legacyRuleId": "US-reczz28lQgITsen8-tuition_original-1",
-    "legacyProgramId": "masters.reczz28lQgITsen8",
-    "intakeYear": "2027 Fall",
-    "category": "费用",
-    "requirementLevel": "建议",
-    "evidenceClass": "官方建议",
-    "stage": "申请",
-    "systemAction": "提示",
-    "applicability": "按原始项目、申请人群与豁免条件适用",
-    "applicabilityKey": "source_scope_review",
-    "alternativeGroup": null,
-    "alternativeOption": null,
-    "title": "Nonresident MBS per credit (2025-26)",
-    "detail": "Business & Science (MBS) 2025-2026 rates: NJ Resident $1,042 per credit; Non-NJ Resident/International $1,549 per credit. 2026-2027 rates require current confirmation.",
-    "studentField": "tuition_original",
-    "comparison": "EQ",
-    "thresholdNumber": 1549,
-    "thresholdUnit": "USD",
-    "thresholdText": "credit",
-    "eventDatetime": null,
-    "sourceTitle": "Master of Information Technology and Analytics (MITA)",
-    "sourceSection": "Official cost and living evidence",
-    "sources": [
-      "https://graduateschool.camden.rutgers.edu/tuition-and-fees/"
-    ],
-    "sourceIds": [
-      "src.7ab6f0c3a990"
-    ],
-    "checkedOn": "2026-12-20T21:24:53+08:00",
-    "reconciliation": {
-      "status": "consistent",
-      "note": "Business & Science (MBS) 2025-2026 rates: NJ Resident $1,042 per credit; Non-NJ Resident/International $1,549 per credit. 2026-2027 rates require current confirmation.",
-      "evaluationStatus": "保留适用规则",
-      "isAdmissionGate": false,
-      "provisional": true
-    },
-    "legacyFields": {
-      "sourceRecordId": "reczz28lQgITsen8",
-      "sourceField": "tuition_original",
-      "rawText": "Business & Science (MBS) 2025-2026 rates: NJ Resident $1,042 per credit; Non-NJ Resident/International $1,549 per credit. 2026-2027 rates require current confirmation."
     }
   },
   {
@@ -188216,53 +187652,6 @@
     }
   },
   {
-    "id": "rule.us-8492de14e3ca",
-    "kind": "applicationRule",
-    "programId": "masters.reczz28lQgITselK",
-    "relatedProgramId": null,
-    "legacyRuleId": "US-reczz28lQgITselK-tuition_original-0",
-    "legacyProgramId": "masters.reczz28lQgITselK",
-    "intakeYear": "2027 Fall",
-    "category": "费用",
-    "requirementLevel": "建议",
-    "evidenceClass": "官方建议",
-    "stage": "申请",
-    "systemAction": "提示",
-    "applicability": "按原始项目、申请人群与豁免条件适用",
-    "applicabilityKey": "source_scope_review",
-    "alternativeGroup": null,
-    "alternativeOption": null,
-    "title": "NJ resident MBS per credit (2025-26)",
-    "detail": "Business & Science (MBS) 2025-2026 rates: NJ Resident $1,042 per credit; Non-NJ Resident/International $1,549 per credit. 2026-2027 rates require current confirmation.",
-    "studentField": "tuition_original",
-    "comparison": "EQ",
-    "thresholdNumber": 1042,
-    "thresholdUnit": "USD",
-    "thresholdText": "credit",
-    "eventDatetime": null,
-    "sourceTitle": "Master of Financial Analysis (MFinA)",
-    "sourceSection": "Official cost and living evidence",
-    "sources": [
-      "https://graduateschool.camden.rutgers.edu/tuition-and-fees/"
-    ],
-    "sourceIds": [
-      "src.7ab6f0c3a990"
-    ],
-    "checkedOn": "2026-12-20T21:24:53+08:00",
-    "reconciliation": {
-      "status": "snapshot_review",
-      "note": "Business & Science (MBS) 2025-2026 rates: NJ Resident $1,042 per credit; Non-NJ Resident/International $1,549 per credit. 2026-2027 rates require current confirmation.",
-      "evaluationStatus": "待人工核验",
-      "isAdmissionGate": false,
-      "provisional": true
-    },
-    "legacyFields": {
-      "sourceRecordId": "reczz28lQgITselK",
-      "sourceField": "tuition_original",
-      "rawText": "Business & Science (MBS) 2025-2026 rates: NJ Resident $1,042 per credit; Non-NJ Resident/International $1,549 per credit. 2026-2027 rates require current confirmation."
-    }
-  },
-  {
     "id": "rule.us-8493b9906131",
     "kind": "applicationRule",
     "programId": "masters.reczz28lQgITsdLk",
@@ -195201,53 +194590,6 @@
       "sourceRecordId": "reczz28lQgITsdzo",
       "sourceField": "application_deadline",
       "rawText": "ity Scholarship 2027-03-31；Regular <DATE>；Final 2027-06-02；Ex"
-    }
-  },
-  {
-    "id": "rule.us-8986e62c04a8",
-    "kind": "applicationRule",
-    "programId": "masters.reczz28lQgITsecL",
-    "relatedProgramId": null,
-    "legacyRuleId": "US-reczz28lQgITsecL-tuition_original-1",
-    "legacyProgramId": "masters.reczz28lQgITsecL",
-    "intakeYear": "2027 Fall",
-    "category": "费用",
-    "requirementLevel": "建议",
-    "evidenceClass": "官方建议",
-    "stage": "申请",
-    "systemAction": "提示",
-    "applicability": "按原始项目、申请人群与豁免条件适用",
-    "applicabilityKey": "source_scope_review",
-    "alternativeGroup": null,
-    "alternativeOption": null,
-    "title": "Nonresident MBS per credit (2025-26)",
-    "detail": "Business & Science (MBS) 2025-2026 rates: NJ Resident $1,042 per credit; Non-NJ Resident/International $1,549 per credit. 2026-2027 rates require current confirmation.",
-    "studentField": "tuition_original",
-    "comparison": "EQ",
-    "thresholdNumber": 1549,
-    "thresholdUnit": "USD",
-    "thresholdText": "credit",
-    "eventDatetime": null,
-    "sourceTitle": "MS in Digital Marketing (MSDM)",
-    "sourceSection": "Official cost and living evidence",
-    "sources": [
-      "https://graduateschool.camden.rutgers.edu/tuition-and-fees/"
-    ],
-    "sourceIds": [
-      "src.7ab6f0c3a990"
-    ],
-    "checkedOn": "2026-12-20T21:24:53+08:00",
-    "reconciliation": {
-      "status": "snapshot_review",
-      "note": "Business & Science (MBS) 2025-2026 rates: NJ Resident $1,042 per credit; Non-NJ Resident/International $1,549 per credit. 2026-2027 rates require current confirmation.",
-      "evaluationStatus": "待人工核验",
-      "isAdmissionGate": false,
-      "provisional": true
-    },
-    "legacyFields": {
-      "sourceRecordId": "reczz28lQgITsecL",
-      "sourceField": "tuition_original",
-      "rawText": "Business & Science (MBS) 2025-2026 rates: NJ Resident $1,042 per credit; Non-NJ Resident/International $1,549 per credit. 2026-2027 rates require current confirmation."
     }
   },
   {
@@ -220116,53 +219458,6 @@
     }
   },
   {
-    "id": "rule.us-9a2a44a1fb10",
-    "kind": "applicationRule",
-    "programId": "masters.reczz28lQgITseaY",
-    "relatedProgramId": null,
-    "legacyRuleId": "US-reczz28lQgITseaY-tuition_original-1",
-    "legacyProgramId": "masters.reczz28lQgITseaY",
-    "intakeYear": "2027 Fall",
-    "category": "费用",
-    "requirementLevel": "建议",
-    "evidenceClass": "官方建议",
-    "stage": "申请",
-    "systemAction": "提示",
-    "applicability": "按原始项目、申请人群与豁免条件适用",
-    "applicabilityKey": "source_scope_review",
-    "alternativeGroup": null,
-    "alternativeOption": null,
-    "title": "Nonresident MBS per credit (2025-26)",
-    "detail": "Business & Science (MBS) 2025-2026 rates: NJ Resident $1,042 per credit; Non-NJ Resident/International $1,549 per credit. 2026-2027 rates require current confirmation.",
-    "studentField": "tuition_original",
-    "comparison": "EQ",
-    "thresholdNumber": 1549,
-    "thresholdUnit": "USD",
-    "thresholdText": "credit",
-    "eventDatetime": null,
-    "sourceTitle": "MS in Business of Fashion (MSBF)",
-    "sourceSection": "Official cost and living evidence",
-    "sources": [
-      "https://graduateschool.camden.rutgers.edu/tuition-and-fees/"
-    ],
-    "sourceIds": [
-      "src.7ab6f0c3a990"
-    ],
-    "checkedOn": "2026-12-20T21:24:53+08:00",
-    "reconciliation": {
-      "status": "snapshot_review",
-      "note": "Business & Science (MBS) 2025-2026 rates: NJ Resident $1,042 per credit; Non-NJ Resident/International $1,549 per credit. 2026-2027 rates require current confirmation.",
-      "evaluationStatus": "待人工核验",
-      "isAdmissionGate": false,
-      "provisional": true
-    },
-    "legacyFields": {
-      "sourceRecordId": "reczz28lQgITseaY",
-      "sourceField": "tuition_original",
-      "rawText": "Business & Science (MBS) 2025-2026 rates: NJ Resident $1,042 per credit; Non-NJ Resident/International $1,549 per credit. 2026-2027 rates require current confirmation."
-    }
-  },
-  {
     "id": "rule.us-9a2e53b35ae5",
     "kind": "applicationRule",
     "programId": "masters.reczz28lQgITsbmd",
@@ -225077,53 +224372,6 @@
       "sourceRecordId": "reczz28lQgITsWss",
       "sourceField": "recommendations",
       "rawText": "3 封推荐信。"
-    }
-  },
-  {
-    "id": "rule.us-9de3f8db609d",
-    "kind": "applicationRule",
-    "programId": "masters.reczz28lQgITsejX",
-    "relatedProgramId": null,
-    "legacyRuleId": "US-reczz28lQgITsejX-tuition_original-1",
-    "legacyProgramId": "masters.reczz28lQgITsejX",
-    "intakeYear": "2027 Fall",
-    "category": "费用",
-    "requirementLevel": "建议",
-    "evidenceClass": "官方建议",
-    "stage": "申请",
-    "systemAction": "提示",
-    "applicability": "按原始项目、申请人群与豁免条件适用",
-    "applicabilityKey": "source_scope_review",
-    "alternativeGroup": null,
-    "alternativeOption": null,
-    "title": "Nonresident MBS per credit (2025-26)",
-    "detail": "Business & Science (MBS) 2025-2026 rates: NJ Resident $1,042 per credit; Non-NJ Resident/International $1,549 per credit. 2026-2027 rates require current confirmation.",
-    "studentField": "tuition_original",
-    "comparison": "EQ",
-    "thresholdNumber": 1549,
-    "thresholdUnit": "USD",
-    "thresholdText": "credit",
-    "eventDatetime": null,
-    "sourceTitle": "Master of Accountancy in Accounting and Analytics (MACC)",
-    "sourceSection": "Official cost and living evidence",
-    "sources": [
-      "https://graduateschool.camden.rutgers.edu/tuition-and-fees/"
-    ],
-    "sourceIds": [
-      "src.7ab6f0c3a990"
-    ],
-    "checkedOn": "2026-12-20T21:24:53+08:00",
-    "reconciliation": {
-      "status": "snapshot_review",
-      "note": "Business & Science (MBS) 2025-2026 rates: NJ Resident $1,042 per credit; Non-NJ Resident/International $1,549 per credit. 2026-2027 rates require current confirmation.",
-      "evaluationStatus": "待人工核验",
-      "isAdmissionGate": false,
-      "provisional": true
-    },
-    "legacyFields": {
-      "sourceRecordId": "reczz28lQgITsejX",
-      "sourceField": "tuition_original",
-      "rawText": "Business & Science (MBS) 2025-2026 rates: NJ Resident $1,042 per credit; Non-NJ Resident/International $1,549 per credit. 2026-2027 rates require current confirmation."
     }
   },
   {
@@ -322790,53 +322038,6 @@
     }
   },
   {
-    "id": "rule.us-e08990a0fd0a",
-    "kind": "applicationRule",
-    "programId": "masters.reczz28lQgITsen8",
-    "relatedProgramId": null,
-    "legacyRuleId": "US-reczz28lQgITsen8-tuition_original-0",
-    "legacyProgramId": "masters.reczz28lQgITsen8",
-    "intakeYear": "2027 Fall",
-    "category": "费用",
-    "requirementLevel": "建议",
-    "evidenceClass": "官方建议",
-    "stage": "申请",
-    "systemAction": "提示",
-    "applicability": "按原始项目、申请人群与豁免条件适用",
-    "applicabilityKey": "source_scope_review",
-    "alternativeGroup": null,
-    "alternativeOption": null,
-    "title": "NJ resident MBS per credit (2025-26)",
-    "detail": "Business & Science (MBS) 2025-2026 rates: NJ Resident $1,042 per credit; Non-NJ Resident/International $1,549 per credit. 2026-2027 rates require current confirmation.",
-    "studentField": "tuition_original",
-    "comparison": "EQ",
-    "thresholdNumber": 1042,
-    "thresholdUnit": "USD",
-    "thresholdText": "credit",
-    "eventDatetime": null,
-    "sourceTitle": "Master of Information Technology and Analytics (MITA)",
-    "sourceSection": "Official cost and living evidence",
-    "sources": [
-      "https://graduateschool.camden.rutgers.edu/tuition-and-fees/"
-    ],
-    "sourceIds": [
-      "src.7ab6f0c3a990"
-    ],
-    "checkedOn": "2026-12-20T21:24:53+08:00",
-    "reconciliation": {
-      "status": "consistent",
-      "note": "Business & Science (MBS) 2025-2026 rates: NJ Resident $1,042 per credit; Non-NJ Resident/International $1,549 per credit. 2026-2027 rates require current confirmation.",
-      "evaluationStatus": "保留适用规则",
-      "isAdmissionGate": false,
-      "provisional": true
-    },
-    "legacyFields": {
-      "sourceRecordId": "reczz28lQgITsen8",
-      "sourceField": "tuition_original",
-      "rawText": "Business & Science (MBS) 2025-2026 rates: NJ Resident $1,042 per credit; Non-NJ Resident/International $1,549 per credit. 2026-2027 rates require current confirmation."
-    }
-  },
-  {
     "id": "rule.us-e08cc4648375",
     "kind": "applicationRule",
     "programId": "masters.reczz28lQgITsen8",
@@ -325469,53 +324670,6 @@
       "sourceRecordId": "reczz28lQgITsVZt",
       "sourceField": "tuition_original",
       "rawText": "Master of Information Systems Management (MISM) - Student Financial Services - Division of Enrollment Management - Carnegie Mellon University Carnegie Mellon University — — — Search Search Search this site only Student Financial Services Division of Enrollment Management Division of Enrollment Management › Student Financial Services › Cost of Attendance › 2026-2027 Graduate Tuition › Heinz College › Master of Information Systems Management (MISM) PLEASE NOTE: The 2026-2027 Graduate Student Activities Fee was updated July 29, 2026, to $124 per semester ($248 per academic year) to reflect the Carnegie Mellon Graduate Student Assembly's approved increase for the year. Heinz College Master of Information Systems Management (MISM) 2026-2027 Estimated Cost of Attendance Tuition Fall 2026 Spring 2027 Fall 2027 Full-Time Students $29,570 $29,570 $ 30,460 MISM 16-month track & BIDA 16-month track Pittsburgh, PA Fall 2026 spring 2027 fall 2027 Tuition See above See above See above University Fees $520 $520 $520 Health Insurance $3,352 - TBD Room, Board, Misc. $13,025 $13,025 $13,025 Books/Supplies $625 $625 $625 Travel $1,610 $1,610 $1,610 Estimated Loan Fees* $750 $750 $750 *For students who borrow federal loans. Please Note: Tuition, university fees, and health insurance are charged to your student account. You have the option of opting out of the health insurance cost if you have existing coverage. Students may choose to borrow for non-tuition costs like room and board, even though these costs are not charged to the student account. A laptop computer with an additional estimated cost of $1,500 is required. A student enrolled for less than 36 units is charged the per unit tuition rate ($825 in 2026-27). Some of these costs will vary based upon personal budget and individual spending preferences. If you are married and/or have dependents and you anticipate your costs being higher than listed in the budget for your program, please email thehub@andrew.cmu.edu . * Estimated Loan Fees listed in the cost of attendance only apply to students who file a FAFSA. These fees will be included in the cost of attendance when calculating federal aid eligibility. The fees are not applicable to students who do not borrow federal loans. Health Insurance Health insurance fees vary. Full-time students will be assessed an annual fee to cover the cost of the basic health insurance plan offered by the university. The fee will be waived for students who provide the university with verification of health care coverage from another source. Scholarships & Fellowships For more information regarding scholarships and fellowships available to Heinz College MISM students, please visit the Master of Information Systems Management (MISM) - All Tracks scholarship information webpage. Regarding Estimates Some of the costs above will vary based upon personal budget and individual spending preferences. These estimates are used for federal financial aid calculation purposes and NOT I-20 eligib"
-    }
-  },
-  {
-    "id": "rule.us-e27d319a8932",
-    "kind": "applicationRule",
-    "programId": "masters.reczz28lQgITseaY",
-    "relatedProgramId": null,
-    "legacyRuleId": "US-reczz28lQgITseaY-tuition_original-0",
-    "legacyProgramId": "masters.reczz28lQgITseaY",
-    "intakeYear": "2027 Fall",
-    "category": "费用",
-    "requirementLevel": "建议",
-    "evidenceClass": "官方建议",
-    "stage": "申请",
-    "systemAction": "提示",
-    "applicability": "按原始项目、申请人群与豁免条件适用",
-    "applicabilityKey": "source_scope_review",
-    "alternativeGroup": null,
-    "alternativeOption": null,
-    "title": "NJ resident MBS per credit (2025-26)",
-    "detail": "Business & Science (MBS) 2025-2026 rates: NJ Resident $1,042 per credit; Non-NJ Resident/International $1,549 per credit. 2026-2027 rates require current confirmation.",
-    "studentField": "tuition_original",
-    "comparison": "EQ",
-    "thresholdNumber": 1042,
-    "thresholdUnit": "USD",
-    "thresholdText": "credit",
-    "eventDatetime": null,
-    "sourceTitle": "MS in Business of Fashion (MSBF)",
-    "sourceSection": "Official cost and living evidence",
-    "sources": [
-      "https://graduateschool.camden.rutgers.edu/tuition-and-fees/"
-    ],
-    "sourceIds": [
-      "src.7ab6f0c3a990"
-    ],
-    "checkedOn": "2026-12-20T21:24:53+08:00",
-    "reconciliation": {
-      "status": "snapshot_review",
-      "note": "Business & Science (MBS) 2025-2026 rates: NJ Resident $1,042 per credit; Non-NJ Resident/International $1,549 per credit. 2026-2027 rates require current confirmation.",
-      "evaluationStatus": "待人工核验",
-      "isAdmissionGate": false,
-      "provisional": true
-    },
-    "legacyFields": {
-      "sourceRecordId": "reczz28lQgITseaY",
-      "sourceField": "tuition_original",
-      "rawText": "Business & Science (MBS) 2025-2026 rates: NJ Resident $1,042 per credit; Non-NJ Resident/International $1,549 per credit. 2026-2027 rates require current confirmation."
     }
   },
   {
@@ -341335,53 +340489,6 @@
       "sourceRecordId": "reczz28lQgITsc9d",
       "sourceField": "internationalStudentEligibility",
       "rawText": "接受国际生，可签发F-1 I-20（录取后提交护照与资金证明）；STEM可申请24个月OPT延期"
-    }
-  },
-  {
-    "id": "rule.us-edcab0df278a",
-    "kind": "applicationRule",
-    "programId": "masters.reczz28lQgITseow",
-    "relatedProgramId": null,
-    "legacyRuleId": "US-reczz28lQgITseow-tuition_original-0",
-    "legacyProgramId": "masters.reczz28lQgITseow",
-    "intakeYear": "2027 Fall",
-    "category": "费用",
-    "requirementLevel": "建议",
-    "evidenceClass": "官方建议",
-    "stage": "申请",
-    "systemAction": "提示",
-    "applicability": "按原始项目、申请人群与豁免条件适用",
-    "applicabilityKey": "source_scope_review",
-    "alternativeGroup": null,
-    "alternativeOption": null,
-    "title": "NJ resident MBS per credit (2025-26)",
-    "detail": "Business & Science (MBS) 2025-2026 rates: NJ Resident $1,042 per credit; Non-NJ Resident/International $1,549 per credit. 2026-2027 rates require current confirmation.",
-    "studentField": "tuition_original",
-    "comparison": "EQ",
-    "thresholdNumber": 1042,
-    "thresholdUnit": "USD",
-    "thresholdText": "credit",
-    "eventDatetime": null,
-    "sourceTitle": "Master of Quantitative Finance (MQF)",
-    "sourceSection": "Official cost and living evidence",
-    "sources": [
-      "https://graduateschool.camden.rutgers.edu/tuition-and-fees/"
-    ],
-    "sourceIds": [
-      "src.7ab6f0c3a990"
-    ],
-    "checkedOn": "2026-12-20T21:24:53+08:00",
-    "reconciliation": {
-      "status": "snapshot_review",
-      "note": "Business & Science (MBS) 2025-2026 rates: NJ Resident $1,042 per credit; Non-NJ Resident/International $1,549 per credit. 2026-2027 rates require current confirmation.",
-      "evaluationStatus": "待人工核验",
-      "isAdmissionGate": false,
-      "provisional": true
-    },
-    "legacyFields": {
-      "sourceRecordId": "reczz28lQgITseow",
-      "sourceField": "tuition_original",
-      "rawText": "Business & Science (MBS) 2025-2026 rates: NJ Resident $1,042 per credit; Non-NJ Resident/International $1,549 per credit. 2026-2027 rates require current confirmation."
     }
   },
   {
@@ -364782,53 +363889,6 @@
       "sourceRecordId": "reczz28lQgITsfua",
       "sourceField": "duolingo_total",
       "rawText": "TOEFL 最低 4.5（新评分制；2026-01-21 前 92 iBT）、IELTS 7.0、Duolingo 130；英语国家学位或全英文授课本科（至少 3 年）可豁免（美/澳/巴哈马/加/爱/牙买加/肯尼亚/新西兰/新加坡/南非/特立尼达和多巴哥/英国）"
-    }
-  },
-  {
-    "id": "rule.us-fd430883f52b",
-    "kind": "applicationRule",
-    "programId": "masters.reczz28lQgITsee8",
-    "relatedProgramId": null,
-    "legacyRuleId": "US-reczz28lQgITsee8-tuition_original-0",
-    "legacyProgramId": "masters.reczz28lQgITsee8",
-    "intakeYear": "2027 Fall",
-    "category": "费用",
-    "requirementLevel": "建议",
-    "evidenceClass": "官方建议",
-    "stage": "申请",
-    "systemAction": "提示",
-    "applicability": "按原始项目、申请人群与豁免条件适用",
-    "applicabilityKey": "source_scope_review",
-    "alternativeGroup": null,
-    "alternativeOption": null,
-    "title": "NJ resident MBS per credit (2025-26)",
-    "detail": "Business & Science (MBS) 2025-2026 rates: NJ Resident $1,042 per credit; Non-NJ Resident/International $1,549 per credit. 2026-2027 rates require current confirmation.",
-    "studentField": "tuition_original",
-    "comparison": "EQ",
-    "thresholdNumber": 1042,
-    "thresholdUnit": "USD",
-    "thresholdText": "credit",
-    "eventDatetime": null,
-    "sourceTitle": "MS in Healthcare Analytics and Intelligence (MSHAI)",
-    "sourceSection": "Official cost and living evidence",
-    "sources": [
-      "https://graduateschool.camden.rutgers.edu/tuition-and-fees/"
-    ],
-    "sourceIds": [
-      "src.7ab6f0c3a990"
-    ],
-    "checkedOn": "2026-12-20T21:24:53+08:00",
-    "reconciliation": {
-      "status": "snapshot_review",
-      "note": "Business & Science (MBS) 2025-2026 rates: NJ Resident $1,042 per credit; Non-NJ Resident/International $1,549 per credit. 2026-2027 rates require current confirmation.",
-      "evaluationStatus": "待人工核验",
-      "isAdmissionGate": false,
-      "provisional": true
-    },
-    "legacyFields": {
-      "sourceRecordId": "reczz28lQgITsee8",
-      "sourceField": "tuition_original",
-      "rawText": "Business & Science (MBS) 2025-2026 rates: NJ Resident $1,042 per credit; Non-NJ Resident/International $1,549 per credit. 2026-2027 rates require current confirmation."
     }
   },
   {

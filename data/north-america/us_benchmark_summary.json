@@ -4,7 +4,7 @@
   "alignedPrograms": 289,
   "excludedCanadaPrograms": 17,
   "excludedDoctoralPrograms": 132,
-  "applicationRules": 7218,
+  "applicationRules": 7198,
   "missingFieldCounts": {
     "admissions_deadline_date": 258,
     "application_fee_original": 269,
@@ -28,6 +28,6 @@
     "标化": 289,
     "背景": 578,
     "语言": 803,
-    "费用": 2041
+    "费用": 2021
   }
 }

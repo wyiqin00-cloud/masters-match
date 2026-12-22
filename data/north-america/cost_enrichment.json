@@ -15101,37 +15101,6 @@
     "publicationStatus": "formal"
   },
   {
-    "id": "96df7047-5e00-5bbc-843f-6721a35ff7e8",
-    "datasetId": "north-america",
-    "collection": "cost_enrichment.json",
-    "externalType": "officialCostEvidence",
-    "externalKey": "masters.reczz28lQgITseaY:fee:https://graduateschool.camden.rutgers.edu/tuition-and-fees/",
-    "rawPayload": {
-      "programId": "masters.reczz28lQgITseaY",
-      "schoolId": "rutgers-university-new-brunswick",
-      "kind": "fee",
-      "url": "https://graduateschool.camden.rutgers.edu/tuition-and-fees/",
-      "title": "Tuition and Fees",
-      "checkedAt": "2026-12-20T21:24:53+08:00",
-      "academicYears": [
-        "2025-2026"
-      ],
-      "excerpt": "Business & Science (MBS) 2025-2026 rates: NJ Resident $1,042 per credit; Non-NJ Resident/International $1,549 per credit. 2026-2027 rates require current confirmation."
-    },
-    "contentHash": "28678b00a56fcf9190fe42d1b3dcf6ae626e4a9b3306bb73f2d1e70c2837503c",
-    "canonicalLinks": [
-      {
-        "entityType": "cost",
-        "entityId": "5863a550-d9e7-5819-96f8-6327c57a7c39"
-      },
-      {
-        "entityType": "cost",
-        "entityId": "770aee15-7ddb-5a03-b9b0-57f7eeb71fcc"
-      }
-    ],
-    "publicationStatus": "formal"
-  },
-  {
     "id": "4da4ee91-be6e-561f-bfa3-5f775636f791",
     "datasetId": "north-america",
     "collection": "cost_enrichment.json",
@@ -15224,37 +15193,6 @@
     "publicationStatus": "formal"
   },
   {
-    "id": "14d1cda7-b89a-5067-aebb-61b9b6e1b368",
-    "datasetId": "north-america",
-    "collection": "cost_enrichment.json",
-    "externalType": "officialCostEvidence",
-    "externalKey": "masters.reczz28lQgITsecL:fee:https://graduateschool.camden.rutgers.edu/tuition-and-fees/",
-    "rawPayload": {
-      "programId": "masters.reczz28lQgITsecL",
-      "schoolId": "rutgers-university-new-brunswick",
-      "kind": "fee",
-      "url": "https://graduateschool.camden.rutgers.edu/tuition-and-fees/",
-      "title": "Tuition and Fees",
-      "checkedAt": "2026-12-20T21:24:53+08:00",
-      "academicYears": [
-        "2025-2026"
-      ],
-      "excerpt": "Business & Science (MBS) 2025-2026 rates: NJ Resident $1,042 per credit; Non-NJ Resident/International $1,549 per credit. 2026-2027 rates require current confirmation."
-    },
-    "contentHash": "c7393fa9271d09c1a4f49a5cfcf0a010e5af317e46793cd386f615c90c9e266d",
-    "canonicalLinks": [
-      {
-        "entityType": "cost",
-        "entityId": "9b13bc4e-0507-5e35-bd54-9ed55b9f71e1"
-      },
-      {
-        "entityType": "cost",
-        "entityId": "65f80169-52a2-5288-8233-cfb21fa4c653"
-      }
-    ],
-    "publicationStatus": "formal"
-  },
-  {
     "id": "5f17d00b-20e1-5579-8f22-d68876d44e2e",
     "datasetId": "north-america",
     "collection": "cost_enrichment.json",
@@ -15315,37 +15253,6 @@
       {
         "entityType": "cost",
         "entityId": "d2241562-b374-5a7f-a10e-511601669297"
-      }
-    ],
-    "publicationStatus": "formal"
-  },
-  {
-    "id": "3760cd43-c167-5c4d-a90d-9086c55a51d8",
-    "datasetId": "north-america",
-    "collection": "cost_enrichment.json",
-    "externalType": "officialCostEvidence",
-    "externalKey": "masters.reczz28lQgITsee8:fee:https://graduateschool.camden.rutgers.edu/tuition-and-fees/",
-    "rawPayload": {
-      "programId": "masters.reczz28lQgITsee8",
-      "schoolId": "rutgers-university-new-brunswick",
-      "kind": "fee",
-      "url": "https://graduateschool.camden.rutgers.edu/tuition-and-fees/",
-      "title": "Tuition and Fees",
-      "checkedAt": "2026-12-20T21:24:53+08:00",
-      "academicYears": [
-        "2025-2026"
-      ],
-      "excerpt": "Business & Science (MBS) 2025-2026 rates: NJ Resident $1,042 per credit; Non-NJ Resident/International $1,549 per credit. 2026-2027 rates require current confirmation."
-    },
-    "contentHash": "c729894e7196a821e7008776c8f88a16e3c488468ce771c812b3c451e385a745",
-    "canonicalLinks": [
-      {
-        "entityType": "cost",
-        "entityId": "f74bb149-1371-5c07-b789-b614c9a03128"
-      },
-      {
-        "entityType": "cost",
-        "entityId": "474abae4-38f0-5f4e-bf65-e89e3deb59cb"
       }
     ],
     "publicationStatus": "formal"
@@ -15414,37 +15321,6 @@
     "publicationStatus": "formal"
   },
   {
-    "id": "e07c8303-9934-588f-a99e-9489785ea72d",
-    "datasetId": "north-america",
-    "collection": "cost_enrichment.json",
-    "externalType": "officialCostEvidence",
-    "externalKey": "masters.reczz28lQgITsefw:fee:https://graduateschool.camden.rutgers.edu/tuition-and-fees/",
-    "rawPayload": {
-      "programId": "masters.reczz28lQgITsefw",
-      "schoolId": "rutgers-university-new-brunswick",
-      "kind": "fee",
-      "url": "https://graduateschool.camden.rutgers.edu/tuition-and-fees/",
-      "title": "Tuition and Fees",
-      "checkedAt": "2026-12-20T21:24:53+08:00",
-      "academicYears": [
-        "2025-2026"
-      ],
-      "excerpt": "Business & Science (MBS) 2025-2026 rates: NJ Resident $1,042 per credit; Non-NJ Resident/International $1,549 per credit. 2026-2027 rates require current confirmation."
-    },
-    "contentHash": "b4a1b1141346b80f1197f6eb3d68a61a1e47ce6083d87607da49bce40879407a",
-    "canonicalLinks": [
-      {
-        "entityType": "cost",
-        "entityId": "8c56ee9f-7212-5f2b-b086-2a2818d79dc3"
-      },
-      {
-        "entityType": "cost",
-        "entityId": "7793b1bb-b3da-5ad1-9ff4-0296939230d1"
-      }
-    ],
-    "publicationStatus": "formal"
-  },
-  {
     "id": "d82df1f0-fe3c-509b-80ba-c1c13a70ce71",
     "datasetId": "north-america",
     "collection": "cost_enrichment.json",
@@ -15502,37 +15378,6 @@
       {
         "entityType": "cost",
         "entityId": "efd823c3-73f5-56a3-8282-7c942cca43b3"
-      }
-    ],
-    "publicationStatus": "formal"
-  },
-  {
-    "id": "71464a1d-8e4b-5da7-aa9e-e36330bec1ae",
-    "datasetId": "north-america",
-    "collection": "cost_enrichment.json",
-    "externalType": "officialCostEvidence",
-    "externalKey": "masters.reczz28lQgITsejX:fee:https://graduateschool.camden.rutgers.edu/tuition-and-fees/",
-    "rawPayload": {
-      "programId": "masters.reczz28lQgITsejX",
-      "schoolId": "rutgers-university-new-brunswick",
-      "kind": "fee",
-      "url": "https://graduateschool.camden.rutgers.edu/tuition-and-fees/",
-      "title": "Tuition and Fees",
-      "checkedAt": "2026-12-20T21:24:53+08:00",
-      "academicYears": [
-        "2025-2026"
-      ],
-      "excerpt": "Business & Science (MBS) 2025-2026 rates: NJ Resident $1,042 per credit; Non-NJ Resident/International $1,549 per credit. 2026-2027 rates require current confirmation."
-    },
-    "contentHash": "aee9cd5bcec4535a90f1942fc6f57b2223503f63d6add6c3ffdc85b679854c34",
-    "canonicalLinks": [
-      {
-        "entityType": "cost",
-        "entityId": "12cd029f-29f9-59cf-9ba9-2d2259ce8cf9"
-      },
-      {
-        "entityType": "cost",
-        "entityId": "33d044c7-f242-59c0-bd9f-d1a953f4ffc8"
       }
     ],
     "publicationStatus": "formal"
@@ -15602,37 +15447,6 @@
     "publicationStatus": "formal"
   },
   {
-    "id": "c0c2b1ce-79fe-5667-81c2-41f3e14fbea6",
-    "datasetId": "north-america",
-    "collection": "cost_enrichment.json",
-    "externalType": "officialCostEvidence",
-    "externalKey": "masters.reczz28lQgITselK:fee:https://graduateschool.camden.rutgers.edu/tuition-and-fees/",
-    "rawPayload": {
-      "programId": "masters.reczz28lQgITselK",
-      "schoolId": "rutgers-university-new-brunswick",
-      "kind": "fee",
-      "url": "https://graduateschool.camden.rutgers.edu/tuition-and-fees/",
-      "title": "Tuition and Fees",
-      "checkedAt": "2026-12-20T21:24:53+08:00",
-      "academicYears": [
-        "2025-2026"
-      ],
-      "excerpt": "Business & Science (MBS) 2025-2026 rates: NJ Resident $1,042 per credit; Non-NJ Resident/International $1,549 per credit. 2026-2027 rates require current confirmation."
-    },
-    "contentHash": "03ef0aae267f7225593a7dc56abd2e14475e44b9e6c568ba81f8cd5d73b1ef2b",
-    "canonicalLinks": [
-      {
-        "entityType": "cost",
-        "entityId": "1157b68f-2a05-50aa-af0f-c869b37d55bb"
-      },
-      {
-        "entityType": "cost",
-        "entityId": "0d121c81-784e-5b86-bda1-6c1fb4fb3ea2"
-      }
-    ],
-    "publicationStatus": "formal"
-  },
-  {
     "id": "b629b2d5-6d4a-51fb-a2f3-31205e996665",
     "datasetId": "north-america",
     "collection": "cost_enrichment.json",
@@ -15690,37 +15504,6 @@
       {
         "entityType": "cost",
         "entityId": "c86093cf-5379-5794-9388-cd5dc9c83ab3"
-      }
-    ],
-    "publicationStatus": "formal"
-  },
-  {
-    "id": "e8c3fe90-1405-55a3-a0f9-ed188ae7a05c",
-    "datasetId": "north-america",
-    "collection": "cost_enrichment.json",
-    "externalType": "officialCostEvidence",
-    "externalKey": "masters.reczz28lQgITsen8:fee:https://graduateschool.camden.rutgers.edu/tuition-and-fees/",
-    "rawPayload": {
-      "programId": "masters.reczz28lQgITsen8",
-      "schoolId": "rutgers-university-new-brunswick",
-      "kind": "fee",
-      "url": "https://graduateschool.camden.rutgers.edu/tuition-and-fees/",
-      "title": "Tuition and Fees",
-      "checkedAt": "2026-12-20T21:24:53+08:00",
-      "academicYears": [
-        "2025-2026"
-      ],
-      "excerpt": "Business & Science (MBS) 2025-2026 rates: NJ Resident $1,042 per credit; Non-NJ Resident/International $1,549 per credit. 2026-2027 rates require current confirmation."
-    },
-    "contentHash": "66da0e6fa2f4af81c85d720e6b2f9ca99b6113e75e28d31f416506f187050aa7",
-    "canonicalLinks": [
-      {
-        "entityType": "cost",
-        "entityId": "6dea4808-0182-5049-9b89-c0e90a98d264"
-      },
-      {
-        "entityType": "cost",
-        "entityId": "6ad36213-f8d1-5712-b463-01e30939fdb4"
       }
     ],
     "publicationStatus": "formal"
@@ -15789,37 +15572,6 @@
     "publicationStatus": "formal"
   },
   {
-    "id": "cd75ad82-caac-56b6-b6eb-256d561811f9",
-    "datasetId": "north-america",
-    "collection": "cost_enrichment.json",
-    "externalType": "officialCostEvidence",
-    "externalKey": "masters.reczz28lQgITseow:fee:https://graduateschool.camden.rutgers.edu/tuition-and-fees/",
-    "rawPayload": {
-      "programId": "masters.reczz28lQgITseow",
-      "schoolId": "rutgers-university-new-brunswick",
-      "kind": "fee",
-      "url": "https://graduateschool.camden.rutgers.edu/tuition-and-fees/",
-      "title": "Tuition and Fees",
-      "checkedAt": "2026-12-20T21:24:53+08:00",
-      "academicYears": [
-        "2025-2026"
-      ],
-      "excerpt": "Business & Science (MBS) 2025-2026 rates: NJ Resident $1,042 per credit; Non-NJ Resident/International $1,549 per credit. 2026-2027 rates require current confirmation."
-    },
-    "contentHash": "061a71b5ab391c78dcd00857a1f968eac4e758395f0b4150c4c725a5af04ef86",
-    "canonicalLinks": [
-      {
-        "entityType": "cost",
-        "entityId": "9089f8bc-ccb7-5f0f-a294-e896d9ce411e"
-      },
-      {
-        "entityType": "cost",
-        "entityId": "44c6d2cb-551c-5193-b1bb-a50b1babab72"
-      }
-    ],
-    "publicationStatus": "formal"
-  },
-  {
     "id": "143f66ae-f79e-5260-91c4-2a82560ed8ca",
     "datasetId": "north-america",
     "collection": "cost_enrichment.json",
@@ -15850,37 +15602,6 @@
       {
         "entityType": "cost",
         "entityId": "1a56aebb-7967-5387-892e-e25a1579caed"
-      }
-    ],
-    "publicationStatus": "formal"
-  },
-  {
-    "id": "6de35659-2098-5da1-9ffd-1962222e3407",
-    "datasetId": "north-america",
-    "collection": "cost_enrichment.json",
-    "externalType": "officialCostEvidence",
-    "externalKey": "masters.reczz28lQgITseqk:fee:https://graduateschool.camden.rutgers.edu/tuition-and-fees/",
-    "rawPayload": {
-      "programId": "masters.reczz28lQgITseqk",
-      "schoolId": "rutgers-university-new-brunswick",
-      "kind": "fee",
-      "url": "https://graduateschool.camden.rutgers.edu/tuition-and-fees/",
-      "title": "Tuition and Fees",
-      "checkedAt": "2026-12-20T21:24:53+08:00",
-      "academicYears": [
-        "2025-2026"
-      ],
-      "excerpt": "Business & Science (MBS) 2025-2026 rates: NJ Resident $1,042 per credit; Non-NJ Resident/International $1,549 per credit. 2026-2027 rates require current confirmation."
-    },
-    "contentHash": "fd1cbc2c1f6e762bddfca713967c0405759fdd2beaf2e6c199125dba4bba8230",
-    "canonicalLinks": [
-      {
-        "entityType": "cost",
-        "entityId": "9d29922d-07ce-5767-aab2-aacd134d3bb0"
-      },
-      {
-        "entityType": "cost",
-        "entityId": "3d3fdcaf-18cc-51bc-aba6-6aea9ffd3f12"
       }
     ],
     "publicationStatus": "formal"
@@ -15971,37 +15692,6 @@
       {
         "entityType": "cost",
         "entityId": "e94506dc-cb4e-5788-b5dd-b58161e2752c"
-      }
-    ],
-    "publicationStatus": "formal"
-  },
-  {
-    "id": "5f69862d-a9ec-5ab0-b580-76bed16d0dc9",
-    "datasetId": "north-america",
-    "collection": "cost_enrichment.json",
-    "externalType": "officialCostEvidence",
-    "externalKey": "masters.reczz28lQgITseui:fee:https://graduateschool.camden.rutgers.edu/tuition-and-fees/",
-    "rawPayload": {
-      "programId": "masters.reczz28lQgITseui",
-      "schoolId": "rutgers-university-new-brunswick",
-      "kind": "fee",
-      "url": "https://graduateschool.camden.rutgers.edu/tuition-and-fees/",
-      "title": "Tuition and Fees",
-      "checkedAt": "2026-12-20T21:24:53+08:00",
-      "academicYears": [
-        "2025-2026"
-      ],
-      "excerpt": "Business & Science (MBS) 2025-2026 rates: NJ Resident $1,042 per credit; Non-NJ Resident/International $1,549 per credit. 2026-2027 rates require current confirmation."
-    },
-    "contentHash": "6b7c0feaafced62326927eb3e99a532021ae3419d36fe2d096280e12e39ac7f6",
-    "canonicalLinks": [
-      {
-        "entityType": "cost",
-        "entityId": "5951d680-a67f-57f8-924e-e4e0623a5466"
-      },
-      {
-        "entityType": "cost",
-        "entityId": "18ab5df9-1666-5f9d-9fbd-867a1d535586"
       }
     ],
     "publicationStatus": "formal"

@@ -30,20 +30,22 @@
 | `data_quality.json` | 待核验清单、统计与不确定字段计数 | — |
 | `field_mapping.json` | 飞书字段到 JSON 路径的映射说明 | — |
 | `us_benchmark_alignment.json` | 美国硕士对欧洲首批 26 项目的通用字段对齐、状态与缺失列表 | 289 |
-| `application_rules.json` | 与欧洲基准同构的美国申请规则，全部 provisional 且不可自动淘汰 | 7218 |
+| `application_rules.json` | 与欧洲基准同构的美国申请规则，全部 provisional 且不可自动淘汰 | 7198 |
 | `us_benchmark_summary.json` | 对齐范围、规则类别与缺失字段统计 | — |
 | `us_benchmark_schema.json` | 美国基准对齐与申请规则的独立 JSON Schema | — |
 | `north_america_benchmark_alignment.json` | 全北美硕士与直博基准对齐，含美国 289、加拿大 17、博士 132 | 438 |
-| `north_america_application_rules.json` | 全北美同构申请规则，全部 provisional 且不可自动淘汰 | 8967 |
+| `north_america_application_rules.json` | 全北美同构申请规则，全部 provisional 且不可自动淘汰 | 8947 |
 | `north_america_benchmark_summary.json` | 全北美分区、规则类别与缺失字段统计 | — |
-| `manual_cost_checks.json` | 人工核对或定向补采的费用与生活/住宿检查，保留官方 URL、年度、状态和原文 | 266 |
-| `cost_enrichment.json` | 去重后的官方费用与生活/住宿证据及其 costItems 关联 | 625 |
+| `manual_cost_checks.json` | 人工核对或定向补采的费用与生活/住宿检查，保留官方 URL、年度、状态和原文 | 256 |
+| `cost_enrichment.json` | 去重后的官方费用与生活/住宿证据及其 costItems 关联 | 615 |
 | `retrieval/manifest.json` | 检索分块清单、块数与哈希 | — |
 | `retrieval/school_chunks.jsonl` | 院校资格分块 | 59 |
 | `retrieval/master_chunks.jsonl` | 硕士项目分块（每项目 3 块：定位/录取/就业） | 918 |
 | `retrieval/doctoral_chunks.jsonl` | 直博项目分块（每项目 2 块：申请/资助与去向） | 264 |
 
 检索索引合计 1241 个分块。
+
+上述 615 条证据关联 1923 条 costItems。Rutgers Camden MBS 的 10 条错误人工 fee 检查已移除，10 个非 MBS 项目不再挂接对应的 20 条 published costItems；同 URL 的 living 记录保留。Issue #5 的 147 条费用核验标记和 216 条生活/住宿原始缺口仍保持开放。
 
 ## 数据模型
 
@@ -227,7 +229,7 @@ python scripts/validate_north_america_benchmark.py
 
 对应 GitHub issue #5。`research_north_america_costs.py` 读取现有官方费用与项目页面，记录访问结果、页面年份、候选费用和原文；`augment_north_america_research.py` 合并人工核对与定向补采结果；`enrich_north_america_costs.py` 将有效结果写入现有 `costItems`、申请规则和 `cost_enrichment.json`，不改字段结构。
 
-当前生成 625 条去重证据，关联 1943 条 costItems；issue 清单中的 53 所学校均已逐项目补齐证据，58 所学校至少有一类补采证据。
+当前生成 615 条去重证据，关联 1923 条 costItems；issue 清单中的 53 所学校均已逐项目补齐证据，58 所学校至少有一类补采证据。
 
 - 有明确金额时保留数值、币种、周期、学年和估算/待批状态；自动提取的金额在逐条人工复核前统一标为 `pending_verification`。
 - 官方费用页没有可提取金额时，仅记录 `pending_verification`，不推断未公布或无要求。历史费率保留原学年，不写成 2027–28 当届正式费率。

@@ -90,6 +90,34 @@ class NorthAmericaCompletionTest(unittest.TestCase):
         validator.evolve(schema={"$ref": "#/$defs/usBenchmarkFile"}).validate(self.result["programs"])
         validator.evolve(schema={"$ref": "#/$defs/applicationRuleFile"}).validate(self.result["rules"])
 
+    def test_camden_mbs_rates_are_not_attached_to_non_mbs_programs(self):
+        program_ids = {
+            "masters.reczz28lQgITseaY",
+            "masters.reczz28lQgITsecL",
+            "masters.reczz28lQgITsee8",
+            "masters.reczz28lQgITsefw",
+            "masters.reczz28lQgITsejX",
+            "masters.reczz28lQgITselK",
+            "masters.reczz28lQgITsen8",
+            "masters.reczz28lQgITseow",
+            "masters.reczz28lQgITseqk",
+            "masters.reczz28lQgITseui",
+        }
+        for filename in ("us_benchmark_alignment.json", "north_america_benchmark_alignment.json"):
+            with self.subTest(filename=filename):
+                programs = json.loads((ROOT / "data/north-america" / filename).read_text(encoding="utf-8"))
+                matches = [
+                    cost
+                    for program in programs
+                    if program["programId"] in program_ids
+                    for cost in program["costItems"]
+                    if cost["academicYear"] == "2025-2026"
+                    and cost["period"] == "credit"
+                    and cost["amountMin"] in {1042, 1549}
+                    and "Business & Science (MBS)" in cost["originalText"]
+                ]
+                self.assertEqual(len(matches), 0, f"{len(matches)} conflicting MBS cost items remain")
+
 
 if __name__ == "__main__":
     unittest.main()

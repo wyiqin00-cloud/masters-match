@@ -599,7 +599,7 @@
     "alignedPrograms": 289,
     "excludedCanadaPrograms": 17,
     "excludedDoctoralPrograms": 132,
-    "applicationRules": 7218,
+    "applicationRules": 7198,
     "missingFieldCounts": {
       "admissions_deadline_date": 258,
       "application_fee_original": 269,
@@ -623,7 +623,7 @@
       "标化": 289,
       "背景": 578,
       "语言": 803,
-      "费用": 2041
+      "费用": 2021
     }
   },
   "northAmericaBenchmarkAlignment": {
@@ -633,7 +633,7 @@
     "usPrograms": 289,
     "canadaPrograms": 17,
     "doctoralPrograms": 132,
-    "applicationRules": 8967,
+    "applicationRules": 8947,
     "missingFieldCounts": {
       "admissions_deadline_date": 368,
       "application_fee_original": 405,
@@ -659,12 +659,12 @@
       "标化": 438,
       "背景": 612,
       "语言": 1158,
-      "费用": 2322
+      "费用": 2302
     }
   },
   "northAmericaCostEnrichment": {
-    "evidenceRecords": 625,
-    "costItems": 1943,
+    "evidenceRecords": 615,
+    "costItems": 1923,
     "schoolsCompleted": 53,
     "schoolsWithEvidence": 58,
     "usRuleCategories": {
@@ -676,7 +676,7 @@
       "标化": 289,
       "背景": 578,
       "语言": 803,
-      "费用": 2041
+      "费用": 2021
     },
     "northAmericaRuleCategories": {
       "住宿": 383,
@@ -687,7 +687,7 @@
       "标化": 438,
       "背景": 612,
       "语言": 1158,
-      "费用": 2322
+      "费用": 2302
     }
   }
 }
