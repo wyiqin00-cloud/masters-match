@@ -297,6 +297,124 @@ class CostParsingTest(unittest.TestCase):
         self.assertEqual(periods[520], "term")
         self.assertEqual(periods[367], "term")
 
+    def test_trinity_historical_slc_surcharge_is_not_tuition_and_keeps_year(self):
+        from scripts.build_from_unified import build_tuition
+
+        text = (
+            "EUR 27,300；2027/28非欧盟学费，另2026/27 SLC €314为历史参考\n"
+            "费用年份：2027/28\n费用状态：继承原表费用，未重核金额\n"
+            "学费来源：https://www.tcd.ie/courses/postgraduate/courses/finance-msc/"
+        )
+        rows = self.parse(
+            text,
+            source_record_id="record",
+            intake_id="intake",
+            default_currency="EUR",
+            academic_year="2027/28",
+            id_prefix="trinity-msc-finance",
+        )
+        by_amount = {row["amountMin"]: row for row in rows if row["amountMin"] is not None}
+        self.assertEqual(by_amount[27300]["costType"], "tuition")
+        self.assertEqual(by_amount[27300]["academicYear"], "2027/28")
+        self.assertEqual(by_amount[314]["costType"], "other")
+        self.assertEqual(by_amount[314]["academicYear"], "2026/27")
+        self.assertTrue(by_amount[314]["isEstimate"])
+        expected = (21.3, 21.3, "约 ¥21.3 万", "EUR 27,300")
+        self.assertEqual(build_tuition(rows), expected)
+        self.assertEqual(build_tuition(rows[::-1]), expected)
+
+    def test_equivalent_application_fee_restatements_are_deduplicated(self):
+        lse = self.parse(
+            "GBP 95（原币申请费，具体适用条件见原文）\n£95，适用豁免另核。",
+            source_record_id="record",
+            intake_id="intake",
+            default_currency="GBP",
+            default_type="application_fee",
+            academic_year="2027/28",
+            id_prefix="lse-fee",
+        )
+        self.assertEqual(len(lse), 1)
+        self.assertEqual(lse[0]["amountMin"], 95)
+        self.assertEqual(lse[0]["currency"], "GBP")
+
+        epfl = self.parse(
+            "CHF 150（原币申请费，具体适用条件见原文）\n"
+            "外校海外本科学历CHF150，瑞士认可高校CHF50，EPFL等特定情形免除",
+            source_record_id="record",
+            intake_id="intake",
+            default_currency="CHF",
+            default_type="application_fee",
+            academic_year="2027/28",
+            id_prefix="epfl-fee",
+        )
+        self.assertEqual(sorted(row["amountMin"] for row in epfl), [50, 150])
+        by_amount = {row["amountMin"]: row for row in epfl}
+        self.assertEqual(by_amount[150]["applicantGroup"], "international")
+
+        tracks = self.parse(
+            "EUR 130（原币申请费，具体适用条件见原文）\n单一方向€130、两个方向€195",
+            source_record_id="record",
+            intake_id="intake",
+            default_currency="EUR",
+            default_type="application_fee",
+            academic_year="2027/28",
+            id_prefix="track-fee",
+        )
+        self.assertEqual(sorted(row["amountMin"] for row in tracks), [130, 195])
+
+        distinct_stages = self.parse(
+            "第一阶段 CHF 200，第二阶段 CHF 200",
+            source_record_id="record",
+            intake_id="intake",
+            default_currency="CHF",
+            default_type="application_fee",
+            id_prefix="stage-fee",
+        )
+        self.assertEqual(len(distinct_stages), 2)
+
+    def test_europe_budget_basis_fx_metadata_is_not_parsed_as_living_cost(self):
+        import json
+        import shutil
+        import tempfile
+        from pathlib import Path
+
+        from scripts.unified import build_dataset
+
+        tmp = Path(tempfile.mkdtemp(prefix="mm_fx_test_"))
+        try:
+            shutil.copytree(Path(__file__).resolve().parents[1] / "data", tmp / "data")
+            eu_path = tmp / "data/europe/programs.json"
+            programs = json.loads(eu_path.read_text(encoding="utf-8"))
+            target = next(p for p in programs if p.get("name") == "MSc Finance and Risk")
+            target.setdefault("europe", {}).setdefault("costs", {})["budgetBasis"] = (
+                "住宿参考：GBP 880–1025/月；"
+                "生活费 GBP 1,500/月（生活费汇率：2026-12-18 GBP/CNY 8.57824268）；"
+                "生活费来源：https://www.lse.ac.uk/study-at-lse/graduate/msc-finance-and-risk\n"
+                "生活费汇率：2026-12-18 GBP/CNY 8.57824268"
+            )
+            eu_path.write_text(json.dumps(programs, ensure_ascii=False), encoding="utf-8")
+
+            dataset = build_dataset(tmp)
+            target_prog = next(
+                p for p in dataset["programs"] if p["officialName"] == "MSc Finance and Risk"
+            )
+            target_intakes = {
+                i["id"] for i in dataset["intakes"] if i["programId"] == target_prog["id"]
+            }
+            target_costs = [c for c in dataset["costs"] if c["intakeId"] in target_intakes]
+            living_or_housing = [c for c in target_costs if c["costType"] in {"living", "housing"}]
+            self.assertFalse(
+                any(c["amountMin"] is not None and c["amountMin"] < 50 for c in living_or_housing),
+                f"FX rate leaked into living/housing costs: {living_or_housing}",
+            )
+            amounts = {(c["costType"], c["amountMin"], c["amountMax"], c["currency"]) for c in living_or_housing}
+            self.assertIn(("housing", 880.0, 1025.0, "GBP"), amounts)
+            self.assertIn(("living", 1500.0, None, "GBP"), amounts)
+            budgets = [c for c in target_costs if c["costType"] == "total_budget"]
+            self.assertTrue(any("生活费汇率：2026-12-18 GBP/CNY 8.57824268" in c["originalText"] for c in budgets))
+        finally:
+            shutil.rmtree(tmp, ignore_errors=True)
+
 
 if __name__ == "__main__":
     unittest.main()
