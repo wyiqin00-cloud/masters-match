@@ -33,6 +33,7 @@ python -m unittest discover -s tests -p 'test_unified_contract.py' -v
 
 - 项目列表返回匹配到的 intake 和 route，避免筛选了路径却只显示项目名。
 - 预算筛选只在有可靠原币/汇率口径时比较；未知费用返回 `budgetStatus=unknown`，默认不因预算数字而静默排除。
+- Cost 同时返回 `routeId`、`applicantGroup`、`amountStatus` 和 `label`；待批金额、历史金额、不同周期与估算总预算不得直接相加或当作当届正式总费用。
 - 申请资格只返回 `eligible / ineligible / unknown`。当前待审核、冲突、适用范围不明或学生字段缺失都返回 unknown。
 - 项目适配单独使用 `fitAssessment`，不能改变申请资格，也不生成录取概率。
 - 每条规则评估返回 `met / not_met / unknown`、理由和 evidenceIds；结果同时列出缺失学生字段、官方信息缺口和下一步行动。

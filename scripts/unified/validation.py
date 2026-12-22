@@ -34,6 +34,15 @@ def reconciliation_summary(dataset):
         raw_status[record["datasetId"]][record["publicationStatus"]] += 1
     rules = dataset["admissionRules"]
     costs = dataset["costs"]
+    record_datasets = {record["id"]: record["datasetId"] for record in dataset["sourceRecords"]}
+    costs_by_dataset = defaultdict(Counter)
+    for cost in costs:
+        dataset_id = record_datasets[cost["sourceRecordIds"][0]]
+        costs_by_dataset[dataset_id]["rows"] += 1
+        if cost["amountMin"] is not None or cost["amountMax"] is not None:
+            costs_by_dataset[dataset_id]["numeric"] += 1
+        else:
+            costs_by_dataset[dataset_id]["textOnly"] += 1
     asia_entry_records = [
         record
         for record in dataset["sourceRecords"]
@@ -79,8 +88,29 @@ def reconciliation_summary(dataset):
             ),
         },
         "costCoverage": {
-            "withOriginalAmount": sum(item["amountMin"] is not None for item in costs),
-            "amountUnknown": sum(item["amountMin"] is None for item in costs),
+            "withOriginalAmount": sum(
+                item["amountMin"] is not None or item["amountMax"] is not None for item in costs
+            ),
+            "amountUnknown": sum(
+                item["amountMin"] is None and item["amountMax"] is None for item in costs
+            ),
+            "publishedNumeric": sum(
+                item["amountStatus"] == "published"
+                and (item["amountMin"] is not None or item["amountMax"] is not None)
+                for item in costs
+            ),
+            "pendingNumeric": sum(
+                item["amountStatus"] == "pending_verification"
+                and (item["amountMin"] is not None or item["amountMax"] is not None)
+                for item in costs
+            ),
+            "routeScoped": sum(item["routeId"] is not None for item in costs),
+            "byType": dict(sorted(Counter(item["costType"] for item in costs).items())),
+            "byStatus": dict(sorted(Counter(item["amountStatus"] for item in costs).items())),
+            "byDataset": {
+                dataset_id: dict(sorted(counts.items()))
+                for dataset_id, counts in sorted(costs_by_dataset.items())
+            },
         },
         "asiaOceaniaEntry": {
             "rawPathRows": len(asia_entry_records),
@@ -202,6 +232,13 @@ def validate_dataset(dataset):
             errors.append(f"non-approved rule is executable: {item['id']}")
     for item in dataset["costs"]:
         require("costs", item, "intakeId", "intakes", False)
+        require("costs", item, "routeId", "admissionRoutes")
+        if item["routeId"]:
+            route = indices["admissionRoutes"].get(item["routeId"])
+            if route and route["intakeId"] != item["intakeId"]:
+                errors.append(
+                    f"cost route {route['id']} does not belong to intake {item['intakeId']}"
+                )
     for item in dataset["evidence"]:
         require("evidence", item, "sourceId", "sources", False)
     for item in dataset["analyses"]:

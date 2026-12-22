@@ -35,6 +35,15 @@ class UnifiedValidationTest(unittest.TestCase):
         errors = self.validate(dataset)
         self.assertTrue(any("does not belong to intake" in item for item in errors))
 
+    def test_cost_route_must_belong_to_the_cost_intake(self):
+        dataset = copy.deepcopy(self.dataset)
+        cost = next(item for item in dataset["costs"] if item.get("routeId") is not None)
+        wrong_intake = next(item for item in dataset["intakes"] if item["id"] != cost["intakeId"])
+        route = next(item for item in dataset["admissionRoutes"] if item["id"] == cost["routeId"])
+        route["intakeId"] = wrong_intake["id"]
+        errors = self.validate(dataset)
+        self.assertTrue(any("cost route" in item and "does not belong" in item for item in errors))
+
     def test_review_record_cannot_publish_a_formal_program(self):
         dataset = copy.deepcopy(self.dataset)
         record = next(
@@ -58,6 +67,10 @@ class UnifiedValidationTest(unittest.TestCase):
         self.assertIn("programCredentials", summary["canonical"])
         self.assertIn("reviewItems", summary["canonical"])
         self.assertIn("archivedRecords", summary["canonical"])
+        self.assertIn("byType", summary["costCoverage"])
+        self.assertIn("byStatus", summary["costCoverage"])
+        self.assertIn("byDataset", summary["costCoverage"])
+        self.assertIn("routeScoped", summary["costCoverage"])
 
 
 if __name__ == "__main__":

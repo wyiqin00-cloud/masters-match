@@ -1,6 +1,6 @@
 {
   "datasetId": "north-america-masters-match",
-  "schemaVersion": "1.0.0",
+  "schemaVersion": "1.1.0-us-benchmark.1",
   "generatedAt": "2026-12-18T20:21:46+08:00",
   "source": {
     "system": "Feishu Bitable",
@@ -70,11 +70,17 @@
     "masters": 306,
     "doctoralPrograms": 132,
     "archivedPrograms": 76,
-    "sources": 1694,
+    "sources": 1761,
     "originalRetainedMasters": 284,
     "newMasters": 22,
     "originalRecordsReconciled": 492,
-    "originalRecordsUnique": 492
+    "originalRecordsUnique": 492,
+    "usBenchmarkPrograms": 289,
+    "applicationRules": 7198,
+    "northAmericaBenchmarkPrograms": 438,
+    "northAmericaBenchmarkRules": 8947,
+    "costEnrichmentRecords": 615,
+    "costEnrichmentCompletedSchools": 53
   },
   "files": [
     {
@@ -103,9 +109,9 @@
     },
     {
       "path": "sources.json",
-      "records": 1694,
-      "bytes": 517787,
-      "sha256": "2e92838f623e65821935a9460d21b96e7fea5e9294597d4df5d08c0d644f07d2"
+      "records": 1761,
+      "bytes": 734517,
+      "sha256": "5ef55f988c2498a4e208e6e4ae3eabc3d8255637121de169ecccfba9a8c72409"
     },
     {
       "path": "scope_and_sources.json",
@@ -128,14 +134,56 @@
     {
       "path": "data_quality.json",
       "records": null,
-      "bytes": 38779,
-      "sha256": "479d3c9dbb1e9b8a39dd1d3bccd32d426cd6d02f09fb20448f75253b9b388c5f"
+      "bytes": 41268,
+      "sha256": "48b605e7ad444dd9d7f9dfd8af1e6a051f77bcd087ffaaf21643819e1e4a39f8"
     },
     {
       "path": "field_mapping.json",
       "records": null,
       "bytes": 21690,
       "sha256": "0faf7167ed2ab16600fa3c568d1d6c59b2ad4b32ee0ce3a3eca4025c74a39003"
+    },
+    {
+      "path": "us_benchmark_alignment.json",
+      "records": 289,
+      "bytes": 7688601,
+      "sha256": "d1af2aafc272d1769547fb1d7cac1588932337f92742fd7247e82b9d697def9c"
+    },
+    {
+      "path": "application_rules.json",
+      "records": 7198,
+      "bytes": 26309218,
+      "sha256": "99da7ddb9b7cfff5d2ed496783c5e27864a2ff6497a88502668ed2a7f0bed7d8"
+    },
+    {
+      "path": "us_benchmark_summary.json",
+      "records": null,
+      "bytes": 817,
+      "sha256": "541960323ae488925d57aacdf3edf74179e962cf4f045b61b52eebe058df908b"
+    },
+    {
+      "path": "north_america_benchmark_alignment.json",
+      "records": 438,
+      "bytes": 8993758,
+      "sha256": "4888be472e034efa998d6777f7909682f367780d6c9c98190bb4bfc692979140"
+    },
+    {
+      "path": "north_america_application_rules.json",
+      "records": 8947,
+      "bytes": 30647201,
+      "sha256": "422447b97f2ac9e10b3c4be0a8ab662604dd97228ca1b97f99e9e728ab67d3e5"
+    },
+    {
+      "path": "north_america_benchmark_summary.json",
+      "records": null,
+      "bytes": 867,
+      "sha256": "2c1d85ca8726f3114edada683b977741e948f1000d068b7c84e26295783c5e02"
+    },
+    {
+      "path": "cost_enrichment.json",
+      "records": 615,
+      "bytes": 1757313,
+      "sha256": "bf06ab0394e82b1eb102008e75fd3e210f9318178f44fb0bc0c6a556aff3d603"
     }
   ],
   "integrity": {
@@ -143,6 +191,54 @@
     "noDuplicateEntityIds": true,
     "allProgramSchoolsLinked": true,
     "allDoctoralSchoolsLinked": true,
-    "schemaValidationRequired": true
+    "schemaValidationRequired": true,
+    "usBenchmarkOnlyUsMasters": true,
+    "usBenchmarkAllRulesProvisional": true,
+    "northAmericaBenchmarkComplete": true,
+    "northAmericaBenchmarkAllRulesProvisional": true
+  },
+  "usBenchmark": {
+    "benchmarkVersion": "europe-legacy-26-v1",
+    "benchmarkSource": "data/europe legacyProgram and application_rules",
+    "benchmarkPrograms": 26,
+    "scope": "United States masters only; Canada and doctoral records excluded",
+    "sourceDatasetGeneratedAt": "2026-12-18T20:21:46+08:00"
+  },
+  "northAmericaBenchmark": {
+    "benchmarkVersion": "europe-legacy-26-v1",
+    "benchmarkPrograms": 26,
+    "scope": "All North America masters and direct doctoral programs",
+    "usPrograms": 289,
+    "canadaPrograms": 17,
+    "doctoralPrograms": 132,
+    "usAuditRetainedSeparately": true
+  },
+  "northAmericaCostEnrichment": {
+    "evidenceRecords": 615,
+    "costItems": 1923,
+    "schoolsCompleted": 53,
+    "schoolsWithEvidence": 58,
+    "usRuleCategories": {
+      "住宿": 339,
+      "先修": 289,
+      "学历": 867,
+      "时间": 1211,
+      "材料": 801,
+      "标化": 289,
+      "背景": 578,
+      "语言": 803,
+      "费用": 2021
+    },
+    "northAmericaRuleCategories": {
+      "住宿": 383,
+      "先修": 306,
+      "学历": 1050,
+      "时间": 1458,
+      "材料": 1240,
+      "标化": 438,
+      "背景": 612,
+      "语言": 1158,
+      "费用": 2302
+    }
   }
 }

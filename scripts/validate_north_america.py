@@ -1,15 +1,22 @@
 #!/usr/bin/env python3
-"""校验北美 JSON 数据集的结构、计数、来源引用和可解释规则约束。"""
+"""校验北美 JSON 数据集、美国硕士基准对齐、来源引用和可解释规则约束。"""
 
 from __future__ import annotations
 
 import argparse
 import hashlib
 import json
+import sys
 from collections import Counter
 from pathlib import Path
 
+ROOT = Path(__file__).resolve().parents[1]
+if str(ROOT) not in sys.path:
+    sys.path.insert(0, str(ROOT))
+
 from jsonschema import Draft202012Validator
+from scripts.validate_us_benchmark import validate_us_benchmark
+from scripts.validate_north_america_benchmark import validate_north_america_benchmark
 
 FILE_SCHEMAS = {
     "schools.json": "schoolsFile",
@@ -43,7 +50,7 @@ def validate(data_dir: Path) -> dict:
             continue
         value = load(path)
         try:
-            schema_validator.validate(value, {"$ref": f"#/$defs/{key}"})
+            schema_validator.evolve(schema={"$ref": f"#/$defs/{key}"}).validate(value)
         except Exception as exc:
             errors.append(f"Schema 校验失败：{filename}: {exc}")
         arrays[filename] = value
@@ -193,6 +200,11 @@ def validate(data_dir: Path) -> dict:
         if counted_chunks != retrieval_manifest.get("totalChunks"):
             errors.append(f"检索总块数不符：{counted_chunks} != {retrieval_manifest.get('totalChunks')}")
 
+    us_benchmark = validate_us_benchmark(data_dir)
+    errors.extend(us_benchmark["errors"])
+    north_america_benchmark = validate_north_america_benchmark(data_dir)
+    errors.extend(north_america_benchmark["errors"])
+
     return {
         "ok": not errors,
         "errors": errors,
@@ -203,6 +215,8 @@ def validate(data_dir: Path) -> dict:
         "originalRecordsUnique": len(set(all_original)),
         "sourcesWithoutReference": sum(1 for x in sources if not x["references"]),
         "retrievalIndex": retrieval_summary,
+        "usBenchmark": us_benchmark["summary"],
+        "northAmericaBenchmark": north_america_benchmark["summary"],
     }
 
 

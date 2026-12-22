@@ -1,0 +1,104 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/wyiqin00-cloud/masters-match/data/north-america/us_benchmark_schema.json",
+  "title": "US masters alignment to the first Europe legacy benchmark",
+  "$defs": {
+    "nonEmptyString": {"type": "string", "minLength": 1},
+    "nullableString": {"type": ["string", "null"]},
+    "url": {"type": "string", "pattern": "^https?://"},
+    "urlArray": {"type": "array", "items": {"$ref": "#/$defs/url"}, "uniqueItems": true},
+    "sourceIdArray": {"type": "array", "items": {"type": "string", "pattern": "^src\\.[a-f0-9]{12}$"}, "uniqueItems": true},
+    "benchmarkField": {"enum": ["program_id", "program_code", "institution", "country", "campus", "intake_year", "program_name_zh", "program_name_en", "department", "teaching_language", "duration_months", "checked_on", "admissions_status_at_check", "application_open_month", "admissions_deadline_type", "admissions_deadline_date", "autumn_term_start_date", "tuition_total_original", "currency", "monthly_living_original_estimate", "application_fee_original", "total_budget_cny_estimate", "budget_assumptions", "curriculum_summary", "program_source_url", "degree", "attendance", "application_route", "english_requirement_summary", "english_requirement_source_url", "curriculum_overview", "activities_overview", "application_profile_focus", "application_profile_basis"]},
+    "fieldStatus": {"enum": ["published", "published_minimum", "qualitative_only", "not_published", "not_applicable", "none_required", "missing", "pending_verification", "unknown"]},
+    "usBenchmarkProgram": {
+      "type": "object",
+      "required": ["programId", "schoolId", "benchmarkVersion", "values", "fieldStatus", "missingFields", "costItems", "narratives", "sourceRecordId"],
+      "additionalProperties": false,
+      "properties": {
+        "programId": {"type": "string", "pattern": "^(?:masters|phd)\\.[A-Za-z0-9_$-]+$"},
+        "schoolId": {"$ref": "#/$defs/nonEmptyString"},
+        "benchmarkVersion": {"const": "europe-legacy-26-v1"},
+        "values": {
+          "type": "object",
+          "required": ["program_id", "program_code", "institution", "country", "campus", "intake_year", "program_name_zh", "program_name_en", "department", "teaching_language", "duration_months", "checked_on", "admissions_status_at_check", "application_open_month", "admissions_deadline_type", "admissions_deadline_date", "autumn_term_start_date", "tuition_total_original", "currency", "monthly_living_original_estimate", "application_fee_original", "total_budget_cny_estimate", "budget_assumptions", "curriculum_summary", "program_source_url", "degree", "attendance", "application_route", "english_requirement_summary", "english_requirement_source_url", "curriculum_overview", "activities_overview", "application_profile_focus", "application_profile_basis"],
+          "propertyNames": {"$ref": "#/$defs/benchmarkField"},
+          "additionalProperties": {"type": ["string", "number", "null"]}
+        },
+        "fieldStatus": {
+          "type": "object",
+          "required": ["program_id", "program_code", "institution", "country", "campus", "intake_year", "program_name_zh", "program_name_en", "department", "teaching_language", "duration_months", "checked_on", "admissions_status_at_check", "application_open_month", "admissions_deadline_type", "admissions_deadline_date", "autumn_term_start_date", "tuition_total_original", "currency", "monthly_living_original_estimate", "application_fee_original", "total_budget_cny_estimate", "budget_assumptions", "curriculum_summary", "program_source_url", "degree", "attendance", "application_route", "english_requirement_summary", "english_requirement_source_url", "curriculum_overview", "activities_overview", "application_profile_focus", "application_profile_basis"],
+          "propertyNames": {"$ref": "#/$defs/benchmarkField"},
+          "additionalProperties": {"$ref": "#/$defs/fieldStatus"}
+        },
+        "missingFields": {"type": "array", "items": {"$ref": "#/$defs/benchmarkField"}, "uniqueItems": true},
+        "costItems": {"type": "array", "items": {"type": "object"}},
+        "narratives": {
+          "type": "object",
+          "required": ["degreeType", "applicationRoundsAndDeadlines2027", "recommendationRiskNotes"],
+          "additionalProperties": {"type": "string"}
+        },
+        "sourceRecordId": {"$ref": "#/$defs/nonEmptyString"}
+      }
+    },
+    "applicationRule": {
+      "type": "object",
+      "required": ["id", "kind", "programId", "legacyRuleId", "legacyProgramId", "intakeYear", "category", "stage", "systemAction", "applicability", "title", "detail", "sourceTitle", "sourceSection", "checkedOn", "relatedProgramId", "requirementLevel", "evidenceClass", "applicabilityKey", "alternativeGroup", "alternativeOption", "studentField", "comparison", "thresholdUnit", "thresholdText", "eventDatetime", "thresholdNumber", "sources", "sourceIds", "reconciliation", "legacyFields"],
+      "additionalProperties": false,
+      "properties": {
+        "id": {"type": "string", "pattern": "^rule\\.us-[a-f0-9]{12}$"},
+        "kind": {"const": "applicationRule"},
+        "programId": {"type": "string", "pattern": "^(?:masters|phd)\\.[A-Za-z0-9_$-]+$"},
+        "relatedProgramId": {"$ref": "#/$defs/nullableString"},
+        "legacyRuleId": {"$ref": "#/$defs/nonEmptyString"},
+        "legacyProgramId": {"$ref": "#/$defs/nonEmptyString"},
+        "intakeYear": {"const": "2027 Fall"},
+        "category": {"enum": ["语言", "材料", "时间", "标化", "学历", "先修", "奖学金", "费用", "志愿", "住宿", "背景", "课程", "资助专项"]},
+        "requirementLevel": {"enum": ["必需", "建议", "待核实"]},
+        "evidenceClass": {"enum": ["官方硬性要求", "官方建议", "待核验"]},
+        "stage": {"$ref": "#/$defs/nonEmptyString"},
+        "systemAction": {"$ref": "#/$defs/nonEmptyString"},
+        "applicability": {"$ref": "#/$defs/nonEmptyString"},
+        "applicabilityKey": {"$ref": "#/$defs/nullableString"},
+        "alternativeGroup": {"$ref": "#/$defs/nullableString"},
+        "alternativeOption": {"$ref": "#/$defs/nullableString"},
+        "title": {"$ref": "#/$defs/nonEmptyString"},
+        "detail": {"$ref": "#/$defs/nonEmptyString"},
+        "studentField": {"$ref": "#/$defs/nullableString"},
+        "comparison": {"$ref": "#/$defs/nullableString"},
+        "thresholdNumber": {"type": ["number", "null"]},
+        "thresholdUnit": {"$ref": "#/$defs/nullableString"},
+        "thresholdText": {"$ref": "#/$defs/nullableString"},
+        "eventDatetime": {"$ref": "#/$defs/nullableString"},
+        "sourceTitle": {"$ref": "#/$defs/nonEmptyString"},
+        "sourceSection": {"$ref": "#/$defs/nonEmptyString"},
+        "sources": {"$ref": "#/$defs/urlArray"},
+        "sourceIds": {"$ref": "#/$defs/sourceIdArray"},
+        "checkedOn": {"$ref": "#/$defs/nonEmptyString"},
+        "reconciliation": {
+          "type": "object",
+          "required": ["status", "note", "evaluationStatus", "isAdmissionGate", "provisional"],
+          "additionalProperties": false,
+          "properties": {
+            "status": {"enum": ["consistent", "conflict", "snapshot_review", "retained"]},
+            "note": {"$ref": "#/$defs/nonEmptyString"},
+            "evaluationStatus": {"enum": ["待人工核验", "保留适用规则"]},
+            "isAdmissionGate": {"const": false},
+            "provisional": {"const": true}
+          }
+        },
+        "legacyFields": {
+          "type": "object",
+          "required": ["sourceRecordId", "sourceField", "rawText"],
+          "additionalProperties": false,
+          "properties": {
+            "sourceRecordId": {"$ref": "#/$defs/nonEmptyString"},
+            "sourceField": {"$ref": "#/$defs/nonEmptyString"},
+            "rawText": {"$ref": "#/$defs/nonEmptyString"}
+          }
+        }
+      }
+    },
+    "usBenchmarkFile": {"type": "array", "minItems": 289, "items": {"$ref": "#/$defs/usBenchmarkProgram"}},
+    "applicationRuleFile": {"type": "array", "minItems": 1, "items": {"$ref": "#/$defs/applicationRule"}}
+  }
+}

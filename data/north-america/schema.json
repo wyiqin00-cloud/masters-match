@@ -237,7 +237,7 @@
             "type": "object",
             "required": ["entityType", "entityId"],
             "properties": {
-              "entityType": {"enum": ["master", "doctoral", "archived"]},
+              "entityType": {"enum": ["master", "doctoral", "archived", "cost"]},
               "entityId": {"$ref": "#/$defs/nonEmptyString"}
             },
             "additionalProperties": false
