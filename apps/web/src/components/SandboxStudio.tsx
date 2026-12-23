@@ -156,7 +156,9 @@ export function SandboxStudio({ initialEvaluation, atlasSchools }: Props) {
     if (hydratedRef.current) return;
     hydratedRef.current = true;
     try {
-      const raw = localStorage.getItem(SANDBOX_STORAGE_KEY);
+      const returning = location.hash.startsWith("#shortlist-");
+      if (returning) setScreen("summary");
+      const raw = (returning && sessionStorage.getItem(location.hash)) || localStorage.getItem(SANDBOX_STORAGE_KEY);
       if (!raw) return;
       const saved = JSON.parse(raw) as {
         state?: SandboxState;
@@ -171,7 +173,7 @@ export function SandboxStudio({ initialEvaluation, atlasSchools }: Props) {
         if (merged.school === "其他" && merged.customSchool) {
           setShowCustomSchool(true);
         }
-        reEvaluate(merged);
+        reEvaluate(merged, { restoring: true });
       }
     } catch {
       // ignore corrupted storage
@@ -209,12 +211,12 @@ export function SandboxStudio({ initialEvaluation, atlasSchools }: Props) {
 
   const reEvaluate = async (
     nextState: SandboxState,
-    options?: { askInsight?: string; overrideInsight?: string }
+    options?: { restoring?: boolean; askInsight?: string; overrideInsight?: string }
   ) => {
     const reqId = ++evalReqId.current;
     const oldMatched = evaluation.matchedCount;
     setState(nextState);
-    setProfile(mergeSandboxIntoProfile(profile, nextState));
+    if (!options?.restoring) setProfile(mergeSandboxIntoProfile(profile, nextState));
     try {
       const res = await fetch("/api/sandbox/evaluate", {
         method: "POST",
