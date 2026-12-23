@@ -146,6 +146,8 @@ def is_pending_text(text: str) -> bool:
     lower = text.strip()
     return bool(re.match(r"^(待核|待核验|官网未公开|未知|不适用|尚未公布)", lower)) and len(lower) < 40
 
+_ZH_DURATION_NUM = {"一": 1, "二": 2, "两": 2, "三": 3, "四": 4, "五": 5, "六": 6, "七": 7, "八": 8}
+
 def parse_duration_months(text: str) -> int | None:
     if not text:
         return None
@@ -157,6 +159,11 @@ def parse_duration_months(text: str) -> int | None:
         val = float(m.group(1))
         if val <= 8:
             return int(round(val * 12))
+    zh_matches = re.findall(r"([一二两三四五六七八])\s*年\s*(半)?", text)
+    if zh_matches:
+        vals = {_ZH_DURATION_NUM[num] + (0.5 if half else 0.0) for num, half in zh_matches}
+        if len(vals) == 1:
+            return int(round(next(iter(vals)) * 12))
     return None
 
 def parse_cny_tuition_wan(text: str, region: str) -> dict[str, Any]:
@@ -174,6 +181,12 @@ def parse_cny_tuition_wan(text: str, region: str) -> dict[str, Any]:
     if m and ("人民币" in text or "RMB" in text or "CNY" in text or "¥" in text or region == "大陆"):
         wan = float(m.group(1))
         return {"minWan": wan, "maxWan": wan, "display": f"约 ¥{wan}万", "note": "原币"}
+    m = re.search(r"(?:CNY|RMB|人民币|¥|￥)\s*([\d,]+(?:\.\d+)?)", text, re.I)
+    if m:
+        yuan = float(m.group(1).replace(",", ""))
+        if yuan >= 1000:
+            wan = round(yuan / 10000, 1)
+            return {"minWan": wan, "maxWan": wan, "display": f"约 ¥{wan}万", "note": "原币"}
     # USD approximate (1 USD ≈ 7.2 CNY)
     usd_matches = re.findall(r"\$\s*([\d,]+(?:\.\d+)?)", text)
     if usd_matches:

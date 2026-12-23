@@ -72,3 +72,39 @@ class ApacWebTests(unittest.TestCase):
                 self.assertNotIn("统考初试", groups["推免"])
                 self.assertIn("统考初试", groups["统考"])
             self.assertEqual(count, 5)
+
+    def test_cny_project_totals_and_chinese_durations(self):
+        self.assertEqual(
+            build_canonical.parse_cny_tuition_wan("CNY 318,000/项目", "大陆")["minWan"],
+            31.8,
+        )
+        self.assertEqual(
+            build_canonical.parse_cny_tuition_wan("CNY 138,000/项目，分三年每年46,000元", "大陆")["minWan"],
+            13.8,
+        )
+        self.assertEqual(build_canonical.parse_duration_months("两年"), 24)
+        self.assertEqual(build_canonical.parse_duration_months("一年半"), 18)
+        self.assertEqual(build_canonical.parse_duration_months("直接攻博基本学制五年"), 60)
+        self.assertIsNone(build_canonical.parse_duration_months("01–05两年，06三年"))
+
+        canonical = self.pages[0]
+        cuhk_sz = [
+            p for p in canonical
+            if p.get("tuitionRaw") == "CNY 318,000/项目" and p["name"] == "MSc in Finance"
+        ]
+        self.assertTrue(cuhk_sz)
+        self.assertEqual(cuhk_sz[0]["tuition"]["minWan"], 31.8)
+        self.assertEqual(cuhk_sz[0]["tuition"]["display"], "约 ¥31.8万")
+        stuck = [
+            p["name"] for p in canonical
+            if p["branch"] == "asia-oceania"
+            and "/项目" in str(p.get("tuitionRaw") or "")
+            and "待" not in str(p.get("tuitionRaw") or "")
+            and p["tuition"]["display"] == "待核"
+        ]
+        self.assertEqual(stuck, [])
+        cuhk_fe = next(
+            p for p in canonical
+            if "香港中文大学（深圳）" in p["schoolNameZh"] and p["name"] == "MSc in Financial Engineering"
+        )
+        self.assertEqual(cuhk_fe["durationMonths"], 24)
