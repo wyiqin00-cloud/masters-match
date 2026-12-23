@@ -1,6 +1,6 @@
 import type { StudentProfile } from "./types";
 import type { SandboxState } from "./agent/sandbox-shared";
-import { slotsToStudentProfile } from "./agent/profile-parser";
+import { GPA_BAND_MIDPOINTS, slotsToStudentProfile } from "./agent/profile-parser";
 import type { SlotKey } from "./agent/types";
 
 export const SANDBOX_STORAGE_KEY = "xunjin_sandbox_state_v1";
@@ -14,12 +14,6 @@ export function mergeSandboxIntoProfile(
   base: StudentProfile,
   state: SandboxState
 ): StudentProfile {
-  const gpaMap: Record<SandboxState["gpaBand"], number> = {
-    "<80": 78,
-    "80-85": 82.5,
-    "85-90": 87.5,
-    "90+": 92,
-  };
   const schoolLabel =
     state.school === "其他"
       ? state.customSchool?.trim() || "其他本科"
@@ -57,7 +51,7 @@ export function mergeSandboxIntoProfile(
     },
     competitiveness: {
       ...base.competitiveness,
-      gpa: gpaMap[state.gpaBand],
+      gpa: GPA_BAND_MIDPOINTS[state.gpaBand],
       gpaScale: 100,
       internships,
     },

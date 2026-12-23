@@ -4,7 +4,9 @@ import { SLOT_LABELS } from "@/lib/agent/question-bank";
 import { computePersona } from "@/lib/agent/persona";
 import { sanitizeAgentText, sanitizeUserInput } from "@/lib/agent/guardrails";
 import { checkRateLimit } from "@/lib/agent/rate-limit";
-import { AGENT_TOOL_DEFINITIONS, executeAgentTool } from "@/lib/agent/tools";
+import { parseRequest } from "@/lib/agent/request";
+import { AgentTurnRequestSchema } from "@/lib/agent/schemas";
+import { AGENT_TOOL_DEFINITIONS, normalizeToolCalls, runToolCalls } from "@/lib/agent/tools";
 import { getData } from "@/lib/data";
 import type {
   AgentProfileState,
@@ -44,27 +46,6 @@ const PERSONAL_SYSTEM = `你是「寻津」的留学申请顾问（软萌但说�
   "persona_roast": "一句有梗但不尬的锐评"
 }`;
 
-interface HistoryItem {
-  role: "user" | "assistant";
-  content: string;
-}
-
-function normalizeHistory(raw: unknown): HistoryItem[] {
-  if (!Array.isArray(raw)) return [];
-  return raw
-    .slice(-8)
-    .map((m): HistoryItem | null => {
-      if (!m || typeof m !== "object") return null;
-      const role = (m as { role?: string }).role;
-      const content = sanitizeUserInput((m as { content?: string; text?: string }).content ?? (m as { text?: string }).text, 500);
-      if (!content) return null;
-      if (role === "user") return { role: "user", content };
-      if (role === "assistant" || role === "agent") return { role: "assistant", content };
-      return null;
-    })
-    .filter((x): x is HistoryItem => x !== null);
-}
-
 export async function POST(req: NextRequest) {
   const rl = checkRateLimit(req, { scope: "agent-turn", limit: 30, windowMs: 60_000 });
   if (!rl.allowed) {
@@ -75,19 +56,17 @@ export async function POST(req: NextRequest) {
   }
 
   try {
-    const body = await req.json();
-    const state = (body?.state ?? {
-      slots: {},
-      skipped: [],
-      askedIds: [],
-      stage: "core",
-      userPath: "default",
-    }) as AgentProfileState;
-    const turnCount = Number(body?.turnCount ?? 1);
-    const lastMessage = sanitizeUserInput(body?.lastUserMessage, 1500);
-    const history = normalizeHistory(body?.history);
-    const lastAskedSlot = body?.lastAskedSlot as SlotKey | undefined;
-    const explicitAction = body?.action as string | undefined;
+    // Slots, history and message are truncated and typed here, never rejected for being long.
+    const parsedReq = await parseRequest(req, AgentTurnRequestSchema, "请求参数格式不正确");
+    if (!parsedReq.ok) return parsedReq.response;
+    const {
+      state,
+      turnCount,
+      lastUserMessage: lastMessage,
+      history,
+      lastAskedSlot,
+      action: explicitAction,
+    } = parsedReq.data;
 
     if (explicitAction === "ask_lifestyle") {
       const nextState: AgentProfileState = { ...state, stage: "lifestyle" };
@@ -195,29 +174,11 @@ export async function POST(req: NextRequest) {
           const msg = data?.choices?.[0]?.message;
           if (!msg) break;
 
-          const toolCalls = Array.isArray(msg.tool_calls) ? msg.tool_calls : [];
+          const toolCalls = normalizeToolCalls(msg.tool_calls);
           if (!isFinalRound && toolCalls.length > 0) {
-            conversation.push({
-              role: "assistant",
-              content: msg.content ?? null,
-              tool_calls: toolCalls,
-            });
-            for (const tc of toolCalls.slice(0, 3)) {
-              const fnName = String(tc?.function?.name ?? "");
-              let fnArgs: Record<string, unknown> = {};
-              try {
-                fnArgs = JSON.parse(String(tc?.function?.arguments ?? "{}"));
-              } catch {
-                fnArgs = {};
-              }
-              const result = executeAgentTool(fnName, fnArgs, preSlots.slots);
-              result.citedProgramIds.forEach((id) => citedIds.add(id));
-              conversation.push({
-                role: "tool",
-                tool_call_id: tc.id,
-                content: JSON.stringify(result.payload),
-              });
-            }
+            const round = runToolCalls(toolCalls, msg.content, preSlots.slots);
+            round.citedProgramIds.forEach((id) => citedIds.add(id));
+            conversation.push(round.assistant, ...round.toolMessages);
             continue;
           }
 

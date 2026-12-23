@@ -46,12 +46,20 @@ import {
   mergeSandboxIntoProfile,
   SANDBOX_STORAGE_KEY,
 } from "@/lib/profile-sync";
-import { parseTargetRegions } from "@/lib/agent/profile-parser";
+import {
+  applyAgentSlotsToSandbox,
+  toSandboxGpaBand,
+  toSandboxLanguage,
+} from "@/lib/agent/sandbox-sync";
 import { streamAgentTool } from "@/lib/agent/stream-tool";
+import {
+  agentTurnErrorMessage,
+  requestAgentTurn,
+  toAgentHistory,
+} from "@/lib/agent/turn-client";
 import type {
   AgentProfileState,
   AgentTurnQuestion,
-  AgentTurnResponse,
   ChatMessage,
   SlotKey,
 } from "@/lib/agent/types";
@@ -73,6 +81,9 @@ export function SandboxStudio({ initialEvaluation, atlasSchools }: Props) {
   const [revealed, setRevealed] = useState(false);
   const [viaCurtain, setViaCurtain] = useState(false);
   const [state, setState] = useState<SandboxState>(DEFAULT_SANDBOX_STATE);
+  // Latest sandbox state for async callbacks: a closure captured before a re-render goes stale.
+  const stateRef = useRef(state);
+  stateRef.current = state;
   const [evaluation, setEvaluation] = useState<SandboxEvaluation>(initialEvaluation);
   const [prevCount, setPrevCount] = useState<number>(initialEvaluation.totalBase);
   const [insightText, setInsightText] = useState<string>(initialEvaluation.insight);
@@ -104,6 +115,11 @@ export function SandboxStudio({ initialEvaluation, atlasSchools }: Props) {
 
   const fileRef = useRef<HTMLInputElement>(null);
   const evalReqId = useRef(0);
+  const insightAbortRef = useRef<AbortController | null>(null);
+  // Latest values for async handlers: a closure captured before a re-render goes stale.
+  const profileRef = useRef(profile);
+  profileRef.current = profile;
+  const evalCountRef = useRef(initialEvaluation.matchedCount);
   const budgetTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const chatEndRef = useRef<HTMLDivElement>(null);
   const chatInputRef = useRef<HTMLInputElement>(null);
@@ -123,6 +139,10 @@ export function SandboxStudio({ initialEvaluation, atlasSchools }: Props) {
   const [otherSchoolText, setOtherSchoolText] = useState("");
   const [chatInput, setChatInput] = useState("");
   const [chatBusy, setChatBusy] = useState(false);
+  // Why the last chat turn did not go through; cleared on the next attempt.
+  const [chatError, setChatError] = useState<string | null>(null);
+  // Re-runs the turn / diagnosis that just failed, without duplicating the user's bubble.
+  const [chatRetry, setChatRetry] = useState<{ run: () => void } | null>(null);
   const [showInlinePair, setShowInlinePair] = useState(false);
   // CTA（开始按钮）入场用状态驱动 + CSS 过渡，不用 framer 的 delay 动画：
   // delay 动画对象在幕布卸载等时点可能被重建/节流而永久卡住，状态翻转没有这个问题。
@@ -214,9 +234,14 @@ export function SandboxStudio({ initialEvaluation, atlasSchools }: Props) {
     options?: { askInsight?: string; overrideInsight?: string }
   ) => {
     const reqId = ++evalReqId.current;
-    const oldMatched = evaluation.matchedCount;
+    // A superseded insight request must not land later, nor leave the insight dimmed forever.
+    insightAbortRef.current?.abort();
+    insightAbortRef.current = null;
+    setInsightBusy(false);
+    const oldMatched = evalCountRef.current;
+    stateRef.current = nextState;
     setState(nextState);
-    setProfile(mergeSandboxIntoProfile(profile, nextState));
+    setProfile(mergeSandboxIntoProfile(profileRef.current, nextState));
     try {
       const res = await fetch("/api/sandbox/evaluate", {
         method: "POST",
@@ -227,10 +252,13 @@ export function SandboxStudio({ initialEvaluation, atlasSchools }: Props) {
       const data: SandboxEvaluation = await res.json();
       if (reqId !== evalReqId.current) return;
       setPrevCount(oldMatched);
+      evalCountRef.current = data.matchedCount;
       setEvaluation(data);
       setInsightText(options?.overrideInsight ?? data.insight);
 
       if (options?.askInsight) {
+        const controller = new AbortController();
+        insightAbortRef.current = controller;
         setInsightBusy(true);
         fetch("/api/sandbox/insight", {
           method: "POST",
@@ -240,14 +268,17 @@ export function SandboxStudio({ initialEvaluation, atlasSchools }: Props) {
             evaluation: data,
             actionSummary: options.askInsight,
           }),
+          signal: controller.signal,
         })
-          .then((r) => r.json())
+          .then((r) => (r.ok ? r.json() : null))
           .then((d) => {
             if (reqId === evalReqId.current && typeof d?.insight === "string" && d.insight.trim()) {
               setInsightText(d.insight.trim());
             }
           })
-          .catch(() => {})
+          .catch(() => {
+            // aborted on purpose, or a transient network error: keep the deterministic insight
+          })
           .finally(() => {
             if (reqId === evalReqId.current) setInsightBusy(false);
           });
@@ -261,7 +292,7 @@ export function SandboxStudio({ initialEvaluation, atlasSchools }: Props) {
     setSliderDraftBudget(val);
     if (budgetTimer.current) clearTimeout(budgetTimer.current);
     budgetTimer.current = setTimeout(() => {
-      reEvaluate({ ...state, budgetWan: val });
+      reEvaluate({ ...stateRef.current, budgetWan: val });
     }, 100);
   };
 
@@ -293,11 +324,16 @@ export function SandboxStudio({ initialEvaluation, atlasSchools }: Props) {
     const baseState = overrideState ?? agentState;
     // hidden: the text is context for the agent only (e.g. a card pick) — no user bubble, no turn counted
     const shown = Boolean(text.trim()) && !options?.hidden;
+    const pendingQuestion = activeQuestion;
+    const prevTurnCount = turnCount;
+    const userMsgId = `u-${Date.now()}`;
+    setChatError(null);
+    setChatRetry(null);
     if (shown) {
       setMessages((prev) => [
         ...prev,
         {
-          id: `u-${Date.now()}`,
+          id: userMsgId,
           role: "user",
           text: text.trim(),
           createdAt: Date.now(),
@@ -312,22 +348,13 @@ export function SandboxStudio({ initialEvaluation, atlasSchools }: Props) {
     try {
       const nextTurn = turnCount + (shown ? 1 : 0);
       setTurnCount(nextTurn);
-      const historyPayload = messages.slice(-8).map((m) => ({
-        role: m.role === "user" ? "user" : "assistant",
-        content: m.insight ? `${m.text}\n${m.insight}` : m.text,
-      }));
-      const res = await fetch("/api/agent/turn", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          state: baseState,
-          turnCount: nextTurn,
-          lastAskedSlot: activeQuestion?.slot,
-          lastUserMessage: text.trim(),
-          history: historyPayload,
-        }),
+      const data = await requestAgentTurn({
+        state: baseState,
+        turnCount: nextTurn,
+        lastAskedSlot: pendingQuestion?.slot,
+        lastUserMessage: text.trim(),
+        history: toAgentHistory(messages),
       });
-      const data: AgentTurnResponse = await res.json();
       const nextSlots = { ...baseState.slots, ...data.updated_slots };
       const nextSkipped = Array.from(
         new Set([...baseState.skipped, ...(data.skipped_slots ?? [])])
@@ -366,59 +393,37 @@ export function SandboxStudio({ initialEvaluation, atlasSchools }: Props) {
         setActiveQuestion(nextQ);
         setTimeout(() => chatInputRef.current?.focus(), 80);
       }
+    } catch (err) {
+      // The turn never happened: drop the unsent bubble, keep stage/slots/levers untouched,
+      // and bring the pending question back so the user can simply retry.
+      setTurnCount(prevTurnCount);
+      const unsent = shown ? text.trim() : "";
+      if (shown) {
+        setMessages((prev) => prev.filter((m) => m.id !== userMsgId));
+        setChatInput(unsent);
+      }
+      setActiveQuestion(pendingQuestion);
+      setChatError(agentTurnErrorMessage(err));
+      setChatRetry({
+        // Retrying sends the same turn once: the composer text it restores is cleared again.
+        run: () => {
+          setChatInput((current) => (current.trim() === unsent ? "" : current));
+          callChatTurnRef.current(text, overrideState, options);
+        },
+      });
     } finally {
       setChatBusy(false);
     }
   };
+  // The retry button outlives re-renders, so it must reach the latest turn handler.
+  const callChatTurnRef = useRef(callChatTurn);
+  callChatTurnRef.current = callChatTurn;
 
   // Sync answered Q&A slots back into sandbox levers so adjusting sliders uses REAL profile!
   const syncSlotsToSandbox = (slots: Partial<Record<SlotKey, string>>) => {
-    const next: SandboxState = { ...state };
-    let changed = false;
-    if (slots.school) {
-      if (/中山|中大|SYSU/i.test(slots.school)) next.school = "中山大学";
-      else {
-        next.school = "其他";
-        next.customSchool = slots.school;
-      }
-      changed = true;
-    }
-    if (slots.gpa) {
-      const m = slots.gpa.match(/(\d+(?:\.\d+)?)/);
-      if (m) {
-        const g = parseFloat(m[1]);
-        const pct = g > 5 ? g : g <= 4 ? (g / 4) * 100 : (g / 5) * 100;
-        next.gpaBand = pct >= 90 ? "90+" : pct >= 85 ? "85-90" : pct >= 80 ? "80-85" : "<80";
-        changed = true;
-      }
-    }
-    if (slots.language || slots.language_score) {
-      const ls = `${slots.language ?? ""} ${slots.language_score ?? ""}`;
-      if (/未考|没考/.test(ls)) next.language = "未考";
-      else if (/7(\.\d)?|10\d/.test(ls)) next.language = "7.0+";
-      else if (/6\.5|6\.0|9\d/.test(ls)) next.language = "6.5";
-      changed = true;
-    }
-    if (slots.internships && !/没有|无|暂时/.test(slots.internships)) {
-      next.hasInternship = true;
-      changed = true;
-    }
-    if (slots.regions_pref) {
-      const parsedRegs = parseTargetRegions(slots.regions_pref);
-      if (parsedRegs.length > 0) {
-        next.regionFilter = parsedRegs[0] as SandboxState["regionFilter"];
-        changed = true;
-      }
-    }
-    if (slots.budget) {
-      const bm = slots.budget.match(/(\d{2,3})/);
-      if (bm) {
-        next.budgetWan = Math.min(100, Math.max(25, parseInt(bm[1], 10)));
-        changed = true;
-      }
-    }
-    if (changed) {
-      reEvaluate(next);
+    const applied = applyAgentSlotsToSandbox(stateRef.current, slots);
+    if (applied.changed) {
+      reEvaluate(applied.state);
     }
   };
 
@@ -434,6 +439,8 @@ export function SandboxStudio({ initialEvaluation, atlasSchools }: Props) {
     setAgentState(empty);
     setTurnCount(0);
     setMessages([]);
+    setChatError(null);
+    setChatRetry(null);
     setActiveQuestion(null);
     setShowInlinePair(false);
     setScreen("chat");
@@ -554,15 +561,17 @@ export function SandboxStudio({ initialEvaluation, atlasSchools }: Props) {
         }
       }
       if (p.competitiveness.gpa !== null) {
-        const g = p.competitiveness.gpa;
-        const pct = p.competitiveness.gpaScale === 100 ? g : g <= 4 ? (g / 4) * 100 : (g / 5) * 100;
-        next.gpaBand = pct >= 90 ? "90+" : pct >= 85 ? "85-90" : pct >= 80 ? "80-85" : "<80";
+        const band = toSandboxGpaBand({
+          gpa: p.competitiveness.gpa,
+          gpaScale: p.competitiveness.gpaScale,
+        });
+        if (band) next.gpaBand = band;
       }
-      if (p.eligibility.ieltsOverall) {
-        next.language = p.eligibility.ieltsOverall >= 7 ? "7.0+" : "6.5";
-      } else if (p.eligibility.toeflOverall) {
-        next.language = p.eligibility.toeflOverall >= 98 ? "7.0+" : "6.5";
-      }
+      const language = toSandboxLanguage({
+        ieltsOverall: p.eligibility.ieltsOverall,
+        toeflOverall: p.eligibility.toeflOverall,
+      });
+      if (language) next.language = language;
       if (p.competitiveness.internships?.length) next.hasInternship = true;
       setResumeNote(`已填入 ${file.name}`);
       setBaselineOpen(false);
@@ -1375,6 +1384,24 @@ export function SandboxStudio({ initialEvaluation, atlasSchools }: Props) {
 
             {/* Clean centered composer */}
             <div className="shrink-0 border-t border-rule/80 bg-paper/95 backdrop-blur-md px-5 py-3.5">
+              {chatError && (
+                <p
+                  role="alert"
+                  className="flex flex-wrap items-center gap-x-3 gap-y-1 max-w-[740px] mx-auto mb-2 text-[13.5px] leading-relaxed text-vermilion"
+                >
+                  <span>{chatError}</span>
+                  {chatRetry && (
+                    <button
+                      type="button"
+                      onClick={chatRetry.run}
+                      disabled={chatBusy}
+                      className="underline underline-offset-4 decoration-vermilion/50 hover:decoration-vermilion disabled:opacity-50"
+                    >
+                      重试
+                    </button>
+                  )}
+                </p>
+              )}
               <div className="max-w-[740px] mx-auto flex items-center gap-2 p-1.5 pl-3 rounded-full bg-paper-card border border-rule-strong shadow-paper focus-within:border-oxford transition-colors">
                 <button
                   onClick={() => fileRef.current?.click()}

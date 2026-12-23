@@ -1,7 +1,8 @@
 import { NextRequest, NextResponse } from "next/server";
-import { sanitizeAgentText, sanitizeUserInput } from "@/lib/agent/guardrails";
+import { sanitizeAgentText } from "@/lib/agent/guardrails";
 import { checkRateLimit } from "@/lib/agent/rate-limit";
-import type { SandboxEvaluation, SandboxState } from "@/lib/agent/sandbox";
+import { parseRequest } from "@/lib/agent/request";
+import { SandboxInsightRequestSchema } from "@/lib/agent/schemas";
 
 const SYSTEM_PROMPT = `你是「寻津」的沙盘解说员（说话直白、犀利、真能“指点迷津”的岭南红灰小狮子）。
 场景：用户刚在选校沙盘里做了一个动作（选了 A 还是 B、点了太贵/太冲/不喜欢、或拉动滑杆），你**绝对不要向用户提问**，只输出 **1 句锐评/点拨**（28–68字）：
@@ -19,12 +20,13 @@ export async function POST(req: NextRequest) {
   }
 
   try {
-    const body = await req.json();
-    const state = body?.state as SandboxState | undefined;
-    const evalData = body?.evaluation as Partial<SandboxEvaluation> | undefined;
-    const actionSummary = sanitizeUserInput(body?.actionSummary, 400);
+    // Levers and the evaluation snapshot are bounded here before anything reaches the model.
+    const parsedReq = await parseRequest(req, SandboxInsightRequestSchema, "请求参数无效");
+    if (!parsedReq.ok) return parsedReq.response;
+    const { state, evaluation: evalData, actionSummary } = parsedReq.data;
     const fallbackInsight =
-      evalData?.insight ?? "候选池已按你的动作重算，可以继续下一组对比。";
+      evalData.insight || "候选池已按你的动作重算，可以继续下一组对比。";
+    const hasBaseline = Object.keys(state).length > 0;
 
     if (!process.env.DEEPSEEK_API_KEY?.trim() || !actionSummary) {
       return NextResponse.json({
@@ -53,11 +55,11 @@ export async function POST(req: NextRequest) {
           {
             role: "user",
             content: JSON.stringify({
-              baseline: state
+              baseline: hasBaseline
                 ? {
                     school:
                       state.customSchool?.trim() ||
-                      (state.school === "其他" ? "其他本科" : state.school),
+                      (state.school === "其他" ? "其他本科" : state.school || "中山大学"),
                     gpaBand: state.gpaBand,
                     language: state.language,
                     hasInternship: state.hasInternship,
@@ -70,17 +72,15 @@ export async function POST(req: NextRequest) {
                   }
                 : null,
               action: actionSummary,
-              pool_snapshot: evalData
-                ? {
-                    matched: evalData.matchedCount,
-                    unknownFee: evalData.unknownFeeCount,
-                    overBudget: evalData.overBudgetCount,
-                    tiers: evalData.tiers,
-                    gmatRequired: evalData.gmatRequiredInPool,
-                    topCountries: evalData.topCountries,
-                  }
-                : null,
-              past_preferences: state?.preferences?.slice(-4) ?? [],
+              pool_snapshot: {
+                matched: evalData.matchedCount,
+                unknownFee: evalData.unknownFeeCount,
+                overBudget: evalData.overBudgetCount,
+                tiers: evalData.tiers,
+                gmatRequired: evalData.gmatRequiredInPool,
+                topCountries: evalData.topCountries,
+              },
+              past_preferences: (state.preferences ?? []).slice(-4),
             }),
           },
         ],

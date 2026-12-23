@@ -1,8 +1,17 @@
 import { createEmptyProfile } from "../client-profile";
 import type { StudentProfile } from "../types";
+import type { GpaBand } from "./sandbox-shared";
 import type { SlotKey } from "./types";
 
 type InternshipItem = StudentProfile["competitiveness"]["internships"][number];
+
+/** Representative average behind each GPA band label, shared by profile-sync and the parser. */
+export const GPA_BAND_MIDPOINTS: Record<GpaBand, number> = {
+  "<80": 78,
+  "80-85": 82.5,
+  "85-90": 87.5,
+  "90+": 92,
+};
 
 export function parseTargetRegions(raw: string): string[] {
   if (!raw.trim()) return [];
@@ -23,6 +32,42 @@ export function parseTargetRegions(raw: string): string[] {
   return regs;
 }
 
+function normalizeScale(scale: number): number | null {
+  // A 4.3 max scale is evaluated on the 4.0 track, same as the inline "x/4.3" fraction.
+  if (scale === 4.3) return 4;
+  return scale === 4 || scale === 5 || scale === 100 ? scale : null;
+}
+
+/**
+ * Scale the user stated in words: "4分制", "5.0 制", "100 制", "百分制", "满分 4.0".
+ * A bare scale digit must not be the tail of the score itself (3.85分, 4.5分).
+ */
+function detectDeclaredScale(text: string): number | null {
+  if (/百分制|百分比制|百分成绩/.test(text)) return 100;
+  if (/四分制|满分四/.test(text)) return 4;
+  if (/五分制|满分五/.test(text)) return 5;
+
+  const maxMatch = text.match(/满分(?:绩点|成绩)?\s*(\d+(?:\.\d+)?)\s*(?:分|制)?/);
+  if (maxMatch) return normalizeScale(parseFloat(maxMatch[1]));
+
+  const scaleMatch = text.match(
+    /(?<![\d.])(4(?:\.0)?|4\.3|5(?:\.0)?|100)\s*(?:分制|制|分)(?!\d)/
+  );
+  return scaleMatch ? normalizeScale(parseFloat(scaleMatch[1])) : null;
+}
+
+function inferScaleByMagnitude(val: number): number {
+  if (val > 5) return 100;
+  if (val > 4.3) return 5;
+  return 4;
+}
+
+/** A stated scale only wins when the score can actually live on it ("88 + 100 制", "3.6 + 5分制"). */
+function isPlausibleOnScale(val: number, scale: number): boolean {
+  if (scale === 100) return val > 5;
+  return scale === 5 ? val <= 5 : val <= 4.3;
+}
+
 export function parseGpa(
   gpaText: string,
   scaleHint = ""
@@ -30,30 +75,52 @@ export function parseGpa(
   const cleaned = gpaText.trim();
   if (!cleaned) return { gpa: null, gpaScale: null };
 
+  // A band label is what the sandbox lever bridge writes into a slot (own keys only: user text).
+  const band = Object.hasOwn(GPA_BAND_MIDPOINTS, cleaned)
+    ? GPA_BAND_MIDPOINTS[cleaned as GpaBand]
+    : undefined;
+  if (band !== undefined) return { gpa: band, gpaScale: 100 };
+
+  // A percentage or ratio rank is not a GPA ("专业前10%", "排名 5/120"). Without a real
+  // score next to it there is nothing to read; with one, read only the score that follows the
+  // score word, never the rank.
+  const hasRank = /前\s*\d+(?:\.\d+)?\s*%|排名/.test(cleaned);
+  const hasScoreWord = /GPA|绩点|均分/i.test(cleaned);
+  if (hasRank && !hasScoreWord) return { gpa: null, gpaScale: null };
+  const afterScoreWord = hasRank
+    ? cleaned.match(
+        /(GPA|绩点|均分)\s*[:：]?\s*(\d+(?:\.\d+)?(?:\s*[/／]\s*(?:4(?:\.0)?|4\.3|5(?:\.0)?|100))?)/i
+      )
+    : null;
+  const text = afterScoreWord ? afterScoreWord[2] : cleaned;
+
   // Prefer explicit inline fraction like "4.5/5", "3.7 / 4.0", "87/100".
-  const fracMatch = cleaned.match(/(\d+(?:\.\d+)?)\s*[/／]\s*(4(?:\.0)?|4\.3|5(?:\.0)?|100)/);
+  const fracMatch = text.match(/(\d+(?:\.\d+)?)\s*[/／]\s*(4(?:\.0)?|4\.3|5(?:\.0)?|100)/);
   if (fracMatch) {
     const val = parseFloat(fracMatch[1]);
     const scale = parseFloat(fracMatch[2]);
-    if (!Number.isNaN(val) && !Number.isNaN(scale)) {
+    if (val > 0 && val <= scale) {
       return { gpa: val, gpaScale: scale === 4.3 ? 4 : scale };
     }
   }
 
-  const numMatch = cleaned.match(/(\d+(?:\.\d+)?)/);
+  const numMatch = text.match(/(\d+(?:\.\d+)?)/);
   if (!numMatch) return { gpa: null, gpaScale: null };
   const val = parseFloat(numMatch[1]);
-  if (Number.isNaN(val)) return { gpa: null, gpaScale: null };
+  // Nothing outside (0, 100] can be a score or an average.
+  if (Number.isNaN(val) || val <= 0 || val > 100) return { gpa: null, gpaScale: null };
 
-  const hint = `${cleaned} ${scaleHint}`;
-  if (/100|百分|分制/.test(hint) || val > 5) {
-    return { gpa: val, gpaScale: 100 };
+  const declared = detectDeclaredScale(`${text} ${scaleHint}`);
+  if (declared !== null && isPlausibleOnScale(val, declared)) {
+    return { gpa: val, gpaScale: declared };
   }
-  if (/5\s*分|5\.0|五分/.test(hint) || val > 4.3) {
-    return { gpa: val, gpaScale: 5 };
-  }
-  return { gpa: val, gpaScale: 4 };
+  return { gpa: val, gpaScale: inferScaleByMagnitude(val) };
 }
+
+/** "Not taken yet" wording. 没考好 is excluded on purpose: that student does have a score. */
+const NOT_TAKEN_RE = /还没考|未考|没考(?!好)|没出分|无成绩|暂无|打算考|准备考|备考中|准备中/;
+/** A goal or plan, not a result: the number that follows must not become a score. */
+const TARGET_CLAUSE_RE = /(?:目标|打算|准备|计划|考到|冲刺|预计|希望|理想)[^，,；;。\n]*/g;
 
 export function parseLanguage(
   languageSlot = "",
@@ -78,12 +145,19 @@ export function parseLanguage(
     toeflOverall: null as number | null,
   };
   if (!combined) return base;
-  if (/还没考|未考|没考/.test(combined)) {
+  // Stated as not taken yet: a target score in the same sentence ("还没考，目标7分") is not a result.
+  if (NOT_TAKEN_RE.test(combined)) {
     return { ...base, englishTest: "未考" };
   }
 
-  if (/托福|TOEFL/i.test(combined)) {
-    const tm = combined.match(/(\d{2,3})/);
+  // Dates are not scores ("2027年考", "9月出分"), and a target is not the current score.
+  const text = combined
+    .replace(/\b20[2-3]\d\s*年?\s*(?:\d{1,2}\s*月)?/g, " ")
+    .replace(/\b\d{1,2}\s*月(?:份|底|初|中|考|出分)?/g, " ")
+    .replace(TARGET_CLAUSE_RE, " ");
+
+  if (/托福|TOEFL/i.test(text)) {
+    const tm = text.match(/(\d{2,3})/);
     const score = tm ? parseInt(tm[1], 10) : null;
     return {
       ...base,
@@ -92,26 +166,29 @@ export function parseLanguage(
     };
   }
 
-  if (/雅思|IELTS/i.test(combined)) {
+  if (/雅思|IELTS/i.test(text)) {
     base.englishTest = "IELTS";
-    const overallMatch = combined.match(/(?:雅思|IELTS)\D{0,8}(\d(?:\.5|\.0)?)/i);
+    // The score right after the keyword, or else the first standalone one ("雅思之前没考好，二战 7.5").
+    const overallMatch =
+      text.match(/(?:雅思|IELTS)\D{0,8}(\d(?:\.5|\.0)?)/i) ??
+      text.match(/(?<![\d.])([4-9](?:\.5|\.0)?)(?![\d.])/);
     const overall = overallMatch ? parseFloat(overallMatch[1]) : null;
     if (overall !== null && overall >= 4 && overall <= 9) {
       base.ieltsOverall = overall;
     }
 
     // Parse per-skill scores like L6.5 R7 W6 S6 or 听力6.5 阅读7.0 写作6 口语6
-    const l = combined.match(/(?:\bL|听力)\s*[:：]?\s*(\d(?:\.5|\.0)?)/i);
-    const r = combined.match(/(?:\bR|阅读)\s*[:：]?\s*(\d(?:\.5|\.0)?)/i);
-    const w = combined.match(/(?:\bW|写作)\s*[:：]?\s*(\d(?:\.5|\.0)?)/i);
-    const s = combined.match(/(?:\bS|口语)\s*[:：]?\s*(\d(?:\.5|\.0)?)/i);
+    const l = text.match(/(?:\bL|听力)\s*[:：]?\s*(\d(?:\.5|\.0)?)/i);
+    const r = text.match(/(?:\bR|阅读)\s*[:：]?\s*(\d(?:\.5|\.0)?)/i);
+    const w = text.match(/(?:\bW|写作)\s*[:：]?\s*(\d(?:\.5|\.0)?)/i);
+    const s = text.match(/(?:\bS|口语)\s*[:：]?\s*(\d(?:\.5|\.0)?)/i);
     if (l) base.ieltsListening = parseFloat(l[1]);
     if (r) base.ieltsReading = parseFloat(r[1]);
     if (w) base.ieltsWriting = parseFloat(w[1]);
     if (s) base.ieltsSpeaking = parseFloat(s[1]);
 
     // Parse uniform subscore wording like "小分6.0" / "单项不低于6.5" / "6.5(6.0)"
-    const subMatch = combined.match(
+    const subMatch = text.match(
       /(?:小分|单项|最低)\D{0,6}(\d(?:\.5|\.0)?)|[（(]\s*(\d(?:\.5|\.0)?)\s*[）)]/
     );
     const uniformSub = subMatch ? parseFloat(subMatch[1] ?? subMatch[2]) : null;
@@ -121,6 +198,14 @@ export function parseLanguage(
       if (base.ieltsWriting === null) base.ieltsWriting = uniformSub;
       if (base.ieltsSpeaking === null) base.ieltsSpeaking = uniformSub;
     }
+    return base;
+  }
+
+  // A bare score or band ("7.0+", "6.5") is what the sandbox lever bridge writes into the slot.
+  const bare = text.match(/^\s*(\d(?:\.\d)?)\s*\+?\s*$/);
+  if (bare) {
+    const score = parseFloat(bare[1]);
+    if (score >= 4 && score <= 9) return { ...base, englishTest: "IELTS", ieltsOverall: score };
   }
 
   return base;
@@ -162,14 +247,27 @@ export function parseInternships(raw: string): InternshipItem[] {
   }));
 }
 
+/**
+ * Budget ceiling in 万元. A range contributes its upper bound ("50-80万" → 80), which is what
+ * /api/agent/diagnose and the sandbox budget lever both use.
+ */
 export function parseBudgetWan(raw: string): number | null {
-  if (!raw.trim()) return null;
-  if (/30\s*万以内|30万内/.test(raw)) return 30;
-  if (/30[–—-]50/.test(raw)) return 50;
-  if (/50[–—-]80/.test(raw)) return 80;
-  if (/不限/.test(raw)) return null;
-  const bm = raw.match(/(\d{2,3})/);
-  return bm ? parseInt(bm[1], 10) : null;
+  const text = raw.trim();
+  if (!text) return null;
+  // Calendar years are not budgets ("2027入学，预算 60 万").
+  const cleaned = text.replace(/\b20[2-3]\d\b/g, " ");
+
+  // "30万以内" states the ceiling directly.
+  const ceiling = cleaned.match(/(\d{2,3})\s*万?\s*(?:以内|以下|之内|内)/);
+  if (ceiling) return parseInt(ceiling[1], 10);
+
+  const range = cleaned.match(/(\d{2,3})\s*(?:[-–—~～至到])\s*(\d{2,3})/);
+  if (range) return parseInt(range[2], 10);
+
+  const single = cleaned.match(/(\d{2,3})\s*万?/);
+  if (single) return parseInt(single[1], 10);
+  // "不限" only means unlimited when no figure is given at all.
+  return null;
 }
 
 export function slotsToStudentProfile(

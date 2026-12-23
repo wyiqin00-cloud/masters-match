@@ -1,4 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
+import { parseRequest } from "@/lib/agent/request";
+import { SandboxEvaluateRequestSchema } from "@/lib/agent/schemas";
 import {
   DEFAULT_SANDBOX_STATE,
   evaluateSandbox,
@@ -7,13 +9,11 @@ import {
 
 export async function POST(req: NextRequest) {
   try {
-    const body = await req.json();
-    const state = {
-      ...DEFAULT_SANDBOX_STATE,
-      ...(body?.state ?? {}),
-    } as SandboxState;
-    const prevMatchedCount =
-      typeof body?.prevMatchedCount === "number" ? body.prevMatchedCount : undefined;
+    // Wrong-typed levers are dropped so the defaults below apply.
+    const parsedReq = await parseRequest(req, SandboxEvaluateRequestSchema, "沙盘参数格式不正确");
+    if (!parsedReq.ok) return parsedReq.response;
+    const state = { ...DEFAULT_SANDBOX_STATE, ...parsedReq.data.state } as SandboxState;
+    const prevMatchedCount = parsedReq.data.prevMatchedCount;
     const result = evaluateSandbox(state, prevMatchedCount);
     return NextResponse.json(result);
   } catch (err) {

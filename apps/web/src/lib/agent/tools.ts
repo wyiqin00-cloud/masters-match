@@ -61,6 +61,98 @@ export interface ToolExecResult {
   citedProgramIds: string[];
 }
 
+/** One model tool call reduced to what the read-only tools need. */
+export interface AgentToolCall {
+  id: string;
+  name: string;
+  args: Record<string, unknown>;
+}
+
+export const MAX_TOOL_CALLS_PER_ROUND = 3;
+
+function isPlainObject(value: unknown): value is Record<string, unknown> {
+  return Boolean(value) && typeof value === "object" && !Array.isArray(value);
+}
+
+function parseToolArgs(raw: unknown): Record<string, unknown> {
+  if (typeof raw !== "string") return isPlainObject(raw) ? raw : {};
+  try {
+    const parsed: unknown = JSON.parse(raw);
+    return isPlainObject(parsed) ? parsed : {};
+  } catch {
+    return {};
+  }
+}
+
+/**
+ * Normalize `message.tool_calls`: drop entries without a function name, give id-less
+ * calls a stable id, and never trust `arguments` to be a JSON object. At most `maxCalls`
+ * survive so a single round cannot fan out into an unbounded number of tool runs.
+ */
+export function normalizeToolCalls(
+  raw: unknown,
+  maxCalls = MAX_TOOL_CALLS_PER_ROUND
+): AgentToolCall[] {
+  if (!Array.isArray(raw)) return [];
+  const calls: AgentToolCall[] = [];
+  for (const [index, tc] of raw.entries()) {
+    if (calls.length >= maxCalls) break;
+    if (!isPlainObject(tc) || !isPlainObject(tc.function)) continue;
+    const name = tc.function.name;
+    if (typeof name !== "string" || !name.trim()) continue;
+    calls.push({
+      id: typeof tc.id === "string" && tc.id ? tc.id : `call_${index}`,
+      name: name.trim(),
+      args: parseToolArgs(tc.function.arguments),
+    });
+  }
+  return calls;
+}
+
+export interface ToolRoundMessages {
+  assistant: Record<string, unknown>;
+  toolMessages: Record<string, unknown>[];
+  citedProgramIds: string[];
+}
+
+/**
+ * Run one round of read-only tool calls and build the assistant + tool messages for the
+ * next model round. Every tool_call sent back has exactly one matching tool reply, even
+ * when the model sent malformed arguments or a tool throws.
+ */
+export function runToolCalls(
+  calls: AgentToolCall[],
+  assistantContent: unknown,
+  slots: Partial<Record<SlotKey, string>>
+): ToolRoundMessages {
+  const cited = new Set<string>();
+  const toolMessages = calls.map((call) => {
+    let payload: Record<string, unknown>;
+    try {
+      const result = executeAgentTool(call.name, call.args, slots);
+      result.citedProgramIds.forEach((id) => cited.add(id));
+      payload = result.payload;
+    } catch {
+      payload = { error: `工具执行失败: ${call.name}` };
+    }
+    return { role: "tool", tool_call_id: call.id, content: JSON.stringify(payload) };
+  });
+
+  return {
+    assistant: {
+      role: "assistant",
+      content: assistantContent ?? null,
+      tool_calls: calls.map((call) => ({
+        id: call.id,
+        type: "function",
+        function: { name: call.name, arguments: JSON.stringify(call.args) },
+      })),
+    },
+    toolMessages,
+    citedProgramIds: Array.from(cited),
+  };
+}
+
 export function executeAgentTool(
   name: string,
   args: Record<string, unknown>,

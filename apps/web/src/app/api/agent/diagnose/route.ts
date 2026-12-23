@@ -6,11 +6,14 @@ import { discoverPrograms } from "@/lib/match-engine";
 import { slotsToStudentProfile } from "@/lib/agent/profile-parser";
 import { sanitizeAgentText } from "@/lib/agent/guardrails";
 import { checkRateLimit } from "@/lib/agent/rate-limit";
+import { parseRequest } from "@/lib/agent/request";
+import { AgentDiagnoseRequestSchema } from "@/lib/agent/schemas";
+import { pickTierBuckets } from "@/lib/agent/tier-buckets";
 import {
   classifyProgramTier,
   deriveStudentStrengthSignals,
 } from "@/lib/tiering";
-import type { AgentDiagnosisPayload, SlotKey } from "@/lib/agent/types";
+import type { AgentDiagnosisPayload } from "@/lib/agent/types";
 
 export async function POST(req: NextRequest) {
   const rl = checkRateLimit(req, { scope: "agent-diagnose", limit: 15, windowMs: 60_000 });
@@ -22,8 +25,9 @@ export async function POST(req: NextRequest) {
   }
 
   try {
-    const body = await req.json();
-    const slots = (body?.slots ?? {}) as Partial<Record<SlotKey, string>>;
+    const parsedReq = await parseRequest(req, AgentDiagnoseRequestSchema, "请求参数无效");
+    if (!parsedReq.ok) return parsedReq.response;
+    const slots = parsedReq.data.slots;
     const profile = slotsToStudentProfile(slots);
     const { cases, schoolById, programById } = getData();
 
@@ -86,32 +90,21 @@ export async function POST(req: NextRequest) {
       return b.r.signals.eligibilityCertainty - a.r.signals.eligibilityCertainty;
     });
 
-    const reach = sortedPool.filter((e) => tierOf(e).tier === "冲刺").slice(0, 3);
-    const usedIds = new Set(reach.map((e) => e.r.program.id));
-    const match = sortedPool
-      .filter((e) => !usedIds.has(e.r.program.id) && tierOf(e).tier === "匹配")
-      .slice(0, 3);
-    match.forEach((e) => usedIds.add(e.r.program.id));
-    const safety = sortedPool
-      .filter((e) => !usedIds.has(e.r.program.id) && tierOf(e).tier === "保底")
-      .slice(0, 3);
-    if (safety.length < 3) {
-      const extra = [...sortedPool]
-        .reverse()
-        .filter((e) => !usedIds.has(e.r.program.id) && !safety.includes(e))
-        .slice(0, 3 - safety.length);
-      safety.push(...extra);
-    }
+    // 保底 is never padded with programs that fail a hard gate: those stay in 冲刺 as 补齐后申.
+    const picked = pickTierBuckets(sortedPool, tierOf);
+    const { reach, match, safety } = picked;
 
     const toCard = (
       entry: (typeof finalPool)[number],
-      tierLabel: "冲刺" | "匹配" | "保底"
+      tierLabel: "冲刺" | "匹配" | "保底",
+      backfilled = false
     ) => {
       const fee = classifyFeeStatus({
         display: entry.r.program.tuitionDisplay,
         tuitionWan: entry.r.program.tuitionWan,
         kind: entry.r.program.kind,
       });
+      const blocked = tierOf(entry).hardGateBlocked;
       return {
       id: entry.r.program.id,
       name: entry.r.program.name,
@@ -130,14 +123,15 @@ export async function POST(req: NextRequest) {
       verificationStatus: entry.r.program.verificationStatus,
       whyTier:
         tierLabel === "冲刺"
-          ? entry.r.keyBlocker
+          ? blocked && entry.r.keyBlocker
             ? `存在待补硬项：${entry.r.keyBlocker}`
             : `院校/标化要求较高，建议按高标准准备`
           : tierLabel === "匹配"
             ? `${entry.r.summaryReason}${entry.cityInfo ? ` · ${entry.cityInfo.city}` : ""}`
-            : `标化要求相对友好或条件核对较清晰，可作缓冲`,
-      advice:
-        entry.r.failedGates > 0
+            : backfilled
+              ? "当前条件下保底项不足，以门槛相对友好的可选项目补位"
+              : "标化要求相对友好或条件核对较清晰，可作缓冲",
+      advice: blocked
           ? ("补齐后申" as const)
           : entry.r.program.verificationStatus !== "已核验"
             ? ("谨慎考虑" as const)
@@ -294,7 +288,10 @@ export async function POST(req: NextRequest) {
       buckets: [
         { label: "冲刺", items: reach.map((e) => toCard(e, "冲刺")) },
         { label: "匹配", items: match.map((e) => toCard(e, "匹配")) },
-        { label: "保底", items: safety.map((e) => toCard(e, "保底")) },
+        {
+          label: "保底",
+          items: safety.map((e) => toCard(e, "保底", picked.backfilled.has(e))),
+        },
       ],
       avoidList,
       conflictOptions: [

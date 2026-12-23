@@ -26,11 +26,15 @@ import {
   mergeAgentSlotsIntoProfile,
 } from "@/lib/profile-sync";
 import { streamAgentTool } from "@/lib/agent/stream-tool";
+import {
+  agentTurnErrorMessage,
+  requestAgentTurn,
+  toAgentHistory,
+} from "@/lib/agent/turn-client";
 import type {
   AgentDiagnosisPayload,
   AgentProfileState,
   AgentTurnQuestion,
-  AgentTurnResponse,
   ChatMessage,
   PersonaSnapshot,
   SlotKey,
@@ -96,6 +100,10 @@ export function AgentStudio({ stats, atlasSchools }: Props) {
   const [otherSchoolText, setOtherSchoolText] = useState("");
   const [input, setInput] = useState("");
   const [busy, setBusy] = useState(false);
+  // Why the last turn (or diagnosis) did not go through; cleared on the next attempt.
+  const [turnError, setTurnError] = useState<string | null>(null);
+  // Re-runs the turn / diagnosis that just failed, without duplicating the user's bubble.
+  const [turnRetry, setTurnRetry] = useState<{ run: () => void } | null>(null);
 
   const [drawerOpen, setDrawerOpen] = useState(false);
   const [drawerTab, setDrawerTab] = useState<DrawerTab>("profile");
@@ -191,24 +199,29 @@ export function AgentStudio({ stats, atlasSchools }: Props) {
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ slots }),
       });
-      if (res.ok) {
-        const d: AgentDiagnosisPayload = await res.json();
-        setDiagnosis(d);
-        setMessages((prev) => [
-          ...prev,
-          {
-            id: `msg-${Date.now()}-diag`,
-            role: "agent",
-            text: `结果整理好了。眼下最优先抓的是「${d.threeMonthPriority.first}」。点右上角「诊断结果」可以看冲稳保和避坑，或者接着跟我聊生活、文书和邮件。`,
-            createdAt: Date.now(),
-            kind: "results_banner",
-          },
-        ]);
-      }
+      if (!res.ok) throw new Error(`diagnose HTTP ${res.status}`);
+      const d: AgentDiagnosisPayload = await res.json();
+      setDiagnosis(d);
+      setMessages((prev) => [
+        ...prev,
+        {
+          id: `msg-${Date.now()}-diag`,
+          role: "agent",
+          text: `结果整理好了。眼下最优先抓的是「${d.threeMonthPriority.first}」。点右上角「诊断结果」可以看冲稳保和避坑，或者接着跟我聊生活、文书和邮件。`,
+          createdAt: Date.now(),
+          kind: "results_banner",
+        },
+      ]);
+    } catch {
+      setTurnError("诊断没生成成功，请稍后再点一次「出结果」。");
+      setTurnRetry({ run: () => runDiagnoseRef.current(slots) });
     } finally {
       setDiagLoading(false);
     }
   };
+  // The retry button outlives re-renders, so it must reach the latest handlers.
+  const runDiagnoseRef = useRef(runDiagnose);
+  runDiagnoseRef.current = runDiagnose;
 
   const callTurn = async (
     text: string,
@@ -216,14 +229,20 @@ export function AgentStudio({ stats, atlasSchools }: Props) {
     action?: "ask_lifestyle"
   ) => {
     const baseState = overrideState ?? agentState;
+    const pendingQuestion = activeQuestion;
+    const prevTurnCount = turnCount;
+    const shownText = text.trim();
+    const userMsgId = `u-${Date.now()}`;
     setStarted(true);
-    if (text.trim()) {
+    setTurnError(null);
+    setTurnRetry(null);
+    if (shownText) {
       setMessages((prev) => [
         ...prev,
         {
-          id: `u-${Date.now()}`,
+          id: userMsgId,
           role: "user",
-          text: text.trim(),
+          text: shownText,
           createdAt: Date.now(),
         },
       ]);
@@ -234,25 +253,16 @@ export function AgentStudio({ stats, atlasSchools }: Props) {
     setOtherSchoolText("");
 
     try {
-      const nextTurn = action ? turnCount : turnCount + (text.trim() ? 1 : 0);
+      const nextTurn = action ? turnCount : turnCount + (shownText ? 1 : 0);
       setTurnCount(nextTurn);
-      const historyPayload = messages.slice(-8).map((m) => ({
-        role: m.role === "user" ? "user" : "assistant",
-        content: m.insight ? `${m.text}\n${m.insight}` : m.text,
-      }));
-      const res = await fetch("/api/agent/turn", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          state: baseState,
-          turnCount: nextTurn,
-          lastAskedSlot: activeQuestion?.slot,
-          lastUserMessage: text.trim(),
-          history: historyPayload,
-          action,
-        }),
+      const data = await requestAgentTurn({
+        state: baseState,
+        turnCount: nextTurn,
+        lastAskedSlot: pendingQuestion?.slot,
+        lastUserMessage: shownText,
+        history: toAgentHistory(messages),
+        action,
       });
-      const data: AgentTurnResponse = await res.json();
       const nextSlots = { ...baseState.slots, ...data.updated_slots };
       const filledNow = Object.keys(nextSlots).length;
       const shouldRefreshCard =
@@ -297,10 +307,29 @@ export function AgentStudio({ stats, atlasSchools }: Props) {
         setActiveQuestion(nextQ);
         setTimeout(() => inputRef.current?.focus(), 80);
       }
+    } catch (err) {
+      // The turn never happened: drop the unsent bubble, leave stage/slots untouched,
+      // and bring the pending question back so the user can simply retry.
+      setTurnCount(prevTurnCount);
+      if (shownText) {
+        setMessages((prev) => prev.filter((m) => m.id !== userMsgId));
+        setInput(shownText);
+      }
+      setActiveQuestion(pendingQuestion);
+      setTurnError(agentTurnErrorMessage(err));
+      setTurnRetry({
+        // Retrying sends the same turn once: the composer text it restores is cleared again.
+        run: () => {
+          setInput((current) => (current.trim() === shownText ? "" : current));
+          callTurnRef.current(text, overrideState, action);
+        },
+      });
     } finally {
       setBusy(false);
     }
   };
+  const callTurnRef = useRef(callTurn);
+  callTurnRef.current = callTurn;
 
   const handleSend = (overrideText?: string) => {
     const txt = (overrideText ?? input).trim();
@@ -447,6 +476,8 @@ export function AgentStudio({ stats, atlasSchools }: Props) {
     });
     setMessages([]);
     setActiveQuestion(null);
+    setTurnError(null);
+    setTurnRetry(null);
     setDiagnosis(null);
     setToolOutput("");
     setInput("");
@@ -858,6 +889,24 @@ export function AgentStudio({ stats, atlasSchools }: Props) {
 
             {/* Big Comfortable Centered Composer */}
             <div className="border-t border-rule/80 bg-paper/95 backdrop-blur-md px-5 py-4">
+              {turnError && (
+                <p
+                  role="alert"
+                  className="flex flex-wrap items-center gap-x-3 gap-y-1 max-w-[780px] mx-auto mb-2.5 text-[14px] leading-relaxed text-vermilion"
+                >
+                  <span>{turnError}</span>
+                  {turnRetry && (
+                    <button
+                      type="button"
+                      onClick={turnRetry.run}
+                      disabled={busy}
+                      className="underline underline-offset-4 decoration-vermilion/50 hover:decoration-vermilion disabled:opacity-50"
+                    >
+                      重试
+                    </button>
+                  )}
+                </p>
+              )}
               <div className="max-w-[780px] mx-auto flex items-center gap-2.5 p-2 pl-3 rounded-full bg-paper-card border-2 border-rule-strong shadow-paper focus-within:border-oxford transition-colors">
                 <button
                   onClick={() => fileRef.current?.click()}

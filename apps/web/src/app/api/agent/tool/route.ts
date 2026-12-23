@@ -1,8 +1,9 @@
 import { NextRequest, NextResponse } from "next/server";
-import { sanitizeToolOutput, sanitizeUserInput } from "@/lib/agent/guardrails";
+import { sanitizeToolOutput } from "@/lib/agent/guardrails";
 import { checkRateLimit } from "@/lib/agent/rate-limit";
-
-type ToolKind = "timeline" | "email" | "audit" | "essay";
+import { parseRequest } from "@/lib/agent/request";
+import { AgentToolRequestSchema, type ToolKind } from "@/lib/agent/schemas";
+import { relayToolStream } from "@/lib/agent/tool-stream";
 
 const PROMPTS: Record<ToolKind, string> = {
   timeline: `你是「寻津」的申请规划工具。语气简短、平实、直接，禁止套话（禁用别慌/太正常了/贴心/加油）。禁止编造录取率。
@@ -42,18 +43,11 @@ export async function POST(req: NextRequest) {
   }
 
   try {
-    const body = await req.json();
-    const kind = (body?.kind ?? "timeline") as ToolKind;
-    const input = sanitizeUserInput(body?.input, 10_000);
-    const profile = body?.profile ?? {};
-    const targetProgram = sanitizeUserInput(body?.targetProgram, 200);
-    const wantsStream =
-      Boolean(body?.stream) ||
-      (req.headers.get("accept") ?? "").includes("text/event-stream");
-
-    if (!PROMPTS[kind]) {
-      return NextResponse.json({ error: "未知工具类型" }, { status: 400 });
-    }
+    // `kind` is the only field that can fail: an unknown tool has no safe reading.
+    const parsedReq = await parseRequest(req, AgentToolRequestSchema, "未知工具类型或请求格式不正确");
+    if (!parsedReq.ok) return parsedReq.response;
+    const { kind, input, profile, targetProgram, stream } = parsedReq.data;
+    const wantsStream = stream || (req.headers.get("accept") ?? "").includes("text/event-stream");
     if (!process.env.DEEPSEEK_API_KEY?.trim()) {
       return NextResponse.json({
         output: "未检测到 DEEPSEEK_API_KEY，请在 apps/web/.env.local 中配置后使用该工具。",
@@ -66,106 +60,60 @@ export async function POST(req: NextRequest) {
     ).replace(/\/$/, "");
     const model = process.env.DEEPSEEK_MODEL || "deepseek-chat";
 
-    const upstream = await fetch(`${baseUrl}/chat/completions`, {
-      method: "POST",
-      headers: {
-        Authorization: `Bearer ${process.env.DEEPSEEK_API_KEY}`,
-        "Content-Type": "application/json",
-      },
-      body: JSON.stringify({
-        model,
-        temperature: 0.25,
-        stream: wantsStream,
-        messages: [
-          { role: "system", content: PROMPTS[kind] },
-          {
-            role: "user",
-            content: JSON.stringify({
-              target_program: targetProgram || "未指定",
-              student_slots: profile,
-              user_content: input || "请先根据我目前的信息给出清晰框架。",
-            }),
-          },
-        ],
-      }),
-      signal: AbortSignal.timeout(30_000),
-    });
-
-    if (!upstream.ok) {
-      throw new Error(`DeepSeek tool HTTP ${upstream.status}`);
-    }
-
-    if (wantsStream && upstream.body) {
-      const encoder = new TextEncoder();
-      const decoder = new TextDecoder();
-      const reader = upstream.body.getReader();
-
-      const stream = new ReadableStream({
-        async start(controller) {
-          let buffer = "";
-          let fullText = "";
-          try {
-            while (true) {
-              const { value, done } = await reader.read();
-              if (done) break;
-              buffer += decoder.decode(value, { stream: true });
-              const lines = buffer.split("\n");
-              buffer = lines.pop() ?? "";
-              for (const line of lines) {
-                const trimmed = line.trim();
-                if (!trimmed.startsWith("data:")) continue;
-                const payload = trimmed.slice(5).trim();
-                if (payload === "[DONE]") continue;
-                try {
-                  const json = JSON.parse(payload);
-                  const delta = json?.choices?.[0]?.delta?.content;
-                  if (typeof delta === "string" && delta.length > 0) {
-                    fullText += delta;
-                    controller.enqueue(
-                      encoder.encode(`data: ${JSON.stringify({ delta })}\n\n`)
-                    );
-                  }
-                } catch {
-                  // ignore partial keep-alive chunk
-                }
-              }
-            }
-            const checked = sanitizeToolOutput(fullText);
-            if (checked !== fullText) {
-              controller.enqueue(
-                encoder.encode(`data: ${JSON.stringify({ replace: checked })}\n\n`)
-              );
-            }
-            controller.enqueue(encoder.encode("data: [DONE]\n\n"));
-          } catch (err) {
-            controller.enqueue(
-              encoder.encode(
-                `data: ${JSON.stringify({
-                  error: err instanceof Error ? err.message : "流式输出中断",
-                })}\n\n`
-              )
-            );
-          } finally {
-            controller.close();
-          }
-        },
-      });
-
-      return new Response(stream, {
+    // The 30s deadline covers a whole JSON reply, but only the first byte of a stream:
+    // afterwards relayToolStream aborts when the upstream goes silent mid-stream.
+    const abort = new AbortController();
+    const deadline = setTimeout(() => abort.abort(), 30_000);
+    try {
+      const upstream = await fetch(`${baseUrl}/chat/completions`, {
+        method: "POST",
         headers: {
-          "Content-Type": "text/event-stream; charset=utf-8",
-          "Cache-Control": "no-cache, no-transform",
-          Connection: "keep-alive",
+          Authorization: `Bearer ${process.env.DEEPSEEK_API_KEY}`,
+          "Content-Type": "application/json",
         },
+        body: JSON.stringify({
+          model,
+          temperature: 0.25,
+          stream: wantsStream,
+          messages: [
+            { role: "system", content: PROMPTS[kind] },
+            {
+              role: "user",
+              content: JSON.stringify({
+                target_program: targetProgram || "未指定",
+                student_slots: profile,
+                user_content: input || "请先根据我目前的信息给出清晰框架。",
+              }),
+            },
+          ],
+        }),
+        signal: abort.signal,
       });
-    }
 
-    const data = await upstream.json();
-    const rawOutput = data?.choices?.[0]?.message?.content ?? "未生成有效内容。";
-    return NextResponse.json({
-      output: sanitizeToolOutput(rawOutput),
-      provider: "deepseek",
-    });
+      if (!upstream.ok) {
+        throw new Error(`DeepSeek tool HTTP ${upstream.status}`);
+      }
+
+      if (wantsStream && upstream.body) {
+        clearTimeout(deadline);
+        return new Response(relayToolStream(upstream.body), {
+          headers: {
+            "Content-Type": "text/event-stream; charset=utf-8",
+            "Cache-Control": "no-cache, no-transform",
+            Connection: "keep-alive",
+          },
+        });
+      }
+
+      const data = await upstream.json();
+      const rawOutput = data?.choices?.[0]?.message?.content ?? "未生成有效内容。";
+      return NextResponse.json({
+        output: sanitizeToolOutput(rawOutput),
+        provider: "deepseek",
+      });
+    } finally {
+      clearTimeout(deadline);
+    }
   } catch (err) {
     console.error("[/api/agent/tool]", err);
     return NextResponse.json(
