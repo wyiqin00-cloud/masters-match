@@ -177,6 +177,10 @@ export const SandboxStateSchema = z
       customSchool: nonEmptyText(80),
       gpaBand: orDrop(z.enum(["<80", "80-85", "85-90", "90+"])),
       language: orDrop(z.enum(["未考", "6.5", "7.0+"])),
+      languageScore: orDrop(z.discriminatedUnion("exam", [
+        z.object({ exam: z.literal("IELTS"), overall: z.number().min(0).max(9), lowestBand: z.number().min(0).max(9).optional() }),
+        z.object({ exam: z.literal("TOEFL"), overall: z.number().min(0).max(120) }),
+      ])),
       hasInternship: orDrop(z.boolean()),
       discipline: nonEmptyText(60),
       rankingFloor: orDrop(z.number().finite().min(10).max(999)),

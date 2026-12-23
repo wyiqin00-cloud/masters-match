@@ -357,6 +357,10 @@ export function slotsToStudentProfile(
   if (/一年/.test(slots.duration ?? "")) p.preferences.preferredDurationMaxMonths = 15;
   else if (/两年/.test(slots.duration ?? "")) p.preferences.preferredDurationMaxMonths = 28;
 
+  if (slots.budget_scope) {
+    if (/仅学费|只算学费|不含生活/.test(slots.budget_scope)) p.preferences.budgetIncludeLiving = false;
+    else if (/含(?:参考)?生活|总预算|总计/.test(slots.budget_scope)) p.preferences.budgetIncludeLiving = true;
+  }
   if (slots.target_major) p.preferences.careerDirections = [slots.target_major];
   return p;
 }

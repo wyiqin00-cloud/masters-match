@@ -80,16 +80,10 @@ export function mergeAgentSlotsIntoProfile(
 
 /** Hydration is read-only. Saved results take precedence over an older what-if scenario. */
 export function restoreSandboxProfile(state: SandboxState, profile: StudentProfile): SandboxState {
-  const e = profile.eligibility;
-  const c = profile.competitiveness;
   const prefs = profile.preferences;
   return applyAgentSlotsToSandbox(state, {
-    school: e.undergradSchool ?? undefined,
-    gpa: c.gpa != null ? `${c.gpa}${c.gpaScale ? `/${c.gpaScale}` : ""}` : undefined,
-    language: e.englishTest === "未考" ? "未考"
-      : e.englishTest === "TOEFL" && e.toeflOverall != null ? `托福 ${e.toeflOverall}`
-      : e.ieltsOverall != null ? `雅思 ${e.ieltsOverall}` : undefined,
-    internships: c.internships.length ? "有相关实习" : undefined,
+    ...profileAnswers(profile),
+    budget_scope: prefs.budgetIncludeLiving == null ? undefined : prefs.budgetIncludeLiving ? "含生活费" : "仅学费",
     regions_pref: prefs.targetRegions.length === 1 ? prefs.targetRegions[0] : undefined,
     budget: prefs.budgetMaxWan != null ? `${prefs.budgetMaxWan}万` : undefined,
   }).state;
@@ -98,6 +92,9 @@ export function restoreSandboxProfile(state: SandboxState, profile: StudentProfi
 /** A what-if grade or language band is never an exact score for the archive. */
 export function mergeSandboxChanges(base: StudentProfile, before: SandboxState, after: SandboxState) {
   const preferences = { ...base.preferences };
+  if (before.includeLiving !== after.includeLiving || before.budgetWan !== after.budgetWan) {
+    preferences.budgetIncludeLiving = after.includeLiving;
+  }
   if (before.budgetWan !== after.budgetWan) preferences.budgetMaxWan = after.budgetWan === 999 ? null : after.budgetWan;
   if (before.regionFilter !== after.regionFilter) preferences.targetRegions = after.regionFilter === "全球" ? [] : [after.regionFilter];
   if (before.discipline !== after.discipline) preferences.careerDirections = after.discipline === "全部" ? [] : [after.discipline];

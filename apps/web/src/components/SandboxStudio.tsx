@@ -210,7 +210,7 @@ export function SandboxStudio({ initialEvaluation, atlasSchools, toolsAvailable 
       }
       if (saved.state || archive) {
         const cached = { ...DEFAULT_SANDBOX_STATE, ...saved.state };
-        const merged = archive ? restoreSandboxProfile(cached, JSON.parse(archive)) : cached;
+        const merged = archive && !returning ? restoreSandboxProfile(cached, JSON.parse(archive)) : cached;
         setState(merged);
         if (merged.school === "其他" && merged.customSchool) {
           setShowCustomSchool(true);
@@ -290,7 +290,7 @@ export function SandboxStudio({ initialEvaluation, atlasSchools, toolsAvailable 
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify({
             state: nextState,
-            evaluation: data,
+            evaluation: { ...data, buckets: undefined, pair: undefined, unknownFeeSamples: undefined },
             actionSummary: options.askInsight,
           }),
           signal: controller.signal,
@@ -620,6 +620,7 @@ export function SandboxStudio({ initialEvaluation, atlasSchools, toolsAvailable 
     toolKindRef.current = kind;
     toolReqId.current += 1;
     setToolKind(kind);
+    setToolError("");
     setToolOutput("");
     setToolBusy(false);
   };
@@ -969,7 +970,7 @@ export function SandboxStudio({ initialEvaluation, atlasSchools, toolsAvailable 
                         {(["未考", "6.5", "7.0+"] as LangStatus[]).map((l) => (
                           <button
                             key={l}
-                            onClick={() => reEvaluate({ ...state, language: l })}
+                            onClick={() => reEvaluate({ ...state, language: l, languageScore: undefined })}
                             className={cn(
                               "px-2.5 py-1 rounded-full tabular-nums transition-colors",
                               state.language === l

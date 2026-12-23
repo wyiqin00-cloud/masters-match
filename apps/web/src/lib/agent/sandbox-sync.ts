@@ -69,6 +69,11 @@ export function applyAgentSlotsToSandbox(
       lang.englishTest === "未考" ? "未考" : toSandboxLanguage(lang);
     if (status) {
       next.language = status;
+      const bands = [lang.ieltsListening, lang.ieltsReading, lang.ieltsSpeaking, lang.ieltsWriting]
+        .filter((v): v is number => v != null);
+      next.languageScore = lang.ieltsOverall != null
+        ? { exam: "IELTS", overall: lang.ieltsOverall, lowestBand: bands.length ? Math.min(...bands) : undefined }
+        : lang.toeflOverall != null ? { exam: "TOEFL", overall: lang.toeflOverall } : undefined;
       changed = true;
     }
   }
@@ -112,7 +117,10 @@ export function applyAgentSlotsToSandbox(
   }
   if (slots.budget_scope) {
     const bs = slots.budget_scope.trim();
-    if (/含生活|含总|总预算|总计/.test(bs)) {
+    if (/不含生活/.test(bs)) {
+      next.includeLiving = false;
+      changed = true;
+    } else if (/含(?:参考)?生活|含总|总预算|总计/.test(bs)) {
       next.includeLiving = true;
       changed = true;
     } else if (/仅学费|只算学费|只学费|学费/.test(bs)) {

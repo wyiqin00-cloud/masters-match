@@ -1,6 +1,6 @@
 import { getData } from "./data";
 import { findCityForSchool } from "./agent/cities";
-import { estimateAnnualLivingWan } from "./agent/sandbox-shared";
+import { estimateAnnualLivingWan, estimateLivingCostWan } from "./agent/sandbox-shared";
 import { computeLocalHeuristic, evaluateSystemOne } from "./decision-provider";
 import { generateStructuredExplanation } from "./llm-service";
 import { evaluateRulesDeterministic } from "./rule-engine";
@@ -104,11 +104,8 @@ export async function diagnoseProgram(
         findCityForSchool(program.schoolId, program.country),
         program.country
       );
-      const years = program.durationMonths
-        ? Math.max(0.75, Math.min(2.5, program.durationMonths / 12))
-        : 1;
       const livingCostWan = Number.isFinite(livingWan)
-        ? Math.round(livingWan * years * 10) / 10
+        ? estimateLivingCostWan(livingWan, program.durationMonths)
         : null;
       if (program.tuition.minWan === null) {
         dimensions.push({
@@ -131,7 +128,7 @@ export async function diagnoseProgram(
         dimensions.push({
           label: "学费预算",
           status: within ? "契合" : "权衡",
-          detail: `估算总价约 ¥${totalWan}万（学费 ${program.tuition.display} + 生活费约 ¥${livingCostWan}万），${
+          detail: `估算总价约 ¥${totalWan}万（学费 ${program.tuition.display} + 生活费约 ¥${livingCostWan.toFixed(1)}万），${
             within
               ? `在预算上限 ¥${pref.budgetMaxWan}万 内`
               : `超出预算上限 ¥${pref.budgetMaxWan}万，建议核查奖学金`
