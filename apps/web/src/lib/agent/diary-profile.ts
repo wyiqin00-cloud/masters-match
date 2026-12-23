@@ -39,7 +39,10 @@ function isBlankOrUnsure(value: string | undefined | null): boolean {
   return !text || text === DIARY_UNSURE;
 }
 
-export function diaryFormToAgentState(form: DiaryProfileForm): AgentProfileState {
+export function diaryFormToAgentState(
+  form: DiaryProfileForm,
+  options: { deferUnfilled?: boolean } = {}
+): AgentProfileState {
   const slots: Partial<Record<SlotKey, string>> = {};
   const skipped: SlotKey[] = [];
   const askedIds: string[] = [];
@@ -49,6 +52,7 @@ export function diaryFormToAgentState(form: DiaryProfileForm): AgentProfileState
     if (questionId && !askedIds.includes(questionId)) askedIds.push(questionId);
   };
   const skip = (slot: SlotKey) => {
+    if (options.deferUnfilled) return;
     if (!skipped.includes(slot)) skipped.push(slot);
   };
 

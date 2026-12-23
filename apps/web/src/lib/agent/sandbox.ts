@@ -244,6 +244,7 @@ export function evaluateSandbox(
       return false;
     }
     if (state.discipline !== "全部" && item.discipline !== state.discipline) return false;
+    if (state.language === "中文项目" && !item.teachingLanguage.includes("中文")) return false;
     if (state.regionFilter !== "全球" && item.region !== state.regionFilter) return false;
     if (
       state.dislikedTags.includes("需开车") &&

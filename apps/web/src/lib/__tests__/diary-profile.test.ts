@@ -1,12 +1,17 @@
 import { describe, expect, it } from "vitest";
 import {
   diaryFormToAgentState,
+  DEFAULT_DIARY_FORM,
   DIARY_UNSURE,
   summarizeDiarySlots,
   type DiaryProfileForm,
 } from "../agent/diary-profile";
-import { mergeAgentSlotsIntoProfile } from "../profile-sync";
+import { applyAgentSlotsToSandbox, mergeAgentSlotsIntoProfile } from "../profile-sync";
 import { createEmptyProfile } from "../client-profile";
+import { DEFAULT_SANDBOX_STATE } from "../agent/sandbox-shared";
+import { evaluateSandbox } from "../agent/sandbox";
+import { selectCandidateQuestions } from "../agent/state-machine";
+import { getData } from "../data";
 
 const filledForm: DiaryProfileForm = {
   grade: "大三",
@@ -99,5 +104,80 @@ describe("diary profile form -> agent state", () => {
     expect(summary).toContain("GPA 3.7（4.0 制）");
     expect(summary).toContain("雅思 7.0");
     expect(summary).toContain("预算 30–50 万（只算学费）");
+  });
+
+  it("maps an 80+ / flexible budget to unlimited in sandbox and profile", () => {
+    const agent = diaryFormToAgentState({
+      ...filledForm,
+      budget: "80 万以上 / 灵活",
+    });
+    const synced = applyAgentSlotsToSandbox(DEFAULT_SANDBOX_STATE, agent.slots);
+    const profile = mergeAgentSlotsIntoProfile(createEmptyProfile(), agent.slots);
+    expect(synced.state.budgetWan).toBe(999);
+    expect(profile.preferences.budgetMaxWan).toBeNull();
+  });
+
+  it("maps high IELTS scores and TOEFL 80 to the proper sandbox bands", () => {
+    for (const score of ["8.0", "8.5", "9.0"]) {
+      const agent = diaryFormToAgentState({
+        ...filledForm,
+        language: "雅思已出分",
+        languageScore: score,
+      });
+      expect(applyAgentSlotsToSandbox(DEFAULT_SANDBOX_STATE, agent.slots).state.language).toBe("7.0+");
+      expect(mergeAgentSlotsIntoProfile(createEmptyProfile(), agent.slots).eligibility.ieltsOverall).toBe(Number(score));
+    }
+    const toefl = diaryFormToAgentState({
+      ...filledForm,
+      language: "托福已出分",
+      languageScore: "80",
+    });
+    expect(applyAgentSlotsToSandbox(DEFAULT_SANDBOX_STATE, toefl.slots).state.language).toBe("6.5");
+    expect(mergeAgentSlotsIntoProfile(createEmptyProfile(), toefl.slots).eligibility.toeflOverall).toBe(80);
+  });
+
+  it("keeps Chinese-taught preference separate from region and IELTS status", () => {
+    const agent = diaryFormToAgentState({
+      ...filledForm,
+      language: "看中文项目",
+      languageScore: "",
+      regions: ["香港"],
+    });
+    const synced = applyAgentSlotsToSandbox(DEFAULT_SANDBOX_STATE, agent.slots);
+    expect(synced.state.language).toBe("中文项目");
+    expect(synced.state.regionFilter).toBe("香港");
+    expect(synced.changed).toBe(true);
+  });
+
+  it("filters for Chinese-taught programs without adding an IELTS gap", () => {
+    const { listItems } = getData();
+    const chinese = listItems.find(
+      (item) => item.kind === "master" && item.teachingLanguage.includes("中文") && item.deadlineStatus !== "已截止"
+    );
+    const english = listItems.find(
+      (item) => item.kind === "master" && !item.teachingLanguage.includes("中文") && item.deadlineStatus !== "已截止"
+    );
+    expect(chinese).toBeTruthy();
+    expect(english).toBeTruthy();
+    const keep = new Set([chinese!.id, english!.id]);
+    const result = evaluateSandbox({
+      ...DEFAULT_SANDBOX_STATE,
+      language: "中文项目",
+      discipline: "全部",
+      regionFilter: "全球",
+      rankingFloor: 999,
+      budgetWan: 999,
+      rejectedIds: listItems.filter((item) => !keep.has(item.id)).map((item) => item.id),
+    });
+    expect(result.matchedCount).toBe(1);
+    expect(result.buckets.flatMap((bucket) => bucket.items).map((item) => item.id)).toEqual([chinese!.id]);
+    expect(result.hardGaps.some((gap) => gap.id === "lang")).toBe(false);
+  });
+
+  it("defers a blank skipped form without marking every core slot as skipped", () => {
+    const agent = diaryFormToAgentState(DEFAULT_DIARY_FORM, { deferUnfilled: true });
+    expect(agent.slots).toEqual({});
+    expect(agent.skipped).toEqual([]);
+    expect(selectCandidateQuestions(agent, "", 1).questions.length).toBeGreaterThan(0);
   });
 });

@@ -1,7 +1,7 @@
 "use client";
 
-import React, { useEffect, useState } from "react";
-import { AnimatePresence, motion } from "framer-motion";
+import React, { useEffect, useRef, useState } from "react";
+import { motion } from "framer-motion";
 import { ArrowRight, Check, Sparkles, X } from "lucide-react";
 import {
   DEFAULT_DIARY_FORM,
@@ -13,7 +13,7 @@ import { cn } from "@/lib/utils";
 interface DiaryProfileModalProps {
   open: boolean;
   onClose: () => void;
-  onSubmit: (form: DiaryProfileForm) => void;
+  onSubmit: (form: DiaryProfileForm, options?: { deferUnfilled?: boolean }) => void;
 }
 
 const UNSURE_LABEL = "还没想好";
@@ -99,24 +99,31 @@ export function DiaryProfileModal({
   onSubmit,
 }: DiaryProfileModalProps) {
   const [form, setForm] = useState<DiaryProfileForm>(DEFAULT_DIARY_FORM);
+  const dialogRef = useRef<HTMLDialogElement>(null);
 
   useEffect(() => {
     if (open) setForm(DEFAULT_DIARY_FORM);
   }, [open]);
 
   useEffect(() => {
-    if (!open) return;
-    const onKey = (e: KeyboardEvent) => {
-      if (e.key === "Escape") onClose();
-    };
-    window.addEventListener("keydown", onKey);
+    const dialog = dialogRef.current;
+    if (!dialog) return;
+    if (!open) {
+      if (dialog.open) dialog.close();
+      return;
+    }
+    if (!dialog.open) dialog.showModal();
     const previousOverflow = document.body.style.overflow;
     document.body.style.overflow = "hidden";
+    const frame = requestAnimationFrame(() => {
+      dialog.querySelector<HTMLElement>("[data-diary-autofocus]")?.focus();
+    });
     return () => {
-      window.removeEventListener("keydown", onKey);
+      cancelAnimationFrame(frame);
       document.body.style.overflow = previousOverflow;
+      if (dialog.open) dialog.close();
     };
-  }, [open, onClose]);
+  }, [open]);
 
   const update = <K extends keyof DiaryProfileForm>(
     key: K,
@@ -150,26 +157,24 @@ export function DiaryProfileModal({
   const showScore = /已出分/.test(form.language);
 
   return (
-    <AnimatePresence>
-      {open && (
-        <div className="fixed inset-0 z-[130] flex items-center justify-center p-3 sm:p-6">
-          <motion.div
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            exit={{ opacity: 0 }}
-            onClick={onClose}
-            className="absolute inset-0 bg-ink/35 backdrop-blur-[3px]"
-          />
-          <motion.div
-            role="dialog"
-            aria-modal="true"
-            aria-label="留学手账基础信息表"
-            initial={{ opacity: 0, y: 24, scale: 0.98 }}
-            animate={{ opacity: 1, y: 0, scale: 1 }}
-            exit={{ opacity: 0, y: 16, scale: 0.98 }}
-            transition={{ duration: 0.28, ease: [0.22, 1, 0.36, 1] }}
-            className="relative w-full max-w-[760px] max-h-[90vh] flex flex-col paper-cover rounded-[12px] border border-rule-strong shadow-float overflow-hidden"
-          >
+    <dialog
+      ref={dialogRef}
+      aria-label="留学手账基础信息表"
+      onCancel={(event) => {
+        event.preventDefault();
+        onClose();
+      }}
+      onClick={(event) => {
+        if (event.target === event.currentTarget) onClose();
+      }}
+      className="fixed inset-0 m-auto w-[calc(100vw_-_24px)] sm:w-[calc(100vw_-_48px)] max-w-[760px] max-h-[90vh] p-0 border-0 bg-transparent text-ink overflow-visible backdrop:bg-ink/35 backdrop:backdrop-blur-[3px]"
+    >
+      <motion.div
+        initial={false}
+        animate={open ? { opacity: 1, y: 0, scale: 1 } : { opacity: 0, y: 16, scale: 0.98 }}
+        transition={{ duration: 0.28, ease: [0.22, 1, 0.36, 1] }}
+        className="relative w-full max-h-[90vh] flex flex-col paper-cover rounded-[12px] border border-rule-strong shadow-float overflow-hidden"
+      >
             <div className="absolute -top-2.5 left-10 w-24 h-5 rounded-[2px] bg-brass-soft/80 border border-brass-border/60 rotate-[-2deg] pointer-events-none" />
             <div className="absolute top-0 right-0 w-36 h-36 rounded-full bg-vermilion-soft/20 blur-2xl pointer-events-none" />
 
@@ -244,6 +249,7 @@ export function DiaryProfileModal({
                       </label>
                       <input
                         id="diary-school"
+                        data-diary-autofocus
                         value={schoolUnsure ? "" : form.school}
                         onChange={(e) => update("school", e.target.value)}
                         placeholder={schoolUnsure ? "还没想好，先跳过这一项" : "如：中山大学"}
@@ -554,7 +560,7 @@ export function DiaryProfileModal({
                 <div className="flex flex-wrap items-center gap-2">
                   <button
                     type="button"
-                    onClick={() => onSubmit({ ...DEFAULT_DIARY_FORM })}
+                    onClick={() => onSubmit({ ...DEFAULT_DIARY_FORM }, { deferUnfilled: true })}
                     className="h-10 px-4 rounded-full border border-rule-strong text-[12.5px] text-ink-secondary hover:border-oxford hover:text-oxford"
                   >
                     跳过填写，先聊两句
@@ -569,9 +575,7 @@ export function DiaryProfileModal({
                 </div>
               </div>
             </form>
-          </motion.div>
-        </div>
-      )}
-    </AnimatePresence>
+      </motion.div>
+    </dialog>
   );
 }
