@@ -96,12 +96,23 @@ export function SandboxStudio({ initialEvaluation, atlasSchools }: Props) {
   const [mapFilteredOnly, setMapFilteredOnly] = useState(true);
   const [toolKind, setToolKind] = useState<ToolKind>("timeline");
   const [toolTarget, setToolTarget] = useState("");
-  const [toolInput, setToolInput] = useState("");
+  const [toolDrafts, setToolDrafts] = useState<Record<ToolKind, string>>({
+    timeline: "",
+    email: "",
+    audit: "",
+    essay: "",
+  });
   const [toolOutput, setToolOutput] = useState("");
   const [toolBusy, setToolBusy] = useState(false);
+  const toolInput = toolDrafts[toolKind];
+  const setToolInput = (input: string) => {
+    setToolDrafts((prev) => ({ ...prev, [toolKind]: input }));
+  };
 
   const fileRef = useRef<HTMLInputElement>(null);
   const evalReqId = useRef(0);
+  const toolKindRef = useRef<ToolKind>("timeline");
+  const toolReqId = useRef(0);
   const budgetTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const chatEndRef = useRef<HTMLDivElement>(null);
   const chatInputRef = useRef<HTMLInputElement>(null);
@@ -577,7 +588,18 @@ export function SandboxStudio({ initialEvaluation, atlasSchools }: Props) {
     setDrawerOpen(true);
   };
 
+  const changeToolKind = (kind: ToolKind) => {
+    toolKindRef.current = kind;
+    toolReqId.current += 1;
+    setToolKind(kind);
+    setToolOutput("");
+    setToolBusy(false);
+  };
+
   const runTool = async (kind: ToolKind) => {
+    const reqId = toolReqId.current + 1;
+    toolReqId.current = reqId;
+    toolKindRef.current = kind;
     setToolKind(kind);
     openDrawer("tools");
     setToolBusy(true);
@@ -606,15 +628,17 @@ export function SandboxStudio({ initialEvaluation, atlasSchools }: Props) {
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
           kind,
-          input: toolInput,
+          input: toolDrafts[kind],
           targetProgram: toolTarget,
           profile: profileSlots,
         }),
       });
       const data = await res.json();
-      setToolOutput(data.output || data.error || "暂无返回");
+      if (reqId === toolReqId.current && toolKindRef.current === kind) {
+        setToolOutput(data.output || data.error || "暂无返回");
+      }
     } finally {
-      setToolBusy(false);
+      if (reqId === toolReqId.current) setToolBusy(false);
     }
   };
 
@@ -1439,7 +1463,7 @@ export function SandboxStudio({ initialEvaluation, atlasSchools }: Props) {
         evaluation={evaluation}
         atlasSchools={atlasSchools}
         toolKind={toolKind}
-        setToolKind={setToolKind}
+        setToolKind={changeToolKind}
         toolTarget={toolTarget}
         setToolTarget={setToolTarget}
         toolInput={toolInput}
