@@ -152,7 +152,6 @@ export function MapClient({
     return (
       <div
         key={item.id}
-        onClick={() => setSelected(item)}
         className={cn(
           "px-4 py-3.5 rounded-[20px] cursor-pointer transition-all relative group border",
           isSel
@@ -178,7 +177,15 @@ export function MapClient({
               )}
             </div>
             <h3 className="font-display text-[17.5px] text-ink leading-snug mt-0.5 group-hover:text-oxford transition-colors">
-              {item.name}
+              <button
+                type="button"
+                aria-label={`速览 ${item.schoolNameZh || item.schoolNameEn} ${item.name}`}
+                aria-pressed={isSel}
+                onClick={() => setSelected(item)}
+                className="text-left after:absolute after:inset-0 after:rounded-[20px] focus-visible:outline-none focus-visible:after:ring-2 focus-visible:after:ring-oxford focus-visible:after:ring-offset-2"
+              >
+                {item.name}
+              </button>
               {item.nameZh && item.nameZh !== item.name && (
                 <span className="text-[13px] text-ink-muted ml-2 font-normal">
                   {item.nameZh}
@@ -232,7 +239,7 @@ export function MapClient({
                 toggleCompare(item.id);
               }}
               className={cn(
-                "mt-0.5 px-2.5 py-0.5 rounded-full text-[10.5px] border transition-colors flex items-center gap-1",
+                "relative z-10 mt-0.5 px-2.5 py-0.5 rounded-full text-[10.5px] border transition-colors flex items-center gap-1",
                 inCompare
                   ? "bg-oxford text-paper-light border-oxford"
                   : "border-rule text-ink-muted hover:border-oxford hover:text-oxford"
