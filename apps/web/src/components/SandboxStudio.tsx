@@ -109,6 +109,7 @@ export function SandboxStudio({ initialEvaluation, atlasSchools }: Props) {
   const [toolKind, setToolKind] = useState<ToolKind>("timeline");
   const [toolTarget, setToolTarget] = useState("");
   const [toolInput, setToolInput] = useState("");
+  const [toolFile, setToolFile] = useState<File | null>(null);
   const [toolOutput, setToolOutput] = useState("");
   const [toolBusy, setToolBusy] = useState(false);
 
@@ -621,6 +622,18 @@ export function SandboxStudio({ initialEvaluation, atlasSchools }: Props) {
     callChatTurn("", merged, { action: "skip_slot", askedSlot: slotToSkip });
   };
 
+  const handleEditLastUserMessage = (msgId: string) => {
+    if (chatBusy) return;
+    const idx = messages.findIndex((m) => m.id === msgId);
+    if (idx === -1) return;
+    const target = messages[idx];
+    if (target.role !== "user") return;
+    setChatInput(target.text);
+    setMessages((prev) => prev.slice(0, idx));
+    setResultsReady(false);
+    setTimeout(() => chatInputRef.current?.focus(), 60);
+  };
+
   const handleDeleteSlot = (key: SlotKey) => {
     const nextSlots = { ...agentState.slots };
     delete nextSlots[key];
@@ -781,21 +794,52 @@ export function SandboxStudio({ initialEvaluation, atlasSchools }: Props) {
               ? "留当地"
               : "读博",
       };
-      const res = await fetch("/api/agent/tool", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          kind,
-          input: toolInput,
-          targetProgram: toolTarget,
-          profile: profileSlots,
-        }),
-      });
-      const data = await res.json().catch(() => ({}));
-      if (!res.ok) {
-        throw new Error(data?.error || `工具调用失败（HTTP ${res.status}）`);
+
+      let res: Response;
+      if (toolFile) {
+        const fd = new FormData();
+        fd.append("kind", kind);
+        fd.append("input", toolInput);
+        fd.append("targetProgram", toolTarget);
+        fd.append("profile", JSON.stringify(profileSlots));
+        fd.append("stream", "1");
+        fd.append("file", toolFile);
+        res = await fetch("/api/agent/tool", { method: "POST", body: fd });
+      } else {
+        res = await fetch("/api/agent/tool", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            kind,
+            input: toolInput,
+            targetProgram: toolTarget,
+            profile: profileSlots,
+            stream: true,
+          }),
+        });
       }
-      setToolOutput(data.output || data.error || "暂无返回");
+
+      if (!res.ok) {
+        const errData = await res.json().catch(() => ({}));
+        throw new Error(errData?.error || `工具调用失败（HTTP ${res.status}）`);
+      }
+
+      const contentType = res.headers.get("content-type") ?? "";
+      if (contentType.includes("text/plain") && res.body) {
+        const reader = res.body.getReader();
+        const decoder = new TextDecoder();
+        let acc = "";
+        while (true) {
+          const { done, value } = await reader.read();
+          if (done) break;
+          acc += decoder.decode(value, { stream: true });
+          setToolOutput(acc);
+        }
+        if (!acc.trim()) setToolOutput("暂无返回");
+      } else {
+        const data = await res.json().catch(() => ({}));
+        setToolOutput(data.output || data.error || "暂无返回");
+      }
     } catch (err) {
       setToolOutput(
         `调用失败：${err instanceof Error ? err.message : "网络或服务异常，请稍后重试"}`
@@ -1486,7 +1530,11 @@ export function SandboxStudio({ initialEvaluation, atlasSchools }: Props) {
             {/* Spacious Centered Q&A Stream */}
             <div className="flex-1 min-h-0 overflow-y-auto px-5" aria-live="polite">
               <div className="max-w-[740px] mx-auto py-8 space-y-7">
-                {messages.map((m) => (
+                {messages.map((m, msgIdx) => {
+                  const isLastUserMsg =
+                    m.role === "user" &&
+                    !messages.slice(msgIdx + 1).some((later) => later.role === "user");
+                  return (
                   <motion.div
                     key={m.id}
                     initial={{ opacity: 0, y: 10 }}
@@ -1530,7 +1578,7 @@ export function SandboxStudio({ initialEvaluation, atlasSchools }: Props) {
                         className={cn(
                           "leading-[1.75] text-[17.5px] sm:text-[18.5px] whitespace-pre-line",
                           m.role === "user"
-                            ? "max-w-[80%] px-5 py-2.5 rounded-3xl rounded-br-md bg-oxford text-paper-light"
+                            ? "max-w-[80%] flex flex-col items-end gap-1"
                             : "max-w-[90%] text-ink pt-0.5 space-y-3"
                         )}
                       >
@@ -1563,11 +1611,29 @@ export function SandboxStudio({ initialEvaluation, atlasSchools }: Props) {
                             )}
                           </div>
                         )}
-                        <div>{m.text}</div>
+                        {m.role === "user" ? (
+                          <>
+                            <div className="px-5 py-2.5 rounded-3xl rounded-br-md bg-oxford text-paper-light">
+                              {m.text}
+                            </div>
+                            {isLastUserMsg && !chatBusy && (
+                              <button
+                                type="button"
+                                onClick={() => handleEditLastUserMessage(m.id)}
+                                className="text-[11.5px] text-ink-faint hover:text-oxford px-1 transition-colors"
+                              >
+                                重新编辑
+                              </button>
+                            )}
+                          </>
+                        ) : (
+                          <div>{m.text}</div>
+                        )}
                       </div>
                     )}
                   </motion.div>
-                ))}
+                  );
+                })}
 
                 {/* Whisper-light contextual actions below active question */}
                 {!chatBusy && activeQuestion && (
@@ -1770,6 +1836,7 @@ export function SandboxStudio({ initialEvaluation, atlasSchools }: Props) {
             timelinePlacement={timelinePlacement}
             setTimelinePlacement={setTimelinePlacement}
             timelineConflicts={timelineConflicts}
+            recommendedPrograms={evaluation.buckets.flatMap((b) => b.items)}
             setScreen={setScreen}
           />
         )}
@@ -1790,6 +1857,8 @@ export function SandboxStudio({ initialEvaluation, atlasSchools }: Props) {
         setToolTarget={setToolTarget}
         toolInput={toolInput}
         setToolInput={setToolInput}
+        toolFile={toolFile}
+        setToolFile={setToolFile}
         toolOutput={toolOutput}
         setToolOutput={setToolOutput}
         toolBusy={toolBusy}

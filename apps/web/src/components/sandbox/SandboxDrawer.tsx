@@ -1,14 +1,18 @@
 "use client";
 
-import React from "react";
+import React, { useRef, useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
 import ReactMarkdown from "react-markdown";
 import remarkGfm from "remark-gfm";
 import {
   CalendarClock,
+  Check,
   CheckSquare,
+  Copy,
+  Download,
   FileText,
   Mail,
+  Paperclip,
   Sparkles,
   X,
 } from "lucide-react";
@@ -33,11 +37,20 @@ interface SandboxDrawerProps {
   setToolTarget: (target: string) => void;
   toolInput: string;
   setToolInput: (input: string) => void;
+  toolFile: File | null;
+  setToolFile: (file: File | null) => void;
   toolOutput: string;
   setToolOutput: (output: string) => void;
   toolBusy: boolean;
   runTool: (kind: ToolKind) => void;
 }
+
+const TOOL_LABELS: Record<ToolKind, string> = {
+  timeline: "时间线与签约",
+  email: "学校邮件解读",
+  audit: "递交前材料审核",
+  essay: "文书指导",
+};
 
 export function SandboxDrawer({
   open,
@@ -54,11 +67,48 @@ export function SandboxDrawer({
   setToolTarget,
   toolInput,
   setToolInput,
+  toolFile,
+  setToolFile,
   toolOutput,
   setToolOutput,
   toolBusy,
   runTool,
 }: SandboxDrawerProps) {
+  const toolFileRef = useRef<HTMLInputElement>(null);
+  const [copied, setCopied] = useState(false);
+
+  const recommendedOptions = evaluation.buckets.flatMap((b) =>
+    b.items.map((it) => ({
+      id: it.id,
+      label: `[${b.label}] ${it.schoolName} · ${it.name}`,
+      value: `${it.schoolName} ${it.name}`,
+    }))
+  );
+
+  const handleCopy = async () => {
+    if (!toolOutput) return;
+    try {
+      await navigator.clipboard.writeText(toolOutput);
+      setCopied(true);
+      setTimeout(() => setCopied(false), 1800);
+    } catch {
+      // clipboard blocked
+    }
+  };
+
+  const handleDownloadMd = () => {
+    if (!toolOutput) return;
+    const blob = new Blob([toolOutput], { type: "text/markdown;charset=utf-8" });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = `xunjin-${toolKind}-${new Date().toISOString().slice(0, 10)}.md`;
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    URL.revokeObjectURL(url);
+  };
+
   return (
     <AnimatePresence>
       {open && (
@@ -114,7 +164,7 @@ export function SandboxDrawer({
               </button>
             </div>
 
-            <div className="flex-1 overflow-y-auto p-6">
+            <div className="flex-1 overflow-y-auto p-5 sm:p-6">
               {drawerTab === "map" && (
                 <div className="space-y-3">
                   <div className="flex flex-wrap items-center justify-between gap-2 text-[13px]">
@@ -169,12 +219,39 @@ export function SandboxDrawer({
                     })}
                   </div>
 
-                  <input
-                    value={toolTarget}
-                    onChange={(e) => setToolTarget(e.target.value)}
-                    placeholder="目标学校或项目（可选）"
-                    className="w-full h-11 px-4 rounded-xl bg-paper border border-rule text-[14.5px] focus:outline-none focus:border-oxford"
-                  />
+                  {/* Quick-pick from shortlisted programs */}
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                    {recommendedOptions.length > 0 && (
+                      <select
+                        value={
+                          recommendedOptions.some((o) => o.value === toolTarget)
+                            ? toolTarget
+                            : ""
+                        }
+                        onChange={(e) => {
+                          if (e.target.value) setToolTarget(e.target.value);
+                        }}
+                        aria-label="从初筛清单选择目标项目"
+                        className="w-full h-11 px-3.5 rounded-xl bg-paper border border-rule text-[13.5px] text-ink focus:outline-none focus:border-oxford"
+                      >
+                        <option value="">从初筛清单快捷选择项目…</option>
+                        {recommendedOptions.map((o) => (
+                          <option key={o.id} value={o.value}>
+                            {o.label}
+                          </option>
+                        ))}
+                      </select>
+                    )}
+                    <input
+                      value={toolTarget}
+                      onChange={(e) => setToolTarget(e.target.value)}
+                      placeholder="目标学校或项目（可手填）"
+                      className={cn(
+                        "w-full h-11 px-4 rounded-xl bg-paper border border-rule text-[14px] focus:outline-none focus:border-oxford",
+                        recommendedOptions.length === 0 && "sm:col-span-2"
+                      )}
+                    />
+                  </div>
 
                   <textarea
                     value={toolInput}
@@ -186,26 +263,98 @@ export function SandboxDrawer({
                         : toolKind === "email"
                           ? "粘贴收到的学校邮件正文..."
                           : toolKind === "audit"
-                            ? "粘贴递交前的简历、成绩单说明或文书草稿..."
-                            : "粘贴你想写的实习/项目经历，或已写好的文书初稿..."
+                            ? "粘贴递交前的简历、成绩单说明或文书草稿（也可下方直接传 PDF / TXT）..."
+                            : "粘贴你想写的实习/项目经历，或已写好的文书初稿（也可下方直接传 PDF / TXT）..."
                     }
                     className="w-full p-4 rounded-xl bg-paper border border-rule text-[14.5px] leading-relaxed focus:outline-none focus:border-oxford"
                   />
 
-                  <button
-                    onClick={() => runTool(toolKind)}
-                    disabled={toolBusy}
-                    className="h-10 px-6 rounded-full bg-oxford text-paper-light text-[14px] font-medium hover:bg-oxford-hover disabled:opacity-45 flex items-center gap-2"
-                  >
-                    <Sparkles className="w-4 h-4" />
-                    <span>{toolBusy ? "分析中..." : "开始分析"}</span>
-                  </button>
+                  <div className="flex flex-wrap items-center justify-between gap-3">
+                    <div className="flex flex-wrap items-center gap-2">
+                      <button
+                        onClick={() => runTool(toolKind)}
+                        disabled={toolBusy}
+                        className="h-10 px-6 rounded-full bg-oxford text-paper-light text-[14px] font-medium hover:bg-oxford-hover disabled:opacity-55 flex items-center gap-2"
+                      >
+                        <Sparkles className={cn("w-4 h-4", toolBusy && "animate-pulse")} />
+                        <span>{toolBusy ? "流式生成中..." : "开始分析"}</span>
+                      </button>
+
+                      <input
+                        ref={toolFileRef}
+                        type="file"
+                        accept=".pdf,.txt,.md"
+                        className="hidden"
+                        onChange={(e) => {
+                          const f = e.target.files?.[0];
+                          if (f) setToolFile(f);
+                          e.target.value = "";
+                        }}
+                      />
+                      <button
+                        type="button"
+                        onClick={() => toolFileRef.current?.click()}
+                        className="h-10 px-3.5 rounded-full border border-rule-strong bg-paper text-[13px] text-ink-secondary hover:border-oxford hover:text-oxford inline-flex items-center gap-1.5"
+                        title="原件仅在本次请求内存中解析，不落盘"
+                      >
+                        <Paperclip className="w-3.5 h-3.5 text-vermilion" />
+                        <span>{toolFile ? "更换文件" : "上传 PDF / TXT"}</span>
+                      </button>
+                    </div>
+
+                    {toolFile && (
+                      <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-sage-soft text-sage text-[12px]">
+                        <span className="max-w-[180px] truncate">{toolFile.name}</span>
+                        <button
+                          type="button"
+                          onClick={() => setToolFile(null)}
+                          className="hover:text-vermilion"
+                          aria-label="移除上传文件"
+                        >
+                          <X className="w-3 h-3" />
+                        </button>
+                      </span>
+                    )}
+                  </div>
 
                   {toolOutput && (
-                    <div className="p-5 rounded-2xl bg-paper border border-rule text-[14.5px] leading-[1.85] text-ink space-y-2 overflow-x-auto [&_h1]:text-[19px] [&_h1]:font-bold [&_h1]:text-oxford [&_h1]:mt-2 [&_h1]:mb-2 [&_h2]:text-[16.5px] [&_h2]:font-bold [&_h2]:text-oxford [&_h2]:mt-4 [&_h2]:mb-1.5 [&_h3]:text-[15px] [&_h3]:font-bold [&_h3]:mt-3 [&_h3]:mb-1 [&_ul]:list-disc [&_ul]:pl-5 [&_ol]:list-decimal [&_ol]:pl-5 [&_strong]:font-bold [&_table]:w-full [&_table]:border-collapse [&_table]:my-3 [&_table]:text-[13px] [&_th]:border [&_th]:border-rule [&_th]:bg-paper-well [&_th]:px-3 [&_th]:py-2 [&_th]:text-left [&_td]:border [&_td]:border-rule [&_td]:px-3 [&_td]:py-2">
-                      <ReactMarkdown remarkPlugins={[remarkGfm]}>
-                        {toolOutput}
-                      </ReactMarkdown>
+                    <div className="space-y-2">
+                      <div className="flex items-center justify-between text-[12px] text-ink-muted">
+                        <span>{TOOL_LABELS[toolKind]}结果</span>
+                        <div className="flex items-center gap-2">
+                          <button
+                            type="button"
+                            onClick={handleCopy}
+                            className="h-7 px-2.5 rounded-full border border-rule bg-paper hover:border-oxford hover:text-oxford inline-flex items-center gap-1"
+                          >
+                            {copied ? (
+                              <>
+                                <Check className="w-3 h-3 text-sage" />
+                                <span className="text-sage">已复制</span>
+                              </>
+                            ) : (
+                              <>
+                                <Copy className="w-3 h-3" />
+                                <span>复制</span>
+                              </>
+                            )}
+                          </button>
+                          <button
+                            type="button"
+                            onClick={handleDownloadMd}
+                            className="h-7 px-2.5 rounded-full border border-rule bg-paper hover:border-oxford hover:text-oxford inline-flex items-center gap-1"
+                          >
+                            <Download className="w-3 h-3" />
+                            <span>导出 .md</span>
+                          </button>
+                        </div>
+                      </div>
+
+                      <div className="p-5 rounded-2xl bg-paper border border-rule text-[14.5px] leading-[1.85] text-ink space-y-2 overflow-x-auto [&_h1]:text-[19px] [&_h1]:font-bold [&_h1]:text-oxford [&_h1]:mt-2 [&_h1]:mb-2 [&_h2]:text-[16.5px] [&_h2]:font-bold [&_h2]:text-oxford [&_h2]:mt-4 [&_h2]:mb-1.5 [&_h3]:text-[15px] [&_h3]:font-bold [&_h3]:mt-3 [&_h3]:mb-1 [&_ul]:list-disc [&_ul]:pl-5 [&_ol]:list-decimal [&_ol]:pl-5 [&_strong]:font-bold [&_table]:w-full [&_table]:border-collapse [&_table]:my-3 [&_table]:text-[13px] [&_th]:border [&_th]:border-rule [&_th]:bg-paper-well [&_th]:px-3 [&_th]:py-2 [&_th]:text-left [&_td]:border [&_td]:border-rule [&_td]:px-3 [&_td]:py-2">
+                        <ReactMarkdown remarkPlugins={[remarkGfm]}>
+                          {toolOutput}
+                        </ReactMarkdown>
+                      </div>
                     </div>
                   )}
                 </div>

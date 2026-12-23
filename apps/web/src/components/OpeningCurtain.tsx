@@ -1,8 +1,13 @@
 "use client";
 
-import { useEffect, useLayoutEffect, useState } from "react";
+import { useCallback, useEffect, useLayoutEffect, useState } from "react";
 import { animate, motion, useMotionValue, useTransform } from "framer-motion";
 import { markRevealed } from "@/lib/opening";
+import statsData from "@/data/canonical/stats.json";
+
+const SCHOOL_COUNT = statsData.schoolCount;
+const PROGRAM_COUNT_LABEL = statsData.programCount.toLocaleString("en-US");
+const SOURCE_COUNT_LABEL = statsData.sourceCount.toLocaleString("en-US");
 
 /**
  * 「扉页」开场幕布 —— 牛皮纸专志的 Frontispiece：
@@ -36,13 +41,13 @@ function shouldPlay(): boolean {
   return !sessionStorage.getItem(STORAGE_KEY);
 }
 
-/** 0 → 146 的档案计数器 */
+/** 0 → 实际院校数 的档案计数器 */
 function Counter() {
   const value = useMotionValue(0);
   const rounded = useTransform(value, (v: number) => Math.round(v));
 
   useEffect(() => {
-    const controls = animate(value, 146, {
+    const controls = animate(value, SCHOOL_COUNT, {
       duration: 1.0,
       delay: 1.05,
       ease: EASE,
@@ -63,6 +68,17 @@ export function OpeningCurtain() {
   // 是否真要播，改为水合完成后立刻判定（在浏览器端第一帧绘制之前），回访者不会看到闪一下。
   const [phase, setPhase] = useState<Phase>("cover");
 
+  const skipCurtain = useCallback(() => {
+    try {
+      sessionStorage.setItem(STORAGE_KEY, "1");
+    } catch {
+      // ignore
+    }
+    document.body.style.overflow = "";
+    markRevealed(false);
+    setPhase("done");
+  }, []);
+
   useLayoutEffect(() => {
     if (!shouldPlay()) setPhase("done");
   }, []);
@@ -79,11 +95,18 @@ export function OpeningCurtain() {
       markRevealed(true); // 掀起的瞬间，首页播「衔接版」入场
       setPhase("lift");
     }, LIFT_AT * 1000);
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === "Escape" || e.key === "Enter" || e.key === " ") {
+        skipCurtain();
+      }
+    };
+    window.addEventListener("keydown", onKeyDown);
     return () => {
       document.body.style.overflow = "";
       window.clearTimeout(timer);
+      window.removeEventListener("keydown", onKeyDown);
     };
-  }, [phase]);
+  }, [phase, skipCurtain]);
 
   if (phase === "done") return null;
   const lifting = phase === "lift";
@@ -233,9 +256,19 @@ export function OpeningCurtain() {
             </span>
           </div>
           <div className="text-[10px] sm:text-[11px] tracking-[0.3em] text-ink-muted">
-            1,051 硕博路径 · 2,518 官方信源
+            {PROGRAM_COUNT_LABEL} 硕博路径 · {SOURCE_COUNT_LABEL} 官方信源
           </div>
         </motion.div>
+
+        {/* 点击跳过按钮（随时可直接进入首页） */}
+        <button
+          type="button"
+          onClick={skipCurtain}
+          className="absolute bottom-6 right-5 sm:bottom-8 sm:right-8 z-10 h-8 px-3.5 rounded-full border border-rule-strong bg-paper-card/85 backdrop-blur-sm text-[12px] text-ink-secondary hover:text-oxford hover:border-oxford transition-colors"
+          aria-label="跳过开场动画"
+        >
+          跳过
+        </button>
       </motion.div>
     </motion.div>
   );

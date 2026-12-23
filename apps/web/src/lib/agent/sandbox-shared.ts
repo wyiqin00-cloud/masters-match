@@ -83,6 +83,10 @@ export interface SandboxProgramCard {
   testPolicy: string;
   ieltsMin: number | null;
   verificationStatus: string;
+  deadlineStatus?: string;
+  sourceUrl?: string;
+  sourceIds?: string[];
+  whyTier?: string;
   tier: "冲刺" | "匹配" | "保底";
   cityInfo: CityLifestyle | null;
   tags: string[];
@@ -112,6 +116,14 @@ export interface SandboxCitedProgram {
   sourceUrl?: string;
 }
 
+export interface SandboxAvoidItem {
+  id: string;
+  schoolName: string;
+  name: string;
+  reason: string;
+  sourceUrl?: string;
+}
+
 export interface SandboxEvaluation {
   totalBase: number;
   matchedCount: number;
@@ -124,6 +136,8 @@ export interface SandboxEvaluation {
   hardGaps: HardGap[];
   insight: string;
   citedPrograms?: SandboxCitedProgram[];
+  avoidList?: SandboxAvoidItem[];
+  unresolvedRisks?: string[];
   pair: ContrastPair | null;
   buckets: {
     label: "冲刺" | "匹配" | "保底";

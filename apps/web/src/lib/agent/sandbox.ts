@@ -116,6 +116,27 @@ function toCard(item: ProgramListItem, state: SandboxState): SandboxProgramCard 
   if (cityInfo?.carNeeded === "建议或需要开车") tags.push("需开车");
   if (item.hasLingnan) tags.push("有岭南关联");
 
+  const whyParts: string[] = [];
+  if (qsNum !== null) whyParts.push(`QS ${qsNum}`);
+  if (item.testPolicy === "必需") whyParts.push("必交 GMAT/GRE");
+  if (item.ieltsMin !== null) whyParts.push(`雅思 ${item.ieltsMin}`);
+  if (state.language === "未考" && tier === "冲刺") whyParts.push("语言未出分");
+  else if (state.language === "6.5" && item.ieltsMin !== null && item.ieltsMin >= 7) {
+    whyParts.push("距雅思线差 0.5");
+  }
+  const whyTier =
+    whyParts.length > 0
+      ? tier === "冲刺"
+        ? `按门槛偏高归为冲刺（${whyParts.join(" · ")}）`
+        : tier === "匹配"
+          ? `条件梯度接近（${whyParts.join(" · ")}）`
+          : `门槛相对友好或缓冲充足（${whyParts.join(" · ")}）`
+      : tier === "冲刺"
+        ? "院校层级或要求较高，建议按高标准准备"
+        : tier === "匹配"
+          ? "背景与院校梯度接近，建议主申核验先修课"
+          : "门槛相对友好，可作梯队缓冲";
+
   return {
     id: item.id,
     schoolId: item.schoolId,
@@ -140,6 +161,10 @@ function toCard(item: ProgramListItem, state: SandboxState): SandboxProgramCard 
     testPolicy: item.testPolicy,
     ieltsMin: item.ieltsMin,
     verificationStatus: item.verificationStatus,
+    deadlineStatus: item.deadlineStatus,
+    sourceUrl: item.sourceUrl || undefined,
+    sourceIds: item.sourceIds,
+    whyTier,
     tier,
     cityInfo,
     tags: tags.slice(0, 4),
@@ -472,6 +497,58 @@ export function evaluateSandbox(
     if (citedPrograms.length >= 3) break;
   }
 
+  // Avoid list: real programs filtered out by budget or high-test/quant friction (never duplicates buckets!)
+  const bucketIds = new Set(buckets.flatMap((b) => b.items.map((x) => x.id)));
+  const avoidList: NonNullable<SandboxEvaluation["avoidList"]> = [];
+  const seenAvoid = new Set<string>();
+  for (const item of baseEligible) {
+    if (bucketIds.has(item.id) || seenAvoid.has(item.id)) continue;
+    const card = toCard(item, state);
+    const reasons: string[] = [];
+    const costToCheck = state.includeLiving
+      ? (card.estimatedTotalWan ?? card.tuitionWan)
+      : card.tuitionWan;
+    if (
+      state.budgetWan < 999 &&
+      costToCheck !== null &&
+      costToCheck > state.budgetWan
+    ) {
+      reasons.push(
+        `${state.includeLiving ? "预估总投入约" : "估算学费"} ¥${costToCheck}万，超出预算 ¥${state.budgetWan}万`
+      );
+    }
+    if (
+      state.language === "未考" &&
+      item.testPolicy === "必需"
+    ) {
+      reasons.push("必交 GMAT/GRE 且当前语言未出分，备考撞车风险高");
+    }
+    if (
+      state.gpaBand === "<80" &&
+      card.qsNum !== null &&
+      card.qsNum <= 35
+    ) {
+      reasons.push(`均分 <80 且 QS ${card.qsNum}，容错极低`);
+    }
+    if (reasons.length > 0) {
+      seenAvoid.add(item.id);
+      avoidList.push({
+        id: card.id,
+        schoolName: card.schoolName,
+        name: card.name,
+        reason: reasons.join("；"),
+        sourceUrl: card.sourceUrl,
+      });
+      if (avoidList.length >= 3) break;
+    }
+  }
+
+  const unresolvedRisks = [
+    "官网招生要求、轮次日期和学费可能随时调整，递交前需点回原页二次确认。",
+    "面试临场表现、文书真实度与推荐信分量无法由数据库提前量化。",
+    "当前库内尚无全量拒信对照样本，不生成录取率百分比预测。",
+  ];
+
   return {
     totalBase,
     matchedCount: strictMatched.length,
@@ -484,6 +561,8 @@ export function evaluateSandbox(
     hardGaps: hardGaps.slice(0, 3),
     insight,
     citedPrograms,
+    avoidList,
+    unresolvedRisks,
     pair,
     buckets,
     unknownFeeSamples: unknownFeePool.slice(0, 4),

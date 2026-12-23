@@ -88,6 +88,12 @@ describe("persona & sandbox fixes", () => {
       regionFilter: "欧洲",
     });
     expect(masterEval.citedPrograms && masterEval.citedPrograms.length).toBeGreaterThan(0);
+    expect(masterEval.unresolvedRisks && masterEval.unresolvedRisks.length).toBeGreaterThan(0);
+    const firstBucketItem = masterEval.buckets.flatMap((b) => b.items)[0];
+    if (firstBucketItem) {
+      expect(firstBucketItem.whyTier).toBeTruthy();
+      expect(firstBucketItem.deadlineStatus).toBeTruthy();
+    }
 
     const phdEval = evaluateSandbox({
       ...DEFAULT_SANDBOX_STATE,

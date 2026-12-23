@@ -31,29 +31,100 @@ const PROMPTS: Record<ToolKind, string> = {
 - 如果用户贴了初稿：逐段指出**空泛处、逻辑断层与改进建议**，给出具体改写方向。`,
 };
 
+async function parseToolRequest(req: NextRequest): Promise<{
+  kind: ToolKind;
+  input: string;
+  targetProgram: string;
+  profile: Record<string, string>;
+  stream: boolean;
+}> {
+  const ct = req.headers.get("content-type") ?? "";
+  if (ct.includes("multipart/form-data")) {
+    const fd = await req.formData();
+    const kind = String(fd.get("kind") ?? "timeline") as ToolKind;
+    const targetProgram = String(fd.get("targetProgram") ?? "").slice(0, 200);
+    const textInput = String(fd.get("input") ?? "");
+    const stream = String(fd.get("stream") ?? "") === "1";
+    let profile: Record<string, string> = {};
+    try {
+      const pRaw = fd.get("profile");
+      if (typeof pRaw === "string" && pRaw.trim()) {
+        profile = JSON.parse(pRaw);
+      }
+    } catch {
+      profile = {};
+    }
+
+    let fileText = "";
+    const file = fd.get("file");
+    if (file instanceof File && file.size > 0) {
+      if (file.size > 8 * 1024 * 1024) {
+        throw new Error("文件请勿超过 8MB");
+      }
+      const buf = Buffer.from(await file.arrayBuffer());
+      if (file.name.toLowerCase().endsWith(".pdf")) {
+        // Parse strictly in memory — never written to disk
+        const pdfParse = (await import("pdf-parse")).default;
+        const parsed = await pdfParse(buf);
+        fileText = parsed.text ?? "";
+      } else {
+        fileText = buf.toString("utf-8");
+      }
+    }
+
+    const combined = [textInput.trim(), fileText.trim()]
+      .filter(Boolean)
+      .join("\n\n---\n\n")
+      .slice(0, 12000);
+
+    const validated = AgentToolRequestSchema.safeParse({
+      kind,
+      input: combined,
+      targetProgram,
+      profile,
+    });
+    if (!validated.success) {
+      throw new Error("请求参数无效或内容过长（上限 12,000 字）");
+    }
+    return { ...validated.data, stream };
+  }
+
+  const rawBody = await req.json();
+  const stream = Boolean(rawBody?.stream);
+  const validated = AgentToolRequestSchema.safeParse(rawBody);
+  if (!validated.success) {
+    throw new Error("请求参数无效或内容过长（上限 12,000 字）");
+  }
+  return { ...validated.data, stream };
+}
+
 export async function POST(req: NextRequest) {
   const limited = checkRateLimit(req, "agent-tool", 15, 60_000);
   if (limited) return limited;
 
   try {
-    const rawBody = await req.json();
-    const parsedReq = AgentToolRequestSchema.safeParse(rawBody);
-    if (!parsedReq.success) {
-      return NextResponse.json({ error: "请求参数无效或内容过长（上限 12,000 字）" }, { status: 400 });
+    let parsed: Awaited<ReturnType<typeof parseToolRequest>>;
+    try {
+      parsed = await parseToolRequest(req);
+    } catch (e) {
+      return NextResponse.json(
+        { error: e instanceof Error ? e.message : "请求参数无效" },
+        { status: 400 }
+      );
     }
-    const kind = parsedReq.data.kind as ToolKind;
-    const input = parsedReq.data.input.trim();
-    const profile = parsedReq.data.profile;
-    const targetProgram = parsedReq.data.targetProgram.trim();
 
+    const { kind, input, profile, targetProgram, stream } = parsed;
     if (!PROMPTS[kind]) {
       return NextResponse.json({ error: "未知工具类型" }, { status: 400 });
     }
     if (!process.env.DEEPSEEK_API_KEY?.trim()) {
-      return NextResponse.json({
-        output: "未检测到 DEEPSEEK_API_KEY，请在 apps/web/.env.local 中配置后使用该工具。",
-        provider: "none",
-      });
+      const msg = "未检测到 DEEPSEEK_API_KEY，请在 apps/web/.env.local 中配置后使用该工具。";
+      if (stream) {
+        return new Response(msg, {
+          headers: { "Content-Type": "text/plain; charset=utf-8" },
+        });
+      }
+      return NextResponse.json({ output: msg, provider: "none" });
     }
 
     const baseUrl = (
@@ -61,7 +132,7 @@ export async function POST(req: NextRequest) {
     ).replace(/\/$/, "");
     const model = process.env.DEEPSEEK_MODEL || "deepseek-chat";
 
-    const res = await fetch(`${baseUrl}/chat/completions`, {
+    const upstream = await fetch(`${baseUrl}/chat/completions`, {
       method: "POST",
       headers: {
         Authorization: `Bearer ${process.env.DEEPSEEK_API_KEY}`,
@@ -70,6 +141,7 @@ export async function POST(req: NextRequest) {
       body: JSON.stringify({
         model,
         temperature: 0.25,
+        stream,
         messages: [
           { role: "system", content: PROMPTS[kind] },
           {
@@ -77,18 +149,68 @@ export async function POST(req: NextRequest) {
             content: JSON.stringify({
               target_program: targetProgram || "未指定",
               student_slots: profile,
-              user_content: input || "请先根据我目前的信息给出清晰框架。",
+              user_content: input.trim() || "请先根据我目前的信息给出清晰框架。",
             }),
           },
         ],
       }),
-      signal: AbortSignal.timeout(25000),
+      signal: AbortSignal.timeout(45000),
     });
 
-    if (!res.ok) {
-      throw new Error(`DeepSeek tool HTTP ${res.status}`);
+    if (!upstream.ok) {
+      throw new Error(`DeepSeek tool HTTP ${upstream.status}`);
     }
-    const data = await res.json();
+
+    if (stream && upstream.body) {
+      const reader = upstream.body.getReader();
+      const decoder = new TextDecoder();
+      const encoder = new TextEncoder();
+
+      const outStream = new ReadableStream({
+        async start(controller) {
+          let buffer = "";
+          try {
+            while (true) {
+              const { done, value } = await reader.read();
+              if (done) break;
+              buffer += decoder.decode(value, { stream: true });
+              const lines = buffer.split("\n");
+              buffer = lines.pop() ?? "";
+              for (const line of lines) {
+                const trimmed = line.trim();
+                if (!trimmed.startsWith("data:")) continue;
+                const payload = trimmed.slice(5).trim();
+                if (payload === "[DONE]") continue;
+                try {
+                  const json = JSON.parse(payload);
+                  const token = json?.choices?.[0]?.delta?.content;
+                  if (typeof token === "string" && token.length > 0) {
+                    controller.enqueue(encoder.encode(token));
+                  }
+                } catch {
+                  // skip partial SSE JSON chunk
+                }
+              }
+            }
+          } catch (err) {
+            controller.error(err);
+          } finally {
+            controller.close();
+            reader.releaseLock();
+          }
+        },
+      });
+
+      return new Response(outStream, {
+        headers: {
+          "Content-Type": "text/plain; charset=utf-8",
+          "Cache-Control": "no-cache, no-transform",
+          "X-Provider": "deepseek-stream",
+        },
+      });
+    }
+
+    const data = await upstream.json();
     const output = data?.choices?.[0]?.message?.content ?? "未生成有效内容。";
     return NextResponse.json({ output, provider: "deepseek" });
   } catch (err) {
