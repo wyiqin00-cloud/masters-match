@@ -17,6 +17,7 @@ import {
   SlidersHorizontal,
 } from "lucide-react";
 import { useApp } from "./AppContext";
+import { DiaryProfileModal } from "./sandbox/DiaryProfileModal";
 import { SandboxDrawer } from "./sandbox/SandboxDrawer";
 import { SandboxSummaryScreen } from "./sandbox/SandboxSummaryScreen";
 import { SandboxTimelineScreen } from "./sandbox/SandboxTimelineScreen";
@@ -43,6 +44,12 @@ import {
   type SandboxState,
 } from "@/lib/agent/sandbox-shared";
 import {
+  diaryFormToAgentState,
+  summarizeDiarySlots,
+  type DiaryProfileForm,
+} from "@/lib/agent/diary-profile";
+import {
+  mergeAgentSlotsIntoProfile,
   mergeSandboxIntoProfile,
   SANDBOX_STORAGE_KEY,
 } from "@/lib/profile-sync";
@@ -135,6 +142,7 @@ export function SandboxStudio({ initialEvaluation, atlasSchools, toolsAvailable 
   const [chatInput, setChatInput] = useState("");
   const [chatBusy, setChatBusy] = useState(false);
   const [showInlinePair, setShowInlinePair] = useState(false);
+  const [diaryOpen, setDiaryOpen] = useState(false);
   // CTA（开始按钮）入场用状态驱动 + CSS 过渡，不用 framer 的 delay 动画：
   // delay 动画对象在幕布卸载等时点可能被重建/节流而永久卡住，状态翻转没有这个问题。
   const [ctaIn, setCtaIn] = useState(false);
@@ -222,12 +230,22 @@ export function SandboxStudio({ initialEvaluation, atlasSchools, toolsAvailable 
 
   const reEvaluate = async (
     nextState: SandboxState,
-    options?: { askInsight?: string; overrideInsight?: string; resetPrevCount?: boolean }
+    options?: {
+      askInsight?: string;
+      overrideInsight?: string;
+      resetPrevCount?: boolean;
+      profileSlots?: Partial<Record<SlotKey, string>>;
+    }
   ) => {
     const reqId = ++evalReqId.current;
     const oldMatched = evaluation.matchedCount;
     setState(nextState);
-    setProfile(mergeSandboxIntoProfile(profile, nextState));
+    const baseProfile = mergeSandboxIntoProfile(profile, nextState);
+    setProfile(
+      options?.profileSlots
+        ? mergeAgentSlotsIntoProfile(baseProfile, options.profileSlots)
+        : baseProfile
+    );
     try {
       const res = await fetch("/api/sandbox/evaluate", {
         method: "POST",
@@ -394,7 +412,16 @@ export function SandboxStudio({ initialEvaluation, atlasSchools, toolsAvailable 
       const m = slots.gpa.match(/(\d+(?:\.\d+)?)/);
       if (m) {
         const g = parseFloat(m[1]);
-        const pct = g > 5 ? g : g <= 4 ? (g / 4) * 100 : (g / 5) * 100;
+        const scaleMatch = (slots.gpa_scale ?? "").match(/(\d+(?:\.\d+)?)/);
+        const scale = scaleMatch ? parseFloat(scaleMatch[1]) : null;
+        const pct =
+          scale && scale > 0
+            ? (g / scale) * 100
+            : g > 5
+              ? g
+              : g <= 4
+                ? (g / 4) * 100
+                : (g / 5) * 100;
         next.gpaBand = pct >= 90 ? "90+" : pct >= 85 ? "85-90" : pct >= 80 ? "80-85" : "<80";
         changed = true;
       }
@@ -424,9 +451,16 @@ export function SandboxStudio({ initialEvaluation, atlasSchools, toolsAvailable 
       changed = true;
     }
     if (slots.budget) {
-      const bm = slots.budget.match(/(\d{2,3})/);
-      if (bm) {
-        next.budgetWan = Math.min(100, Math.max(25, parseInt(bm[1], 10)));
+      let budget: number | null = null;
+      if (/30\s*万以内|30万内/.test(slots.budget)) budget = 30;
+      else if (/30[–-]50/.test(slots.budget)) budget = 50;
+      else if (/50[–-]80/.test(slots.budget)) budget = 80;
+      else {
+        const bm = slots.budget.match(/(\d{2,3})/);
+        if (bm) budget = parseInt(bm[1], 10);
+      }
+      if (budget !== null) {
+        next.budgetWan = Math.min(100, Math.max(25, budget));
         changed = true;
       }
     }
@@ -464,28 +498,40 @@ export function SandboxStudio({ initialEvaluation, atlasSchools, toolsAvailable 
         unrecognized.length > 0
           ? {
               overrideInsight: `以下内容未能对应到现有筛选项，请手动确认：${unrecognized.join("、")}。`,
+              profileSlots: slots,
             }
-          : undefined
+          : { profileSlots: slots }
       );
     }
   };
 
-  // Start straight from Intro into clean 1-on-1 Q&A (NO premature sliders!)
-  const startFreshChat = () => {
-    const empty: AgentProfileState = {
-      slots: {},
-      skipped: [],
-      askedIds: [],
-      stage: "core",
-      userPath: "default",
-    };
-    setAgentState(empty);
+  const handleDiarySubmit = (form: DiaryProfileForm) => {
+    const nextState = diaryFormToAgentState(form);
+    setDiaryOpen(false);
+    setAgentState(nextState);
     setTurnCount(0);
-    setMessages([]);
     setActiveQuestion(null);
+    setOtherSchoolMode(false);
+    setOtherSchoolText("");
+    setChatInput("");
     setShowInlinePair(false);
+    const summary = summarizeDiarySlots(nextState.slots);
+    setMessages([
+      {
+        id: `diary-${Date.now()}`,
+        role: "agent",
+        text: summary
+          ? `档案收好啦：${summary}。
+这些基础信息我不会再重复问你。接下来想先聊哪一块：申请竞争力、院校取舍，还是地区与专业比较？也可以直接说说你的顾虑。`
+          : "档案先空着也可以。接下来想先从申请竞争力、选校取舍，还是地区与专业比较聊起？",
+        insight: "基础信息已记入手账，接下来只聊真正影响选择的分析与建议。",
+        createdAt: Date.now(),
+      },
+    ]);
     setScreen("chat");
-    callChatTurn("", empty);
+    if (Object.keys(nextState.slots).length > 0) {
+      syncSlotsToSandbox(nextState.slots);
+    }
   };
 
   const handleChatSend = (overrideText?: string) => {
@@ -792,7 +838,8 @@ export function SandboxStudio({ initialEvaluation, atlasSchools, toolsAvailable 
                 )}
               >
                 <button
-                  onClick={startFreshChat}
+                  onClick={() => setDiaryOpen(true)}
+                  aria-haspopup="dialog"
                   className="h-13 px-10 py-3.5 rounded-full bg-oxford text-paper-light text-[17px] font-medium shadow-float hover:bg-oxford-hover transition-all flex items-center gap-2 group"
                 >
                   <span>开始</span>
@@ -1527,6 +1574,11 @@ export function SandboxStudio({ initialEvaluation, atlasSchools, toolsAvailable 
         toolsAvailable={toolsAvailable}
         toolBusy={toolBusy}
         runTool={runTool}
+      />
+      <DiaryProfileModal
+        open={diaryOpen}
+        onClose={() => setDiaryOpen(false)}
+        onSubmit={handleDiarySubmit}
       />
     </div>
   );
