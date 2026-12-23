@@ -183,7 +183,9 @@ export function SandboxStudio({ initialEvaluation, atlasSchools }: Props) {
     if (hydratedRef.current) return;
     hydratedRef.current = true;
     try {
-      const raw = localStorage.getItem(SANDBOX_STORAGE_KEY);
+      const returning = location.hash.startsWith("#shortlist-");
+      if (returning) setScreen("summary");
+      const raw = (returning && sessionStorage.getItem(location.hash)) || localStorage.getItem(SANDBOX_STORAGE_KEY);
       const archive = localStorage.getItem(DEFAULT_PROFILE_STORAGE_KEY);
       if (!raw && !archive) return;
       const saved = JSON.parse(raw ?? "{}") as {
@@ -200,7 +202,7 @@ export function SandboxStudio({ initialEvaluation, atlasSchools }: Props) {
         if (merged.school === "其他" && merged.customSchool) {
           setShowCustomSchool(true);
         }
-        reEvaluate(merged, { viewOnly: true });
+        reEvaluate(merged, { viewOnly: true, restoring: returning });
       }
     } catch {
       // ignore corrupted storage
@@ -238,7 +240,7 @@ export function SandboxStudio({ initialEvaluation, atlasSchools }: Props) {
 
   const reEvaluate = async (
     nextState: SandboxState,
-    options?: { viewOnly?: boolean; askInsight?: string; overrideInsight?: string }
+    options?: { restoring?: boolean; viewOnly?: boolean; askInsight?: string; overrideInsight?: string }
   ) => {
     const reqId = ++evalReqId.current;
     // A superseded insight request must not land later, nor leave the insight dimmed forever.

@@ -1,6 +1,6 @@
 "use client";
 
-import React from "react";
+import React, { useLayoutEffect, useRef } from "react";
 import Link from "next/link";
 import { motion } from "framer-motion";
 import {
@@ -27,10 +27,47 @@ export function SandboxSummaryScreen({
   evaluation,
   insightText,
   state,
-  setScreen,
+  setScreen: navigate,
   setMapFilteredOnly,
   openDrawer,
 }: SandboxSummaryScreenProps) {
+  const setScreen = (screen: Screen) => {
+    if (location.hash.startsWith("#shortlist-")) {
+      history.replaceState(history.state, "", location.pathname + location.search);
+    }
+    navigate(screen);
+  };
+  const rememberRow = (id: string) => {
+    const hash = "#shortlist-" + encodeURIComponent(id);
+    try {
+      sessionStorage.setItem(hash, JSON.stringify({ state, scroll: window.scrollY }));
+    } catch { /* The sandbox also persists its latest filters separately. */ }
+    history.replaceState(history.state, "", hash);
+  };
+  const heading = useRef<HTMLHeadingElement>(null);
+  useLayoutEffect(() => {
+    if (window.location.hash.startsWith("#shortlist-")) return;
+    heading.current?.focus({ preventScroll: true });
+    window.scrollTo({ top: 0, behavior: "instant" });
+  }, []);
+
+  const restored = useRef(false);
+  useLayoutEffect(() => {
+    if (restored.current || !location.hash.startsWith("#shortlist-")) return;
+    const row = document.getElementById(location.hash.slice(1));
+    if (!row) return;
+    const frame = requestAnimationFrame(() => {
+      restored.current = true;
+      row.focus({ preventScroll: true });
+      try {
+        const saved = JSON.parse(sessionStorage.getItem(location.hash) ?? "{}");
+        if (Number.isFinite(saved.scroll)) window.scrollTo({ top: saved.scroll, behavior: "instant" });
+      } catch { /* Fall back to the selected row. */ }
+      row.scrollIntoView({ block: "nearest", behavior: "instant" });
+    });
+    return () => cancelAnimationFrame(frame);
+  }, [evaluation]);
+
   return (
     <motion.section
       key="summary"
@@ -58,7 +95,7 @@ export function SandboxSummaryScreen({
 
       <div className="flex flex-wrap items-start justify-between gap-4">
         <div className="max-w-[600px]">
-          <h2 className="font-display text-[32px] sm:text-[36px] font-bold text-oxford leading-tight">
+          <h2 ref={heading} tabIndex={-1} className="font-display text-[32px] sm:text-[36px] font-bold text-oxford leading-tight">
             你的初筛清单
           </h2>
           <p className="text-[15.5px] text-ink-secondary mt-2 leading-relaxed">
@@ -122,6 +159,8 @@ export function SandboxSummaryScreen({
                 {b.items.map((item) => (
                   <Link
                     key={item.id}
+                    id={"shortlist-" + encodeURIComponent(item.id)}
+                    onNavigate={() => rememberRow(item.id)}
                     href={`/programs/${encodeURIComponent(item.id)}`}
                     className="py-3.5 flex flex-wrap items-baseline justify-between gap-3 group hover:bg-paper-well/40 px-2 -mx-2 rounded-xl transition-colors"
                   >
