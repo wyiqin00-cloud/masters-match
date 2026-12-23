@@ -35,6 +35,8 @@ export interface SandboxState {
     chosenLabel: string;
     skippedLabel: string;
     summary: string;
+    chosenId?: string;
+    skippedId?: string;
   }[];
   round: number; // number of pairwise picks completed
 }
