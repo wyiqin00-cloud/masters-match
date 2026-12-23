@@ -131,6 +131,7 @@ export interface AgentTurnResponse {
   provider: "deepseek" | "state-machine";
   persona: PersonaSnapshot;
   summary_note?: string;
+  citedProgramIds?: string[];
 }
 
 export interface ChatMessage {

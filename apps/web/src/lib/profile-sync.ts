@@ -1,6 +1,7 @@
-import type { StudentProfile } from "@/lib/types";
-import type { SandboxState } from "@/lib/agent/sandbox-shared";
-import type { SlotKey } from "@/lib/agent/types";
+import type { StudentProfile } from "./types";
+import type { SandboxState } from "./agent/sandbox-shared";
+import { slotsToStudentProfile } from "./agent/profile-parser";
+import type { SlotKey } from "./agent/types";
 
 export const SANDBOX_STORAGE_KEY = "xunjin_sandbox_state_v1";
 export const AGENT_STORAGE_KEY = "xunjin_agent_state_v1";
@@ -71,80 +72,12 @@ export function mergeSandboxIntoProfile(
 
 /**
  * Sync AgentStudio slots into the shared StudentProfile stored in AppContext.
+ * Reuses the unified slotsToStudentProfile parser so sub-scores, scales, and
+ * multiple internships are preserved consistently across routes.
  */
 export function mergeAgentSlotsIntoProfile(
   base: StudentProfile,
   slots: Partial<Record<SlotKey, string>>
 ): StudentProfile {
-  const next: StudentProfile = {
-    ...base,
-    updatedAt: new Date().toISOString(),
-    eligibility: { ...base.eligibility },
-    competitiveness: { ...base.competitiveness },
-    preferences: { ...base.preferences },
-  };
-
-  if (slots.school) next.eligibility.undergradSchool = slots.school;
-  if (slots.major) next.eligibility.major = slots.major;
-
-  if (slots.gpa) {
-    const m = slots.gpa.match(/(\d+(?:\.\d+)?)/);
-    if (m) {
-      const val = parseFloat(m[1]);
-      next.competitiveness.gpa = val;
-      if ((slots.gpa_scale ?? "").includes("100") || val > 5) {
-        next.competitiveness.gpaScale = 100;
-      } else if ((slots.gpa_scale ?? "").includes("5")) {
-        next.competitiveness.gpaScale = 5;
-      } else {
-        next.competitiveness.gpaScale = 4;
-      }
-    }
-  }
-
-  const langStr = `${slots.language ?? ""} ${slots.language_score ?? ""}`.trim();
-  if (/雅思|IELTS/i.test(langStr)) {
-    next.eligibility.englishTest = "IELTS";
-    const m = langStr.match(/(\d(?:\.\d)?)/);
-    if (m) {
-      const v = parseFloat(m[1]);
-      if (v >= 4 && v <= 9) next.eligibility.ieltsOverall = v;
-    }
-  } else if (/托福|TOEFL/i.test(langStr)) {
-    next.eligibility.englishTest = "TOEFL";
-    const m = langStr.match(/(\d{2,3})/);
-    if (m) next.eligibility.toeflOverall = parseInt(m[1], 10);
-  } else if (/还没考|未考/.test(langStr)) {
-    next.eligibility.englishTest = "未考";
-  }
-
-  if (slots.regions_pref) {
-    const regs: string[] = [];
-    const cleaned = slots.regions_pref.replace(/新加坡/g, "");
-    if (/北美|美国|美硕|美博|加拿大|加硕/.test(cleaned) || /(?<!新)加(?!坡)/.test(cleaned) && /北|美|国/.test(cleaned)) {
-      regs.push("北美");
-    }
-    if (/欧|英|法|德|荷|瑞/.test(cleaned)) regs.push("欧洲");
-    if (/港|HK/i.test(cleaned)) regs.push("香港");
-    if (/新加坡|NUS|NTU|SMU/i.test(slots.regions_pref)) regs.push("新加坡");
-    if (/澳|悉尼|墨尔本|UNSW/i.test(cleaned)) regs.push("澳洲");
-    if (/大陆|国内|清北|中大/.test(cleaned)) regs.push("大陆");
-    if (regs.length > 0) next.preferences.targetRegions = regs;
-  }
-
-  if (slots.budget) {
-    if (/30\s*万以内|30万内/.test(slots.budget)) next.preferences.budgetMaxWan = 30;
-    else if (/30[–-]50/.test(slots.budget)) next.preferences.budgetMaxWan = 50;
-    else if (/50[–-]80/.test(slots.budget)) next.preferences.budgetMaxWan = 80;
-    else {
-      const bm = slots.budget.match(/(\d{2,3})/);
-      if (bm) next.preferences.budgetMaxWan = parseInt(bm[1], 10);
-    }
-  }
-
-  if (slots.target_major) {
-    next.preferences.careerDirections = [slots.target_major];
-  }
-
-  return next;
+  return slotsToStudentProfile(slots, base);
 }

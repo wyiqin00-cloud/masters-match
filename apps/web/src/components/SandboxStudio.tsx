@@ -46,6 +46,8 @@ import {
   mergeSandboxIntoProfile,
   SANDBOX_STORAGE_KEY,
 } from "@/lib/profile-sync";
+import { parseTargetRegions } from "@/lib/agent/profile-parser";
+import { streamAgentTool } from "@/lib/agent/stream-tool";
 import type {
   AgentProfileState,
   AgentTurnQuestion,
@@ -310,6 +312,10 @@ export function SandboxStudio({ initialEvaluation, atlasSchools }: Props) {
     try {
       const nextTurn = turnCount + (shown ? 1 : 0);
       setTurnCount(nextTurn);
+      const historyPayload = messages.slice(-8).map((m) => ({
+        role: m.role === "user" ? "user" : "assistant",
+        content: m.insight ? `${m.text}\n${m.insight}` : m.text,
+      }));
       const res = await fetch("/api/agent/turn", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
@@ -318,6 +324,7 @@ export function SandboxStudio({ initialEvaluation, atlasSchools }: Props) {
           turnCount: nextTurn,
           lastAskedSlot: activeQuestion?.slot,
           lastUserMessage: text.trim(),
+          history: historyPayload,
         }),
       });
       const data: AgentTurnResponse = await res.json();
@@ -397,15 +404,11 @@ export function SandboxStudio({ initialEvaluation, atlasSchools }: Props) {
       changed = true;
     }
     if (slots.regions_pref) {
-      if (/英|欧|法|德|荷/.test(slots.regions_pref)) next.regionFilter = "欧洲";
-      else if (/美|加|北美/.test(slots.regions_pref)) next.regionFilter = "北美";
-      else if (/港/.test(slots.regions_pref)) next.regionFilter = "香港";
-      else if (/新加坡|新国立|南洋|NUS|NTU|SMU/i.test(slots.regions_pref))
-        next.regionFilter = "新加坡";
-      else if (/澳|悉尼|墨尔本|莫纳什|蒙纳什|昆士兰|UNSW/i.test(slots.regions_pref))
-        next.regionFilter = "澳洲";
-      else if (/大陆|国内/.test(slots.regions_pref)) next.regionFilter = "大陆";
-      changed = true;
+      const parsedRegs = parseTargetRegions(slots.regions_pref);
+      if (parsedRegs.length > 0) {
+        next.regionFilter = parsedRegs[0] as SandboxState["regionFilter"];
+        changed = true;
+      }
     }
     if (slots.budget) {
       const bm = slots.budget.match(/(\d{2,3})/);
@@ -601,18 +604,15 @@ export function SandboxStudio({ initialEvaluation, atlasSchools }: Props) {
               ? "留当地"
               : "读博",
       };
-      const res = await fetch("/api/agent/tool", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
+      await streamAgentTool(
+        {
           kind,
           input: toolInput,
           targetProgram: toolTarget,
           profile: profileSlots,
-        }),
-      });
-      const data = await res.json();
-      setToolOutput(data.output || data.error || "暂无返回");
+        },
+        (text) => setToolOutput(text)
+      );
     } finally {
       setToolBusy(false);
     }

@@ -1,4 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
+import { sanitizeAgentText, sanitizeUserInput } from "@/lib/agent/guardrails";
+import { checkRateLimit } from "@/lib/agent/rate-limit";
 import type { SandboxEvaluation, SandboxState } from "@/lib/agent/sandbox";
 
 const SYSTEM_PROMPT = `你是「寻津」的沙盘解说员（说话直白、犀利、真能“指点迷津”的岭南红灰小狮子）。
@@ -8,15 +10,25 @@ const SYSTEM_PROMPT = `你是「寻津」的沙盘解说员（说话直白、犀
 - 只返回严格 JSON：{ "insight": "...", "inferred_pref": "4-10字简短偏好结论（可选）" }`;
 
 export async function POST(req: NextRequest) {
+  const rl = checkRateLimit(req, { scope: "sandbox-insight", limit: 40, windowMs: 60_000 });
+  if (!rl.allowed) {
+    return NextResponse.json(
+      { error: "请求过于频繁，请稍后再试" },
+      { status: 429, headers: { "Retry-After": String(rl.retryAfterSec) } }
+    );
+  }
+
   try {
     const body = await req.json();
     const state = body?.state as SandboxState | undefined;
     const evalData = body?.evaluation as Partial<SandboxEvaluation> | undefined;
-    const actionSummary = String(body?.actionSummary ?? "").trim();
+    const actionSummary = sanitizeUserInput(body?.actionSummary, 400);
+    const fallbackInsight =
+      evalData?.insight ?? "候选池已按你的动作重算，可以继续下一组对比。";
 
     if (!process.env.DEEPSEEK_API_KEY?.trim() || !actionSummary) {
       return NextResponse.json({
-        insight: evalData?.insight ?? "候选池已按你的动作重算，可以继续下一组对比。",
+        insight: fallbackInsight,
         provider: "heuristic",
       });
     }
@@ -43,7 +55,9 @@ export async function POST(req: NextRequest) {
             content: JSON.stringify({
               baseline: state
                 ? {
-                    school: state.school === "其他" ? state.customSchool || "其他本科" : "中山大学",
+                    school:
+                      state.customSchool?.trim() ||
+                      (state.school === "其他" ? "其他本科" : state.school),
                     gpaBand: state.gpaBand,
                     language: state.language,
                     hasInternship: state.hasInternship,
@@ -77,18 +91,21 @@ export async function POST(req: NextRequest) {
     if (res.ok) {
       const data = await res.json();
       const parsed = JSON.parse(data?.choices?.[0]?.message?.content ?? "{}");
-      if (typeof parsed.insight === "string" && parsed.insight.trim()) {
-        return NextResponse.json({
-          insight: parsed.insight.trim(),
-          inferred_pref:
-            typeof parsed.inferred_pref === "string" ? parsed.inferred_pref.trim() : undefined,
-          provider: "deepseek",
-        });
-      }
+      const safeInsight = sanitizeAgentText(parsed.insight, fallbackInsight, {
+        maxChars: 110,
+      });
+      return NextResponse.json({
+        insight: safeInsight,
+        inferred_pref:
+          typeof parsed.inferred_pref === "string"
+            ? sanitizeAgentText(parsed.inferred_pref, "", { maxChars: 24 }) || undefined
+            : undefined,
+        provider: "deepseek",
+      });
     }
 
     return NextResponse.json({
-      insight: evalData?.insight ?? "已按你的取舍更新候选池。",
+      insight: fallbackInsight,
       provider: "fallback",
     });
   } catch (err) {

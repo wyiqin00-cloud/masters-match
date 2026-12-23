@@ -25,6 +25,7 @@ import {
   AGENT_STORAGE_KEY,
   mergeAgentSlotsIntoProfile,
 } from "@/lib/profile-sync";
+import { streamAgentTool } from "@/lib/agent/stream-tool";
 import type {
   AgentDiagnosisPayload,
   AgentProfileState,
@@ -235,6 +236,10 @@ export function AgentStudio({ stats, atlasSchools }: Props) {
     try {
       const nextTurn = action ? turnCount : turnCount + (text.trim() ? 1 : 0);
       setTurnCount(nextTurn);
+      const historyPayload = messages.slice(-8).map((m) => ({
+        role: m.role === "user" ? "user" : "assistant",
+        content: m.insight ? `${m.text}\n${m.insight}` : m.text,
+      }));
       const res = await fetch("/api/agent/turn", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
@@ -243,6 +248,7 @@ export function AgentStudio({ stats, atlasSchools }: Props) {
           turnCount: nextTurn,
           lastAskedSlot: activeQuestion?.slot,
           lastUserMessage: text.trim(),
+          history: historyPayload,
           action,
         }),
       });
@@ -404,18 +410,15 @@ export function AgentStudio({ stats, atlasSchools }: Props) {
     setToolBusy(true);
     setToolOutput("");
     try {
-      const res = await fetch("/api/agent/tool", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
+      await streamAgentTool(
+        {
           kind,
           input: promptOverride ?? toolInput,
           targetProgram: toolTarget,
           profile: agentState.slots,
-        }),
-      });
-      const data = await res.json();
-      setToolOutput(data.output || data.error || "暂无返回");
+        },
+        (text) => setToolOutput(text)
+      );
     } finally {
       setToolBusy(false);
     }
