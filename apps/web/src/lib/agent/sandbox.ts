@@ -268,6 +268,7 @@ export function evaluateSandbox(
 
   const rejectedSet = new Set(state.rejectedIds);
   const rejectedSchoolSet = new Set(state.rejectedSchoolIds);
+  let closedCount = 0;
 
   // 1. Base filter: degree kind (phd -> doctoral or research, else master) + discipline + region + rejected
   const baseEligible = listItems.filter((item) => {
@@ -289,6 +290,10 @@ export function evaluateSandbox(
       state.dislikedTags.includes("必考GMAT/GRE") &&
       item.testPolicy === "必需"
     ) {
+      return false;
+    }
+    if (item.deadlineStatus === "已截止") {
+      closedCount += 1;
       return false;
     }
     return true;
@@ -452,6 +457,7 @@ export function evaluateSandbox(
   return {
     totalBase,
     matchedCount: strictMatched.length,
+    closedCount,
     unknownFeeCount: unknownFeePool.length,
     unknownRankCount,
     overBudgetCount,

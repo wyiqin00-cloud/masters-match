@@ -105,6 +105,7 @@ export interface HardGap {
 export interface SandboxEvaluation {
   totalBase: number;
   matchedCount: number;
+  closedCount: number;
   unknownFeeCount: number;
   unknownRankCount: number;
   overBudgetCount: number;
