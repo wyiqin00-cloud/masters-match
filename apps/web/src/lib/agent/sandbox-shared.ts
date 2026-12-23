@@ -180,10 +180,6 @@ export interface SandboxEvaluation {
     items: SandboxProgramCard[];
   }[];
   unknownFeeSamples: SandboxProgramCard[];
-  seal: {
-    title: string;
-    reason: string;
-  };
   gmatRequiredInPool: number;
   londonCutCount: number;
 }
