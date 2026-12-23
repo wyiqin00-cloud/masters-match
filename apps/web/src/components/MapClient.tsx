@@ -91,6 +91,15 @@ export function MapClient({
     (s) => region === "全部" || s.region === region
   );
 
+  // Sync URL query params when navigating between schools from WorldAtlas or links
+  useEffect(() => {
+    const nextSchool = searchParams.get("schoolId") ?? "";
+    const nextRegion = searchParams.get("region") ?? "全部";
+    setSchoolId(nextSchool);
+    setRegion(nextRegion);
+    setPool("full");
+  }, [searchParams]);
+
   useEffect(() => {
     const ctrl = new AbortController();
     const timer = setTimeout(async () => {
@@ -112,11 +121,19 @@ export function MapClient({
           signal: ctrl.signal,
         });
         const data: QueryResult = await res.json();
+        const fTotal = data.fullTotal ?? 0;
+        const sTotal = data.shellTotal ?? 0;
+        // Clicking a school from WorldAtlas whose records are all in the shell pool
+        // (e.g. pending verification) should show them instead of an empty screen.
+        if (schoolId && pool === "full" && fTotal === 0 && sTotal > 0) {
+          setPool("shell");
+          return;
+        }
         const list: ProgramListItem[] = data.items ?? [];
         setItems(list);
         setTotal(data.total ?? 0);
-        setFullTotal(data.fullTotal ?? 0);
-        setShellTotal(data.shellTotal ?? 0);
+        setFullTotal(fTotal);
+        setShellTotal(sTotal);
         setSelected((prev) =>
           prev && list.some((x) => x.id === prev.id) ? prev : list[0] ?? null
         );
