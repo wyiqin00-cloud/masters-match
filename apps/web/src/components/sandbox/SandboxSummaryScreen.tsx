@@ -21,6 +21,7 @@ interface SandboxSummaryScreenProps {
   setScreen: (screen: Screen) => void;
   setMapFilteredOnly: (v: boolean) => void;
   openDrawer: (tab: DrawerTab) => void;
+  removePick: (index: number) => void;
 }
 
 export function SandboxSummaryScreen({
@@ -30,6 +31,7 @@ export function SandboxSummaryScreen({
   setScreen: navigate,
   setMapFilteredOnly,
   openDrawer,
+  removePick,
 }: SandboxSummaryScreenProps) {
   const [limits, setLimits] = React.useState<Record<string, number>>(() => {
     try {
@@ -109,18 +111,28 @@ export function SandboxSummaryScreen({
           <p className="text-[15.5px] text-ink-secondary mt-2 leading-relaxed">
             {insightText}
           </p>
-          {state.preferences.length > 0 && (
-            <p className="text-[13.5px] text-ink-muted mt-2">
-              刚才的取舍：{state.preferences.map((p) => p.summary).join(" · ")}
-            </p>
+          {state.preferences.length >= 3 ? (
+            <details className="mt-3 text-sm text-ink-secondary">
+              <summary className="cursor-pointer text-oxford">
+                回顾你的 {state.preferences.length} 次选择
+              </summary>
+              <p className="mt-2">选择过的项目会优先展示。可随时撤回，重新比较。</p>
+              <ol className="divide-y divide-rule">
+                {state.preferences.map((pick, index) => (
+                  <li key={index} className="py-3">
+                    <p className="font-medium text-ink">{pick.chosenLabel}</p>
+                    <p>当时对比了 {pick.skippedLabel}</p>
+                    <button className="mt-1 underline text-oxford" onClick={() => removePick(index)}>
+                      撤回这次选择
+                    </button>
+                  </li>
+                ))}
+              </ol>
+            </details>
+          ) : state.preferences.length > 0 && (
+            <button className="mt-2 underline text-sm text-oxford"
+              onClick={() => removePick(state.preferences.length - 1)}>撤回上一次选择</button>
           )}
-        </div>
-
-        <div className="shrink-0 -rotate-3 px-4 py-2 rounded-lg border-2 border-vermilion text-vermilion bg-vermilion-soft/40 text-center">
-          <div className="text-[10px] tracking-[0.22em] opacity-80">倾向印章</div>
-          <div className="font-display text-[18px] font-bold leading-tight">
-            {evaluation.seal.title}
-          </div>
         </div>
       </div>
 

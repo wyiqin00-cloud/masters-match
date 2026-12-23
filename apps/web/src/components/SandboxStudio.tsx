@@ -487,50 +487,27 @@ export function SandboxStudio({ initialEvaluation, atlasSchools }: Props) {
   };
 
   const handlePickCard = (chosen: SandboxProgramCard, skipped: SandboxProgramCard, dimension: string) => {
-    let summary = `${chosen.schoolName} > ${skipped.schoolName}`;
-    if (
-      chosen.tuitionWan !== null &&
-      skipped.tuitionWan !== null &&
-      chosen.tuitionWan + 8 < skipped.tuitionWan
-    ) {
-      summary = "省钱 > 校名";
-    } else if (
-      chosen.tuitionWan !== null &&
-      skipped.tuitionWan !== null &&
-      chosen.tuitionWan > skipped.tuitionWan + 8
-    ) {
-      summary = "愿为校名多花预算";
-    } else if (
-      (chosen.country === "中国香港" || chosen.country === "中国大陆") &&
-      skipped.country !== "中国香港" &&
-      skipped.country !== "中国大陆"
-    ) {
-      summary = "离家近 > 远洋";
-    } else if ((chosen.durationMonths ?? 18) <= 14 && (skipped.durationMonths ?? 12) >= 20) {
-      summary = "一年制 > 两年制";
-    } else if ((chosen.durationMonths ?? 12) >= 20 && (skipped.durationMonths ?? 18) <= 14) {
-      summary = "两年缓冲 > 一年制";
-    }
+    const summary = `本次更偏向 ${chosen.schoolName} 的 ${chosen.name}`;
 
     const nextRound = state.round + 1;
     const nextState: SandboxState = {
       ...state,
       chosenIds: Array.from(new Set([...state.chosenIds, chosen.id])),
-      rejectedIds: Array.from(new Set([...state.rejectedIds, skipped.id])),
       shownPairIds: Array.from(new Set([...state.shownPairIds, chosen.id, skipped.id])),
       preferences: [
         ...state.preferences,
         {
           dimension,
-          chosenLabel: `${chosen.schoolName} · ${chosen.tuitionDisplay}`,
-          skippedLabel: `${skipped.schoolName} · ${skipped.tuitionDisplay}`,
+          chosenLabel: `${chosen.schoolName} · ${chosen.name} · ${chosen.tuitionDisplay}`,
+          skippedLabel: `${skipped.schoolName} · ${skipped.name} · ${skipped.tuitionDisplay}`,
           summary,
+          chosenId: chosen.id,
+          skippedId: skipped.id,
         },
       ],
       round: nextRound,
     };
 
-    const actionSummary = `二选一（${dimension}）中，用户选了「${chosen.schoolName} ${chosen.name}（${chosen.country}，${chosen.tuitionDisplay}，${chosen.durationText}，${chosen.qsRank}）」，放弃了「${skipped.schoolName} ${skipped.name}（${skipped.country}，${skipped.tuitionDisplay}，${skipped.durationText}，${skipped.qsRank}）」。推断偏好：${summary}。`;
     setShowInlinePair(false);
     setMessages((prev) => [
       ...prev,
@@ -541,16 +518,21 @@ export function SandboxStudio({ initialEvaluation, atlasSchools }: Props) {
         createdAt: Date.now(),
       },
     ]);
-    reEvaluate(nextState, {
-      askInsight: actionSummary,
-      overrideInsight: `记下了：${summary}。`,
-    });
-    callChatTurn(
-      `刚才在两张对比卡里，我选了 ${chosen.schoolName}（${chosen.tuitionDisplay}），没选 ${skipped.schoolName}（${skipped.tuitionDisplay}），推断偏向「${summary}」，帮我点拨一下并继续聊。`,
-      undefined,
-      { hidden: true }
-    );
+    reEvaluate(nextState, { overrideInsight: summary });
   };
+
+  const removePick = (index: number) => {
+    const removed = state.preferences[index];
+    if (!removed) return;
+    const preferences = state.preferences.filter((_, i) => i !== index);
+    const chosenIds = state.chosenIds.filter((id) =>
+      id !== removed.chosenId || preferences.some((pick) => pick.chosenId === id)
+    );
+    reEvaluate({ ...state, preferences, chosenIds, round: preferences.length }, {
+      overrideInsight: "已撤回这次选择，其他筛选条件已保留。",
+    });
+  };
+  const handleUndoLastPick = () => removePick(state.preferences.length - 1);
 
   const handleSkipPair = () => {
     if (!evaluation.pair) return;
@@ -1224,6 +1206,14 @@ export function SandboxStudio({ initialEvaluation, atlasSchools }: Props) {
                   已聊 <strong className="text-oxford">{Object.keys(agentState.slots).length}</strong> 项
                 </div>
                 <div className="flex items-center gap-3">
+                  {state.preferences.length > 0 && (
+                    <button
+                      onClick={handleUndoLastPick}
+                      className="text-ink-muted hover:text-oxford"
+                    >
+                      撤回选择
+                    </button>
+                  )}
                   <button
                     onClick={() => setScreen("levers")}
                     className="text-ink-muted hover:text-oxford"
@@ -1483,6 +1473,7 @@ export function SandboxStudio({ initialEvaluation, atlasSchools }: Props) {
             setScreen={setScreen}
             setMapFilteredOnly={setMapFilteredOnly}
             openDrawer={openDrawer}
+            removePick={removePick}
           />
         )}
 

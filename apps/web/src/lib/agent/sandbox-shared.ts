@@ -35,6 +35,8 @@ export interface SandboxState {
     chosenLabel: string;
     skippedLabel: string;
     summary: string;
+    chosenId?: string;
+    skippedId?: string;
   }[];
   round: number; // number of pairwise picks completed
 }
@@ -119,10 +121,6 @@ export interface SandboxEvaluation {
     items: SandboxProgramCard[];
   }[];
   unknownFeeSamples: SandboxProgramCard[];
-  seal: {
-    title: string;
-    reason: string;
-  };
   gmatRequiredInPool: number;
   londonCutCount: number;
 }
