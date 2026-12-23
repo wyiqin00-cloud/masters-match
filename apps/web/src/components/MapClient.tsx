@@ -87,11 +87,53 @@ export function MapClient({
   const [loading, setLoading] = useState(true);
   const [selected, setSelected] = useState<ProgramListItem | null>(null);
 
+  const [preview, setPreview] = useState<string | null>(null);
+  const [returnId, setReturnId] = useState<string | null>(null);
+  const saveOrigin = (id: string) => {
+    const hash = "#map-row-" + encodeURIComponent(id);
+    try {
+      sessionStorage.setItem(hash, JSON.stringify({
+        region, discipline, kind, schoolId, q, verifiedOnly, testWaivedOnly,
+        hasCasesOnly, lingnanOnly, pool,
+      }));
+    } catch { /* Navigation is still available without storage. */ }
+    history.replaceState(history.state, "", hash);
+  };
+  useEffect(() => {
+    if (!location.hash.startsWith("#map-row-")) return;
+    try {
+      const saved = JSON.parse(sessionStorage.getItem(location.hash) ?? "null");
+      if (!saved) return;
+      setReturnId(decodeURIComponent(location.hash.slice("#map-row-".length)));
+      setRegion(saved.region);
+      setDiscipline(saved.discipline);
+      setKind(saved.kind);
+      setSchoolId(saved.schoolId);
+      setQ(saved.q);
+      setVerifiedOnly(saved.verifiedOnly);
+      setTestWaivedOnly(saved.testWaivedOnly);
+      setHasCasesOnly(saved.hasCasesOnly);
+      setLingnanOnly(saved.lingnanOnly);
+      setPool(saved.pool);
+    } catch { /* Fall back to the URL filters. */ }
+  }, []);
+  useEffect(() => {
+    if (!returnId || loading) return;
+    const item = items.find((candidate) => candidate.id === returnId);
+    if (!item) return;
+    setSelected(item);
+    const trigger = document.getElementById("map-row-" + encodeURIComponent(item.id));
+    trigger?.focus({ preventScroll: true });
+    trigger?.scrollIntoView({ block: "center", behavior: "instant" });
+    setReturnId(null);
+  }, [returnId, items, loading]);
+
   const visibleSchools = schools.filter(
     (s) => region === "全部" || s.region === region
   );
 
   useEffect(() => {
+    setPreview(null);
     const ctrl = new AbortController();
     const timer = setTimeout(async () => {
       setLoading(true);
@@ -181,7 +223,16 @@ export function MapClient({
                 type="button"
                 aria-label={`速览 ${item.schoolNameZh || item.schoolNameEn} ${item.name}`}
                 aria-pressed={isSel}
-                onClick={() => setSelected(item)}
+                id={"map-row-" + encodeURIComponent(item.id)}
+                onClick={() => {
+                  setSelected(item);
+                  if (window.matchMedia("(max-width: 1023px)").matches) {
+                    setPreview(item.id);
+                    requestAnimationFrame(() => {
+                      document.getElementById("preview-" + item.id)?.scrollIntoView({ block: "nearest" });
+                    });
+                  }
+                }}
                 className="text-left after:absolute after:inset-0 after:rounded-[20px] focus-visible:outline-none focus-visible:after:ring-2 focus-visible:after:ring-oxford focus-visible:after:ring-offset-2"
               >
                 {item.name}
@@ -250,6 +301,24 @@ export function MapClient({
             </button>
           </div>
         </div>
+        {preview === item.id && (
+          <div id={"preview-" + item.id} role="region" aria-label="项目速览"
+            className="lg:hidden relative z-10 mt-3 pt-3 border-t border-rule space-y-2 text-sm text-ink-secondary">
+            <div className="flex justify-between items-center">
+              <strong>项目速览 · {item.deadlineStatus}</strong>
+              <button type="button" className="p-2 text-oxford" onClick={() => {
+                setPreview(null);
+                document.getElementById("map-row-" + encodeURIComponent(item.id))?.focus();
+              }}>收起速览</button>
+            </div>
+            <p>{item.durationText || "学制待核"} · {item.tuitionDisplay || "学费待核"}</p>
+            <p>{item.englishSummary || "语言要求待核"}</p>
+            <Link href={`/programs/${encodeURIComponent(item.id)}`} onNavigate={() => saveOrigin(item.id)}
+              className="inline-flex items-center rounded-full px-4 h-10 bg-oxford text-paper-light">
+              完整档案 <ArrowUpRight className="w-4 h-4" />
+            </Link>
+          </div>
+        )}
       </div>
     );
   };
@@ -515,7 +584,7 @@ export function MapClient({
         </div>
 
         {/* Right Sticky Quick-Look */}
-        <div className="lg:col-span-5 lg:sticky lg:top-[84px] mt-8 lg:mt-0">
+        <div className="hidden lg:block lg:col-span-5 lg:sticky lg:top-[84px] mt-8 lg:mt-0">
           {selected ? (
             <div className="vellum-card overflow-hidden">
               <div className="px-6 py-5 bg-paper-light border-b border-rule">
