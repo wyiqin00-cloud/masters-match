@@ -1,6 +1,7 @@
 import { getData } from "@/lib/data";
 import { classifyFeeStatus } from "@/lib/fee-status";
 import { findCityForSchool } from "./cities";
+import { estimateAnnualLivingWan } from "./sandbox-shared";
 import type { CityLifestyle } from "./types";
 import type { ProgramListItem } from "@/lib/types";
 import type {
@@ -23,23 +24,6 @@ function parseQsNum(qsRank: string): number | null {
   if (!m) return null;
   const n = parseInt(m[1], 10);
   return Number.isNaN(n) || n <= 0 ? null : n;
-}
-
-function estimateAnnualLivingWan(city: CityLifestyle | null, country: string): number {
-  if (city?.monthlyLivingCny) {
-    const nums = city.monthlyLivingCny.match(/(\d+(?:\.\d+)?)/g);
-    if (nums && nums.length > 0) {
-      const vals = nums.map(Number);
-      const avgMonthly = vals.reduce((a, b) => a + b, 0) / vals.length;
-      return Math.round(avgMonthly * 10) / 10 * 1.2; // ~12 months rough estimate
-    }
-  }
-  if (country === "美国") return 18;
-  if (country === "英国") return 15;
-  if (country === "瑞士") return 18;
-  if (country === "中国香港") return 12;
-  if (country === "中国大陆") return 4;
-  return 11;
 }
 
 function computeTier(
