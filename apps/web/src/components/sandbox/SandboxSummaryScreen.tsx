@@ -1,6 +1,6 @@
 "use client";
 
-import React from "react";
+import React, { useLayoutEffect, useRef } from "react";
 import Link from "next/link";
 import { motion } from "framer-motion";
 import {
@@ -31,6 +31,13 @@ export function SandboxSummaryScreen({
   setMapFilteredOnly,
   openDrawer,
 }: SandboxSummaryScreenProps) {
+  const heading = useRef<HTMLHeadingElement>(null);
+  useLayoutEffect(() => {
+    if (window.location.hash.startsWith("#shortlist-")) return;
+    heading.current?.focus({ preventScroll: true });
+    window.scrollTo({ top: 0, behavior: "instant" });
+  }, []);
+
   return (
     <motion.section
       key="summary"
@@ -58,7 +65,7 @@ export function SandboxSummaryScreen({
 
       <div className="flex flex-wrap items-start justify-between gap-4">
         <div className="max-w-[600px]">
-          <h2 className="font-display text-[32px] sm:text-[36px] font-bold text-oxford leading-tight">
+          <h2 ref={heading} tabIndex={-1} className="font-display text-[32px] sm:text-[36px] font-bold text-oxford leading-tight">
             你的初筛清单
           </h2>
           <p className="text-[15.5px] text-ink-secondary mt-2 leading-relaxed">
