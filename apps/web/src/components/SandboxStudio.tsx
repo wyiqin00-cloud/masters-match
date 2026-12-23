@@ -437,9 +437,13 @@ export function SandboxStudio({ initialEvaluation, atlasSchools }: Props) {
 
   // Sync answered Q&A slots back into sandbox levers so adjusting sliders uses REAL profile!
   const syncSlotsToSandbox = (slots: Partial<Record<SlotKey, string>>) => {
-    const applied = applyAgentSlotsToSandbox(stateRef.current, slots);
-    if (applied.changed) {
-      reEvaluate(applied.state, { viewOnly: true });
+    const unrecognized: string[] = [];
+    const applied = applyAgentSlotsToSandbox(stateRef.current, slots, unrecognized);
+    if (applied.changed || unrecognized.length) {
+      reEvaluate(applied.state, {
+        viewOnly: true,
+        overrideInsight: unrecognized.length ? `请手动确认以下筛选项：${unrecognized.join("、")}。` : undefined,
+      });
     }
   };
 

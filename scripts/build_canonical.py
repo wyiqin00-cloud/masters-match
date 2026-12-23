@@ -146,6 +146,11 @@ def is_pending_text(text: str) -> bool:
     lower = text.strip()
     return bool(re.match(r"^(待核|待核验|官网未公开|未知|不适用|尚未公布)", lower)) and len(lower) < 40
 
+_ZH_DURATION_NUM = {"一": 1, "二": 2, "两": 2, "三": 3, "四": 4, "五": 5, "六": 6, "七": 7, "八": 8}
+_ZH_YEAR = re.compile(r"([一二两三四五六七八])\s*年\s*(半)?(?!级)")
+# Lower bound of "两到三年" / "两年到三年": like "2–3年" above, a range keeps the bound next to 年.
+_ZH_RANGE_START = re.compile(r"[一二两三四五六七八]\s*年?\s*(?:到|至|[~～–—－-])\s*(?=[一二两三四五六七八]\s*年)")
+
 def parse_duration_months(text: str) -> int | None:
     if not text:
         return None
@@ -157,7 +162,31 @@ def parse_duration_months(text: str) -> int | None:
         val = float(m.group(1))
         if val <= 8:
             return int(round(val * 12))
+    scoped = _ZH_RANGE_START.sub("", text)
+    vals = set()
+    for m in _ZH_YEAR.finditer(scoped):
+        # 第一年 / 最后一年 / 一年级 say when or for whom something applies, not how long the program runs.
+        if scoped[:m.start()].rstrip().endswith(("第", "最后")):
+            continue
+        vals.add(_ZH_DURATION_NUM[m.group(1)] + (0.5 if m.group(2) else 0.0))
+    if len(vals) == 1:
+        return int(round(next(iter(vals)) * 12))
     return None
+
+_CNY_UNIT_AFTER = re.compile(
+    r"\s*(?:元)?\s*(?:[/／]|每)\s*(?:学年|年|学期|学分|门|课程)"
+    r"|\s*(?:元)?\s*(?:[/／]\s*|per\s+)(?:year|semester|term|credit)s?\b",
+    re.I,
+)
+_CNY_UNIT_BEFORE = re.compile(r"每\s*(?:学年|年|学期|学分|门|课程)\s*[:：]?\s*$")
+_CNY_NOT_TUITION = re.compile(r"生活费|预算|总费用")
+
+def is_program_total_cny(text: str, m: re.Match[str]) -> bool:
+    """Whether a matched CNY amount is the program total, not a unit price or a budget line."""
+    if _CNY_UNIT_AFTER.match(text, m.end()):
+        return False
+    clause = re.split(r"[，；;。\n]", text[:m.start()])[-1]
+    return not (_CNY_UNIT_BEFORE.search(clause) or _CNY_NOT_TUITION.search(clause))
 
 def parse_cny_tuition_wan(text: str, region: str) -> dict[str, Any]:
     """Extract conservative CNY range (in 10k CNY / 万元) for filtering."""
@@ -174,6 +203,16 @@ def parse_cny_tuition_wan(text: str, region: str) -> dict[str, Any]:
     if m and ("人民币" in text or "RMB" in text or "CNY" in text or "¥" in text or region == "大陆"):
         wan = float(m.group(1))
         return {"minWan": wan, "maxWan": wan, "display": f"约 ¥{wan}万", "note": "原币"}
+    # CNY / RMB quoted in yuan (e.g. "CNY 318,000/项目"): take the first amount that is a program
+    # total. A bare ¥ may be JPY, so it is only trusted for mainland programs.
+    currency = r"(?:CNY|RMB|人民币)\s*[¥￥]?" + ("|[¥￥]" if region == "大陆" else "")
+    for m in re.finditer(rf"(?:{currency})\s*([\d,]+(?:\.\d+)?)", text, re.I):
+        if not is_program_total_cny(text, m):
+            continue
+        yuan = float(m.group(1).replace(",", ""))
+        if yuan >= 1000:
+            wan = round(yuan / 10000, 1)
+            return {"minWan": wan, "maxWan": wan, "display": f"约 ¥{wan}万", "note": "原币"}
     # USD approximate (1 USD ≈ 7.2 CNY)
     usd_matches = re.findall(r"\$\s*([\d,]+(?:\.\d+)?)", text)
     if usd_matches:

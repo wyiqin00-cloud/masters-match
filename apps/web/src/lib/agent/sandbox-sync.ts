@@ -39,7 +39,8 @@ export function toSandboxLanguage(scores: {
  */
 export function applyAgentSlotsToSandbox(
   state: SandboxState,
-  slots: Partial<Record<SlotKey, string>>
+  slots: Partial<Record<SlotKey, string>>,
+  unrecognized: string[] = []
 ): { state: SandboxState; changed: boolean } {
   const next: SandboxState = { ...state };
   let changed = false;
@@ -93,5 +94,33 @@ export function applyAgentSlotsToSandbox(
     }
   }
 
+  if (slots.target_major) {
+    const tm = slots.target_major.trim();
+    let mapped: string | null = null;
+    if (/金融|投资|风险|证券/.test(tm)) mapped = "金融与投资";
+    else if (/商业分析|数据分析|量化|数据|BA/i.test(tm)) mapped = "商业分析与量化";
+    else if (/会计|税务|审计/.test(tm)) mapped = "会计与税务";
+    else if (/经济/.test(tm)) mapped = "经济学";
+    else if (/管理|MiM|商业|市场|营销/i.test(tm)) mapped = "管理与商业";
+    else if (/不确定|没想好|都可以|不限/.test(tm)) mapped = "全部";
+    if (mapped) {
+      next.discipline = mapped;
+      changed = true;
+    } else {
+      unrecognized.push(`专业方向「${tm}」`);
+    }
+  }
+  if (slots.budget_scope) {
+    const bs = slots.budget_scope.trim();
+    if (/含生活|含总|总预算|总计/.test(bs)) {
+      next.includeLiving = true;
+      changed = true;
+    } else if (/仅学费|只算学费|只学费|学费/.test(bs)) {
+      next.includeLiving = false;
+      changed = true;
+    } else if (!/不确定/.test(bs)) {
+      unrecognized.push(`预算口径「${bs}」`);
+    }
+  }
   return { state: next, changed };
 }
