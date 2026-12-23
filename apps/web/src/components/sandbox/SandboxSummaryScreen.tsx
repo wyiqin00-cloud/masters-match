@@ -191,6 +191,11 @@ export function SandboxSummaryScreen({
                       <span className="text-[14.5px] text-ink-secondary ml-2.5">
                         {item.name}
                       </span>
+                      {item.languageNote && (
+                        <p className={cn("mt-1 text-sm", item.languageGap ? "text-status-fail" : "text-ink-secondary")}>
+                          {item.languageNote}
+                        </p>
+                      )}
                     </div>
                     <div className="text-[13px] text-ink-muted shrink-0 tabular-nums flex items-center gap-2">
                       <span>{item.country.replace("中国", "")}</span>

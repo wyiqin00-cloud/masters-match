@@ -1384,6 +1384,7 @@ export function SandboxStudio({ initialEvaluation, atlasSchools }: Props) {
                               </div>
                               <div className="text-[12.5px] text-ink-secondary mt-1.5">
                                 {card.tuitionDisplay} · {card.durationText}
+                                {card.languageNote && <span className="block mt-1 text-status-fail">{card.languageNote}</span>}
                               </div>
                             </div>
                             <button
