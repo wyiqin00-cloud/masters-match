@@ -74,37 +74,59 @@ class ApacWebTests(unittest.TestCase):
             self.assertEqual(count, 5)
 
     def test_cny_project_totals_and_chinese_durations(self):
-        self.assertEqual(
-            build_canonical.parse_cny_tuition_wan("CNY 318,000/项目", "大陆")["minWan"],
-            31.8,
-        )
-        self.assertEqual(
-            build_canonical.parse_cny_tuition_wan("CNY 138,000/项目，分三年每年46,000元", "大陆")["minWan"],
-            13.8,
-        )
-        self.assertEqual(build_canonical.parse_duration_months("两年"), 24)
-        self.assertEqual(build_canonical.parse_duration_months("一年半"), 18)
-        self.assertEqual(build_canonical.parse_duration_months("直接攻博基本学制五年"), 60)
-        self.assertIsNone(build_canonical.parse_duration_months("01–05两年，06三年"))
+        tuition = build_canonical.parse_cny_tuition_wan
+        self.assertEqual(tuition("CNY 318,000/项目", "大陆")["minWan"], 31.8)
+        self.assertEqual(tuition("CNY 138,000/项目，分三年每年46,000元", "大陆")["minWan"], 13.8)
+        # Unit prices and living-cost / budget lines are never a program total, in any region.
+        pending = {"minWan": None, "maxWan": None, "display": "待核", "note": ""}
+        for region in ("大陆", "香港", "北美", "欧洲"):
+            for text in (
+                "CNY 8,000/年",
+                "每学年 CNY 30,000",
+                "RMB 50,000/学分",
+                "人民币 20,000 元/学期",
+                "生活费预算 CNY 120,000",
+                "预估总费用（含生活费）RMB 150,000",
+            ):
+                self.assertEqual(tuition(text, region), pending, (region, text))
+        # A bare ¥ may be JPY, so only a mainland program may use it.
+        self.assertEqual(tuition("¥1,200,000", "北美"), pending)
+        self.assertEqual(tuition("¥210,000", "大陆")["minWan"], 21.0)
+        # Duke Kunshan: China-student tuition counts, the total-cost estimate after it does not.
+        duke = "学费为非中国学生 USD $69,900（中国学生 RMB ¥210,000）；非中国学生预估总费用（含医保、杂费、书本、生活）USD $102,971（中国学生 RMB ¥418,409）"
+        self.assertEqual(tuition(duke, "北美")["minWan"], 21.0)
 
-        canonical = self.pages[0]
-        cuhk_sz = [
-            p for p in canonical
-            if p.get("tuitionRaw") == "CNY 318,000/项目" and p["name"] == "MSc in Finance"
-        ]
-        self.assertTrue(cuhk_sz)
-        self.assertEqual(cuhk_sz[0]["tuition"]["minWan"], 31.8)
-        self.assertEqual(cuhk_sz[0]["tuition"]["display"], "约 ¥31.8万")
-        stuck = [
-            p["name"] for p in canonical
-            if p["branch"] == "asia-oceania"
-            and "/项目" in str(p.get("tuitionRaw") or "")
-            and "待" not in str(p.get("tuitionRaw") or "")
-            and p["tuition"]["display"] == "待核"
-        ]
-        self.assertEqual(stuck, [])
+        duration = build_canonical.parse_duration_months
+        self.assertEqual(duration("两年"), 24)
+        self.assertEqual(duration("一年半"), 18)
+        self.assertEqual(duration("直接攻博基本学制五年"), 60)
+        self.assertIsNone(duration("01–05两年，06三年"))
+        # 第X年 / 最后X年 / X年级 are stages or grades, not the length of the program.
+        for text in ("最后一年完成", "第一年", "一年级"):
+            self.assertIsNone(duration(text), text)
+        self.assertEqual(duration("按两年制项目，Capstone 于最后一年完成"), 24)
+        # A range keeps the bound next to 年, as the numeric form does.
+        self.assertEqual(duration("2–3年"), 36)
+        self.assertEqual(duration("两到三年"), 36)
+        self.assertEqual(duration("两年到三年"), 36)
+
+        for page in self.pages:
+            apac = [p for p in page if p["branch"] in ("asia-oceania", "asia_oceania")]
+            cuhk_sz = [
+                p for p in apac
+                if "香港中文大学（深圳）" in p["schoolNameZh"] and p.get("tuitionRaw") == "CNY 318,000/项目"
+            ]
+            self.assertTrue(cuhk_sz)
+            for p in cuhk_sz:
+                self.assertEqual((p["tuition"]["minWan"], p["tuition"]["maxWan"]), (31.8, 31.8), p["name"])
+                self.assertIn("¥31.8", p["tuition"]["display"])
+            stuck = [
+                p["name"] for p in apac
+                if "/项目" in str(p.get("tuitionRaw") or "") and p["tuition"]["display"] == "待核"
+            ]
+            self.assertEqual(stuck, [])
         cuhk_fe = next(
-            p for p in canonical
+            p for p in self.pages[0]
             if "香港中文大学（深圳）" in p["schoolNameZh"] and p["name"] == "MSc in Financial Engineering"
         )
         self.assertEqual(cuhk_fe["durationMonths"], 24)
