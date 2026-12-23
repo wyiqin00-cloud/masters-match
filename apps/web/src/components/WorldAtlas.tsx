@@ -465,19 +465,22 @@ export function WorldAtlas({ schools, compact = false, highlightCounts }: WorldA
     animateTo({ w, x: cx - w / 2, y: cy - (w * RATIO) / 2 });
   };
 
-  const selectedList = useMemo(() => {
+  // Schools in the drawer before its search box: the whole country, or one city when a dot was clicked.
+  const scopedSchools = useMemo(() => {
     if (!selectedCountry) return [];
-    let list = schoolsByCountry[selectedCountry] ?? [];
-    if (selectedCity) {
-      const inCity = list.filter((s) => SCHOOL_CITY[s.id] === selectedCity);
-      if (inCity.length > 0) list = inCity;
-    }
+    const list = schoolsByCountry[selectedCountry] ?? [];
+    if (!selectedCity) return list;
+    const inCity = list.filter((s) => SCHOOL_CITY[s.id] === selectedCity);
+    return inCity.length > 0 ? inCity : list;
+  }, [selectedCountry, selectedCity, schoolsByCountry]);
+
+  const selectedList = useMemo(() => {
     const q = schoolQuery.trim().toLowerCase();
-    if (!q) return list;
-    return list.filter(
+    if (!q) return scopedSchools;
+    return scopedSchools.filter(
       (s) => s.nameZh.toLowerCase().includes(q) || s.nameEn.toLowerCase().includes(q)
     );
-  }, [selectedCountry, selectedCity, schoolsByCountry, schoolQuery]);
+  }, [scopedSchools, schoolQuery]);
 
   const originPt = proj(ORIGIN_GUANGZHOU) ?? [780, 240];
   const hoveredCityGroup = hoveredCity
@@ -579,6 +582,7 @@ export function WorldAtlas({ schools, compact = false, highlightCounts }: WorldA
                 key={rv.id}
                 onClick={() => {
                   setSelectedCountry(null);
+                  setSelectedCity(null);
                   setRegionPreset(rv.id);
                 }}
                 className={cn(
@@ -893,7 +897,10 @@ export function WorldAtlas({ schools, compact = false, highlightCounts }: WorldA
                 <h3 className="font-display text-[20px] font-bold text-ink leading-tight mt-0.5">
                   {selectedCountry}
                   <span className="text-[13px] font-medium text-ink-muted ml-2 tabular-nums">
-                    {schoolsByCountry[selectedCountry]?.length ?? 0} 校
+                    {selectedCity
+                      ? scopedSchools.length
+                      : schoolsByCountry[selectedCountry]?.length ?? 0}{" "}
+                    校
                   </span>
                 </h3>
                 <p className="text-[11.5px] text-ink-muted mt-1 flex flex-wrap items-center gap-2">

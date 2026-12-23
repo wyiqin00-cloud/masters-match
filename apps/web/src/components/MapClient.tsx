@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import {
@@ -19,6 +19,7 @@ import {
   Archive,
 } from "lucide-react";
 import { DISCIPLINES, REGIONS } from "@/lib/config";
+import { shouldFallbackToShell, type Pool } from "@/lib/program-pool";
 import type { DatasetStats, ProgramListItem } from "@/lib/types";
 import { useApp } from "./AppContext";
 import { cn } from "@/lib/utils";
@@ -37,8 +38,6 @@ interface QueryResult {
   shellTotal: number;
   items: ProgramListItem[];
 }
-
-type Pool = "full" | "shell";
 
 /** How much of the record upstream has actually collected, in words a reader can act on. */
 function recordBadge(item: ProgramListItem) {
@@ -79,6 +78,8 @@ export function MapClient({
   const [lingnanOnly, setLingnanOnly] = useState(false);
   /** "full" lists records with collected details; "shell" the entries upstream has not filled in yet. */
   const [pool, setPool] = useState<Pool>("full");
+  /** School the list was last entered through; allows one fallback to the shell pool, spent on the first response. */
+  const shellFallbackSchool = useRef<string | null>(null);
 
   const [items, setItems] = useState<ProgramListItem[]>([]);
   const [total, setTotal] = useState(0);
@@ -91,13 +92,17 @@ export function MapClient({
     (s) => region === "全部" || s.region === region
   );
 
+  /** Entering a school (URL, dropdown, region tab) starts from the full pool and re-arms the shell fallback. */
+  const enterSchool = (next: string) => {
+    setSchoolId(next);
+    setPool("full");
+    shellFallbackSchool.current = next || null;
+  };
+
   // Sync URL query params when navigating between schools from WorldAtlas or links
   useEffect(() => {
-    const nextSchool = searchParams.get("schoolId") ?? "";
-    const nextRegion = searchParams.get("region") ?? "全部";
-    setSchoolId(nextSchool);
-    setRegion(nextRegion);
-    setPool("full");
+    setRegion(searchParams.get("region") ?? "全部");
+    enterSchool(searchParams.get("schoolId") ?? "");
   }, [searchParams]);
 
   useEffect(() => {
@@ -116,6 +121,7 @@ export function MapClient({
       if (lingnanOnly) sp.set("lingnanOnly", "1");
       sp.set("pool", pool);
       sp.set("limit", "100");
+      let switchingPool = false;
       try {
         const res = await fetch(`/api/programs?${sp.toString()}`, {
           signal: ctrl.signal,
@@ -123,9 +129,23 @@ export function MapClient({
         const data: QueryResult = await res.json();
         const fTotal = data.fullTotal ?? 0;
         const sTotal = data.shellTotal ?? 0;
+        // Whatever it says, this is the one response of the current school entry allowed to switch pools.
+        const entrySchoolId = shellFallbackSchool.current;
+        shellFallbackSchool.current = null;
         // Clicking a school from WorldAtlas whose records are all in the shell pool
         // (e.g. pending verification) should show them instead of an empty screen.
-        if (schoolId && pool === "full" && fTotal === 0 && sTotal > 0) {
+        if (
+          shouldFallbackToShell({
+            pool,
+            schoolId,
+            entrySchoolId,
+            fullTotal: fTotal,
+            shellTotal: sTotal,
+          })
+        ) {
+          // The pool change re-runs this effect and that run owns loading; clearing it here would
+          // flash the empty state before the shell list arrives.
+          switchingPool = true;
           setPool("shell");
           return;
         }
@@ -140,7 +160,7 @@ export function MapClient({
       } catch {
         // aborted
       } finally {
-        setLoading(false);
+        if (!switchingPool) setLoading(false);
       }
     }, 100);
     return () => {
@@ -268,13 +288,12 @@ export function MapClient({
     setRegion("全部");
     setDiscipline("全部");
     setKind("全部");
-    setSchoolId("");
     setQ("");
     setVerifiedOnly(false);
     setTestWaivedOnly(false);
     setHasCasesOnly(false);
     setLingnanOnly(false);
-    setPool("full");
+    enterSchool("");
   };
 
   return (
@@ -341,7 +360,7 @@ export function MapClient({
                 key={r}
                 onClick={() => {
                   setRegion(r);
-                  setSchoolId("");
+                  enterSchool("");
                 }}
                 className={cn(
                   "px-3.5 py-1 text-[12.5px] rounded-full transition-all",
@@ -371,7 +390,7 @@ export function MapClient({
 
         <select
           value={schoolId}
-          onChange={(e) => setSchoolId(e.target.value)}
+          onChange={(e) => enterSchool(e.target.value)}
           className="h-9 px-3 bg-white/85 border border-rule rounded-full text-[12.5px] text-ink focus:outline-none focus:border-oxford max-w-[220px] truncate"
         >
           <option value="">全部院校（{visibleSchools.length}）</option>
@@ -461,6 +480,29 @@ export function MapClient({
                     </button>
                   </div>
                 </>
+              ) : pool === "shell" && fullTotal > 0 ? (
+                <>
+                  <p className="font-display text-[20px] font-bold text-ink-secondary mb-2">
+                    当前条件下没有匹配的待核验条目
+                  </p>
+                  <p className="text-[13px] text-ink-muted mb-4">
+                    可尝试放宽搜索或筛选条件，或回到资料较全的项目。
+                  </p>
+                  <div className="flex flex-wrap justify-center gap-2">
+                    <button
+                      onClick={() => setPool("full")}
+                      className="px-4 py-1.5 text-[12.5px] rounded-full bg-oxford text-paper-light hover:bg-oxford-hover"
+                    >
+                      回到资料较全的项目
+                    </button>
+                    <button
+                      onClick={resetAll}
+                      className="px-4 py-1.5 text-[12.5px] border border-oxford text-oxford rounded-full hover:bg-oxford-soft"
+                    >
+                      重置全部筛选
+                    </button>
+                  </div>
+                </>
               ) : (
                 <>
                   <p className="font-display text-[20px] font-bold text-ink-secondary mb-2">
@@ -486,12 +528,16 @@ export function MapClient({
                     <Archive className="w-4 h-4 text-brass shrink-0" />
                     待核验补充池：这些条目上游还没收集到学费、语言等明细
                   </span>
-                  <button
-                    onClick={() => setPool("full")}
-                    className="shrink-0 text-oxford hover:underline underline-offset-4"
-                  >
-                    收起
-                  </button>
+                  {fullTotal > 0 ? (
+                    <button
+                      onClick={() => setPool("full")}
+                      className="shrink-0 text-oxford hover:underline underline-offset-4"
+                    >
+                      收起
+                    </button>
+                  ) : (
+                    <span className="shrink-0 text-ink-faint">当前条件下没有资料较全的项目</span>
+                  )}
                 </div>
               )}
               {items.map((item) => renderRow(item, pool === "shell"))}
@@ -511,13 +557,15 @@ export function MapClient({
               {pool === "shell" && total > items.length && (
                 <div className="py-4 text-center text-[12px] text-ink-muted">
                   待核验条目只展示前 {items.length} 条（共 {total} 条），可用搜索框或院校筛选缩小范围。
-                  <button
-                    onClick={() => setPool("full")}
-                    className="ml-2 text-oxford hover:underline underline-offset-4 inline-flex items-center gap-1"
-                  >
-                    回到资料较全的项目
-                    <ChevronUp className="w-3.5 h-3.5" />
-                  </button>
+                  {fullTotal > 0 && (
+                    <button
+                      onClick={() => setPool("full")}
+                      className="ml-2 text-oxford hover:underline underline-offset-4 inline-flex items-center gap-1"
+                    >
+                      回到资料较全的项目
+                      <ChevronUp className="w-3.5 h-3.5" />
+                    </button>
+                  )}
                 </div>
               )}
             </div>
