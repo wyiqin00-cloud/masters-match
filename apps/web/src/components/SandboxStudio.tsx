@@ -1112,6 +1112,7 @@ export function SandboxStudio({ initialEvaluation, atlasSchools }: Props) {
                   </div>
                   <div className="text-[12.5px] text-ink-faint mt-2 tabular-nums">
                     另有 {evaluation.unknownFeeCount} 项费用待核
+                    {evaluation.closedCount > 0 && ` · ${evaluation.closedCount} 项已截止未计入`}
                   </div>
                 </div>
 

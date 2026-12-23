@@ -163,6 +163,16 @@ export function SandboxSummaryScreen({
         ))}
       </div>
 
+      {evaluation.closedCount > 0 && (
+        <p className="text-[13px] text-ink-faint">
+          注：另有 {evaluation.closedCount} 项当届已截止，未计入当期可申请数与匹配分档，可在{" "}
+          <Link href="/discover" className="underline hover:text-oxford">
+            发现页
+          </Link>{" "}
+          的已折叠区作为往期参考。
+        </p>
+      )}
+
       {evaluation.unknownFeeCount > 0 && (
         <p className="text-[13px] text-ink-faint">
           注：另有 {evaluation.unknownFeeCount} 项「待核验 / 官方未公布」未被预算滑杆误杀，可点开世界地图或{" "}
