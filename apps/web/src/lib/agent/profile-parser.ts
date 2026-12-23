@@ -20,11 +20,13 @@ export function parseTargetRegions(raw: string): string[] {
   const regs: string[] = [];
   if (
     /北美|美国|美硕|美博|加拿大|加国|加硕/.test(withoutSg) ||
-    (/(?<![拉南中])美(?![国])/.test(withoutSg) && !/拉美|南美/.test(withoutSg))
+    (/(?<![拉南中完])美(?![国语])/.test(withoutSg) && !/拉美|南美/.test(withoutSg))
   ) {
     regs.push("北美");
   }
-  if (/欧|英|法|德|荷|瑞/.test(withoutSg)) regs.push("欧洲");
+  // Single characters only where they really name a place: "英语授课", "没想法" and "完美"
+  // must not read as 英国 / 法国 / 美国, while "英港联申" still does.
+  if (/欧|英(?!语|文)|法国|德(?!语)|荷|瑞/.test(withoutSg)) regs.push("欧洲");
   if (/港|HK/i.test(withoutSg)) regs.push("香港");
   if (/新加坡|新国立|南洋|NUS|NTU|SMU/i.test(raw)) regs.push("新加坡");
   if (/澳|悉尼|墨尔本|莫纳什|蒙纳什|昆士兰|UNSW|澳国立/i.test(withoutSg)) regs.push("澳洲");

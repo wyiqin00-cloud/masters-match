@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { parseBudgetWan, parseGpa, parseLanguage } from "../agent/profile-parser";
+import { parseBudgetWan, parseGpa, parseLanguage, parseTargetRegions } from "../agent/profile-parser";
 import { GPA_BAND_MIDPOINTS } from "../agent/profile-parser";
 
 const noScore = {
@@ -80,6 +80,31 @@ describe("parseLanguage is date-safe and ignores target scores", () => {
   it("reads the bare score or band the sandbox lever bridge writes", () => {
     expect(parseLanguage("7.0+")).toEqual({ ...noScore, englishTest: "IELTS", ieltsOverall: 7.0 });
     expect(parseLanguage("6.5")).toEqual({ ...noScore, englishTest: "IELTS", ieltsOverall: 6.5 });
+  });
+});
+
+describe("parseTargetRegions avoids single-character false positives", () => {
+  // the five cases from the PR #20 review, plus the ones this parser used to get wrong
+  it.each([
+    ["性价比高的新加坡项目", ["新加坡"]],
+    ["比较想去香港", ["香港"]],
+    ["意向港三", ["香港"]],
+    ["奥克兰大学", []],
+    ["想去西安", []],
+    ["没想法，都可以", []],
+    ["英语授课的项目", []],
+    ["德语授课的项目", []],
+    ["完美的项目", []],
+  ])("parses %s as %j", (raw, expected) => {
+    expect(parseTargetRegions(raw)).toEqual(expected);
+  });
+
+  it("still recognizes abbreviations and full names", () => {
+    expect(parseTargetRegions("英港联申")).toEqual(["欧洲", "香港"]);
+    expect(parseTargetRegions("英语授课，目标英国")).toEqual(["欧洲"]);
+    expect(parseTargetRegions("法国或德国")).toEqual(["欧洲"]);
+    expect(parseTargetRegions("美国/加拿大")).toEqual(["北美"]);
+    expect(parseTargetRegions("美本，想申英校")).toEqual(["北美", "欧洲"]);
   });
 });
 
