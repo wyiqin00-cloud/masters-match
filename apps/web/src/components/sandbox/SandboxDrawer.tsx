@@ -35,6 +35,9 @@ interface SandboxDrawerProps {
   setToolInput: (input: string) => void;
   toolOutput: string;
   setToolOutput: (output: string) => void;
+  toolError: string;
+  setToolError: (error: string) => void;
+  toolsAvailable: boolean;
   toolBusy: boolean;
   runTool: (kind: ToolKind) => void;
 }
@@ -56,6 +59,9 @@ export function SandboxDrawer({
   setToolInput,
   toolOutput,
   setToolOutput,
+  toolError,
+  setToolError,
+  toolsAvailable,
   toolBusy,
   runTool,
 }: SandboxDrawerProps) {
@@ -154,6 +160,7 @@ export function SandboxDrawer({
                           onClick={() => {
                             setToolKind(t.id);
                             setToolOutput("");
+                            setToolError("");
                           }}
                           className={cn(
                             "px-3 py-2.5 rounded-xl border text-[13.5px] font-medium flex items-center justify-center gap-1.5 transition-colors",
@@ -169,16 +176,28 @@ export function SandboxDrawer({
                     })}
                   </div>
 
+                  {!toolsAvailable && (
+                    <div className="p-4 rounded-xl border border-brass-border bg-brass-soft/60 text-[13px] leading-relaxed text-ink-secondary">
+                      <div className="font-semibold text-ink">申请工具暂不可用</div>
+                      <p className="mt-1">
+                        当前环境未配置模型服务，无需粘贴材料尝试。请在 apps/web/.env.local
+                        配置 DEEPSEEK_API_KEY 并重启服务后再使用。
+                      </p>
+                    </div>
+                  )}
+
                   <input
                     value={toolTarget}
                     onChange={(e) => setToolTarget(e.target.value)}
+                    disabled={!toolsAvailable}
                     placeholder="目标学校或项目（可选）"
-                    className="w-full h-11 px-4 rounded-xl bg-paper border border-rule text-[14.5px] focus:outline-none focus:border-oxford"
+                    className="w-full h-11 px-4 rounded-xl bg-paper border border-rule text-[14.5px] focus:outline-none focus:border-oxford disabled:opacity-50 disabled:cursor-not-allowed"
                   />
 
                   <textarea
                     value={toolInput}
                     onChange={(e) => setToolInput(e.target.value)}
+                    disabled={!toolsAvailable}
                     rows={5}
                     placeholder={
                       toolKind === "timeline"
@@ -189,17 +208,26 @@ export function SandboxDrawer({
                             ? "粘贴递交前的简历、成绩单说明或文书草稿..."
                             : "粘贴你想写的实习/项目经历，或已写好的文书初稿..."
                     }
-                    className="w-full p-4 rounded-xl bg-paper border border-rule text-[14.5px] leading-relaxed focus:outline-none focus:border-oxford"
+                    className="w-full p-4 rounded-xl bg-paper border border-rule text-[14.5px] leading-relaxed focus:outline-none focus:border-oxford disabled:opacity-50 disabled:cursor-not-allowed"
                   />
 
                   <button
                     onClick={() => runTool(toolKind)}
-                    disabled={toolBusy}
+                    disabled={toolBusy || !toolsAvailable}
                     className="h-10 px-6 rounded-full bg-oxford text-paper-light text-[14px] font-medium hover:bg-oxford-hover disabled:opacity-45 flex items-center gap-2"
                   >
                     <Sparkles className="w-4 h-4" />
-                    <span>{toolBusy ? "分析中..." : "开始分析"}</span>
+                    <span>
+                      {!toolsAvailable ? "暂不可用" : toolBusy ? "分析中..." : "开始分析"}
+                    </span>
                   </button>
+
+                  {toolError && (
+                    <div className="p-4 rounded-xl border border-vermilion/30 bg-vermilion-soft/40 text-[13.5px]">
+                      <div className="font-semibold text-vermilion">分析未完成</div>
+                      <p className="mt-1 text-ink-secondary">{toolError}</p>
+                    </div>
+                  )}
 
                   {toolOutput && (
                     <div className="p-5 rounded-2xl bg-paper border border-rule text-[14.5px] leading-[1.85] text-ink space-y-2 overflow-x-auto [&_h1]:text-[19px] [&_h1]:font-bold [&_h1]:text-oxford [&_h1]:mt-2 [&_h1]:mb-2 [&_h2]:text-[16.5px] [&_h2]:font-bold [&_h2]:text-oxford [&_h2]:mt-4 [&_h2]:mb-1.5 [&_h3]:text-[15px] [&_h3]:font-bold [&_h3]:mt-3 [&_h3]:mb-1 [&_ul]:list-disc [&_ul]:pl-5 [&_ol]:list-decimal [&_ol]:pl-5 [&_strong]:font-bold [&_table]:w-full [&_table]:border-collapse [&_table]:my-3 [&_table]:text-[13px] [&_th]:border [&_th]:border-rule [&_th]:bg-paper-well [&_th]:px-3 [&_th]:py-2 [&_th]:text-left [&_td]:border [&_td]:border-rule [&_td]:px-3 [&_td]:py-2">

@@ -60,9 +60,10 @@ import { cn } from "@/lib/utils";
 interface Props {
   initialEvaluation: SandboxEvaluation;
   atlasSchools: AtlasSchoolItem[];
+  toolsAvailable: boolean;
 }
 
-export function SandboxStudio({ initialEvaluation, atlasSchools }: Props) {
+export function SandboxStudio({ initialEvaluation, atlasSchools, toolsAvailable }: Props) {
   const { profile, setProfile } = useApp();
   const [screen, setScreen] = useState<Screen>("intro");
   const hydratedRef = useRef(false);
@@ -103,6 +104,7 @@ export function SandboxStudio({ initialEvaluation, atlasSchools }: Props) {
     essay: "",
   });
   const [toolOutput, setToolOutput] = useState("");
+  const [toolError, setToolError] = useState("");
   const [toolBusy, setToolBusy] = useState(false);
   const toolInput = toolDrafts[toolKind];
   const setToolInput = (input: string) => {
@@ -652,10 +654,12 @@ export function SandboxStudio({ initialEvaluation, atlasSchools }: Props) {
     toolReqId.current += 1;
     setToolKind(kind);
     setToolOutput("");
+    setToolError("");
     setToolBusy(false);
   };
 
   const runTool = async (kind: ToolKind) => {
+    if (!toolsAvailable) return;
     const reqId = toolReqId.current + 1;
     toolReqId.current = reqId;
     toolKindRef.current = kind;
@@ -663,6 +667,7 @@ export function SandboxStudio({ initialEvaluation, atlasSchools }: Props) {
     openDrawer("tools");
     setToolBusy(true);
     setToolOutput("");
+    setToolError("");
     try {
       const profileSlots: Record<string, string> = {
         school:
@@ -692,9 +697,24 @@ export function SandboxStudio({ initialEvaluation, atlasSchools }: Props) {
           profile: profileSlots,
         }),
       });
-      const data = await res.json();
+      const data = await res.json().catch(() => ({}));
+      if (reqId !== toolReqId.current || toolKindRef.current !== kind) return;
+      if (data?.provider === "none") {
+        setToolError(
+          "当前未配置模型服务，申请工具暂不可用。请在 apps/web/.env.local 配置 DEEPSEEK_API_KEY 并重启服务，当前草稿已保留。"
+        );
+        return;
+      }
+      if (!res.ok || data?.error) {
+        setToolError(
+          `${data?.error || "工具调用失败"}。请检查网络或稍后重试，当前草稿已保留。`
+        );
+        return;
+      }
+      setToolOutput(data?.output || "暂无返回");
+    } catch {
       if (reqId === toolReqId.current && toolKindRef.current === kind) {
-        setToolOutput(data.output || data.error || "暂无返回");
+        setToolError("工具调用失败，请检查网络后重试；当前草稿已保留。");
       }
     } finally {
       if (reqId === toolReqId.current) setToolBusy(false);
@@ -1539,6 +1559,9 @@ export function SandboxStudio({ initialEvaluation, atlasSchools }: Props) {
         setToolInput={setToolInput}
         toolOutput={toolOutput}
         setToolOutput={setToolOutput}
+        toolError={toolError}
+        setToolError={setToolError}
+        toolsAvailable={toolsAvailable}
         toolBusy={toolBusy}
         runTool={runTool}
       />
