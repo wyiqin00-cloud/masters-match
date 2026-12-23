@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import { getData } from "@/lib/data";
+import { classifyFeeStatus } from "@/lib/fee-status";
 import { findCityForSchool } from "@/lib/agent/cities";
 import { discoverPrograms } from "@/lib/match-engine";
 import { createEmptyProfile } from "@/lib/client-profile";
@@ -88,13 +89,14 @@ function slotsToStudentProfile(slots: Partial<Record<SlotKey, string>>): Student
 
   // Preferences
   const regStr = slots.regions_pref ?? "";
+  const regNoSg = regStr.replace(/新加坡/g, "");
   const regs: string[] = [];
-  if (/北美|美|加/.test(regStr)) regs.push("北美");
-  if (/欧|英|法|德|荷|瑞/.test(regStr)) regs.push("欧洲");
-  if (/港|HK/i.test(regStr)) regs.push("香港");
+  if (/北美|美国|美硕|美博|加拿大|加国/.test(regNoSg) || (/(?<![新])美(?![国])/.test(regNoSg) && !/拉美|南美/.test(regNoSg))) regs.push("北美");
+  if (/欧|英|法|德|荷|瑞/.test(regNoSg)) regs.push("欧洲");
+  if (/港|HK/i.test(regNoSg)) regs.push("香港");
   if (/新加坡|新国立|南洋|NUS|NTU|SMU/i.test(regStr)) regs.push("新加坡");
-  if (/澳|悉尼|墨尔本|莫纳什|蒙纳什|昆士兰|UNSW|澳国立/i.test(regStr)) regs.push("澳洲");
-  if (/大陆|国内|清北|中大/.test(regStr)) regs.push("大陆");
+  if (/澳|悉尼|墨尔本|莫纳什|蒙纳什|昆士兰|UNSW|澳国立/i.test(regNoSg)) regs.push("澳洲");
+  if (/大陆|国内|清北|中大/.test(regNoSg)) regs.push("大陆");
   p.preferences.targetRegions = regs;
 
   const bStr = slots.budget ?? "";
@@ -195,19 +197,21 @@ export async function POST(req: NextRequest) {
     const toCard = (
       entry: (typeof finalPool)[number],
       tierLabel: "冲刺" | "匹配" | "保底"
-    ) => ({
+    ) => {
+      const fee = classifyFeeStatus({
+        display: entry.r.program.tuitionDisplay,
+        tuitionWan: entry.r.program.tuitionWan,
+        kind: entry.r.program.kind,
+      });
+      return {
       id: entry.r.program.id,
       name: entry.r.program.name,
       schoolName: entry.r.program.schoolNameZh || entry.r.program.schoolNameEn,
       region: entry.r.program.region,
       country: entry.r.program.country,
-      tuitionDisplay:
-        entry.r.program.tuitionDisplay &&
-        !entry.r.program.tuitionDisplay.includes("¥0.0万")
-          ? entry.r.program.tuitionDisplay
-          : entry.r.program.region === "欧洲"
-            ? "公立免学费/待核"
-            : "学费待核",
+      tuitionDisplay: fee.displayText,
+      feeStatus: fee.kind,
+      feeBadgeLabel: fee.badgeLabel,
       durationText:
         entry.r.program.durationText &&
         !/待核验：|原始资料/.test(entry.r.program.durationText)
@@ -233,7 +237,8 @@ export async function POST(req: NextRequest) {
       sourceIds: entry.r.program.sourceIds,
       cityInfo: entry.cityInfo,
       caseCount: entry.r.program.caseCount,
-    });
+      };
+    };
 
     // Avoid list: MUST exclude programs already shown in Reach / Match / Safety!
     const shownIds = new Set([...reach, ...match, ...safety].map((e) => e.r.program.id));

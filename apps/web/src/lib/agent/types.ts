@@ -168,6 +168,8 @@ export interface AgentDiagnosisBucket {
     region: string;
     country: string;
     tuitionDisplay: string;
+    feeStatus?: "known" | "free" | "not_published" | "pending";
+    feeBadgeLabel?: string;
     durationText: string;
     deadlineStatus: string;
     verificationStatus: string;

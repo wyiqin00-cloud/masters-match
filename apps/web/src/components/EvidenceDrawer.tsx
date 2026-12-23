@@ -19,6 +19,9 @@ export function EvidenceDrawer() {
             className="fixed inset-0 z-50 bg-ink/20 backdrop-blur-[2px]"
           />
           <motion.aside
+            role="dialog"
+            aria-modal="true"
+            aria-label={evidence.title}
             initial={{ x: "100%" }}
             animate={{ x: 0 }}
             exit={{ x: "100%" }}
@@ -106,7 +109,7 @@ export function EvidenceDrawer() {
               </div>
 
               <div className="pt-3 border-t border-rule text-[11.5px] text-ink-faint leading-relaxed">
-                原则声明：问津将「官方要求」「去标识化真实个案（BG）」与「主观经验/访谈」严格分层展示，不以个案推算录取率。
+                原则声明：寻津将「官方要求」「去标识化真实个案（BG）」与「主观经验/访谈」严格分层展示，不以个案推算录取率。
               </div>
             </div>
           </motion.aside>

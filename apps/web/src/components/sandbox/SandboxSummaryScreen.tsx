@@ -1,0 +1,196 @@
+"use client";
+
+import React from "react";
+import Link from "next/link";
+import { motion } from "framer-motion";
+import {
+  ArrowLeft,
+  CalendarClock,
+  Globe,
+  SlidersHorizontal,
+} from "lucide-react";
+import { FeeStatusBadge } from "@/components/FeeStatusBadge";
+import type { SandboxEvaluation, SandboxState } from "@/lib/agent/sandbox-shared";
+import { cn } from "@/lib/utils";
+import { EASE, tierDotColor, type DrawerTab, type Screen } from "./shared";
+
+interface SandboxSummaryScreenProps {
+  evaluation: SandboxEvaluation;
+  insightText: string;
+  state: SandboxState;
+  setScreen: (screen: Screen) => void;
+  setMapFilteredOnly: (v: boolean) => void;
+  openDrawer: (tab: DrawerTab) => void;
+}
+
+export function SandboxSummaryScreen({
+  evaluation,
+  insightText,
+  state,
+  setScreen,
+  setMapFilteredOnly,
+  openDrawer,
+}: SandboxSummaryScreenProps) {
+  return (
+    <motion.section
+      key="summary"
+      initial={{ opacity: 0, y: 16 }}
+      animate={{ opacity: 1, y: 0 }}
+      exit={{ opacity: 0, y: -12 }}
+      transition={{ duration: 0.4, ease: EASE }}
+      className="max-w-[920px] mx-auto px-6 py-8 sm:py-12 space-y-9"
+    >
+      <div className="flex items-center justify-between pb-4 border-b border-rule/80 text-[13.5px] text-ink-muted">
+        <button
+          onClick={() => setScreen("levers")}
+          className="hover:text-oxford inline-flex items-center gap-1"
+        >
+          <ArrowLeft className="w-3.5 h-3.5" />
+          <span>回沙盘调条件</span>
+        </button>
+        <button
+          onClick={() => setScreen("chat")}
+          className="hover:text-oxford"
+        >
+          继续和狮顾问聊
+        </button>
+      </div>
+
+      <div className="flex flex-wrap items-start justify-between gap-4">
+        <div className="max-w-[600px]">
+          <h2 className="font-display text-[32px] sm:text-[36px] font-bold text-oxford leading-tight">
+            你的初筛清单
+          </h2>
+          <p className="text-[15.5px] text-ink-secondary mt-2 leading-relaxed">
+            {insightText}
+          </p>
+          {state.preferences.length > 0 && (
+            <p className="text-[13.5px] text-ink-muted mt-2">
+              刚才的取舍：{state.preferences.map((p) => p.summary).join(" · ")}
+            </p>
+          )}
+        </div>
+
+        <div className="shrink-0 -rotate-3 px-4 py-2 rounded-lg border-2 border-vermilion text-vermilion bg-vermilion-soft/40 text-center">
+          <div className="text-[10px] tracking-[0.22em] opacity-80">倾向印章</div>
+          <div className="font-display text-[18px] font-bold leading-tight">
+            {evaluation.seal.title}
+          </div>
+        </div>
+      </div>
+
+      {evaluation.hardGaps.length > 0 && (
+        <div className="flex flex-wrap items-center gap-x-6 gap-y-2 py-4 border-y border-rule/80 text-[14px]">
+          <span className="text-ink-muted text-[13px]">眼下最紧：</span>
+          {evaluation.hardGaps.map((g) => (
+            <span key={g.id} className="inline-flex items-center gap-1.5 text-ink">
+              <span
+                className={cn(
+                  "w-1.5 h-1.5 rounded-full",
+                  g.severity === "high" ? "bg-vermilion" : "bg-brass"
+                )}
+              />
+              <span className="font-medium">{g.label}</span>
+            </span>
+          ))}
+        </div>
+      )}
+
+      <div className="space-y-6">
+        {evaluation.buckets.map((b) => (
+          <div key={b.label} className="space-y-2.5">
+            <div className="flex items-baseline gap-2.5">
+              <span className={cn("font-display text-[20px] font-bold", tierDotColor(b.label))}>
+                {b.label}
+              </span>
+              <span className="text-[12.5px] text-ink-faint tabular-nums">
+                共{" "}
+                {b.label === "冲刺"
+                  ? evaluation.tiers.reach
+                  : b.label === "匹配"
+                    ? evaluation.tiers.match
+                    : evaluation.tiers.safety}{" "}
+                项 · 不预测录取率
+              </span>
+            </div>
+            {b.items.length === 0 ? (
+              <div className="text-[14px] text-ink-faint">
+                当前条件暂无这一档，可回沙盘放宽一档。
+              </div>
+            ) : (
+              <div className="divide-y divide-rule/70 border-t border-rule/70">
+                {b.items.map((item) => (
+                  <Link
+                    key={item.id}
+                    href={`/programs/${encodeURIComponent(item.id)}`}
+                    className="py-3.5 flex flex-wrap items-baseline justify-between gap-3 group hover:bg-paper-well/40 px-2 -mx-2 rounded-xl transition-colors"
+                  >
+                    <div className="min-w-0">
+                      <span className="font-semibold text-[16px] text-ink group-hover:text-oxford">
+                        {item.schoolName}
+                      </span>
+                      <span className="text-[14.5px] text-ink-secondary ml-2.5">
+                        {item.name}
+                      </span>
+                    </div>
+                    <div className="text-[13px] text-ink-muted shrink-0 tabular-nums flex items-center gap-2">
+                      <span>{item.country.replace("中国", "")}</span>
+                      <span>·</span>
+                      {item.feeStatus && item.feeStatus !== "known" ? (
+                        <FeeStatusBadge
+                          kind={item.feeStatus}
+                          label={item.feeBadgeLabel ?? item.tuitionDisplay}
+                        />
+                      ) : (
+                        <span>{item.tuitionDisplay}</span>
+                      )}
+                      <span>·</span>
+                      <span>{item.durationText}</span>
+                    </div>
+                  </Link>
+                ))}
+              </div>
+            )}
+          </div>
+        ))}
+      </div>
+
+      {evaluation.unknownFeeCount > 0 && (
+        <p className="text-[13px] text-ink-faint">
+          注：另有 {evaluation.unknownFeeCount} 项「待核验 / 官方未公布」未被预算滑杆误杀，可点开世界地图或{" "}
+          <Link href="/map" className="underline hover:text-oxford">
+            全部项目表
+          </Link>{" "}
+          逐项核对。
+        </p>
+      )}
+
+      <div className="pt-4 border-t border-rule/80 flex flex-wrap items-center gap-3">
+        <button
+          onClick={() => {
+            setMapFilteredOnly(true);
+            openDrawer("map");
+          }}
+          className="h-11 px-6 rounded-full bg-oxford text-paper-light text-[14.5px] font-medium hover:bg-oxford-hover inline-flex items-center gap-2"
+        >
+          <Globe className="w-4 h-4" />
+          <span>世界地图看分布</span>
+        </button>
+        <button
+          onClick={() => setScreen("timeline")}
+          className="h-11 px-5 rounded-full border border-rule-strong text-[14.5px] text-ink hover:border-oxford inline-flex items-center gap-1.5"
+        >
+          <CalendarClock className="w-4 h-4 text-oxford" />
+          <span>时间线查冲突</span>
+        </button>
+        <button
+          onClick={() => openDrawer("tools")}
+          className="h-11 px-5 rounded-full border border-rule-strong text-[14.5px] text-ink hover:border-oxford inline-flex items-center gap-1.5"
+        >
+          <SlidersHorizontal className="w-4 h-4 text-vermilion" />
+          <span>邮件 · 审核 · 文书</span>
+        </button>
+      </div>
+    </motion.section>
+  );
+}

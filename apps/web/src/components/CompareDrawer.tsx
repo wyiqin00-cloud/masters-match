@@ -63,6 +63,9 @@ export function CompareDrawer() {
             className="fixed inset-0 z-50 bg-ink/25 backdrop-blur-[2px]"
           />
           <motion.div
+            role="dialog"
+            aria-modal="true"
+            aria-label="项目横评矩阵"
             initial={{ y: "100%" }}
             animate={{ y: 0 }}
             exit={{ y: "100%" }}
@@ -92,6 +95,7 @@ export function CompareDrawer() {
                 <button
                   onClick={() => setCompareOpen(false)}
                   className="p-1.5 rounded-full hover:bg-paper-well text-ink-muted hover:text-ink"
+                  aria-label="关闭项目横评"
                 >
                   <X className="w-4 h-4" />
                 </button>

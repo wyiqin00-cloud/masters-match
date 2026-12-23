@@ -1,4 +1,5 @@
 import { getData } from "@/lib/data";
+import { classifyFeeStatus } from "@/lib/fee-status";
 import { findCityForSchool } from "./cities";
 import type { CityLifestyle } from "./types";
 import type { ProgramListItem } from "@/lib/types";
@@ -58,7 +59,8 @@ function computeTier(
   }
 
   // Adjust relative to student's baseline tier (honest heuristic, NOT acceptance probability!)
-  const strongBg = state.school === "中山大学" && (state.gpaBand === "85-90" || state.gpaBand === "90+");
+  const strongSchool = state.school === "中山大学" || state.school === "985" || state.school === "海本";
+  const strongBg = strongSchool && (state.gpaBand === "85-90" || state.gpaBand === "90+");
   const weakerGpa = state.gpaBand === "<80";
   const topGpa = state.gpaBand === "90+";
 
@@ -69,7 +71,7 @@ function computeTier(
     return "冲刺";
   }
   if (selectivity === 2) {
-    if (weakerGpa || (state.school === "其他" && state.gpaBand === "80-85")) return "冲刺";
+    if (weakerGpa || (!strongSchool && state.gpaBand === "80-85")) return "冲刺";
     if (topGpa && strongBg && state.hasInternship) return "保底";
     return "匹配";
   }
@@ -88,11 +90,20 @@ function cleanTuitionDisplay(item: ProgramListItem): string {
 function toCard(item: ProgramListItem, state: SandboxState): SandboxProgramCard {
   const cityInfo = findCityForSchool(item.schoolId, item.country);
   const qsNum = parseQsNum(item.qsRank);
+  const fee = classifyFeeStatus({
+    display: item.tuitionDisplay,
+    tuitionWan: item.tuitionWan,
+    kind: item.kind,
+  });
   const tuitionWan = item.tuitionWan !== null && item.tuitionWan > 0 ? item.tuitionWan : null;
   const livingWan = estimateAnnualLivingWan(cityInfo, item.country);
   const years = item.durationMonths ? Math.max(0.75, Math.min(2.5, item.durationMonths / 12)) : 1;
   const estimatedTotalWan =
-    tuitionWan !== null ? Math.round((tuitionWan + livingWan * years) * 10) / 10 : null;
+    fee.kind === "free"
+      ? Math.round(livingWan * years * 10) / 10
+      : tuitionWan !== null
+        ? Math.round((tuitionWan + livingWan * years) * 10) / 10
+        : null;
   const tier = computeTier(item, qsNum, state);
 
   const tags: string[] = [];
@@ -118,9 +129,11 @@ function toCard(item: ProgramListItem, state: SandboxState): SandboxProgramCard 
     discipline: item.discipline,
     durationText: item.durationText || "学制待核",
     durationMonths: item.durationMonths,
-    tuitionDisplay: cleanTuitionDisplay(item),
+    tuitionDisplay: fee.displayText,
     tuitionWan,
-    tuitionUnknown: tuitionWan === null,
+    tuitionUnknown: fee.kind === "pending" || fee.kind === "not_published",
+    feeStatus: fee.kind,
+    feeBadgeLabel: fee.badgeLabel,
     estimatedTotalWan,
     qsRank: qsNum ? `QS ${qsNum}` : "QS 待核",
     qsNum,

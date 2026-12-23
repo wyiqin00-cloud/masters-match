@@ -201,7 +201,7 @@ export function SpatialHome({ stats, featuredSchools, allSchools }: Props) {
       />
 
       {/* ─────────────────────────────────────────────────────── */}
-      {/* CENTER STAGE · 问津中庭                                 */}
+      {/* CENTER STAGE · 寻津中庭                                 */}
       {/* ─────────────────────────────────────────────────────── */}
       <AnimatePresence mode="sync" custom={view}>
         {view === "center" && (
@@ -265,7 +265,7 @@ export function SpatialHome({ stats, featuredSchools, allSchools }: Props) {
               </div>
 
               <h1 className="font-display text-[48px] sm:text-[66px] lg:text-[74px] font-bold tracking-[-0.025em] leading-[1.08] text-ink">
-                问津
+                寻津
                 <span className="text-oxford font-semibold mx-2.5 text-[0.5em] align-middle">
                   ·
                 </span>
@@ -273,7 +273,7 @@ export function SpatialHome({ stats, featuredSchools, allSchools }: Props) {
               </h1>
 
               <p className="mt-5 text-[15.5px] sm:text-[17px] text-ink-secondary leading-relaxed max-w-[540px] mx-auto">
-                无需上下翻页。像拨动罗盘一样——向左整理你的个人录，向右漫游全球目标院校，向下看看问津如何帮你做决策。
+                无需上下翻页。像拨动罗盘一样——向左整理你的个人录，向右漫游全球目标院校，向下看看寻津如何帮你做决策。
               </p>
             </motion.div>
 
@@ -381,7 +381,7 @@ export function SpatialHome({ stats, featuredSchools, allSchools }: Props) {
                   onClick={() => navigate("center")}
                   className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-white/80 border border-rule text-[12.5px] font-medium text-ink-secondary hover:text-oxford hover:border-oxford-border transition-colors"
                 >
-                  <span>返回问津中庭</span>
+                  <span>返回寻津中庭</span>
                   <ArrowRight className="w-3.5 h-3.5" />
                 </button>
                 <h2 className="font-display text-[40px] sm:text-[48px] font-bold text-ink leading-[1.1] tracking-tight">
@@ -653,7 +653,7 @@ export function SpatialHome({ stats, featuredSchools, allSchools }: Props) {
         )}
 
         {/* ─────────────────────────────────────────────────────── */}
-        {/* DOWN STAGE · 问津如何运作（How It Works & Live Flow）     */}
+        {/* DOWN STAGE · 寻津如何运作（How It Works & Live Flow）     */}
         {/* ─────────────────────────────────────────────────────── */}
         {view === "down" && (
           <motion.section
@@ -671,7 +671,7 @@ export function SpatialHome({ stats, featuredSchools, allSchools }: Props) {
                   className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-white/80 border border-rule text-[12.5px] font-medium text-ink-secondary hover:text-oxford transition-colors mb-4"
                 >
                   <ArrowUp className="w-3.5 h-3.5" />
-                  <span>回到问津中庭</span>
+                  <span>回到寻津中庭</span>
                 </button>
                 <h2 className="font-display text-[36px] sm:text-[46px] font-bold text-ink tracking-tight leading-tight">
                   三步，把选校变成清晰决策

@@ -3,40 +3,49 @@
 import React, { useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
 import { AnimatePresence, motion } from "framer-motion";
-import ReactMarkdown from "react-markdown";
-import remarkGfm from "remark-gfm";
 import {
   AlertTriangle,
   ArrowLeft,
   ArrowRight,
   CalendarClock,
   Check,
-  CheckSquare,
-  FileText,
   Globe,
-  Mail,
   Paperclip,
   RotateCcw,
   Send,
   Shuffle,
   SlidersHorizontal,
-  Sparkles,
-  X,
 } from "lucide-react";
-import { WorldAtlas } from "./WorldAtlas";
+import { useApp } from "./AppContext";
+import { SandboxDrawer } from "./sandbox/SandboxDrawer";
+import { SandboxSummaryScreen } from "./sandbox/SandboxSummaryScreen";
+import { SandboxTimelineScreen } from "./sandbox/SandboxTimelineScreen";
+import {
+  CAREER_OPTIONS,
+  DISCIPLINES,
+  EASE,
+  LionSmall,
+  RANKING_STEPS,
+  REGIONS,
+  SCHOOL_ORIGIN_OPTIONS,
+  tierDotColor,
+  type DrawerTab,
+  type Screen,
+  type ToolKind,
+} from "./sandbox/shared";
 import {
   DEFAULT_SANDBOX_STATE,
   detectTimelineConflicts,
-  TIMELINE_SLOTS,
-  TIMELINE_TASKS,
-  type CareerGoal,
   type GpaBand,
   type LangStatus,
-  type RegionFilter,
   type SandboxEvaluation,
   type SandboxProgramCard,
   type SandboxState,
 } from "@/lib/agent/sandbox-shared";
+import {
+  mergeSandboxIntoProfile,
+  SANDBOX_STORAGE_KEY,
+} from "@/lib/profile-sync";
 import type {
   AgentProfileState,
   AgentTurnQuestion,
@@ -48,70 +57,15 @@ import type { AtlasSchoolItem } from "@/lib/geo";
 import { onRevealed, revealedFromCurtain } from "@/lib/opening";
 import { cn } from "@/lib/utils";
 
-type Screen = "intro" | "levers" | "chat" | "summary" | "timeline";
-type DrawerTab = "map" | "tools";
-type ToolKind = "timeline" | "email" | "audit" | "essay";
-
-const EASE = [0.22, 1, 0.36, 1] as const;
-
-const DISCIPLINES = [
-  { id: "全部", label: "全部方向" },
-  { id: "金融与投资", label: "金融" },
-  { id: "经济学", label: "经济" },
-  { id: "商业分析与量化", label: "量化 / BA" },
-  { id: "管理与商业", label: "管理" },
-  { id: "会计与税务", label: "会计" },
-];
-
-const RANKING_STEPS = [
-  { value: 30, label: "QS 30" },
-  { value: 50, label: "QS 50" },
-  { value: 100, label: "QS 100" },
-  { value: 999, label: "不限" },
-];
-
-const REGIONS: { value: RegionFilter; label: string }[] = [
-  { value: "全球", label: "全球" },
-  { value: "欧洲", label: "英国·欧陆" },
-  { value: "北美", label: "北美" },
-  { value: "香港", label: "香港" },
-  { value: "新加坡", label: "新加坡" },
-  { value: "澳洲", label: "澳洲" },
-  { value: "大陆", label: "大陆" },
-];
-
-const CAREER_OPTIONS: { value: CareerGoal; label: string }[] = [
-  { value: "return", label: "回国" },
-  { value: "stay", label: "留当地" },
-  { value: "phd", label: "读博" },
-];
-
-function LionSmall() {
-  return (
-    <div className="w-9 h-9 rounded-full overflow-hidden bg-paper-light border border-rule shrink-0 flex items-center justify-center">
-      <img
-        src="/images/lingnan-lion.jpg"
-        alt="岭南红灰小狮子"
-        className="w-[125%] h-[125%] object-cover object-center mix-blend-multiply"
-        style={{ filter: "brightness(1.06) contrast(1.05)" }}
-      />
-    </div>
-  );
-}
-
-function tierDotColor(tier: SandboxProgramCard["tier"]) {
-  if (tier === "冲刺") return "text-vermilion";
-  if (tier === "匹配") return "text-oxford";
-  return "text-sage";
-}
-
 interface Props {
   initialEvaluation: SandboxEvaluation;
   atlasSchools: AtlasSchoolItem[];
 }
 
 export function SandboxStudio({ initialEvaluation, atlasSchools }: Props) {
+  const { profile, setProfile } = useApp();
   const [screen, setScreen] = useState<Screen>("intro");
+  const hydratedRef = useRef(false);
   // 开场幕布（OpeningCurtain）掀起时才开始播放首页入场动画，形成无缝交接。
   // viaCurtain 区分两种入场：紧接幕布 → 整页落定 + 只补新元素；独立进入 → 完整入场。
   const [revealed, setRevealed] = useState(false);
@@ -197,6 +151,57 @@ export function SandboxStudio({ initialEvaluation, atlasSchools }: Props) {
     setSliderDraftBudget(state.budgetWan);
   }, [state.budgetWan]);
 
+  // Restore saved sandbox baseline & timeline from localStorage on mount
+  useEffect(() => {
+    if (hydratedRef.current) return;
+    hydratedRef.current = true;
+    try {
+      const raw = localStorage.getItem(SANDBOX_STORAGE_KEY);
+      if (!raw) return;
+      const saved = JSON.parse(raw) as {
+        state?: SandboxState;
+        timelinePlacement?: Record<string, string>;
+      };
+      if (saved.timelinePlacement && typeof saved.timelinePlacement === "object") {
+        setTimelinePlacement(saved.timelinePlacement);
+      }
+      if (saved.state && typeof saved.state === "object") {
+        const merged: SandboxState = { ...DEFAULT_SANDBOX_STATE, ...saved.state };
+        setState(merged);
+        if (merged.school === "其他" && merged.customSchool) {
+          setShowCustomSchool(true);
+        }
+        reEvaluate(merged);
+      }
+    } catch {
+      // ignore corrupted storage
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
+  // Persist sandbox state & timeline changes
+  useEffect(() => {
+    if (!hydratedRef.current) return;
+    try {
+      localStorage.setItem(
+        SANDBOX_STORAGE_KEY,
+        JSON.stringify({ state, timelinePlacement })
+      );
+    } catch {
+      // ignore storage quota errors
+    }
+  }, [state, timelinePlacement]);
+
+  // Close drawer with Escape key
+  useEffect(() => {
+    if (!drawerOpen) return;
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === "Escape") setDrawerOpen(false);
+    };
+    window.addEventListener("keydown", onKeyDown);
+    return () => window.removeEventListener("keydown", onKeyDown);
+  }, [drawerOpen]);
+
   const timelineConflicts = useMemo(
     () => detectTimelineConflicts(timelinePlacement, state),
     [timelinePlacement, state]
@@ -209,6 +214,7 @@ export function SandboxStudio({ initialEvaluation, atlasSchools }: Props) {
     const reqId = ++evalReqId.current;
     const oldMatched = evaluation.matchedCount;
     setState(nextState);
+    setProfile(mergeSandboxIntoProfile(profile, nextState));
     try {
       const res = await fetch("/api/sandbox/evaluate", {
         method: "POST",
@@ -262,6 +268,7 @@ export function SandboxStudio({ initialEvaluation, atlasSchools }: Props) {
     const slots: Partial<Record<SlotKey, string>> = {};
     if (s.school === "中山大学") slots.school = "中山大学";
     else if (s.customSchool?.trim()) slots.school = s.customSchool.trim();
+    else slots.school = s.school === "其他" ? "其他本科" : `${s.school}高校`;
     slots.gpa = s.gpaBand;
     slots.language = s.language === "未考" ? "未考" : `雅思 ${s.language}`;
     if (s.hasInternship) slots.internships = "有相关实习";
@@ -577,7 +584,10 @@ export function SandboxStudio({ initialEvaluation, atlasSchools }: Props) {
     setToolOutput("");
     try {
       const profileSlots: Record<string, string> = {
-        school: state.school === "其他" ? state.customSchool || "其他" : "中山大学",
+        school:
+          state.school === "中山大学"
+            ? "中山大学"
+            : state.customSchool?.trim() || `${state.school}高校`,
         gpa: state.gpaBand,
         language: state.language,
         internships: state.hasInternship ? "有相关实习" : "暂无",
@@ -612,6 +622,11 @@ export function SandboxStudio({ initialEvaluation, atlasSchools }: Props) {
     setBaselineOpen(false);
     setResumeNote("");
     setShowCustomSchool(false);
+    try {
+      localStorage.removeItem(SANDBOX_STORAGE_KEY);
+    } catch {
+      // ignore
+    }
     reEvaluate(DEFAULT_SANDBOX_STATE, {
       overrideInsight: "拖动预算或排名，看看候选池怎么动。",
     });
@@ -622,7 +637,13 @@ export function SandboxStudio({ initialEvaluation, atlasSchools }: Props) {
     1,
     evaluation.tiers.reach + evaluation.tiers.match + evaluation.tiers.safety
   );
-  const schoolLabel = state.school === "其他" ? state.customSchool || "其他本科" : "中山大学";
+  const schoolLabel =
+    state.customSchool?.trim() ||
+    (state.school === "中山大学"
+      ? "中山大学"
+      : state.school === "其他"
+        ? "其他本科"
+        : `${state.school}高校`);
   const discLabel = DISCIPLINES.find((d) => d.id === state.discipline)?.label ?? "全部";
 
   return (
@@ -827,33 +848,40 @@ export function SandboxStudio({ initialEvaluation, atlasSchools }: Props) {
                 >
                   <div className="py-5 space-y-3.5 text-[13.5px]">
                     <div className="flex flex-wrap items-center gap-x-5 gap-y-2.5">
-                      <div className="flex items-center gap-1.5">
+                      <div className="flex flex-wrap items-center gap-1.5">
                         <span className="text-ink-muted mr-1">学校</span>
-                        {(["中山大学", "其他"] as const).map((sc) => (
+                        {SCHOOL_ORIGIN_OPTIONS.map((opt) => (
                           <button
-                            key={sc}
+                            key={opt.value}
                             onClick={() => {
-                              setShowCustomSchool(sc === "其他");
-                              reEvaluate({ ...state, school: sc });
+                              setShowCustomSchool(opt.value === "其他");
+                              reEvaluate({
+                                ...state,
+                                school: opt.value,
+                                customSchool: opt.value === "其他" ? state.customSchool : "",
+                              });
                             }}
                             className={cn(
                               "px-3 py-1 rounded-full transition-colors",
-                              state.school === sc
+                              state.school === opt.value ||
+                                (opt.value === "985" && state.school === "中山大学")
                                 ? "bg-oxford text-paper-light"
                                 : "text-ink-secondary hover:bg-paper-well"
                             )}
                           >
-                            {sc}
+                            {opt.label}
                           </button>
                         ))}
-                        {showCustomSchool && state.school === "其他" && (
+                        {(showCustomSchool || state.school === "其他" || Boolean(state.customSchool)) && (
                           <input
                             value={state.customSchool ?? ""}
-                            onChange={(e) =>
-                              setState((s) => ({ ...s, customSchool: e.target.value }))
-                            }
-                            placeholder="学校名"
-                            className="h-8 w-28 px-3 rounded-full bg-paper-card border border-rule-strong text-[13px] focus:outline-none focus:border-oxford"
+                            onChange={(e) => {
+                              const v = e.target.value;
+                              setState((s) => ({ ...s, customSchool: v }));
+                            }}
+                            onBlur={() => reEvaluate(state)}
+                            placeholder="具体校名（可选）"
+                            className="h-8 w-32 px-3 rounded-full bg-paper-card border border-rule-strong text-[13px] focus:outline-none focus:border-oxford"
                           />
                         )}
                       </div>
@@ -1378,438 +1406,49 @@ export function SandboxStudio({ initialEvaluation, atlasSchools }: Props) {
           </motion.section>
         )}
 
-        {/* ════════════════════════════════════════════════════════ */}
-        {/* SCREEN 3 · 阶段结论小报（角落小印章 + 精简冲稳保）         */}
-        {/* ════════════════════════════════════════════════════════ */}
         {screen === "summary" && (
-          <motion.section
-            key="summary"
-            initial={{ opacity: 0, y: 16 }}
-            animate={{ opacity: 1, y: 0 }}
-            exit={{ opacity: 0, y: -12 }}
-            transition={{ duration: 0.4, ease: EASE }}
-            className="max-w-[920px] mx-auto px-6 py-8 sm:py-12 space-y-9"
-          >
-            {/* Slim top bar */}
-            <div className="flex items-center justify-between pb-4 border-b border-rule/80 text-[13.5px] text-ink-muted">
-              <button
-                onClick={() => setScreen("levers")}
-                className="hover:text-oxford inline-flex items-center gap-1"
-              >
-                <ArrowLeft className="w-3.5 h-3.5" />
-                <span>回沙盘调条件</span>
-              </button>
-              <button
-                onClick={() => setScreen("chat")}
-                className="hover:text-oxford"
-              >
-                继续和狮顾问聊
-              </button>
-            </div>
-
-            {/* Header + DEMOTED small vermilion stamp seal */}
-            <div className="flex flex-wrap items-start justify-between gap-4">
-              <div className="max-w-[600px]">
-                <h2 className="font-display text-[32px] sm:text-[36px] font-bold text-oxford leading-tight">
-                  你的初筛清单
-                </h2>
-                <p className="text-[15.5px] text-ink-secondary mt-2 leading-relaxed">
-                  {insightText}
-                </p>
-                {state.preferences.length > 0 && (
-                  <p className="text-[13.5px] text-ink-muted mt-2">
-                    刚才的取舍：{state.preferences.map((p) => p.summary).join(" · ")}
-                  </p>
-                )}
-              </div>
-
-              {/* Tiny demoted stamp seal */}
-              <div className="shrink-0 -rotate-3 px-4 py-2 rounded-lg border-2 border-vermilion text-vermilion bg-vermilion-soft/40 text-center">
-                <div className="text-[10px] tracking-[0.22em] opacity-80">倾向印章</div>
-                <div className="font-display text-[18px] font-bold leading-tight">
-                  {evaluation.seal.title}
-                </div>
-              </div>
-            </div>
-
-            {/* Top hard gaps (simple inline borderless list!) */}
-            {evaluation.hardGaps.length > 0 && (
-              <div className="flex flex-wrap items-center gap-x-6 gap-y-2 py-4 border-y border-rule/80 text-[14px]">
-                <span className="text-ink-muted text-[13px]">眼下最紧：</span>
-                {evaluation.hardGaps.map((g) => (
-                  <span key={g.id} className="inline-flex items-center gap-1.5 text-ink">
-                    <span
-                      className={cn(
-                        "w-1.5 h-1.5 rounded-full",
-                        g.severity === "high" ? "bg-vermilion" : "bg-brass"
-                      )}
-                    />
-                    <span className="font-medium">{g.label}</span>
-                  </span>
-                ))}
-              </div>
-            )}
-
-            {/* Editorial hairline-separated 冲 / 稳 / 保 list */}
-            <div className="space-y-6">
-              {evaluation.buckets.map((b) => (
-                <div key={b.label} className="space-y-2.5">
-                  <div className="flex items-baseline gap-2.5">
-                    <span className={cn("font-display text-[20px] font-bold", tierDotColor(b.label))}>
-                      {b.label}
-                    </span>
-                    <span className="text-[12.5px] text-ink-faint tabular-nums">
-                      共{" "}
-                      {b.label === "冲刺"
-                        ? evaluation.tiers.reach
-                        : b.label === "匹配"
-                          ? evaluation.tiers.match
-                          : evaluation.tiers.safety}{" "}
-                      项 · 不预测录取率
-                    </span>
-                  </div>
-                  {b.items.length === 0 ? (
-                    <div className="text-[14px] text-ink-faint">
-                      当前条件暂无这一档，可回沙盘放宽一档。
-                    </div>
-                  ) : (
-                    <div className="divide-y divide-rule/70 border-t border-rule/70">
-                      {b.items.map((item) => (
-                        <Link
-                          key={item.id}
-                          href={`/programs/${encodeURIComponent(item.id)}`}
-                          className="py-3.5 flex flex-wrap items-baseline justify-between gap-3 group hover:bg-paper-well/40 px-2 -mx-2 rounded-xl transition-colors"
-                        >
-                          <div className="min-w-0">
-                            <span className="font-semibold text-[16px] text-ink group-hover:text-oxford">
-                              {item.schoolName}
-                            </span>
-                            <span className="text-[14.5px] text-ink-secondary ml-2.5">
-                              {item.name}
-                            </span>
-                          </div>
-                          <div className="text-[13px] text-ink-muted shrink-0 tabular-nums">
-                            {item.country.replace("中国", "")} · {item.tuitionDisplay} ·{" "}
-                            {item.durationText}
-                          </div>
-                        </Link>
-                      ))}
-                    </div>
-                  )}
-                </div>
-              ))}
-            </div>
-
-            {evaluation.unknownFeeCount > 0 && (
-              <p className="text-[13px] text-ink-faint">
-                注：另有 {evaluation.unknownFeeCount} 项「费用待核验」未被预算滑杆误杀，可点开世界地图或{" "}
-                <Link href="/map" className="underline hover:text-oxford">
-                  全部项目表
-                </Link>{" "}
-                逐项核对。
-              </p>
-            )}
-
-            {/* Quiet bottom action bar */}
-            <div className="pt-4 border-t border-rule/80 flex flex-wrap items-center gap-3">
-              <button
-                onClick={() => {
-                  setMapFilteredOnly(true);
-                  openDrawer("map");
-                }}
-                className="h-11 px-6 rounded-full bg-oxford text-paper-light text-[14.5px] font-medium hover:bg-oxford-hover inline-flex items-center gap-2"
-              >
-                <Globe className="w-4 h-4" />
-                <span>世界地图看分布</span>
-              </button>
-              <button
-                onClick={() => setScreen("timeline")}
-                className="h-11 px-5 rounded-full border border-rule-strong text-[14.5px] text-ink hover:border-oxford inline-flex items-center gap-1.5"
-              >
-                <CalendarClock className="w-4 h-4 text-oxford" />
-                <span>时间线查冲突</span>
-              </button>
-              <button
-                onClick={() => openDrawer("tools")}
-                className="h-11 px-5 rounded-full border border-rule-strong text-[14.5px] text-ink hover:border-oxford inline-flex items-center gap-1.5"
-              >
-                <SlidersHorizontal className="w-4 h-4 text-vermilion" />
-                <span>邮件 · 审核 · 文书</span>
-              </button>
-            </div>
-          </motion.section>
+          <SandboxSummaryScreen
+            evaluation={evaluation}
+            insightText={insightText}
+            state={state}
+            setScreen={setScreen}
+            setMapFilteredOnly={setMapFilteredOnly}
+            openDrawer={openDrawer}
+          />
         )}
 
-        {/* ════════════════════════════════════════════════════════ */}
-        {/* SCREEN 4 · 时间线拼图（独立一屏，不挤主页面）              */}
-        {/* ════════════════════════════════════════════════════════ */}
         {screen === "timeline" && (
-          <motion.section
-            key="timeline"
-            initial={{ opacity: 0, y: 16 }}
-            animate={{ opacity: 1, y: 0 }}
-            exit={{ opacity: 0, y: -12 }}
-            transition={{ duration: 0.35, ease: EASE }}
-            className="max-w-[920px] mx-auto px-6 py-8 sm:py-12 space-y-7"
-          >
-            <div className="flex items-center justify-between pb-4 border-b border-rule/80 text-[13.5px] text-ink-muted">
-              <button
-                onClick={() => setScreen("summary")}
-                className="hover:text-oxford inline-flex items-center gap-1"
-              >
-                <ArrowLeft className="w-3.5 h-3.5" />
-                <span>返回结论</span>
-              </button>
-              <span>点击任务，再点目标时间段</span>
-            </div>
-
-            <h2 className="font-display text-[28px] font-bold text-oxford">
-              时间线冲突检查
-            </h2>
-
-            <div className="flex flex-wrap gap-2">
-              {TIMELINE_TASKS.map((t) => {
-                const placed = timelinePlacement[t.id];
-                const active = activeTaskId === t.id;
-                return (
-                  <button
-                    key={t.id}
-                    onClick={() => setActiveTaskId(t.id)}
-                    className={cn(
-                      "px-4 py-2 rounded-full border text-[13.5px] transition-all",
-                      active
-                        ? "bg-vermilion text-white border-vermilion font-medium"
-                        : placed
-                          ? "bg-paper-card text-ink border-rule-strong"
-                          : "text-ink-secondary border-rule hover:border-oxford"
-                    )}
-                  >
-                    {t.label}
-                    {placed && (
-                      <span
-                        className={cn(
-                          "ml-1.5 text-[11.5px]",
-                          active ? "text-white/85" : "text-ink-muted"
-                        )}
-                      >
-                        · {TIMELINE_SLOTS.find((s) => s.id === placed)?.short}
-                      </span>
-                    )}
-                  </button>
-                );
-              })}
-            </div>
-
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3.5">
-              {TIMELINE_SLOTS.map((slot) => {
-                const items = TIMELINE_TASKS.filter(
-                  (t) => timelinePlacement[t.id] === slot.id
-                );
-                return (
-                  <button
-                    key={slot.id}
-                    onClick={() =>
-                      setTimelinePlacement((prev) => ({ ...prev, [activeTaskId]: slot.id }))
-                    }
-                    className="text-left p-4 rounded-2xl border border-dashed border-rule-strong hover:border-oxford min-h-[124px] flex flex-col gap-2.5 transition-colors bg-paper-card/60"
-                  >
-                    <div className="text-[13px] font-bold text-oxford">{slot.label}</div>
-                    <div className="flex flex-wrap gap-1.5">
-                      {items.length === 0 ? (
-                        <span className="text-[12px] text-ink-faint">点此放入</span>
-                      ) : (
-                        items.map((it) => (
-                          <span
-                            key={it.id}
-                            className="px-2.5 py-0.5 rounded-full bg-paper-card border border-rule text-[12px] text-ink"
-                          >
-                            {it.label}
-                          </span>
-                        ))
-                      )}
-                    </div>
-                  </button>
-                );
-              })}
-            </div>
-
-            <div className="space-y-2.5 pt-2">
-              {timelineConflicts.length === 0 ? (
-                <div className="text-[14.5px] text-sage font-medium">
-                  目前没有明显窗口撞车，可以按这个节奏推进。
-                </div>
-              ) : (
-                timelineConflicts.map((c) => (
-                  <div
-                    key={c.title}
-                    className="pl-3.5 border-l-[3px] border-l-vermilion py-1 text-[14.5px]"
-                  >
-                    <div className="font-semibold text-ink flex items-center gap-1.5">
-                      <AlertTriangle className="w-4 h-4 text-vermilion" />
-                      {c.title}
-                    </div>
-                    <p className="text-ink-secondary text-[13.5px] mt-0.5">{c.advice}</p>
-                  </div>
-                ))
-              )}
-            </div>
-          </motion.section>
+          <SandboxTimelineScreen
+            activeTaskId={activeTaskId}
+            setActiveTaskId={setActiveTaskId}
+            timelinePlacement={timelinePlacement}
+            setTimelinePlacement={setTimelinePlacement}
+            timelineConflicts={timelineConflicts}
+            setScreen={setScreen}
+          />
         )}
       </AnimatePresence>
 
-      {/* Slide-over Drawer: World Map + 4 DeepSeek Tools */}
-      <AnimatePresence>
-        {drawerOpen && (
-          <>
-            <motion.div
-              initial={{ opacity: 0 }}
-              animate={{ opacity: 1 }}
-              exit={{ opacity: 0 }}
-              onClick={() => setDrawerOpen(false)}
-              className="fixed inset-0 z-50 bg-ink/25 backdrop-blur-[2px]"
-            />
-            <motion.aside
-              initial={{ x: "100%" }}
-              animate={{ x: 0 }}
-              exit={{ x: "100%" }}
-              transition={{ type: "spring", stiffness: 280, damping: 32 }}
-              className="fixed top-0 right-0 bottom-0 z-50 w-full max-w-[780px] bg-paper-card border-l border-rule shadow-drawer flex flex-col"
-            >
-              <div className="px-6 py-4 border-b border-rule bg-paper-light flex items-center justify-between gap-3">
-                <div className="flex items-center gap-1.5">
-                  <button
-                    onClick={() => setDrawerTab("map")}
-                    className={cn(
-                      "px-4 py-1.5 rounded-full text-[14px] transition-colors",
-                      drawerTab === "map"
-                        ? "bg-oxford text-paper-light font-medium"
-                        : "text-ink-secondary hover:bg-paper-well hover:text-ink"
-                    )}
-                  >
-                    世界地图
-                  </button>
-                  <button
-                    onClick={() => setDrawerTab("tools")}
-                    className={cn(
-                      "px-4 py-1.5 rounded-full text-[14px] transition-colors",
-                      drawerTab === "tools"
-                        ? "bg-oxford text-paper-light font-medium"
-                        : "text-ink-secondary hover:bg-paper-well hover:text-ink"
-                    )}
-                  >
-                    申请工具
-                  </button>
-                </div>
-                <button
-                  onClick={() => setDrawerOpen(false)}
-                  className="w-9 h-9 rounded-full flex items-center justify-center text-ink-muted hover:bg-paper-well hover:text-ink"
-                  aria-label="关闭"
-                >
-                  <X className="w-5 h-5" />
-                </button>
-              </div>
-
-              <div className="flex-1 overflow-y-auto p-6">
-                {drawerTab === "map" && (
-                  <div className="space-y-3">
-                    <div className="flex flex-wrap items-center justify-between gap-2 text-[13px]">
-                      <span className="text-ink-secondary">
-                        {mapFilteredOnly
-                          ? `红色标出当前沙盘剩余的 ${evaluation.matchedCount} 项已知费用分布`
-                          : `正在查看全部 ${atlasSchools.length} 所院校分布`}
-                      </span>
-                      <button
-                        onClick={() => setMapFilteredOnly((v) => !v)}
-                        className="px-3 py-1 rounded-full border border-rule bg-paper text-ink hover:border-oxford text-[12px]"
-                      >
-                        {mapFilteredOnly ? `切换为全库 ${atlasSchools.length} 校` : "只高亮沙盘剩余池"}
-                      </button>
-                    </div>
-                    <WorldAtlas
-                      schools={atlasSchools}
-                      compact
-                      highlightCounts={mapFilteredOnly ? evaluation.countryCounts : undefined}
-                    />
-                  </div>
-                )}
-
-                {drawerTab === "tools" && (
-                  <div className="space-y-4">
-                    <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
-                      {[
-                        { id: "timeline" as const, label: "时间线/签约", icon: CalendarClock },
-                        { id: "email" as const, label: "邮件解读", icon: Mail },
-                        { id: "audit" as const, label: "材料审核", icon: CheckSquare },
-                        { id: "essay" as const, label: "文书指导", icon: FileText },
-                      ].map((t) => {
-                        const Icon = t.icon;
-                        return (
-                          <button
-                            key={t.id}
-                            onClick={() => {
-                              setToolKind(t.id);
-                              setToolOutput("");
-                            }}
-                            className={cn(
-                              "px-3 py-2.5 rounded-xl border text-[13.5px] font-medium flex items-center justify-center gap-1.5 transition-colors",
-                              toolKind === t.id
-                                ? "bg-oxford text-paper-light border-oxford"
-                                : "bg-paper border-rule text-ink-secondary hover:border-oxford"
-                            )}
-                          >
-                            <Icon className="w-4 h-4" />
-                            <span>{t.label}</span>
-                          </button>
-                        );
-                      })}
-                    </div>
-
-                    <input
-                      value={toolTarget}
-                      onChange={(e) => setToolTarget(e.target.value)}
-                      placeholder="目标学校或项目（可选）"
-                      className="w-full h-11 px-4 rounded-xl bg-paper border border-rule text-[14.5px] focus:outline-none focus:border-oxford"
-                    />
-
-                    <textarea
-                      value={toolInput}
-                      onChange={(e) => setToolInput(e.target.value)}
-                      rows={5}
-                      placeholder={
-                        toolKind === "timeline"
-                          ? "补充你在纠结的点（比如 DIY 还是签约），留空可直接按当前沙盘基准生成。"
-                          : toolKind === "email"
-                            ? "粘贴收到的学校邮件正文..."
-                            : toolKind === "audit"
-                              ? "粘贴递交前的简历、成绩单说明或文书草稿..."
-                              : "粘贴你想写的实习/项目经历，或已写好的文书初稿..."
-                      }
-                      className="w-full p-4 rounded-xl bg-paper border border-rule text-[14.5px] leading-relaxed focus:outline-none focus:border-oxford"
-                    />
-
-                    <button
-                      onClick={() => runTool(toolKind)}
-                      disabled={toolBusy}
-                      className="h-10 px-6 rounded-full bg-oxford text-paper-light text-[14px] font-medium hover:bg-oxford-hover disabled:opacity-45 flex items-center gap-2"
-                    >
-                      <Sparkles className="w-4 h-4" />
-                      <span>{toolBusy ? "分析中..." : "开始分析"}</span>
-                    </button>
-
-                    {toolOutput && (
-                      <div className="p-5 rounded-2xl bg-paper border border-rule text-[14.5px] leading-[1.85] text-ink space-y-2 overflow-x-auto [&_h1]:text-[19px] [&_h1]:font-bold [&_h1]:text-oxford [&_h1]:mt-2 [&_h1]:mb-2 [&_h2]:text-[16.5px] [&_h2]:font-bold [&_h2]:text-oxford [&_h2]:mt-4 [&_h2]:mb-1.5 [&_h3]:text-[15px] [&_h3]:font-bold [&_h3]:mt-3 [&_h3]:mb-1 [&_ul]:list-disc [&_ul]:pl-5 [&_ol]:list-decimal [&_ol]:pl-5 [&_strong]:font-bold [&_table]:w-full [&_table]:border-collapse [&_table]:my-3 [&_table]:text-[13px] [&_th]:border [&_th]:border-rule [&_th]:bg-paper-well [&_th]:px-3 [&_th]:py-2 [&_th]:text-left [&_td]:border [&_td]:border-rule [&_td]:px-3 [&_td]:py-2">
-                        <ReactMarkdown remarkPlugins={[remarkGfm]}>
-                          {toolOutput}
-                        </ReactMarkdown>
-                      </div>
-                    )}
-                  </div>
-                )}
-              </div>
-            </motion.aside>
-          </>
-        )}
-      </AnimatePresence>
+      <SandboxDrawer
+        open={drawerOpen}
+        onClose={() => setDrawerOpen(false)}
+        drawerTab={drawerTab}
+        setDrawerTab={setDrawerTab}
+        mapFilteredOnly={mapFilteredOnly}
+        setMapFilteredOnly={setMapFilteredOnly}
+        evaluation={evaluation}
+        atlasSchools={atlasSchools}
+        toolKind={toolKind}
+        setToolKind={setToolKind}
+        toolTarget={toolTarget}
+        setToolTarget={setToolTarget}
+        toolInput={toolInput}
+        setToolInput={setToolInput}
+        toolOutput={toolOutput}
+        setToolOutput={setToolOutput}
+        toolBusy={toolBusy}
+        runTool={runTool}
+      />
     </div>
   );
 }

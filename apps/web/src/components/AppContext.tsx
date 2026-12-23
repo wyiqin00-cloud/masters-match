@@ -66,6 +66,7 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
       if (e.key === "Escape") {
         setPaletteOpen(false);
         setEvidence(null);
+        setCompareOpen(false);
       }
     };
     window.addEventListener("keydown", onKeyDown);
