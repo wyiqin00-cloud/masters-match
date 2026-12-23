@@ -44,7 +44,8 @@ export async function streamAgentTool(
     targetProgram?: string;
     profile: Record<string, string | undefined>;
   },
-  onUpdate: (text: string) => void
+  onUpdate: (text: string) => void,
+  onError: (text: string) => void = onUpdate
 ): Promise<void> {
   let res: Response;
   try {
@@ -57,13 +58,15 @@ export async function streamAgentTool(
       body: JSON.stringify({ ...body, stream: true }),
     });
   } catch {
-    onUpdate("网络好像断开了，请检查网络后重试。");
+    onError("网络好像断开了，请检查网络后重试。");
     return;
   }
 
   const contentType = res.headers.get("content-type") ?? "";
   if (!res.ok || !contentType.includes("text/event-stream") || !res.body) {
-    onUpdate(await readNonStreamReply(res));
+    const message = await readNonStreamReply(res);
+    if (!res.ok) onError(message);
+    else onUpdate(message);
     return;
   }
 

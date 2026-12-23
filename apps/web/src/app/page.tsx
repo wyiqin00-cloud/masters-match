@@ -12,6 +12,7 @@ export default function HomePage() {
     <SandboxStudio
       initialEvaluation={initialEvaluation}
       atlasSchools={getAtlasSchools()}
+      toolsAvailable={Boolean(process.env.DEEPSEEK_API_KEY?.trim())}
     />
   );
 }

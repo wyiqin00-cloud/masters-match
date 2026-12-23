@@ -75,9 +75,10 @@ import { cn } from "@/lib/utils";
 interface Props {
   initialEvaluation: SandboxEvaluation;
   atlasSchools: AtlasSchoolItem[];
+  toolsAvailable: boolean;
 }
 
-export function SandboxStudio({ initialEvaluation, atlasSchools }: Props) {
+export function SandboxStudio({ initialEvaluation, atlasSchools, toolsAvailable }: Props) {
   const { profile, setProfile } = useApp();
   const [screen, setScreen] = useState<Screen>("intro");
   const hydratedRef = useRef(false);
@@ -116,6 +117,7 @@ export function SandboxStudio({ initialEvaluation, atlasSchools }: Props) {
   const [toolTarget, setToolTarget] = useState("");
   const [toolInput, setToolInput] = useState("");
   const [toolOutput, setToolOutput] = useState("");
+  const [toolError, setToolError] = useState("");
   const [toolBusy, setToolBusy] = useState(false);
 
   const fileRef = useRef<HTMLInputElement>(null);
@@ -604,10 +606,12 @@ export function SandboxStudio({ initialEvaluation, atlasSchools }: Props) {
   };
 
   const runTool = async (kind: ToolKind) => {
+    if (!toolsAvailable) return;
     setToolKind(kind);
     openDrawer("tools");
     setToolBusy(true);
     setToolOutput("");
+    setToolError("");
     try {
       const profileSlots: Record<string, string> = {
         school:
@@ -634,7 +638,8 @@ export function SandboxStudio({ initialEvaluation, atlasSchools }: Props) {
           targetProgram: toolTarget,
           profile: profileSlots,
         },
-        (text) => setToolOutput(text)
+        (text) => setToolOutput(text),
+        (error) => setToolError(error)
       );
     } finally {
       setToolBusy(false);
@@ -1508,6 +1513,9 @@ export function SandboxStudio({ initialEvaluation, atlasSchools }: Props) {
         setToolInput={setToolInput}
         toolOutput={toolOutput}
         setToolOutput={setToolOutput}
+        toolError={toolError}
+        setToolError={setToolError}
+        toolsAvailable={toolsAvailable}
         toolBusy={toolBusy}
         runTool={runTool}
       />
