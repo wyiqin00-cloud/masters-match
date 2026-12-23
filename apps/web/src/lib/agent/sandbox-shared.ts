@@ -59,6 +59,37 @@ export const DEFAULT_SANDBOX_STATE: SandboxState = {
   round: 0,
 };
 
+export function parseQsRank(qsRank: string): { num: number | null; label: string } {
+  const raw = String(qsRank ?? "").trim();
+  if (!raw || /待核|未知|未上榜|不参与/.test(raw)) {
+    return { num: null, label: "QS 待核" };
+  }
+  // Negated / outside-top-N wording carries meaning; it is not a numeric rank.
+  if (/未入|未进|之外|以外/.test(raw)) {
+    return { num: null, label: `QS ${raw}` };
+  }
+  // A range keeps its wording; the upper bound is used for conservative top-N filtering.
+  const range = raw.match(/^(\d{1,4})\s*[-–—~至]\s*(\d{1,4})$/);
+  if (range) {
+    const hi = parseInt(range[2], 10);
+    return hi > 0 ? { num: hi, label: `QS ${raw}` } : { num: null, label: `QS ${raw}` };
+  }
+  // Tied rank is numeric but keeps the tie wording on the card.
+  const tied = raw.match(/^(?:=\s*|并列\s*)(\d{1,4})$/);
+  if (tied) {
+    const n = parseInt(tied[1], 10);
+    return n > 0 ? { num: n, label: `QS ${raw}` } : { num: null, label: `QS ${raw}` };
+  }
+  // Exact rank, optionally with a short annotation such as "34（PSL）".
+  const exact = raw.match(/^(\d{1,4})(?:\s*[（(][^）)]*[）)])?$/);
+  if (exact) {
+    const n = parseInt(exact[1], 10);
+    if (n > 0) return { num: n, label: n.toString() === raw ? `QS ${n}` : `QS ${raw}` };
+  }
+  // Compound or otherwise ambiguous text must never be reduced to its first number.
+  return { num: null, label: `QS ${raw}` };
+}
+
 export interface SandboxProgramCard {
   id: string;
   schoolId: string;

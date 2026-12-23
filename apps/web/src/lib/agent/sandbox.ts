@@ -3,6 +3,7 @@ import { classifyFeeStatus } from "@/lib/fee-status";
 import { findCityForSchool } from "./cities";
 import type { CityLifestyle } from "./types";
 import type { ProgramListItem } from "@/lib/types";
+import { parseQsRank } from "./sandbox-shared";
 import type {
   ContrastPair,
   HardGap,
@@ -17,13 +18,6 @@ const ELITE_RE =
   /oxford|cambridge|lse|london-school-of-economics|imperial|mit|massachusetts-institute|harvard|stanford|princeton|yale|columbia|chicago|upenn|pennsylvania|hec-paris|eth-zurich|london-business-school|pku|s01|s02|s27|s26/i;
 const STRONG_RE =
   /university-of-warwick|university-of-edinburgh|erasmus|bocconi|essec|escp|nyu|cornell|duke|michigan|carnegie-mellon|uc-berkeley|ucla|northwestern|johns-hopkins|hku|cuhk|hkust/i;
-
-function parseQsNum(qsRank: string): number | null {
-  const m = String(qsRank ?? "").match(/(\d{1,4})/);
-  if (!m) return null;
-  const n = parseInt(m[1], 10);
-  return Number.isNaN(n) || n <= 0 ? null : n;
-}
 
 function estimateAnnualLivingWan(city: CityLifestyle | null, country: string): number {
   if (city?.monthlyLivingCny) {
@@ -89,7 +83,8 @@ function cleanTuitionDisplay(item: ProgramListItem): string {
 
 function toCard(item: ProgramListItem, state: SandboxState): SandboxProgramCard {
   const cityInfo = findCityForSchool(item.schoolId, item.country);
-  const qsNum = parseQsNum(item.qsRank);
+  const qs = parseQsRank(item.qsRank);
+  const qsNum = qs.num;
   const fee = classifyFeeStatus({
     display: item.tuitionDisplay,
     tuitionWan: item.tuitionWan,
@@ -111,7 +106,7 @@ function toCard(item: ProgramListItem, state: SandboxState): SandboxProgramCard 
   if (item.durationMonths && item.durationMonths <= 14) tags.push("一年制");
   else if (item.durationMonths && item.durationMonths >= 20) tags.push("两年制");
   if (item.country === "中国香港" || item.country === "中国大陆") tags.push("离家近");
-  if (qsNum !== null && qsNum <= 50) tags.push(`QS ${qsNum}`);
+  if (qsNum !== null && qsNum <= 50) tags.push(qs.label);
   if (cityInfo?.carNeeded === "不需要（地铁/公交便利）") tags.push("免开车");
   if (cityInfo?.carNeeded === "建议或需要开车") tags.push("需开车");
   if (item.hasLingnan) tags.push("有岭南关联");
@@ -135,7 +130,7 @@ function toCard(item: ProgramListItem, state: SandboxState): SandboxProgramCard 
     feeStatus: fee.kind,
     feeBadgeLabel: fee.badgeLabel,
     estimatedTotalWan,
-    qsRank: qsNum ? `QS ${qsNum}` : "QS 待核",
+    qsRank: qs.label,
     qsNum,
     testPolicy: item.testPolicy,
     ieltsMin: item.ieltsMin,
