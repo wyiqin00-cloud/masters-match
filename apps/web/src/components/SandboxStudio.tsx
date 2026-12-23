@@ -115,10 +115,19 @@ export function SandboxStudio({ initialEvaluation, atlasSchools, toolsAvailable 
   const [mapFilteredOnly, setMapFilteredOnly] = useState(true);
   const [toolKind, setToolKind] = useState<ToolKind>("timeline");
   const [toolTarget, setToolTarget] = useState("");
-  const [toolInput, setToolInput] = useState("");
+  const [toolDrafts, setToolDrafts] = useState<Record<ToolKind, string>>({
+    timeline: "",
+    email: "",
+    audit: "",
+    essay: "",
+  });
   const [toolOutput, setToolOutput] = useState("");
   const [toolError, setToolError] = useState("");
   const [toolBusy, setToolBusy] = useState(false);
+  const toolInput = toolDrafts[toolKind];
+  const setToolInput = (input: string) => {
+    setToolDrafts((prev) => ({ ...prev, [toolKind]: input }));
+  };
 
   const fileRef = useRef<HTMLInputElement>(null);
   const evalReqId = useRef(0);
@@ -127,6 +136,8 @@ export function SandboxStudio({ initialEvaluation, atlasSchools, toolsAvailable 
   const profileRef = useRef(profile);
   profileRef.current = profile;
   const evalCountRef = useRef(initialEvaluation.matchedCount);
+  const toolKindRef = useRef<ToolKind>("timeline");
+  const toolReqId = useRef(0);
   const budgetTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const chatEndRef = useRef<HTMLDivElement>(null);
   const chatInputRef = useRef<HTMLInputElement>(null);
@@ -605,8 +616,19 @@ export function SandboxStudio({ initialEvaluation, atlasSchools, toolsAvailable 
     setDrawerOpen(true);
   };
 
+  const changeToolKind = (kind: ToolKind) => {
+    toolKindRef.current = kind;
+    toolReqId.current += 1;
+    setToolKind(kind);
+    setToolOutput("");
+    setToolBusy(false);
+  };
+
   const runTool = async (kind: ToolKind) => {
     if (!toolsAvailable) return;
+    const reqId = toolReqId.current + 1;
+    toolReqId.current = reqId;
+    toolKindRef.current = kind;
     setToolKind(kind);
     openDrawer("tools");
     setToolBusy(true);
@@ -634,15 +656,15 @@ export function SandboxStudio({ initialEvaluation, atlasSchools, toolsAvailable 
       await streamAgentTool(
         {
           kind,
-          input: toolInput,
+          input: toolDrafts[kind],
           targetProgram: toolTarget,
           profile: profileSlots,
         },
-        (text) => setToolOutput(text),
-        (error) => setToolError(error)
+        (text) => { if (reqId === toolReqId.current && toolKindRef.current === kind) setToolOutput(text); },
+        (error) => { if (reqId === toolReqId.current && toolKindRef.current === kind) setToolError(error); }
       );
     } finally {
-      setToolBusy(false);
+      if (reqId === toolReqId.current) setToolBusy(false);
     }
   };
 
@@ -1506,7 +1528,7 @@ export function SandboxStudio({ initialEvaluation, atlasSchools, toolsAvailable 
         evaluation={evaluation}
         atlasSchools={atlasSchools}
         toolKind={toolKind}
-        setToolKind={setToolKind}
+        setToolKind={changeToolKind}
         toolTarget={toolTarget}
         setToolTarget={setToolTarget}
         toolInput={toolInput}
