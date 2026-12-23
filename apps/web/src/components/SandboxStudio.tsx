@@ -368,6 +368,7 @@ export function SandboxStudio({ initialEvaluation, atlasSchools }: Props) {
   const syncSlotsToSandbox = (slots: Partial<Record<SlotKey, string>>) => {
     const next: SandboxState = { ...state };
     let changed = false;
+    const unrecognized: string[] = [];
     if (slots.school) {
       if (/中山|中大|SYSU/i.test(slots.school)) next.school = "中山大学";
       else {
@@ -397,14 +398,16 @@ export function SandboxStudio({ initialEvaluation, atlasSchools }: Props) {
       changed = true;
     }
     if (slots.regions_pref) {
-      if (/英|欧|法|德|荷/.test(slots.regions_pref)) next.regionFilter = "欧洲";
-      else if (/美|加|北美/.test(slots.regions_pref)) next.regionFilter = "北美";
-      else if (/港/.test(slots.regions_pref)) next.regionFilter = "香港";
-      else if (/新加坡|新国立|南洋|NUS|NTU|SMU/i.test(slots.regions_pref))
+      const regionText = slots.regions_pref;
+      const withoutSg = regionText.replace(/新加坡/g, "");
+      if (/英|欧|法|德|荷/.test(withoutSg)) next.regionFilter = "欧洲";
+      else if (/美|加拿大|加国|北美/.test(withoutSg)) next.regionFilter = "北美";
+      else if (/港/.test(withoutSg)) next.regionFilter = "香港";
+      else if (/新加坡|新国立|南洋|NUS|NTU|SMU/i.test(regionText))
         next.regionFilter = "新加坡";
-      else if (/澳|悉尼|墨尔本|莫纳什|蒙纳什|昆士兰|UNSW/i.test(slots.regions_pref))
+      else if (/澳|悉尼|墨尔本|莫纳什|蒙纳什|昆士兰|UNSW/i.test(withoutSg))
         next.regionFilter = "澳洲";
-      else if (/大陆|国内/.test(slots.regions_pref)) next.regionFilter = "大陆";
+      else if (/大陆|国内/.test(withoutSg)) next.regionFilter = "大陆";
       changed = true;
     }
     if (slots.budget) {
@@ -414,8 +417,43 @@ export function SandboxStudio({ initialEvaluation, atlasSchools }: Props) {
         changed = true;
       }
     }
-    if (changed) {
-      reEvaluate(next);
+    if (slots.target_major) {
+      const tm = slots.target_major.trim();
+      let mapped: string | null = null;
+      if (/金融|投资|风险|证券/.test(tm)) mapped = "金融与投资";
+      else if (/商业分析|数据分析|量化|数据|BA/i.test(tm)) mapped = "商业分析与量化";
+      else if (/会计|税务|审计/.test(tm)) mapped = "会计与税务";
+      else if (/经济/.test(tm)) mapped = "经济学";
+      else if (/管理|MiM|商业|市场|营销/i.test(tm)) mapped = "管理与商业";
+      else if (/不确定|没想好|都可以|不限/.test(tm)) mapped = "全部";
+      if (mapped) {
+        next.discipline = mapped;
+        changed = true;
+      } else {
+        unrecognized.push(`专业方向「${tm}」`);
+      }
+    }
+    if (slots.budget_scope) {
+      const bs = slots.budget_scope.trim();
+      if (/含生活|含总|总预算|总计/.test(bs)) {
+        next.includeLiving = true;
+        changed = true;
+      } else if (/仅学费|只算学费|只学费|学费/.test(bs)) {
+        next.includeLiving = false;
+        changed = true;
+      } else if (!/不确定/.test(bs)) {
+        unrecognized.push(`预算口径「${bs}」`);
+      }
+    }
+    if (changed || unrecognized.length > 0) {
+      reEvaluate(
+        next,
+        unrecognized.length > 0
+          ? {
+              overrideInsight: `以下内容未能对应到现有筛选项，请手动确认：${unrecognized.join("、")}。`,
+            }
+          : undefined
+      );
     }
   };
 
