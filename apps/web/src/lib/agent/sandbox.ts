@@ -1,5 +1,9 @@
 import { getData } from "../data";
 import { classifyFeeStatus } from "../fee-status";
+import { createEmptyProfile } from "../client-profile";
+import { assessEligibility, competitivenessFromTier } from "../eligibility";
+import { mergeSandboxIntoProfile } from "../profile-sync";
+import { evaluateRulesDeterministic } from "../rule-engine";
 import { findCityForSchool } from "./cities";
 import {
   durationBucket,
@@ -9,7 +13,7 @@ import {
   parseQsRank,
 } from "./sandbox-shared";
 import type { CityLifestyle } from "./types";
-import type { ProgramListItem } from "../types";
+import type { ProgramListItem, StudentProfile } from "../types";
 import type {
   ContrastPair,
   HardGap,
@@ -71,7 +75,12 @@ function cleanTuitionDisplay(item: ProgramListItem): string {
   return raw;
 }
 
-function toCard(item: ProgramListItem, state: SandboxState): SandboxProgramCard {
+function toCard(
+  item: ProgramListItem,
+  state: SandboxState,
+  profile: StudentProfile
+): SandboxProgramCard {
+  const { programById, rulesByProgram } = getData();
   const cityInfo = findCityForSchool(item.schoolId, item.country);
   const qs = parseQsRank(item.qsRank);
   const qsNum = qs.num;
@@ -91,7 +100,20 @@ function toCard(item: ProgramListItem, state: SandboxState): SandboxProgramCard 
       : tuitionWan !== null
         ? Math.round((tuitionWan + livingWan) * 10) / 10
         : null;
-  const tier = computeTier(item, qsNum, state);
+  const program = programById.get(item.id);
+  const eligibility = program
+    ? assessEligibility(
+        evaluateRulesDeterministic(
+          program,
+          rulesByProgram[item.id] ?? [],
+          profile
+        ).hardRequirements
+      )
+    : { status: "待核验" as const, unmet: [], pending: ["项目规则待核"] };
+  let tier = computeTier(item, qsNum, state);
+  if (eligibility.status === "不符合") tier = "冲刺";
+  else if (eligibility.status === "待核验" && tier === "保底") tier = "匹配";
+  const competitiveness = competitivenessFromTier(tier, eligibility.status);
 
   const tags: string[] = [];
   if (item.testPolicy === "必需") tags.push("必交GMAT/GRE");
@@ -134,6 +156,8 @@ function toCard(item: ProgramListItem, state: SandboxState): SandboxProgramCard 
     verificationStatus: item.verificationStatus,
     sourceUrl: item.sourceUrl,
     tier,
+    eligibility,
+    competitiveness,
     cityInfo,
     tags: tags.slice(0, 4),
   };
@@ -235,6 +259,7 @@ export function evaluateSandbox(
 ): SandboxEvaluation {
   const { listItems } = getData();
   const totalBase = listItems.length;
+  const profile = mergeSandboxIntoProfile(createEmptyProfile(), state);
 
   const rejectedSet = new Set(state.rejectedIds);
   const rejectedSchoolSet = new Set(state.rejectedSchoolIds);
@@ -277,7 +302,7 @@ export function evaluateSandbox(
   let londonCutCount = 0;
 
   for (const item of baseEligible) {
-    const card = toCard(item, state);
+    const card = toCard(item, state, profile);
 
     // Check ranking floor (NEVER silently kill unknown QS!)
     const rankUnknown = card.qsNum === null;

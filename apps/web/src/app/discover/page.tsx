@@ -24,11 +24,16 @@ interface DiscoverPayload {
   totalEvaluated: number;
 }
 
-const TIER_STYLES: Record<DiscoverResultItem["tier"], string> = {
-  高度适配: "bg-status-passBg text-status-pass border-status-pass/25",
-  值得争取: "bg-oxford-soft text-oxford border-oxford-border",
-  需补硬项: "bg-status-failBg text-status-fail border-status-fail/25",
-  资料待核: "bg-status-pendingBg text-status-pending border-status-pending/30",
+const ELIGIBILITY_STYLES: Record<DiscoverResultItem["eligibility"]["status"], string> = {
+  符合: "bg-status-passBg text-status-pass border-status-pass/25",
+  不符合: "bg-status-failBg text-status-fail border-status-fail/25",
+  待核验: "bg-status-pendingBg text-status-pending border-status-pending/30",
+};
+
+const COMPETITIVENESS_STYLES: Record<DiscoverResultItem["competitiveness"], string> = {
+  冲刺: "bg-vermilion-soft text-vermilion border-vermilion-border",
+  匹配: "bg-oxford-soft text-oxford border-oxford-border",
+  相对稳妥: "bg-sage-soft text-sage border-sage/25",
 };
 
 export default function DiscoverPage() {
@@ -188,10 +193,18 @@ export default function DiscoverPage() {
                         <span
                           className={cn(
                             "px-2 py-0.5 text-[10.5px] font-mono border rounded-[2px]",
-                            TIER_STYLES[res.tier]
+                            ELIGIBILITY_STYLES[res.eligibility.status]
                           )}
                         >
-                          {res.tier}
+                          申请资格 {res.eligibility.status}
+                        </span>
+                        <span
+                          className={cn(
+                            "px-2 py-0.5 text-[10.5px] font-mono border rounded-[2px]",
+                            COMPETITIVENESS_STYLES[res.competitiveness]
+                          )}
+                        >
+                          背景竞争力 {res.competitiveness}
                         </span>
                         <span className="font-mono text-[10.5px] text-ink-muted">
                           {p.region} · {p.country} · {p.route}
@@ -230,6 +243,21 @@ export default function DiscoverPage() {
                           </span>
                         )}
                       </div>
+                      {(res.eligibility.unmet.length > 0 ||
+                        res.eligibility.pending.length > 0) && (
+                        <div className="text-[11.5px] text-ink-secondary space-y-0.5">
+                          {res.eligibility.unmet.length > 0 && (
+                            <div className="text-status-fail">
+                              未满足：{res.eligibility.unmet.join("、")}
+                            </div>
+                          )}
+                          {res.eligibility.pending.length > 0 && (
+                            <div className="text-status-pending">
+                              待核验：{res.eligibility.pending.join("、")}
+                            </div>
+                          )}
+                        </div>
+                      )}
                       {res.keyBlocker && (
                         <div className="text-[11.5px] text-status-fail">
                           关键阻塞：{res.keyBlocker}

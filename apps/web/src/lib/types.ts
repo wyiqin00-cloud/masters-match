@@ -324,6 +324,15 @@ export interface DiagnosticBullet {
   sourceIds: string[];
 }
 
+export type EligibilityStatus = "符合" | "不符合" | "待核验";
+export type CompetitivenessLevel = "冲刺" | "匹配" | "相对稳妥";
+
+export interface EligibilityAssessment {
+  status: EligibilityStatus;
+  unmet: string[];
+  pending: string[];
+}
+
 export interface DecisionSignals {
   provider: "jev" | "deepseek-adapter" | "heuristic";
   eligibilityCertainty: number; // 0-1 calibrated probability
@@ -349,6 +358,8 @@ export interface DiagnosisReport {
     explainer: "deepseek" | "template";
   };
   signals: DecisionSignals;
+  eligibility: EligibilityAssessment;
+  competitiveness: CompetitivenessLevel;
   // 6 Fixed Sections matching 产品讨论备忘.md
   hardRequirements: GateCheckItem[];
   strengths: DiagnosticBullet[];
@@ -374,6 +385,8 @@ export interface DiagnosisReport {
 export interface DiscoverResultItem {
   program: ProgramListItem;
   tier: DecisionSignals["tier"];
+  eligibility: EligibilityAssessment;
+  competitiveness: CompetitivenessLevel;
   signals: DecisionSignals;
   summaryReason: string;
   passedGates: number;

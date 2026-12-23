@@ -72,3 +72,19 @@ export function tierDotColor(tier: SandboxProgramCard["tier"]) {
   if (tier === "匹配") return "text-oxford";
   return "text-sage";
 }
+
+export function eligibilityBadgeClass(
+  status: SandboxProgramCard["eligibility"]["status"]
+) {
+  if (status === "符合") return "bg-status-passBg text-status-pass border-status-pass/25";
+  if (status === "不符合") return "bg-status-failBg text-status-fail border-status-fail/25";
+  return "bg-status-pendingBg text-status-pending border-status-pending/30";
+}
+
+export function competitivenessColor(
+  level: SandboxProgramCard["competitiveness"]
+) {
+  if (level === "冲刺") return "text-vermilion";
+  if (level === "匹配") return "text-oxford";
+  return "text-sage";
+}
