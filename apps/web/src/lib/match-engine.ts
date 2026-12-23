@@ -1,6 +1,6 @@
 import { getData } from "./data";
 import { findCityForSchool } from "./agent/cities";
-import { estimateAnnualLivingWan } from "./agent/sandbox-shared";
+import { estimateAnnualLivingWan, estimateTotalCostWan } from "./agent/sandbox-shared";
 import { computeLocalHeuristic, evaluateSystemOne } from "./decision-provider";
 import { generateStructuredExplanation } from "./llm-service";
 import { evaluateRulesDeterministic } from "./rule-engine";
@@ -100,16 +100,6 @@ export async function diagnoseProgram(
     }
     if (pref.budgetMaxWan !== null) {
       const includeLiving = Boolean(pref.budgetIncludeLiving);
-      const livingWan = estimateAnnualLivingWan(
-        findCityForSchool(program.schoolId, program.country),
-        program.country
-      );
-      const years = program.durationMonths
-        ? Math.max(0.75, Math.min(2.5, program.durationMonths / 12))
-        : 1;
-      const livingCostWan = Number.isFinite(livingWan)
-        ? Math.round(livingWan * years * 10) / 10
-        : null;
       if (program.tuition.minWan === null) {
         dimensions.push({
           label: "学费预算",
@@ -118,25 +108,38 @@ export async function diagnoseProgram(
             ? "该项目暂无确切学费估算，总价待核，需进一步核实官网费用页"
             : "该项目暂无确切人民币估算学费，需进一步核实官网费用页",
         });
-      } else if (includeLiving && livingCostWan === null) {
-        dimensions.push({
-          label: "学费预算",
-          status: "项目待核",
-          detail: "该项目生活费暂无可用估算，总价待核，需进一步核实官网费用页",
-        });
-      } else if (includeLiving && livingCostWan !== null) {
-        const totalWan =
-          Math.round((program.tuition.minWan + livingCostWan) * 10) / 10;
-        const within = totalWan <= pref.budgetMaxWan;
-        dimensions.push({
-          label: "学费预算",
-          status: within ? "契合" : "权衡",
-          detail: `估算总价约 ¥${totalWan}万（学费 ${program.tuition.display} + 生活费约 ¥${livingCostWan}万），${
-            within
-              ? `在预算上限 ¥${pref.budgetMaxWan}万 内`
-              : `超出预算上限 ¥${pref.budgetMaxWan}万，建议核查奖学金`
-          }（含生活费）`,
-        });
+      } else if (includeLiving) {
+        const estimate = estimateTotalCostWan(
+          program.tuition.minWan,
+          estimateAnnualLivingWan(
+            findCityForSchool(program.schoolId, program.country),
+            program.country
+          ),
+          program.durationMonths
+        );
+        if (estimate.pendingReason) {
+          dimensions.push({
+            label: "学费预算",
+            status: "项目待核",
+            detail:
+              estimate.pendingReason === "duration"
+                ? "该项目学制未知，无法估算累计生活费，总价待核；请先核实官网学制"
+                : "该项目生活费暂无可用估算，总价待核，需进一步核实官网费用页",
+          });
+        } else {
+          const totalWan = estimate.totalWan!;
+          const livingCostWan = estimate.livingWan!;
+          const within = totalWan <= pref.budgetMaxWan;
+          dimensions.push({
+            label: "学费预算",
+            status: within ? "契合" : "权衡",
+            detail: `估算总价约 ¥${totalWan}万（学费 ${program.tuition.display} + 生活费约 ¥${livingCostWan}万），${
+              within
+                ? `在预算上限 ¥${pref.budgetMaxWan}万 内`
+                : `超出预算上限 ¥${pref.budgetMaxWan}万，建议核查奖学金`
+            }（含生活费）`,
+          });
+        }
       } else if (program.tuition.minWan <= pref.budgetMaxWan) {
         dimensions.push({
           label: "学费预算",

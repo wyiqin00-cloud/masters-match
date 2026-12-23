@@ -81,11 +81,38 @@ export function estimateAnnualLivingWan(city: CityLifestyle | null, country: str
 export function estimateLivingCostWan(
   annualLivingWan: number,
   durationMonths: number | null
-): number {
-  const years = durationMonths
-    ? Math.max(0.75, Math.min(2.5, durationMonths / 12))
-    : 1;
-  return annualLivingWan * years;
+): number | null {
+  if (!durationMonths || durationMonths <= 0) return null;
+  return annualLivingWan * Math.max(0.75, durationMonths / 12);
+}
+
+export interface TotalCostEstimate {
+  livingWan: number | null;
+  totalWan: number | null;
+  pendingReason: "tuition" | "duration" | "living" | null;
+}
+
+export function estimateTotalCostWan(
+  tuitionWan: number | null,
+  annualLivingWan: number,
+  durationMonths: number | null
+): TotalCostEstimate {
+  if (tuitionWan === null) {
+    return { livingWan: null, totalWan: null, pendingReason: "tuition" };
+  }
+  if (durationMonths === null || durationMonths <= 0) {
+    return { livingWan: null, totalWan: null, pendingReason: "duration" };
+  }
+  const living = estimateLivingCostWan(annualLivingWan, durationMonths);
+  if (living === null || !Number.isFinite(living)) {
+    return { livingWan: null, totalWan: null, pendingReason: "living" };
+  }
+  const livingWan = Math.round(living * 10) / 10;
+  return {
+    livingWan,
+    totalWan: Math.round((tuitionWan + livingWan) * 10) / 10,
+    pendingReason: null,
+  };
 }
 
 export function parseQsRank(qsRank: string): { num: number | null; label: string } {

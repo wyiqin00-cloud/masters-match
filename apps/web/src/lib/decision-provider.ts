@@ -1,3 +1,5 @@
+import { findCityForSchool } from "./agent/cities";
+import { estimateAnnualLivingWan, estimateTotalCostWan } from "./agent/sandbox-shared";
 import type { CanonicalProgram, DecisionSignals, GateCheckItem, StudentProfile } from "./types";
 
 /**
@@ -256,8 +258,20 @@ export function computeLocalHeuristic(
       if (pref.targetRegions.includes(program.region)) pHits++;
     }
     if (pref.budgetMaxWan !== null && program.tuition.minWan !== null) {
-      pTotal++;
-      if (program.tuition.minWan <= pref.budgetMaxWan) pHits++;
+      const costWan = pref.budgetIncludeLiving
+        ? estimateTotalCostWan(
+            program.tuition.minWan,
+            estimateAnnualLivingWan(
+              findCityForSchool(program.schoolId, program.country),
+              program.country
+            ),
+            program.durationMonths
+          ).totalWan
+        : program.tuition.minWan;
+      if (costWan !== null) {
+        pTotal++;
+        if (costWan <= pref.budgetMaxWan) pHits++;
+      }
     }
     if (pref.preferredDurationMaxMonths !== null && program.durationMonths !== null) {
       pTotal++;

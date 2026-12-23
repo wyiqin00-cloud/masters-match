@@ -32,9 +32,17 @@ describe("living cost estimation", () => {
 
   it("accumulates by program months and rounds the total once", () => {
     const annual = estimateAnnualLivingWan(london, "英国");
-    const total12 = Math.round((46.7 + estimateLivingCostWan(annual, 12)) * 10) / 10;
+    const total12 = Math.round((46.7 + estimateLivingCostWan(annual, 12)!) * 10) / 10;
     expect(total12).toBeCloseTo(67.7, 5);
     expect(estimateLivingCostWan(annual, 9)).toBeCloseTo(15.75, 5);
     expect(estimateLivingCostWan(annual, 18)).toBeCloseTo(31.5, 5);
+  });
+
+  it("returns unknown instead of assuming a one-year duration", () => {
+    expect(estimateLivingCostWan(21, null)).toBeNull();
+  });
+
+  it("does not cap programs longer than 30 months", () => {
+    expect(estimateLivingCostWan(21, 36)).toBeCloseTo(63, 5);
   });
 });
