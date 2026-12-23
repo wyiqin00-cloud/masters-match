@@ -59,6 +59,26 @@ export const DEFAULT_SANDBOX_STATE: SandboxState = {
   round: 0,
 };
 
+export function durationBucket(d: {
+  durationMonths: number | null;
+  durationText: string;
+}): "one" | "two" | null {
+  if (d.durationMonths === null) return null;
+  const text = d.durationText || "";
+  const monthRange = text.match(
+    /(\d+(?:\.\d+)?)\s*[-–—~～至]\s*(\d+(?:\.\d+)?)\s*(?:个)?月/
+  );
+  if (monthRange && parseFloat(monthRange[2]) > 14) return null;
+  const yearRange = text.match(/(\d+(?:\.\d+)?)\s*[-–—~～至]\s*(\d+(?:\.\d+)?)\s*年/);
+  if (yearRange && parseFloat(yearRange[2]) > 1) return null;
+  if (/\d+(?:\.\d+)?\s*(?:个)?月\s*(?:或|\/|or)\s*\d+(?:\.\d+)?\s*(?:个)?月/i.test(text)) {
+    return null;
+  }
+  if (d.durationMonths <= 14) return "one";
+  if (d.durationMonths >= 20) return "two";
+  return null;
+}
+
 export interface SandboxProgramCard {
   id: string;
   schoolId: string;
