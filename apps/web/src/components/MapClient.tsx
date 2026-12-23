@@ -14,7 +14,6 @@ import {
   Sparkles,
   ChevronRight,
   ChevronDown,
-  ChevronUp,
   Filter,
   Archive,
 } from "lucide-react";
@@ -87,6 +86,15 @@ export function MapClient({
   const [loading, setLoading] = useState(true);
   const [selected, setSelected] = useState<ProgramListItem | null>(null);
 
+  const queryKey = JSON.stringify([q, region, discipline, kind, schoolId, verifiedOnly, testWaivedOnly, hasCasesOnly, lingnanOnly, pool]);
+  const [page, setPage] = useState({ key: queryKey, offset: 0 });
+  const offset = page.key === queryKey ? page.offset : 0;
+  const [loadError, setLoadError] = useState(false);
+  const [retry, setRetry] = useState(0);
+  const goTo = (next: number) => {
+    setPage({ key: queryKey, offset: next });
+    document.getElementById("program-ledger")?.focus();
+  };
   const [preview, setPreview] = useState<string | null>(null);
   const [returnId, setReturnId] = useState<string | null>(null);
   const saveOrigin = (id: string) => {
@@ -94,7 +102,7 @@ export function MapClient({
     try {
       sessionStorage.setItem(hash, JSON.stringify({
         region, discipline, kind, schoolId, q, verifiedOnly, testWaivedOnly,
-        hasCasesOnly, lingnanOnly, pool,
+        hasCasesOnly, lingnanOnly, pool, page: { key: queryKey, offset },
       }));
     } catch { /* Navigation is still available without storage. */ }
     history.replaceState(history.state, "", hash);
@@ -115,6 +123,7 @@ export function MapClient({
       setHasCasesOnly(saved.hasCasesOnly);
       setLingnanOnly(saved.lingnanOnly);
       setPool(saved.pool);
+      if (saved.page) setPage(saved.page);
     } catch { /* Fall back to the URL filters. */ }
   }, []);
   useEffect(() => {
@@ -122,6 +131,7 @@ export function MapClient({
     const item = items.find((candidate) => candidate.id === returnId);
     if (!item) return;
     setSelected(item);
+    setPreview(item.id);
     const trigger = document.getElementById("map-row-" + encodeURIComponent(item.id));
     trigger?.focus({ preventScroll: true });
     trigger?.scrollIntoView({ block: "center", behavior: "instant" });
@@ -134,6 +144,9 @@ export function MapClient({
 
   useEffect(() => {
     setPreview(null);
+    if (page.key !== queryKey) setPage({ key: queryKey, offset: 0 });
+    setLoadError(false);
+    setLoading(true);
     const ctrl = new AbortController();
     const timer = setTimeout(async () => {
       setLoading(true);
@@ -149,11 +162,14 @@ export function MapClient({
       if (lingnanOnly) sp.set("lingnanOnly", "1");
       sp.set("pool", pool);
       sp.set("limit", "100");
+      sp.set("offset", String(offset));
       try {
         const res = await fetch(`/api/programs?${sp.toString()}`, {
           signal: ctrl.signal,
         });
+        if (!res.ok) throw new Error();
         const data: QueryResult = await res.json();
+        if (ctrl.signal.aborted) return;
         const list: ProgramListItem[] = data.items ?? [];
         setItems(list);
         setTotal(data.total ?? 0);
@@ -163,9 +179,9 @@ export function MapClient({
           prev && list.some((x) => x.id === prev.id) ? prev : list[0] ?? null
         );
       } catch {
-        // aborted
+        if (!ctrl.signal.aborted) setLoadError(true);
       } finally {
-        setLoading(false);
+        if (!ctrl.signal.aborted) setLoading(false);
       }
     }, 100);
     return () => {
@@ -173,6 +189,7 @@ export function MapClient({
       ctrl.abort();
     };
   }, [
+    offset, retry, queryKey,
     q,
     region,
     discipline,
@@ -490,8 +507,10 @@ export function MapClient({
       {/* Split-View: program list (7 cols) + Quick-Look card (5 cols) */}
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-0 lg:gap-8 mt-5 items-start">
         {/* Left Ledger */}
-        <div className="lg:col-span-7 space-y-2.5">
-          {loading ? (
+        <div id="program-ledger" tabIndex={-1} className="lg:col-span-7 space-y-2.5 scroll-mt-24">
+          {loadError ? (
+            <button onClick={() => setRetry((v) => v + 1)}>项目暂时加载失败，点击重试</button>
+          ) : loading ? (
             <div className="py-16 text-center text-[13px] text-ink-muted">
               正在检索项目档案...
             </div>
@@ -567,17 +586,14 @@ export function MapClient({
                   <ChevronDown className="w-4 h-4" />
                 </button>
               )}
-              {pool === "shell" && total > items.length && (
-                <div className="py-4 text-center text-[12px] text-ink-muted">
-                  待核验条目只展示前 {items.length} 条（共 {total} 条），可用搜索框或院校筛选缩小范围。
-                  <button
-                    onClick={() => setPool("full")}
-                    className="ml-2 text-oxford hover:underline underline-offset-4 inline-flex items-center gap-1"
-                  >
-                    回到资料较全的项目
-                    <ChevronUp className="w-3.5 h-3.5" />
-                  </button>
-                </div>
+              {total > 100 && (
+                <nav aria-label="项目翻页" className="flex items-center justify-between gap-2 py-4 text-sm">
+                  <button disabled={!offset} onClick={() => goTo(Math.max(0, offset - 100))}
+                    className="px-3 py-2 text-oxford disabled:opacity-40">上一页</button>
+                  <span>{offset + 1}–{offset + items.length} / {total}</span>
+                  <button disabled={offset + items.length >= total} onClick={() => goTo(offset + 100)}
+                    className="px-3 py-2 text-oxford disabled:opacity-40">下一页</button>
+                </nav>
               )}
             </div>
           )}

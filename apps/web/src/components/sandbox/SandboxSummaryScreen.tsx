@@ -31,6 +31,14 @@ export function SandboxSummaryScreen({
   setMapFilteredOnly,
   openDrawer,
 }: SandboxSummaryScreenProps) {
+  const [limits, setLimits] = React.useState<Record<string, number>>(() => {
+    try {
+      if (typeof window !== "undefined" && location.hash.startsWith("#shortlist-")) {
+        return JSON.parse(sessionStorage.getItem(location.hash) ?? "{}").limits ?? {};
+      }
+    } catch { /* Show the first page if the return state expired. */ }
+    return {};
+  });
   const setScreen = (screen: Screen) => {
     if (location.hash.startsWith("#shortlist-")) {
       history.replaceState(history.state, "", location.pathname + location.search);
@@ -40,7 +48,7 @@ export function SandboxSummaryScreen({
   const rememberRow = (id: string) => {
     const hash = "#shortlist-" + encodeURIComponent(id);
     try {
-      sessionStorage.setItem(hash, JSON.stringify({ state, scroll: window.scrollY }));
+      sessionStorage.setItem(hash, JSON.stringify({ state, limits, scroll: window.scrollY }));
     } catch { /* The sandbox also persists its latest filters separately. */ }
     history.replaceState(history.state, "", hash);
   };
@@ -156,7 +164,7 @@ export function SandboxSummaryScreen({
               </div>
             ) : (
               <div className="divide-y divide-rule/70 border-t border-rule/70">
-                {b.items.map((item) => (
+                {b.items.slice(0, limits[b.label] ?? 3).map((item) => (
                   <Link
                     key={item.id}
                     id={"shortlist-" + encodeURIComponent(item.id)}
@@ -188,6 +196,14 @@ export function SandboxSummaryScreen({
                     </div>
                   </Link>
                 ))}
+                {b.items.length > (limits[b.label] ?? 3) && (
+                  <button type="button" className="py-3 text-sm text-oxford hover:underline"
+                    onClick={() => setLimits((current) => ({
+                      ...current, [b.label]: (current[b.label] ?? 3) + 20,
+                    }))}>
+                    继续查看{b.label}项目（还剩 {b.items.length - (limits[b.label] ?? 3)} 项）
+                  </button>
+                )}
               </div>
             )}
           </div>
