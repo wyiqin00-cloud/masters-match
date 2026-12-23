@@ -212,6 +212,7 @@ export function discoverPrograms(
       foldedClosed.push(result);
     } else if (
       program.verificationStatus !== "已核验" &&
+      !program.hasApacDetails &&
       signals.evidenceCompleteness < 0.45
     ) {
       foldedIncomplete.push(result);

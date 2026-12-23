@@ -930,12 +930,21 @@ def main() -> None:
             if t and t not in tracks_idx[key]:
                 tracks_idx[key].append(t)
 
+    if __package__:
+        from .apac_display import route_sections, scoped_path, unit_quote
+        from .unified.asia_oceania import route_types, route_fields
+        from .unified.asia_review import evidence_status
+    else:
+        from apac_display import route_sections, scoped_path, unit_quote
+        from unified.asia_oceania import route_types, route_fields
+        from unified.asia_review import evidence_status
+
     # Index evidence.json (Stage 4 detailed fields!)
-    ev_list = json.load(open(ao_root / "details" / "evidence.json", encoding="utf-8"))
+    ev_list = json.loads((ao_root / "details" / "evidence.json").read_text(encoding="utf-8"))
     ev_idx: dict[tuple[str, str, str, str], list[dict[str, Any]]] = defaultdict(list)
     for ev in ev_list:
         k = ev.get("key") or []
-        if len(k) == 4:
+        if len(k) == 4 and not ev.get("reviewOnly"):
             ev_idx[(k[0], k[1], k[2], k[3])].append(ev)
 
     with open(ao_root / "entry" / "programs.csv", encoding="utf-8-sig") as f:
@@ -967,6 +976,17 @@ def main() -> None:
             if x:
                 sids.append(x)
 
+        sections = []
+        if scoped_path(route):
+            sections = route_sections([
+                {"routeType": kind, "eventLines": [
+                    " ".join(filter(None, [evt["label"], evt["date"], evt.get("time"), evt.get("zone")]))
+                    for ev in evs if route_fields(ev, kind) for evt in ev.get("events", [])
+                ], "details": {"originalPath": route, "evidenceFields": [
+                    {**fields, "_scope": ev["scope"]} for ev in evs
+                    if (fields := route_fields(ev, kind))
+                ]}} for kind in route_types(route)
+            ])
         for ev in evs:
             ev_url = clean_text(ev.get("source"))
             ev_chk = clean_text(ev.get("checked")) or checked
@@ -975,9 +995,11 @@ def main() -> None:
                 if x and x not in sids:
                     sids.append(x)
             for fk, fv in (ev.get("fields") or {}).items():
+                if sections and fk not in {"学费", "学制", "学位类型", "校区", "修读", "授课语言"}:
+                    continue
                 if clean_text(fv) and clean_text(fv) not in merged_fields[fk]:
                     merged_fields[fk].append(clean_text(fv))
-            for evt in ev.get("events") or []:
+            for evt in ([] if sections else ev.get("events") or []):
                 events.append({
                     "label": clean_text(evt.get("label")),
                     "date": clean_text(evt.get("date")),
@@ -994,14 +1016,19 @@ def main() -> None:
             return "；".join(dict.fromkeys(parts))
 
         pid = f"ao.{hashlib.sha1(f'{sc_code}|{unit}|{prog_name}|{route}'.encode('utf-8')).hexdigest()[:12]}"
-        tuition_raw = mf("学费", "费用边界", "申请费", "留位费")
+        tuition_raw = mf("学费") or mf("学分单价")
+        tuition = unit_quote(tuition_raw)
+        if "/项目" in tuition_raw and "待" not in tuition_raw:
+            tuition = parse_cny_tuition_wan(tuition_raw, region)
+            tuition["note"] = tuition_raw
         lang_raw = mf("语言")
         ielts_min, ielts_sub = infer_ielts_min(lang_raw)
         toefl_min = infer_toefl_min(lang_raw)
         dur_raw = mf("学制")
         is_doc = "直博" in route or "硕博" in route
-        dl_text = "；".join(f"{e['label']} {e['date']} {e['time']}" for e in events) if events else clean_text(r.get("说明"))
-        ver_status = "已核验" if evs else "待核验"
+        dl_text = "；".join(f"{e['label']} {e['date']} {e['time']}" for e in events) if events else mf("截止", "申请窗口", "时间", "申请轮次")
+        reviewed = evs and all(evidence_status(ev) == "verified" for ev in evs)
+        ver_status = "已核验" if reviewed else "待核验"
         display_title = f"{name_en} ({name_zh})" if name_en and name_en != name_zh else name_zh
 
         programs_list.append({
@@ -1029,25 +1056,27 @@ def main() -> None:
             "riskNotes": mf("截止冲突"),
             "intake": clean_text(r.get("适用期")) + (" " + mf("入学季") if mf("入学季") else ""),
             "deadlineStatus": infer_deadline_status(clean_text(r.get("适用期")), dl_text),
-            "durationText": dur_raw or clean_text(r.get("说明"))[:40] or "待核",
-            "durationMonths": parse_duration_months(dur_raw or clean_text(r.get("说明"))),
+            "durationText": dur_raw or "待核",
+            "durationMonths": parse_duration_months(dur_raw),
             "campus": mf("校区") or region,
             "format": mf("修读") or route,
             "teachingLanguage": mf("授课语言") or ("中文为主" if region == "大陆" else "待核"),
             "stem": "",
-            "tuition": parse_cny_tuition_wan(tuition_raw, region),
+            "tuition": tuition,
             "tuitionRaw": tuition_raw,
+            "hasApacDetails": bool(evs),
+            **({"routeRequirements": sections} if sections else {}),
             "admissions": {
-                "gpaHard": mf("学历", "成绩") or clean_text(r.get("说明")),
+                "gpaHard": mf("学历", "成绩") or ("" if sections else clean_text(r.get("说明"))),
                 "gpaCompetitive": "",
-                "majorRestriction": mf("背景", "范围", "限报") or clean_text(r.get("说明")),
+                "majorRestriction": mf("背景", "范围", "限报") or ("" if sections else clean_text(r.get("说明"))),
                 "prerequisites": "",
                 "english": lang_raw,
                 "ieltsMin": ielts_min,
                 "ieltsSubMin": ielts_sub,
                 "toeflMin": toefl_min,
                 "standardizedTests": mf("统考初试", "考试", "考核", "考试方式"),
-                "testPolicy": "统考初试" if "统考" in route else infer_test_policy(lang_raw),
+                "testPolicy": "按路径核对" if sections else infer_test_policy(lang_raw),
                 "research": "",
                 "internship": "",
                 "recommendations": mf("推荐"),
@@ -1055,7 +1084,7 @@ def main() -> None:
                 "deadlines": dl_text,
                 "internationalEligibility": mf("范围"),
                 "lingnanPrep": "注意：本院申请人需优先核对本院专用条款。" if sc_code == "S34" else "",
-                "evidenceExcerpt": clean_text(r.get("说明")),
+                "evidenceExcerpt": "" if sections else clean_text(r.get("说明")),
             },
             "curriculum": {
                 "overview": mf("开课", "学分", "联合培养", "方向规则", "版本"),

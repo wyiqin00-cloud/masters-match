@@ -240,6 +240,15 @@ def build_tuition(costs: list[dict[str, Any]]) -> tuple[float | None, float | No
 
 
 def main() -> None:
+    if __package__:
+        from .apac_display import apac_costs, route_sections, scoped_path
+    else:
+        from apac_display import apac_costs, route_sections, scoped_path
+
+    apac_routes = defaultdict(list)
+    for route in load_json("admissionRoutes.json"):
+        if (route.get("details") or {}).get("originalPath"):
+            apac_routes[route["intakeId"]].append(route)
     institutions = load_json("institutions.json")
     admin_units = load_json("adminUnits.json")
     programs = load_json("programs.json")
@@ -339,7 +348,12 @@ def main() -> None:
         costs_by_intake[c["intakeId"]].append(c)
 
     events_by_intake: dict[str, list[dict[str, Any]]] = defaultdict(list)
+    route_events = defaultdict(list)
     for ev in events:
+        if ev.get("routeId"):
+            route_events[ev["routeId"]].append(" ".join(filter(None, [
+                ev.get("label"), ev.get("deadlineAt"), ev.get("timeZone")
+            ])))
         if ev.get("intakeId"):
             events_by_intake[ev["intakeId"]].append(ev)
 
@@ -392,7 +406,17 @@ def main() -> None:
         main_it = p_intakes[0] if p_intakes else {}
         it_id = main_it.get("id") or ""
         it_costs = costs_by_intake.get(it_id) or []
+        routes = apac_routes.get(it_id, [])
+        quote = None
+        if routes:
+            it_costs, quote = apac_costs(it_costs)
         it_rules = rules_by_intake.get(it_id) or []
+        sections = []
+        if len(routes) > 1 or any(scoped_path(r["details"]["originalPath"]) for r in routes):
+            sections = route_sections([
+                {**r, "eventLines": route_events[r["id"]]} for r in routes
+            ])
+            it_rules = [rule for rule in it_rules if not rule.get("routeId")]
         it_events = events_by_intake.get(it_id) or []
 
         min_wan, max_wan, tuition_display, tuition_note = build_tuition(it_costs)
@@ -496,6 +520,9 @@ def main() -> None:
         kind = "doctoral" if p.get("degreeLevel") == "doctorate" else "master"
         src_ids = resolve_source_ids(p.get("sourceRecordIds")) or resolve_source_ids(main_it.get("sourceRecordIds"))
 
+        if quote is not None:
+            min_wan, max_wan = None, None
+            tuition_display, tuition_note = quote["display"], quote["note"]
         programs_out.append({
             "id": pid,
             "schoolId": sch["id"],
@@ -513,7 +540,10 @@ def main() -> None:
             "careerTracks": p.get("careerTracks") or [],
             "degreeType": p.get("programType") or "",
             "cultivationType": p.get("cultivationPath") or "",
-            "route": "境外网申" if sch["region"] not in ("大陆",) else "国内/中外合作",
+            "route": " / ".join(section["label"] for section in sections) or (
+                "境外网申" if sch["region"] != "大陆" else "国内/中外合作"),
+            **({"hasApacDetails": any(r["details"]["evidenceFields"] for r in routes)} if routes else {}),
+            **({"routeRequirements": sections} if sections else {}),
             "unit": unit_name,
             "tracks": tracks_by_prog.get(pid, [])[:8],
             "verificationStatus": verif,
@@ -533,7 +563,7 @@ def main() -> None:
                 "display": tuition_display,
                 "note": tuition_note,
             },
-            "tuitionRaw": tuition_note,
+            "tuitionRaw": tuition_display if quote and tuition_note else tuition_note,
             "admissions": {
                 "gpaHard": gpa_txt or "待核",
                 "gpaCompetitive": "",

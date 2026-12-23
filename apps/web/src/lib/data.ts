@@ -34,6 +34,10 @@ export function completenessOf(p: CanonicalProgram, ruleCount: number): number {
 
 /** Upstream has not collected anything usable yet: unverified, no fee number, no language line. */
 export function isShellProgram(p: CanonicalProgram): boolean {
+  if (p.hasApacDetails) return false;
+  // A scoped requirement or a unit price is useful even without an overall budget.
+  if (p.routeRequirements?.some(section => section.lines.length > 0)) return false;
+  if (["asia-oceania", "asia_oceania"].includes(p.branch) && p.tuitionRaw && !PENDING_TEXT.test(p.tuitionRaw)) return false;
   return (
     p.verificationStatus !== "已核验" &&
     !(p.tuition.minWan !== null && p.tuition.minWan > 0) &&

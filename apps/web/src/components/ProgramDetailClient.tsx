@@ -388,6 +388,21 @@ export function ProgramDetailClient({
         </div>
       </header>
 
+      {program.routeRequirements?.length ? (
+        <section className="space-y-2">
+          <h2 className="font-semibold">分路径申请要求</h2>
+          <p className="text-sm text-ink-muted">仅核对所选路径及对应方向。下列条件不用于项目通用筛选。</p>
+          {program.routeRequirements.map(({ label, lines }, index) => (
+            <details key={index} className="rounded-xl border border-rule p-4">
+              <summary className="cursor-pointer font-medium">{label}</summary>
+              <ul className="mt-3 space-y-2 text-sm break-words">
+                {lines.length ? lines.map(line => <li key={line}>{line}</li>) : <li>具体要求待核</li>}
+              </ul>
+            </details>
+          ))}
+        </section>
+      ) : null}
+
       {/* Physically Separated Information Tabs */}
       <div className="flex items-center gap-1 p-1 w-fit max-w-full overflow-x-auto bg-paper-well/70 border border-rule rounded-full">
         {[
@@ -417,7 +432,7 @@ export function ProgramDetailClient({
             {missingGroups.length > 0 && (
               <div className="px-4 py-3 rounded-2xl bg-brass-soft/60 border border-brass-border/60 text-[13px] leading-relaxed text-ink-secondary">
                 <span className="font-medium text-brass">
-                  还有 {missingGroups.length} 组明细上游没收集到：
+                  {program.routeRequirements?.length ? "以下栏目未列通用条件，请同时查看分路径要求" : "以下栏目资料待补"}：
                 </span>
                 {missingGroups.map((g) => `${g.code} ${g.short}`).join(" · ")}
                 <span className="text-ink-muted">

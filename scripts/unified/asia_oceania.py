@@ -5,6 +5,7 @@ import json
 import re
 from pathlib import Path
 
+from .asia_review import evidence_status
 from .costs import parse_cost_text
 from .common import (
     Builder,
@@ -42,6 +43,17 @@ def route_types(path: str):
     if not result and "网申" in path:
         result.append("direct_application")
     return result or ["unknown"]
+
+
+def route_fields(raw, kind):
+    specific = "recommendation_exemption" if raw["scope"] == "仅推免" else raw.get("routeType")
+    if raw.get("reviewOnly") or (specific and specific != kind):
+        return {}
+    fields = dict(raw["fields"])
+    if kind == "recommendation_exemption" and "统考初试" in fields:
+        fields.pop("统考初试")
+        fields.pop("复试", None)
+    return fields
 
 
 def country_or_region(raw_region: str):
@@ -87,13 +99,14 @@ def add_scoped_rule(builder: Builder, rid: str, intake_id: str, route_id: str, f
 
 def build_asia_oceania(builder: Builder, root: Path):
     dataset = "asia-oceania"
+    evidence_rows = load_json(root / "data/details/evidence.json")
     descriptor = dict(DATASETS[dataset])
     descriptor["counts"] = {
         "schools": 28,
         "entryPaths": 363,
         "tracks": 285,
         "names": 392,
-        "evidence": 183,
+        "evidence": len(evidence_rows),
     }
     builder.add("datasets", descriptor)
 
@@ -442,11 +455,19 @@ def build_asia_oceania(builder: Builder, root: Path):
             )
             builder.record(dataset, "data/entry/tracks.csv", "track", external_key, raw, "review", [("reviewItem", review_id)] + links)
 
-    for index, raw in enumerate(load_json(root / "data/details/evidence.json")):
+    for index, raw in enumerate(evidence_rows):
         path_key = tuple(raw["key"])
         external_key = f"{index}:" + ":".join(path_key) + f":{raw.get('scope', '')}"
         rid = builder.record_id(dataset, "data/details/evidence.json", external_key)
         route_ids = route_by_path_key.get(path_key, [])
+        # Combined CSV paths can split into two routes. Respect the narrower evidence scope.
+        specific_type = raw.get("routeType")
+        if raw.get("scope") == "仅推免":
+            specific_type = "recommendation_exemption"
+        if specific_type:
+            route_ids = [rid_ for rid_ in route_ids if route_by_id[rid_]["routeType"] == specific_type]
+        if raw.get("reviewOnly"):
+            route_ids = []
         source_id = builder.source(raw["source"])
         evidence_id = stable_id("evidence", f"asia:{index}")
         builder.add(
@@ -457,7 +478,7 @@ def build_asia_oceania(builder: Builder, root: Path):
                 "excerpt": json.dumps(raw["fields"], ensure_ascii=False, sort_keys=True),
                 "locator": raw["section"] or None,
                 "originalLanguage": None,
-                "verificationStatus": "verified" if raw["cycle"] == "2027" else "pending",
+                "verificationStatus": evidence_status(raw),
                 "checkedAt": raw["checked"],
                 "sourceRecordIds": [rid],
             },
@@ -466,7 +487,7 @@ def build_asia_oceania(builder: Builder, root: Path):
         for route_id in route_ids:
             route = next(item for item in builder.data["admissionRoutes"] if item["id"] == route_id)
             updated = dict(route)
-            fields = dict(raw["fields"])
+            fields = route_fields(raw, route["routeType"])
             fields["_scope"] = raw.get("scope", "")
             fields["_cycle"] = raw["cycle"]
             updated["details"] = {**route["details"], "evidenceFields": route["details"]["evidenceFields"] + [fields]}
@@ -474,6 +495,8 @@ def build_asia_oceania(builder: Builder, root: Path):
             builder.add("admissionRoutes", updated)
             links.append(("admissionRoute", route_id))
             for field_index, (field, narrative) in enumerate(raw["fields"].items()):
+                if field not in fields:
+                    continue
                 rule_id = add_scoped_rule(builder, rid, route["intakeId"], route_id, field, str(narrative), raw.get("scope", ""), field_index, evidence_id)
                 links.append(("admissionRule", rule_id))
                 if field == "学费":
@@ -487,6 +510,8 @@ def build_asia_oceania(builder: Builder, root: Path):
                         id_prefix=f"{rid}:{route_id}:{field_index}:tuition",
                     )
                     for cost in cost_rows:
+                        if re.search("国际生|国际学生|国际付费名额|国际申请人", raw["scope"]):
+                            cost["applicantGroup"] = "international"
                         builder.add("costs", cost)
                         links.append(("cost", cost["id"]))
             for event_index, event in enumerate(raw.get("events", [])):
@@ -534,7 +559,7 @@ def build_asia_oceania(builder: Builder, root: Path):
                     "id": review_id,
                     "datasetId": dataset,
                     "category": "evidence_without_formal_route",
-                    "reason": "详情证据未匹配正式路径",
+                    "reason": "仅供复核，来源或适用范围待确认" if raw.get("reviewOnly") else "详情证据未匹配正式路径",
                     "sourceRecordIds": [rid],
                     "candidateEntityLinks": [],
                     "status": "open",

@@ -16,9 +16,9 @@ class MissingDataChecklistTest(unittest.TestCase):
 
     def test_summary_uses_real_baseline_counts(self):
         self.assertEqual(self.summary["asia"]["paths"], 363)
-        self.assertEqual(self.summary["asia"]["detailsMissing"], 250)
-        self.assertEqual(self.summary["asia"]["feeTextPresent"], 35)
-        self.assertEqual(self.summary["asia"]["livingMissing"], 363)
+        self.assertEqual(self.summary["asia"].get("detailsMissing", 0), 0)
+        self.assertEqual(self.summary["asia"]["feeTextPresent"], 282)
+        self.assertEqual(self.summary["asia"]["livingMissing"], 19)
         self.assertEqual(self.summary["northAmerica"]["currentFeeVerify"], 147)
         self.assertEqual(self.summary["northAmerica"]["livingMissing"], 216)
         self.assertEqual(self.summary["europe"]["tuitionPending"], 170)
@@ -41,18 +41,18 @@ class MissingDataChecklistTest(unittest.TestCase):
         markdown, _ = build_checklist(
             ROOT,
             {
-                "pendingNumeric": 14,
+                "pendingNumeric": 38,
                 "byDataset": {
                     "north-america": {"rows": 995, "numeric": 767, "textOnly": 228},
                     "europe": {"rows": 602, "numeric": 235, "textOnly": 367},
-                    "asia-oceania": {"rows": 35, "numeric": 35},
+                    "asia-oceania": {"rows": 296, "numeric": 296},
                 },
             },
         )
         self.assertIn("已完成本轮结构化解析", markdown)
         self.assertIn("- [x] 北美 306", markdown)
         self.assertIn("767", markdown)
-        self.assertIn("- [x] 亚太 35", markdown)
+        self.assertIn("- [x] 亚太 282", markdown)
 
     def test_checklist_requires_evidence_for_every_original_target(self):
         from scripts.build_missing_data_checklist import completed_north_america_schools
@@ -73,7 +73,7 @@ class MissingDataChecklistTest(unittest.TestCase):
         self.assertIn("已有原文，不是缺失", self.markdown)
         self.assertIn("306", self.markdown)
         self.assertIn("90", self.markdown)
-        self.assertIn("35", self.markdown)
+        self.assertIn("亚太 282 条", self.markdown)
 
 
 if __name__ == "__main__":

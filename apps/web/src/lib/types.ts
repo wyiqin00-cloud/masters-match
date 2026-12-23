@@ -95,6 +95,8 @@ export interface CanonicalProgram {
   stem: string;
   tuition: TuitionInfo;
   tuitionRaw: string;
+  hasApacDetails?: boolean;
+  routeRequirements?: { label: string; lines: string[] }[];
   admissions: ProgramAdmissions;
   curriculum: {
     overview: string;
