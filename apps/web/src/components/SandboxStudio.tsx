@@ -484,7 +484,6 @@ export function SandboxStudio({ initialEvaluation, atlasSchools }: Props) {
     const nextState: SandboxState = {
       ...state,
       chosenIds: Array.from(new Set([...state.chosenIds, chosen.id])),
-      rejectedIds: Array.from(new Set([...state.rejectedIds, skipped.id])),
       shownPairIds: Array.from(new Set([...state.shownPairIds, chosen.id, skipped.id])),
       preferences: [
         ...state.preferences,
@@ -493,6 +492,8 @@ export function SandboxStudio({ initialEvaluation, atlasSchools }: Props) {
           chosenLabel: `${chosen.schoolName} · ${chosen.tuitionDisplay}`,
           skippedLabel: `${skipped.schoolName} · ${skipped.tuitionDisplay}`,
           summary,
+          chosenId: chosen.id,
+          skippedId: skipped.id,
         },
       ],
       round: nextRound,
@@ -518,6 +519,26 @@ export function SandboxStudio({ initialEvaluation, atlasSchools }: Props) {
       undefined,
       { hidden: true }
     );
+  };
+
+  const handleUndoLastPick = () => {
+    const last = state.preferences[state.preferences.length - 1];
+    if (!last) return;
+    const remaining = state.preferences.slice(0, -1);
+    const nextState: SandboxState = {
+      ...state,
+      chosenIds:
+        last.chosenId && !remaining.some((p) => p.chosenId === last.chosenId)
+          ? state.chosenIds.filter((id) => id !== last.chosenId)
+          : state.chosenIds,
+      rejectedIds:
+        last.skippedId && !remaining.some((p) => p.skippedId === last.skippedId)
+          ? state.rejectedIds.filter((id) => id !== last.skippedId)
+          : state.rejectedIds,
+      preferences: remaining,
+      round: Math.max(0, state.round - 1),
+    };
+    reEvaluate(nextState, { overrideInsight: "已撤回上一次选择，候选与计数已恢复。" });
   };
 
   const handleSkipPair = () => {
@@ -1173,6 +1194,14 @@ export function SandboxStudio({ initialEvaluation, atlasSchools }: Props) {
                   已聊 <strong className="text-oxford">{Object.keys(agentState.slots).length}</strong> 项
                 </div>
                 <div className="flex items-center gap-3">
+                  {state.preferences.length > 0 && (
+                    <button
+                      onClick={handleUndoLastPick}
+                      className="text-ink-muted hover:text-oxford"
+                    >
+                      撤回选择
+                    </button>
+                  )}
                   <button
                     onClick={() => setScreen("levers")}
                     className="text-ink-muted hover:text-oxford"
@@ -1414,6 +1443,7 @@ export function SandboxStudio({ initialEvaluation, atlasSchools }: Props) {
             setScreen={setScreen}
             setMapFilteredOnly={setMapFilteredOnly}
             openDrawer={openDrawer}
+            onUndoLastPick={handleUndoLastPick}
           />
         )}
 

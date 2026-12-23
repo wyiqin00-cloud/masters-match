@@ -21,6 +21,7 @@ interface SandboxSummaryScreenProps {
   setScreen: (screen: Screen) => void;
   setMapFilteredOnly: (v: boolean) => void;
   openDrawer: (tab: DrawerTab) => void;
+  onUndoLastPick: () => void;
 }
 
 export function SandboxSummaryScreen({
@@ -30,6 +31,7 @@ export function SandboxSummaryScreen({
   setScreen,
   setMapFilteredOnly,
   openDrawer,
+  onUndoLastPick,
 }: SandboxSummaryScreenProps) {
   return (
     <motion.section
@@ -67,6 +69,12 @@ export function SandboxSummaryScreen({
           {state.preferences.length > 0 && (
             <p className="text-[13.5px] text-ink-muted mt-2">
               刚才的取舍：{state.preferences.map((p) => p.summary).join(" · ")}
+              <button
+                onClick={onUndoLastPick}
+                className="ml-2 text-oxford hover:underline"
+              >
+                撤回上一次选择
+              </button>
             </p>
           )}
         </div>
