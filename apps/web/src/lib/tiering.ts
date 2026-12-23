@@ -1,3 +1,4 @@
+import { parseQsRank } from "./agent/sandbox-shared";
 export const ELITE_RE =
   /oxford|cambridge|lse|london-school-of-economics|imperial|mit|massachusetts-institute|harvard|stanford|princeton|yale|columbia|chicago|upenn|pennsylvania|hec-paris|eth-zurich|london-business-school|pku|s01|s02|s27|s26/i;
 
@@ -20,10 +21,7 @@ export interface StudentStrengthSignals {
 }
 
 export function parseQsNum(qsRank: string): number | null {
-  const m = String(qsRank ?? "").match(/(\d{1,4})/);
-  if (!m) return null;
-  const n = parseInt(m[1], 10);
-  return Number.isNaN(n) || n <= 0 ? null : n;
+  return parseQsRank(qsRank).num;
 }
 
 export function computeProgramSelectivity(input: {

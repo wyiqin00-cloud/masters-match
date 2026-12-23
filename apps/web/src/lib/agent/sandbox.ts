@@ -1,9 +1,10 @@
 import { getData } from "@/lib/data";
 import { classifyFeeStatus } from "@/lib/fee-status";
-import { classifyProgramTier, parseQsNum } from "@/lib/tiering";
+import { classifyProgramTier } from "@/lib/tiering";
 import { findCityForSchool } from "./cities";
 import { estimateAnnualLivingWan, estimateLivingCostWan } from "./sandbox-shared";
 import type { ProgramListItem } from "@/lib/types";
+import { parseQsRank } from "./sandbox-shared";
 import type {
   ContrastPair,
   HardGap,
@@ -65,7 +66,8 @@ function languageCheck(item: ProgramListItem, state: SandboxState) {
 
 function toCard(item: ProgramListItem, state: SandboxState): SandboxProgramCard {
   const cityInfo = findCityForSchool(item.schoolId, item.country);
-  const qsNum = parseQsNum(item.qsRank);
+  const qs = parseQsRank(item.qsRank);
+  const qsNum = qs.num;
   const fee = classifyFeeStatus({
     display: item.tuitionDisplay,
     tuitionWan: item.tuitionWan,
@@ -90,7 +92,7 @@ function toCard(item: ProgramListItem, state: SandboxState): SandboxProgramCard 
   if (item.durationMonths && item.durationMonths <= 14) tags.push("一年制");
   else if (item.durationMonths && item.durationMonths >= 20) tags.push("两年制");
   if (item.country === "中国香港" || item.country === "中国大陆") tags.push("离家近");
-  if (qsNum !== null && qsNum <= 50) tags.push(`QS ${qsNum}`);
+  if (qsNum !== null && qsNum <= 50) tags.push(qs.label);
   if (cityInfo?.carNeeded === "不需要（地铁/公交便利）") tags.push("免开车");
   if (cityInfo?.carNeeded === "建议或需要开车") tags.push("需开车");
   if (item.hasLingnan) tags.push("有岭南关联");
@@ -114,7 +116,7 @@ function toCard(item: ProgramListItem, state: SandboxState): SandboxProgramCard 
     feeStatus: fee.kind,
     feeBadgeLabel: fee.badgeLabel,
     estimatedTotalWan,
-    qsRank: qsNum ? `QS ${qsNum}` : "QS 待核",
+    qsRank: qs.label,
     qsNum,
     testPolicy: item.testPolicy,
     ieltsMin: item.ieltsMin,
