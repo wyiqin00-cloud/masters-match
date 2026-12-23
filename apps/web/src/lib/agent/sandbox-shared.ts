@@ -14,6 +14,7 @@ export interface SandboxState {
   customSchool?: string;
   gpaBand: GpaBand;
   language: LangStatus;
+  languageScore?: { exam: "IELTS" | "TOEFL"; overall: number; lowestBand?: number };
   hasInternship: boolean;
   discipline: string; // "全部" | canonical discipline name
 
@@ -82,6 +83,8 @@ export interface SandboxProgramCard {
   qsNum: number | null;
   testPolicy: string;
   ieltsMin: number | null;
+  languageNote?: string;
+  languageGap?: boolean;
   verificationStatus: string;
   tier: "冲刺" | "匹配" | "保底";
   cityInfo: CityLifestyle | null;

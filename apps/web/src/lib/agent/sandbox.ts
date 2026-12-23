@@ -79,12 +79,33 @@ function computeTier(
   return "保底";
 }
 
-function cleanTuitionDisplay(item: ProgramListItem): string {
-  const raw = (item.tuitionDisplay ?? "").trim();
-  if (!raw || /待核验|待补充|未知/.test(raw) || raw === "¥0.0万") {
-    return "费用待核验";
+function languageCheck(item: ProgramListItem, state: SandboxState) {
+  const score = state.languageScore;
+  const ielts = score?.exam !== "TOEFL";
+  const min = ielts ? item.ieltsMin : item.toeflMin;
+  const policy = item.englishSummary ?? "";
+  const exception = /可后补|允许后补|可补交|后补语言|可后交|可在录取后|可豁免|可申请豁免|免交语言|waiver|may be waived/i.test(policy)
+    ? "，请核对后补或豁免的适用条件" : "";
+  const actual = score?.overall ?? (state.language === "6.5" ? 6.5 : null);
+  if (min == null || !policy || /^待核|^未知/.test(policy)) return {};
+  const exam = ielts ? "雅思" : "托福";
+  const required = min.toFixed(ielts ? 1 : 0);
+  if (actual == null) {
+    if (state.language === "7.0+" && min <= 7) return {};
+    const label = state.language === "7.0+" ? "雅思 7.0+，请核对实际分数" : "语言成绩待确认";
+    return { languageNote: `${label} · ${exam}要求 ${required}${exception}` };
   }
-  return raw;
+  if (actual < min) {
+    return { languageGap: true, languageNote:
+      `${exam} ${actual.toFixed(ielts ? 1 : 0)}，要求 ${required}，差 ${(min - actual).toFixed(ielts ? 1 : 0)} 分${exception}` };
+  }
+  if (ielts && score?.lowestBand != null) {
+    const sub = getData().programById.get(item.id)?.admissions.ieltsSubMin;
+    if (sub != null && score.lowestBand < sub) return {
+      languageGap: true, languageNote: `雅思最低单项 ${score.lowestBand}，要求 ${sub}，差 ${(sub - score.lowestBand).toFixed(1)} 分${exception}`,
+    };
+  }
+  return {};
 }
 
 function toCard(item: ProgramListItem, state: SandboxState): SandboxProgramCard {
@@ -104,7 +125,8 @@ function toCard(item: ProgramListItem, state: SandboxState): SandboxProgramCard 
       : tuitionWan !== null
         ? Math.round((tuitionWan + livingWan * years) * 10) / 10
         : null;
-  const tier = computeTier(item, qsNum, state);
+  const language = languageCheck(item, state);
+  const tier = language.languageGap ? "冲刺" : computeTier(item, qsNum, state);
 
   const tags: string[] = [];
   if (item.testPolicy === "必需") tags.push("必交GMAT/GRE");
@@ -139,6 +161,7 @@ function toCard(item: ProgramListItem, state: SandboxState): SandboxProgramCard 
     qsNum,
     testPolicy: item.testPolicy,
     ieltsMin: item.ieltsMin,
+    ...language,
     verificationStatus: item.verificationStatus,
     tier,
     cityInfo,
@@ -369,16 +392,12 @@ export function evaluateSandbox(
       detail: "英港欧美多数项目要雅思 6.5–7.0（部分需带语言申请），建议优先锁考试时间。",
       severity: "high",
     });
-  } else if (state.language === "6.5") {
-    const need7 = strictMatched.filter((x) => x.ieltsMin !== null && x.ieltsMin >= 7).length;
-    if (need7 > 0) {
-      hardGaps.push({
-        id: "lang-7",
-        label: `${need7} 项卡雅思 7.0+`,
-        detail: "6.5 可先递部分学校，但头部项目有小分/总分硬线。",
-        severity: "mid",
-      });
-    }
+  } else {
+    const gaps = strictMatched.filter((item) => item.languageGap).length;
+    if (gaps) hardGaps.push({
+      id: "lang-7", label: `${gaps} 项语言成绩未达标`,
+      detail: "逐项核对分数差距、允许补交的时间及豁免资格。", severity: "mid",
+    });
   }
   if (gmatRequiredInPool > 0) {
     hardGaps.push({
