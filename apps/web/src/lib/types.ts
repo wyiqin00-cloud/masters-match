@@ -257,6 +257,7 @@ export interface StudentProfile {
     baoyanStatus: "已获推免" | "有望推免" | "走统考/境外" | "不确定" | null;
     englishTest: "IELTS" | "TOEFL" | "未考" | null;
     ieltsOverall: number | null;
+    ieltsOverallRange?: { min: number; max: number } | null;
     ieltsListening: number | null;
     ieltsReading: number | null;
     ieltsWriting: number | null;
@@ -272,6 +273,7 @@ export interface StudentProfile {
   // L2: 竞争力 (Competitiveness)
   competitiveness: {
     gpa: number | null;
+    gpaRange?: { min: number; max: number } | null;
     gpaScale: number | null; // 4.0, 5.0, or 100
     internships: InternshipItem[];
     research: string[];

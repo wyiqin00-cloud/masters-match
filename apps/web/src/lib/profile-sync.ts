@@ -19,6 +19,12 @@ export function mergeSandboxIntoProfile(
     "85-90": 87.5,
     "90+": 92,
   };
+  const gpaRanges: Record<SandboxState["gpaBand"], { min: number; max: number }> = {
+    "<80": { min: 0, max: 79.9 },
+    "80-85": { min: 80, max: 85 },
+    "85-90": { min: 85, max: 90 },
+    "90+": { min: 90, max: 100 },
+  };
   const schoolLabel =
     state.school === "其他"
       ? state.customSchool?.trim() || "其他本科"
@@ -53,10 +59,13 @@ export function mergeSandboxIntoProfile(
       undergradSchool: schoolLabel,
       englishTest,
       ieltsOverall: ieltsOverall ?? base.eligibility.ieltsOverall,
+      ieltsOverallRange:
+        state.language === "7.0+" ? { min: 7, max: 9 } : null,
     },
     competitiveness: {
       ...base.competitiveness,
       gpa: gpaMap[state.gpaBand],
+      gpaRange: gpaRanges[state.gpaBand],
       gpaScale: 100,
       internships,
     },
@@ -92,6 +101,7 @@ export function mergeAgentSlotsIntoProfile(
     if (m) {
       const val = parseFloat(m[1]);
       next.competitiveness.gpa = val;
+      next.competitiveness.gpaRange = null;
       if ((slots.gpa_scale ?? "").includes("100") || val > 5) {
         next.competitiveness.gpaScale = 100;
       } else if ((slots.gpa_scale ?? "").includes("5")) {
@@ -108,7 +118,10 @@ export function mergeAgentSlotsIntoProfile(
     const m = langStr.match(/(\d(?:\.\d)?)/);
     if (m) {
       const v = parseFloat(m[1]);
-      if (v >= 4 && v <= 9) next.eligibility.ieltsOverall = v;
+      if (v >= 4 && v <= 9) {
+        next.eligibility.ieltsOverall = v;
+        next.eligibility.ieltsOverallRange = null;
+      }
     }
   } else if (/托福|TOEFL/i.test(langStr)) {
     next.eligibility.englishTest = "TOEFL";

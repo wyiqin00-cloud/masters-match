@@ -84,16 +84,33 @@ export function evaluateRulesDeterministic(
 
   // 2. Academic / GPA / UK Class Equivalent
   const gpaHard = program.admissions.gpaHard;
+  const gpaRange =
+    comp.gpaRange ?? (comp.gpa !== null ? { min: comp.gpa, max: comp.gpa } : null);
   const gpa4 = normalizeGpaTo4(comp.gpa, comp.gpaScale);
-  const pct = comp.gpaScale === 100 ? comp.gpa : null;
+  const gpa4Min = gpaRange ? normalizeGpaTo4(gpaRange.min, comp.gpaScale) : null;
+  const gpa4Max = gpaRange ? normalizeGpaTo4(gpaRange.max, comp.gpaScale) : null;
+  const gpa4Range =
+    gpa4Min !== null && gpa4Max !== null ? { min: gpa4Min, max: gpa4Max } : null;
+  const pctRange = comp.gpaScale === 100 ? gpaRange : null;
+  const gpaRangeLabel = comp.gpaRange
+    ? comp.gpaRange.min === 0
+      ? `<${comp.gpaRange.max}`
+      : comp.gpaRange.max === 100
+        ? `${comp.gpaRange.min}+`
+        : `${comp.gpaRange.min}–${comp.gpaRange.max}`
+    : null;
+  const gpaStudentFact = gpaRange
+    ? gpaRangeLabel
+      ? `${gpaRangeLabel} / ${comp.gpaScale ?? "?"}（档位）`
+      : `${comp.gpa} / ${comp.gpaScale ?? "?"}${gpa4 ? `（折算约 ${gpa4.toFixed(2)}/4.0）` : ""}`
+    : "未填写 GPA";
 
   if (isUnknownText(gpaHard)) {
     programMissing.add("官方最低 GPA / 学位等级门槛");
     gates.push({
       id: "gpa-gate",
       label: "学术成绩 · GPA 门槛",
-      studentFact:
-        comp.gpa !== null ? `${comp.gpa} / ${comp.gpaScale ?? "?"}` : "未填写 GPA",
+      studentFact: gpaStudentFact,
       projectBasis: gpaHard || "官网未明确公布最低 GPA 硬线",
       status: "待核",
       alternativeNote: null,
@@ -102,23 +119,22 @@ export function evaluateRulesDeterministic(
       changeable: true,
       nextStep: "查阅官网最新录取细则；不可将往年均分当成硬线",
     });
-    if (comp.gpa === null) studentMissing.add("GPA 及满分制");
+    if (gpaRange === null) studentMissing.add("GPA 及满分制");
   } else {
     let status: GateStatus = "待核";
-    let studentFact =
-      comp.gpa !== null
-        ? `${comp.gpa} / ${comp.gpaScale ?? "?"}${gpa4 ? `（折算约 ${gpa4.toFixed(2)}/4.0）` : ""}`
-        : "未填写 GPA";
+    let studentFact = gpaStudentFact;
     let nextStep: string | null = null;
-    if (comp.gpa === null) {
+    if (gpaRange === null) {
       studentMissing.add("GPA 及满分制");
       nextStep = "补充当前 GPA 与满分制，或提供均分百分制";
     } else if (/2:1|upper second|二等一/i.test(gpaHard)) {
       const ok =
-        (gpa4 !== null && gpa4 >= 3.3) || (pct !== null && pct >= 82);
-      const borderline =
-        (gpa4 !== null && gpa4 >= 3.0) || (pct !== null && pct >= 78);
-      status = ok ? "符合" : borderline ? "待核" : "不符合";
+        (gpa4Range !== null && gpa4Range.min >= 3.3) ||
+        (pctRange !== null && pctRange.min >= 82);
+      const borderlinePossible =
+        (gpa4Range !== null && gpa4Range.max >= 3.0) ||
+        (pctRange !== null && pctRange.max >= 78);
+      status = ok ? "符合" : borderlinePossible ? "待核" : "不符合";
       nextStep =
         status === "不符合"
           ? "需关注学校名单分级要求或通过高标化/后续学期提分弥补"
@@ -127,17 +143,28 @@ export function evaluateRulesDeterministic(
             : null;
     } else if (/first class|一等荣誉/i.test(gpaHard)) {
       const ok =
-        (gpa4 !== null && gpa4 >= 3.7) || (pct !== null && pct >= 88);
+        (gpa4Range !== null && gpa4Range.min >= 3.7) ||
+        (pctRange !== null && pctRange.min >= 88);
       status = ok ? "符合" : "待核";
       nextStep = ok ? null : "核对该校对国内本科一等荣誉学位的换算口径";
     } else if (/无官方最低|整体评估|不设/.test(gpaHard)) {
       status = "符合";
     } else {
       const m = gpaHard.match(/(\d\.\d{1,2})\s*(?:\/|\s*out of\s*)?\s*4/i);
-      if (m && gpa4 !== null) {
+      if (m && gpa4Range !== null) {
         const req = parseFloat(m[1]);
-        status = gpa4 >= req ? "符合" : "不符合";
-        nextStep = status === "不符合" ? `官网要求约 ${req}/4.0，需评估后续提分或替代条件` : null;
+        status =
+          gpa4Range.min >= req
+            ? "符合"
+            : gpa4Range.max < req
+              ? "不符合"
+              : "待核";
+        nextStep =
+          status === "不符合"
+            ? `官网要求约 ${req}/4.0，需评估后续提分或替代条件`
+            : status === "待核"
+              ? "当前 GPA 档位跨过门槛，请补充准确成绩与满分制"
+              : null;
       } else {
         status = "待核";
         nextStep = "需人工核对具体学校/院系换算口径";
@@ -200,32 +227,39 @@ export function evaluateRulesDeterministic(
         ? `接受替代：IELTS ${ieltsMin}${ieltsSubMin ? ` (单项 ${ieltsSubMin})` : ""} 或 TOEFL ${toeflMin}`
         : null;
 
-    if (ev.ieltsOverall !== null && ieltsMin !== null) {
+    const ieltsRange =
+      ev.ieltsOverall !== null
+        ? ev.ieltsOverallRange ?? { min: ev.ieltsOverall, max: ev.ieltsOverall }
+        : null;
+    if (ieltsRange !== null && ieltsMin !== null) {
       const subScores = [
         ev.ieltsListening,
         ev.ieltsReading,
         ev.ieltsWriting,
         ev.ieltsSpeaking,
-      ].filter((x): x is number => x !== null);
-      const minSub = subScores.length > 0 ? Math.min(...subScores) : null;
-      if (ev.ieltsOverall >= ieltsMin) {
-        if (ieltsSubMin !== null) {
-          if (minSub === null) {
-            status = "待核";
-            studentMissing.add("雅思四个单项成绩");
-            nextStep = `总分已达 ${ieltsMin}，请补填听/说/读/写单项确认是否均 ≥ ${ieltsSubMin}`;
-          } else if (minSub >= ieltsSubMin) {
-            status = "符合";
-          } else {
-            status = "不符合";
-            nextStep = `总分达标但单项最低 ${minSub} < ${ieltsSubMin}，建议重考或单项重考`;
-          }
+      ];
+      const knownSubScores = subScores.filter((x): x is number => x !== null);
+      const minSub = knownSubScores.length > 0 ? Math.min(...knownSubScores) : null;
+      if (ieltsRange.max < ieltsMin) {
+        status = "不符合";
+        nextStep = `雅思总分最高 ${ieltsRange.max} < ${ieltsMin}，需补考至目标线以上`;
+      } else if (ieltsRange.min < ieltsMin) {
+        status = "待核";
+        studentMissing.add("准确雅思总分");
+        nextStep = `当前雅思档位跨过 ${ieltsMin} 门槛，请补充准确总分`;
+      } else if (ieltsSubMin !== null) {
+        if (minSub !== null && minSub < ieltsSubMin) {
+          status = "不符合";
+          nextStep = `总分达标但单项最低 ${minSub} < ${ieltsSubMin}，建议重考或单项重考`;
+        } else if (knownSubScores.length < 4) {
+          status = "待核";
+          studentMissing.add("雅思四个单项成绩");
+          nextStep = `总分已达 ${ieltsMin}，请补填听/说/读/写单项确认是否均 ≥ ${ieltsSubMin}`;
         } else {
           status = "符合";
         }
       } else {
-        status = "不符合";
-        nextStep = `雅思总分 ${ev.ieltsOverall} < ${ieltsMin}，需补考至目标线以上`;
+        status = "符合";
       }
     } else if (ev.toeflOverall !== null && toeflMin !== null) {
       status = ev.toeflOverall >= toeflMin ? "符合" : "不符合";
@@ -277,7 +311,7 @@ export function evaluateRulesDeterministic(
       label: "标化考试 · GMAT / GRE",
       studentFact: formatTestFact(ev),
       projectBasis: testText.slice(0, 140),
-      status: hasScore ? "符合" : "待核",
+      status: "不适用",
       alternativeNote: "非硬性必交（可选提交或符合条件可豁免）",
       evidenceKind: "官网",
       sourceIds: sids,
@@ -442,7 +476,7 @@ function formatEnglishFact(ev: StudentProfile["eligibility"]): string {
       ev.ieltsWriting !== null ? `W${ev.ieltsWriting}` : null,
       ev.ieltsSpeaking !== null ? `S${ev.ieltsSpeaking}` : null,
     ].filter(Boolean);
-    return `IELTS ${ev.ieltsOverall}${subs.length ? ` (${subs.join("/")})` : ""}`;
+    return `IELTS ${ev.ieltsOverallRange ? `${ev.ieltsOverallRange.min}–${ev.ieltsOverallRange.max}（档位）` : ev.ieltsOverall}${subs.length ? ` (${subs.join("/")})` : ""}`;
   }
   if (ev.toeflOverall !== null) return `TOEFL ${ev.toeflOverall}`;
   if (ev.cet6Score !== null) return `CET-6 ${ev.cet6Score}`;
