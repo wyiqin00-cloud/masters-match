@@ -3,7 +3,7 @@
     "input": {
       "system": "Excel + historical CSV",
       "workbook": "硕士升学项目总表（岭院通用版）.xlsx",
-      "workbookSha256": "fa5419dd407cba0400b8595dc586e0c8293331c9913c7999d727d510aa477ae2",
+      "workbookSha256": "607081e0b1b37404f00f582176efbdfdd43ac89fd24e874a3e23f3835e5e52ff",
       "legacyFiles": [
         {
           "name": "01_programs.csv",
@@ -1059,7 +1059,264 @@
         "originalStatus": "本科可申请（条件见资格）"
       }
     ],
-    "legacyNumericalDifferences": [],
+    "legacyNumericalDifferences": [
+      {
+        "legacyProgramId": "LSE-2027-N4U3",
+        "currentProgramId": "masters.eu-92a238216d75",
+        "field": "tuition_total_cny_estimate",
+        "old": 419506,
+        "latest": 416045.0,
+        "resolution": "最新Excel当前主值；旧CSV原值和来源保留，预算版本/假设可能不同"
+      },
+      {
+        "legacyProgramId": "LSE-2027-N4U3",
+        "currentProgramId": "masters.eu-92a238216d75",
+        "field": "total_budget_cny_estimate",
+        "old": 589859,
+        "latest": 664200.0,
+        "resolution": "最新Excel当前主值；旧CSV原值和来源保留，预算版本/假设可能不同"
+      },
+      {
+        "legacyProgramId": "LSE-2027-L1U2",
+        "currentProgramId": "masters.eu-5d4a4a290160",
+        "field": "tuition_total_cny_estimate",
+        "old": 754245,
+        "latest": 748023.0,
+        "resolution": "最新Excel当前主值；旧CSV原值和来源保留，预算版本/假设可能不同"
+      },
+      {
+        "legacyProgramId": "LSE-2027-L1U2",
+        "currentProgramId": "masters.eu-5d4a4a290160",
+        "field": "total_budget_cny_estimate",
+        "old": 1058668,
+        "latest": 1177000.0,
+        "resolution": "最新Excel当前主值；旧CSV原值和来源保留，预算版本/假设可能不同"
+      },
+      {
+        "legacyProgramId": "LSE-2027-LN43",
+        "currentProgramId": "masters.eu-0ff7ab3eaa9f",
+        "field": "tuition_total_cny_estimate",
+        "old": 362418,
+        "latest": 359428.0,
+        "resolution": "最新Excel当前主值；旧CSV原值和来源保留，预算版本/假设可能不同"
+      },
+      {
+        "legacyProgramId": "LSE-2027-LN43",
+        "currentProgramId": "masters.eu-0ff7ab3eaa9f",
+        "field": "total_budget_cny_estimate",
+        "old": 505958,
+        "latest": 590600.0,
+        "resolution": "最新Excel当前主值；旧CSV原值和来源保留，预算版本/假设可能不同"
+      },
+      {
+        "legacyProgramId": "LSE-2027-L4UJ",
+        "currentProgramId": "masters.eu-2ca9ae2096ee",
+        "field": "tuition_total_cny_estimate",
+        "old": 313116,
+        "latest": 310532.0,
+        "resolution": "最新Excel当前主值；旧CSV原值和来源保留，预算版本/假设可能不同"
+      },
+      {
+        "legacyProgramId": "LSE-2027-L4UJ",
+        "currentProgramId": "masters.eu-2ca9ae2096ee",
+        "field": "total_budget_cny_estimate",
+        "old": 483469,
+        "latest": 556000.0,
+        "resolution": "最新Excel当前主值；旧CSV原值和来源保留，预算版本/假设可能不同"
+      },
+      {
+        "legacyProgramId": "LSE-2027-L1U1",
+        "currentProgramId": "masters.eu-f3218339333e",
+        "field": "tuition_total_cny_estimate",
+        "old": 372798,
+        "latest": 369722.0,
+        "resolution": "最新Excel当前主值；旧CSV原值和来源保留，预算版本/假设可能不同"
+      },
+      {
+        "legacyProgramId": "LSE-2027-L1U1",
+        "currentProgramId": "masters.eu-f3218339333e",
+        "field": "total_budget_cny_estimate",
+        "old": 516338,
+        "latest": 601100.0,
+        "resolution": "最新Excel当前主值；旧CSV原值和来源保留，预算版本/假设可能不同"
+      },
+      {
+        "legacyProgramId": "LSE-2027-L1UB",
+        "currentProgramId": "masters.eu-5f9b218c2022",
+        "field": "tuition_total_cny_estimate",
+        "old": 372798,
+        "latest": 369722.0,
+        "resolution": "最新Excel当前主值；旧CSV原值和来源保留，预算版本/假设可能不同"
+      },
+      {
+        "legacyProgramId": "LSE-2027-L1UB",
+        "currentProgramId": "masters.eu-5f9b218c2022",
+        "field": "total_budget_cny_estimate",
+        "old": 516338,
+        "latest": 601100.0,
+        "resolution": "最新Excel当前主值；旧CSV原值和来源保留，预算版本/假设可能不同"
+      },
+      {
+        "legacyProgramId": "LSE-2027-N3UA",
+        "currentProgramId": "masters.eu-a49b4a8169df",
+        "field": "tuition_total_cny_estimate",
+        "old": 463619,
+        "latest": 459794.0,
+        "resolution": "最新Excel当前主值；旧CSV原值和来源保留，预算版本/假设可能不同"
+      },
+      {
+        "legacyProgramId": "LSE-2027-N3UA",
+        "currentProgramId": "masters.eu-a49b4a8169df",
+        "field": "total_budget_cny_estimate",
+        "old": 607159,
+        "latest": 693400.0,
+        "resolution": "最新Excel当前主值；旧CSV原值和来源保留，预算版本/假设可能不同"
+      },
+      {
+        "legacyProgramId": "LSE-2027-G1U3",
+        "currentProgramId": "masters.eu-43de5606f12c",
+        "field": "tuition_total_cny_estimate",
+        "old": 362418,
+        "latest": 359428.0,
+        "resolution": "最新Excel当前主值；旧CSV原值和来源保留，预算版本/假设可能不同"
+      },
+      {
+        "legacyProgramId": "LSE-2027-G1U3",
+        "currentProgramId": "masters.eu-43de5606f12c",
+        "field": "total_budget_cny_estimate",
+        "old": 505958,
+        "latest": 590600.0,
+        "resolution": "最新Excel当前主值；旧CSV原值和来源保留，预算版本/假设可能不同"
+      },
+      {
+        "legacyProgramId": "LSE-2027-N3UB",
+        "currentProgramId": "masters.eu-211e3fabc838",
+        "field": "tuition_total_cny_estimate",
+        "old": 463619,
+        "latest": 459794.0,
+        "resolution": "最新Excel当前主值；旧CSV原值和来源保留，预算版本/假设可能不同"
+      },
+      {
+        "legacyProgramId": "LSE-2027-N3UB",
+        "currentProgramId": "masters.eu-211e3fabc838",
+        "field": "total_budget_cny_estimate",
+        "old": 607159,
+        "latest": 693400.0,
+        "resolution": "最新Excel当前主值；旧CSV原值和来源保留，预算版本/假设可能不同"
+      },
+      {
+        "legacyProgramId": "ICL-2027-FINANCE",
+        "currentProgramId": "masters.eu-93fcb823af89",
+        "field": "tuition_total_cny_estimate",
+        "old": 467078,
+        "latest": 463225.0,
+        "resolution": "最新Excel当前主值；旧CSV原值和来源保留，预算版本/假设可能不同"
+      },
+      {
+        "legacyProgramId": "UCL-2027-ECON",
+        "currentProgramId": "masters.eu-c0e24c11aa3f",
+        "field": "tuition_total_cny_estimate",
+        "old": 352904,
+        "latest": 349992.0,
+        "resolution": "最新Excel当前主值；旧CSV原值和来源保留，预算版本/假设可能不同"
+      },
+      {
+        "legacyProgramId": "HEC-2027-MIF",
+        "currentProgramId": "masters.eu-8e2c0abb528f",
+        "field": "tuition_total_cny_estimate",
+        "old": 328528,
+        "latest": 326494.0,
+        "resolution": "最新Excel当前主值；旧CSV原值和来源保留，预算版本/假设可能不同"
+      },
+      {
+        "legacyProgramId": "ESCP-2027-MIM",
+        "currentProgramId": "masters.eu-1150331a0c2a",
+        "field": "tuition_total_cny_estimate",
+        "old": 374017,
+        "latest": 371701.0,
+        "resolution": "最新Excel当前主值；旧CSV原值和来源保留，预算版本/假设可能不同"
+      },
+      {
+        "legacyProgramId": "RSM-2027-FI",
+        "currentProgramId": "masters.eu-6d28a1ac5fc6",
+        "field": "tuition_total_cny_estimate",
+        "old": 202171,
+        "latest": 200920.0,
+        "resolution": "最新Excel当前主值；旧CSV原值和来源保留，预算版本/假设可能不同"
+      },
+      {
+        "legacyProgramId": "RSM-2027-FI",
+        "currentProgramId": "masters.eu-6d28a1ac5fc6",
+        "field": "total_budget_cny_estimate",
+        "old": 338637,
+        "latest": 345100.0,
+        "resolution": "最新Excel当前主值；旧CSV原值和来源保留，预算版本/假设可能不同"
+      },
+      {
+        "legacyProgramId": "UM-2027-FE",
+        "currentProgramId": "masters.eu-5eee70018b1b",
+        "field": "tuition_total_cny_estimate",
+        "old": 157405,
+        "latest": 156430.0,
+        "resolution": "最新Excel当前主值；旧CSV原值和来源保留，预算版本/假设可能不同"
+      },
+      {
+        "legacyProgramId": "CBS-2027-AEF",
+        "currentProgramId": "masters.eu-dfb273a7094d",
+        "field": "tuition_total_cny_estimate",
+        "old": 144589,
+        "latest": 143693.0,
+        "resolution": "最新Excel当前主值；旧CSV原值和来源保留，预算版本/假设可能不同"
+      },
+      {
+        "legacyProgramId": "NHH-2027-EBA",
+        "currentProgramId": "masters.eu-9d6d048248d2",
+        "field": "tuition_total_cny_estimate",
+        "old": 268800,
+        "latest": 268250.0,
+        "resolution": "最新Excel当前主值；旧CSV原值和来源保留，预算版本/假设可能不同"
+      },
+      {
+        "legacyProgramId": "UZHETH-2027-QF",
+        "currentProgramId": "masters.eu-6cce17fc08e3",
+        "field": "tuition_total_cny_estimate",
+        "old": 23132,
+        "latest": 20385.0,
+        "resolution": "最新Excel当前主值；旧CSV原值和来源保留，预算版本/假设可能不同"
+      },
+      {
+        "legacyProgramId": "EPFL-2027-MFE",
+        "currentProgramId": "masters.eu-12b8ab65339c",
+        "field": "tuition_total_cny_estimate",
+        "old": 76756,
+        "latest": 67641.0,
+        "resolution": "最新Excel当前主值；旧CSV原值和来源保留，预算版本/假设可能不同"
+      },
+      {
+        "legacyProgramId": "EPFL-2027-MFE",
+        "currentProgramId": "masters.eu-12b8ab65339c",
+        "field": "total_budget_cny_estimate",
+        "old": 586710,
+        "latest": 488900.0,
+        "resolution": "最新Excel当前主值；旧CSV原值和来源保留，预算版本/假设可能不同"
+      },
+      {
+        "legacyProgramId": "HSG-2027-MBF",
+        "currentProgramId": "masters.eu-01a272ab743b",
+        "field": "tuition_total_cny_estimate",
+        "old": 93514,
+        "latest": 82409.0,
+        "resolution": "最新Excel当前主值；旧CSV原值和来源保留，预算版本/假设可能不同"
+      },
+      {
+        "legacyProgramId": "ESADE-2027-IM",
+        "currentProgramId": "masters.eu-216be422d5a2",
+        "field": "tuition_total_cny_estimate",
+        "old": 281596,
+        "latest": 279852.0,
+        "resolution": "最新Excel当前主值；旧CSV原值和来源保留，预算版本/假设可能不同"
+      }
+    ],
     "ruleConflicts": [],
     "legacyPrecisionPolicy": "人民币差距100元以内视为万元四舍五入；其余数值差异保留两值；当前Excel主值优先。旧规则缺少可直接对比项时保留条件，不推断无冲突。"
   },
@@ -1403,7 +1660,6 @@
         "curriculum.classProfile",
         "curriculum.practicumAndCapstone",
         "delivery.intake",
-        "delivery.tuitionAndCosts2027",
         "identity.college",
         "outcomes.employers",
         "outcomes.employmentResults",
@@ -1428,7 +1684,6 @@
         "curriculum.classProfile",
         "curriculum.practicumAndCapstone",
         "delivery.intake",
-        "delivery.tuitionAndCosts2027",
         "identity.college",
         "outcomes.employmentResults",
         "outcomes.internationalStudentEvidence",
@@ -1448,7 +1703,6 @@
         "curriculum.classProfile",
         "curriculum.practicumAndCapstone",
         "delivery.intake",
-        "outcomes.employers",
         "outcomes.employmentResults",
         "outcomes.internationalStudentEvidence",
         "outcomes.regions"
@@ -1489,6 +1743,7 @@
         "curriculum.classProfile",
         "curriculum.practicumAndCapstone",
         "delivery.intake",
+        "delivery.tuitionAndCosts2027",
         "outcomes.employers",
         "outcomes.employmentResults",
         "outcomes.evidenceType",
@@ -1583,6 +1838,7 @@
         "curriculum.classProfile",
         "curriculum.practicumAndCapstone",
         "delivery.intake",
+        "delivery.tuitionAndCosts2027",
         "outcomes.employers",
         "outcomes.employmentResults",
         "outcomes.evidenceType",
@@ -1820,7 +2076,6 @@
         "delivery.format",
         "delivery.intake",
         "delivery.legacySummary",
-        "delivery.tuitionAndCosts2027",
         "identity.college",
         "identity.cultivationType",
         "identity.degreeType",
@@ -2282,6 +2537,7 @@
         "delivery.format",
         "delivery.intake",
         "delivery.legacySummary",
+        "delivery.tuitionAndCosts2027",
         "identity.college",
         "outcomes.employers",
         "outcomes.employmentResults",
@@ -2372,7 +2628,6 @@
         "delivery.format",
         "delivery.intake",
         "delivery.legacySummary",
-        "delivery.tuitionAndCosts2027",
         "identity.college",
         "outcomes.employers",
         "outcomes.employmentResults",
@@ -2403,7 +2658,6 @@
         "delivery.format",
         "delivery.intake",
         "delivery.legacySummary",
-        "delivery.tuitionAndCosts2027",
         "identity.college",
         "outcomes.employers",
         "outcomes.employmentResults",
@@ -2492,7 +2746,6 @@
         "delivery.format",
         "delivery.intake",
         "delivery.legacySummary",
-        "delivery.tuitionAndCosts2027",
         "identity.college",
         "outcomes.employers",
         "outcomes.employmentResults",
@@ -2943,25 +3196,17 @@
         "admissions.researchAndThesis",
         "admissions.standardizedTests",
         "admissions.undergraduateMajorRestriction",
-        "curriculum.classProfile",
         "curriculum.courseworkAndQuantIntensity",
         "curriculum.practicumAndCapstone",
         "delivery.duration",
         "delivery.intake",
         "delivery.legacySummary",
-        "delivery.tuitionAndCosts2027",
         "identity.cultivationType",
         "identity.degreeType",
         "outcomes.employers",
-        "outcomes.employmentResults",
-        "outcomes.evidenceType",
-        "outcomes.industries",
         "outcomes.internationalStudentEvidence",
-        "outcomes.regions",
-        "outcomes.reportCohort",
         "outcomes.roles",
         "outcomes.salaryAndBasis",
-        "outcomes.summary",
         "recommendation.infoStatus",
         "recommendation.level",
         "recommendation.riskNotes"
@@ -2990,19 +3235,13 @@
         "delivery.format",
         "delivery.intake",
         "delivery.legacySummary",
-        "delivery.tuitionAndCosts2027",
         "identity.cultivationType",
         "identity.degreeType",
         "outcomes.employers",
-        "outcomes.employmentResults",
-        "outcomes.evidenceType",
         "outcomes.industries",
         "outcomes.internationalStudentEvidence",
-        "outcomes.regions",
-        "outcomes.reportCohort",
         "outcomes.roles",
         "outcomes.salaryAndBasis",
-        "outcomes.summary",
         "recommendation.infoStatus",
         "recommendation.level",
         "recommendation.riskNotes"
@@ -3024,14 +3263,12 @@
         "delivery.campus",
         "delivery.format",
         "delivery.legacySummary",
-        "delivery.tuitionAndCosts2027",
         "identity.cultivationType",
         "identity.degreeType",
         "outcomes.employmentResults",
         "outcomes.internationalStudentEvidence",
         "outcomes.roles",
         "outcomes.salaryAndBasis",
-        "outcomes.summary",
         "recommendation.infoStatus",
         "recommendation.level",
         "recommendation.riskNotes"
@@ -3053,7 +3290,6 @@
         "admissions.researchAndThesis",
         "admissions.standardizedTests",
         "admissions.undergraduateMajorRestriction",
-        "curriculum.classProfile",
         "curriculum.practicumAndCapstone",
         "delivery.intake",
         "delivery.legacySummary",
@@ -3061,15 +3297,9 @@
         "identity.cultivationType",
         "identity.degreeType",
         "outcomes.employers",
-        "outcomes.employmentResults",
-        "outcomes.evidenceType",
-        "outcomes.industries",
         "outcomes.internationalStudentEvidence",
-        "outcomes.regions",
-        "outcomes.reportCohort",
         "outcomes.roles",
         "outcomes.salaryAndBasis",
-        "outcomes.summary",
         "recommendation.infoStatus",
         "recommendation.level",
         "recommendation.riskNotes"
@@ -3423,7 +3653,6 @@
         "delivery.format",
         "delivery.intake",
         "delivery.legacySummary",
-        "delivery.tuitionAndCosts2027",
         "identity.cultivationType",
         "identity.degreeType",
         "outcomes.employers",
@@ -3463,7 +3692,6 @@
         "delivery.format",
         "delivery.intake",
         "delivery.legacySummary",
-        "delivery.tuitionAndCosts2027",
         "outcomes.employers",
         "outcomes.employmentResults",
         "outcomes.evidenceType",
@@ -3502,7 +3730,6 @@
         "delivery.format",
         "delivery.intake",
         "delivery.legacySummary",
-        "delivery.tuitionAndCosts2027",
         "outcomes.employers",
         "outcomes.employmentResults",
         "outcomes.evidenceType",
@@ -3541,7 +3768,6 @@
         "delivery.format",
         "delivery.intake",
         "delivery.legacySummary",
-        "delivery.tuitionAndCosts2027",
         "outcomes.employers",
         "outcomes.employmentResults",
         "outcomes.evidenceType",
@@ -3581,7 +3807,6 @@
         "delivery.format",
         "delivery.intake",
         "delivery.legacySummary",
-        "delivery.tuitionAndCosts2027",
         "identity.cultivationType",
         "identity.degreeType",
         "outcomes.employers",
@@ -3619,7 +3844,6 @@
         "delivery.format",
         "delivery.intake",
         "delivery.legacySummary",
-        "delivery.tuitionAndCosts2027",
         "outcomes.employers",
         "outcomes.employmentResults",
         "outcomes.evidenceType",
@@ -3659,7 +3883,6 @@
         "delivery.format",
         "delivery.intake",
         "delivery.legacySummary",
-        "delivery.tuitionAndCosts2027",
         "identity.cultivationType",
         "identity.degreeType",
         "outcomes.employers",
@@ -3701,7 +3924,6 @@
         "delivery.format",
         "delivery.intake",
         "delivery.legacySummary",
-        "delivery.tuitionAndCosts2027",
         "identity.cultivationType",
         "identity.degreeType",
         "outcomes.employers",
@@ -3974,7 +4196,6 @@
       "name": "MSc Economics, Finance and Management",
       "uncertainFields": [
         "admissions.applicationRoundsAndDeadlines2027",
-        "admissions.englishProficiency",
         "admissions.gpa.competitiveReference",
         "admissions.internationalStudentEligibility",
         "admissions.internshipAndWorkExperience",
@@ -3985,7 +4206,6 @@
         "curriculum.classProfile",
         "curriculum.practicumAndCapstone",
         "delivery.campus",
-        "delivery.duration",
         "delivery.format",
         "delivery.legacySummary",
         "delivery.tuitionAndCosts2027",
@@ -4009,17 +4229,13 @@
       "name": "MSc Economics and Finance",
       "uncertainFields": [
         "admissions.applicationRoundsAndDeadlines2027",
-        "admissions.englishProficiency",
         "admissions.gpa.competitiveReference",
-        "admissions.gpa.hardRequirement",
         "admissions.internationalStudentEligibility",
         "admissions.internshipAndWorkExperience",
         "admissions.otherMaterials",
-        "admissions.prerequisites",
         "admissions.recommendations",
         "admissions.researchAndThesis",
         "admissions.standardizedTests",
-        "admissions.undergraduateMajorRestriction",
         "curriculum.classProfile",
         "curriculum.practicumAndCapstone",
         "delivery.campus",
@@ -4046,22 +4262,17 @@
       "name": "MSc Business Analytics",
       "uncertainFields": [
         "admissions.applicationRoundsAndDeadlines2027",
-        "admissions.englishProficiency",
         "admissions.gpa.competitiveReference",
-        "admissions.gpa.hardRequirement",
         "admissions.internationalStudentEligibility",
         "admissions.internshipAndWorkExperience",
         "admissions.otherMaterials",
-        "admissions.prerequisites",
         "admissions.recommendations",
         "admissions.researchAndThesis",
         "admissions.standardizedTests",
-        "admissions.undergraduateMajorRestriction",
         "curriculum.classProfile",
         "curriculum.courseworkAndQuantIntensity",
         "curriculum.practicumAndCapstone",
         "delivery.campus",
-        "delivery.duration",
         "delivery.format",
         "delivery.intake",
         "delivery.legacySummary",
@@ -4086,22 +4297,17 @@
       "name": "MSc Economics",
       "uncertainFields": [
         "admissions.applicationRoundsAndDeadlines2027",
-        "admissions.englishProficiency",
         "admissions.gpa.competitiveReference",
-        "admissions.gpa.hardRequirement",
         "admissions.internationalStudentEligibility",
         "admissions.internshipAndWorkExperience",
         "admissions.otherMaterials",
-        "admissions.prerequisites",
         "admissions.recommendations",
         "admissions.researchAndThesis",
         "admissions.standardizedTests",
-        "admissions.undergraduateMajorRestriction",
         "curriculum.classProfile",
         "curriculum.courseworkAndQuantIntensity",
         "curriculum.practicumAndCapstone",
         "delivery.campus",
-        "delivery.duration",
         "delivery.format",
         "delivery.intake",
         "delivery.legacySummary",
@@ -4144,7 +4350,6 @@
         "delivery.format",
         "delivery.intake",
         "delivery.legacySummary",
-        "delivery.tuitionAndCosts2027",
         "identity.cultivationType",
         "identity.degreeType",
         "outcomes.employers",
@@ -4185,7 +4390,6 @@
         "delivery.format",
         "delivery.intake",
         "delivery.legacySummary",
-        "delivery.tuitionAndCosts2027",
         "identity.cultivationType",
         "identity.degreeType",
         "outcomes.employers",
@@ -4224,7 +4428,6 @@
         "delivery.format",
         "delivery.intake",
         "delivery.legacySummary",
-        "delivery.tuitionAndCosts2027",
         "outcomes.employers",
         "outcomes.employmentResults",
         "outcomes.evidenceType",
@@ -4262,7 +4465,6 @@
         "delivery.campus",
         "delivery.format",
         "delivery.legacySummary",
-        "delivery.tuitionAndCosts2027",
         "outcomes.employers",
         "outcomes.employmentResults",
         "outcomes.evidenceType",
@@ -4301,7 +4503,6 @@
         "delivery.format",
         "delivery.intake",
         "delivery.legacySummary",
-        "delivery.tuitionAndCosts2027",
         "identity.cultivationType",
         "identity.degreeType",
         "outcomes.employers",
@@ -4342,7 +4543,6 @@
         "delivery.format",
         "delivery.intake",
         "delivery.legacySummary",
-        "delivery.tuitionAndCosts2027",
         "identity.cultivationType",
         "identity.degreeType",
         "outcomes.employers",
@@ -4383,7 +4583,6 @@
         "delivery.format",
         "delivery.intake",
         "delivery.legacySummary",
-        "delivery.tuitionAndCosts2027",
         "identity.cultivationType",
         "identity.degreeType",
         "outcomes.employers",
@@ -4424,7 +4623,6 @@
         "delivery.format",
         "delivery.intake",
         "delivery.legacySummary",
-        "delivery.tuitionAndCosts2027",
         "identity.cultivationType",
         "identity.degreeType",
         "outcomes.employers",
@@ -4464,7 +4662,6 @@
         "delivery.campus",
         "delivery.format",
         "delivery.legacySummary",
-        "delivery.tuitionAndCosts2027",
         "outcomes.employers",
         "outcomes.employmentResults",
         "outcomes.evidenceType",
@@ -4599,17 +4796,14 @@
       "name": "MSc Finance",
       "uncertainFields": [
         "admissions.applicationRoundsAndDeadlines2027",
-        "admissions.englishProficiency",
         "admissions.gpa.competitiveReference",
         "admissions.gpa.hardRequirement",
         "admissions.internationalStudentEligibility",
         "admissions.internshipAndWorkExperience",
         "admissions.otherMaterials",
-        "admissions.prerequisites",
         "admissions.recommendations",
         "admissions.researchAndThesis",
         "admissions.standardizedTests",
-        "admissions.undergraduateMajorRestriction",
         "curriculum.classProfile",
         "curriculum.practicumAndCapstone",
         "delivery.campus",
@@ -4638,22 +4832,18 @@
       "name": "MSc Financial Management",
       "uncertainFields": [
         "admissions.applicationRoundsAndDeadlines2027",
-        "admissions.englishProficiency",
         "admissions.gpa.competitiveReference",
         "admissions.gpa.hardRequirement",
         "admissions.internationalStudentEligibility",
         "admissions.internshipAndWorkExperience",
         "admissions.otherMaterials",
-        "admissions.prerequisites",
         "admissions.recommendations",
         "admissions.researchAndThesis",
         "admissions.standardizedTests",
-        "admissions.undergraduateMajorRestriction",
         "curriculum.classProfile",
         "curriculum.courseworkAndQuantIntensity",
         "curriculum.practicumAndCapstone",
         "delivery.campus",
-        "delivery.duration",
         "delivery.format",
         "delivery.intake",
         "delivery.legacySummary",
@@ -4680,22 +4870,18 @@
       "name": "MSc Fintech and AI",
       "uncertainFields": [
         "admissions.applicationRoundsAndDeadlines2027",
-        "admissions.englishProficiency",
         "admissions.gpa.competitiveReference",
         "admissions.gpa.hardRequirement",
         "admissions.internationalStudentEligibility",
         "admissions.internshipAndWorkExperience",
         "admissions.otherMaterials",
-        "admissions.prerequisites",
         "admissions.recommendations",
         "admissions.researchAndThesis",
         "admissions.standardizedTests",
-        "admissions.undergraduateMajorRestriction",
         "curriculum.classProfile",
         "curriculum.courseworkAndQuantIntensity",
         "curriculum.practicumAndCapstone",
         "delivery.campus",
-        "delivery.duration",
         "delivery.format",
         "delivery.intake",
         "delivery.legacySummary",
@@ -4722,7 +4908,6 @@
       "name": "MSc Business Analytics",
       "uncertainFields": [
         "admissions.applicationRoundsAndDeadlines2027",
-        "admissions.englishProficiency",
         "admissions.gpa.competitiveReference",
         "admissions.internationalStudentEligibility",
         "admissions.internshipAndWorkExperience",
@@ -4733,7 +4918,6 @@
         "curriculum.classProfile",
         "curriculum.practicumAndCapstone",
         "delivery.campus",
-        "delivery.duration",
         "delivery.format",
         "delivery.intake",
         "delivery.legacySummary",
@@ -4780,8 +4964,6 @@
         "delivery.intake",
         "delivery.legacySummary",
         "delivery.tuitionAndCosts2027",
-        "identity.cultivationType",
-        "identity.degreeType",
         "outcomes.employers",
         "outcomes.employmentResults",
         "outcomes.evidenceType",
@@ -4816,8 +4998,6 @@
         "delivery.format",
         "delivery.legacySummary",
         "delivery.tuitionAndCosts2027",
-        "identity.cultivationType",
-        "identity.degreeType",
         "outcomes.employers",
         "outcomes.employmentResults",
         "outcomes.evidenceType",
@@ -4858,8 +5038,6 @@
         "delivery.intake",
         "delivery.legacySummary",
         "delivery.tuitionAndCosts2027",
-        "identity.cultivationType",
-        "identity.degreeType",
         "outcomes.employers",
         "outcomes.employmentResults",
         "outcomes.evidenceType",
@@ -4900,8 +5078,6 @@
         "delivery.intake",
         "delivery.legacySummary",
         "delivery.tuitionAndCosts2027",
-        "identity.cultivationType",
-        "identity.degreeType",
         "outcomes.employers",
         "outcomes.employmentResults",
         "outcomes.evidenceType",
@@ -4942,8 +5118,6 @@
         "delivery.intake",
         "delivery.legacySummary",
         "delivery.tuitionAndCosts2027",
-        "identity.cultivationType",
-        "identity.degreeType",
         "outcomes.employers",
         "outcomes.employmentResults",
         "outcomes.evidenceType",
@@ -4984,8 +5158,6 @@
         "delivery.intake",
         "delivery.legacySummary",
         "delivery.tuitionAndCosts2027",
-        "identity.cultivationType",
-        "identity.degreeType",
         "outcomes.employers",
         "outcomes.employmentResults",
         "outcomes.evidenceType",
@@ -5026,8 +5198,6 @@
         "delivery.intake",
         "delivery.legacySummary",
         "delivery.tuitionAndCosts2027",
-        "identity.cultivationType",
-        "identity.degreeType",
         "outcomes.employers",
         "outcomes.employmentResults",
         "outcomes.evidenceType",
@@ -5068,8 +5238,6 @@
         "delivery.intake",
         "delivery.legacySummary",
         "delivery.tuitionAndCosts2027",
-        "identity.cultivationType",
-        "identity.degreeType",
         "outcomes.employers",
         "outcomes.employmentResults",
         "outcomes.evidenceType",
@@ -5108,8 +5276,6 @@
         "delivery.intake",
         "delivery.legacySummary",
         "delivery.tuitionAndCosts2027",
-        "identity.cultivationType",
-        "identity.degreeType",
         "outcomes.employers",
         "outcomes.employmentResults",
         "outcomes.evidenceType",
@@ -5130,28 +5296,21 @@
       "name": "MSc Sustainable Finance",
       "uncertainFields": [
         "admissions.applicationRoundsAndDeadlines2027",
-        "admissions.englishProficiency",
         "admissions.gpa.competitiveReference",
-        "admissions.gpa.hardRequirement",
         "admissions.internationalStudentEligibility",
         "admissions.internshipAndWorkExperience",
         "admissions.otherMaterials",
-        "admissions.prerequisites",
         "admissions.recommendations",
         "admissions.researchAndThesis",
         "admissions.standardizedTests",
-        "admissions.undergraduateMajorRestriction",
         "curriculum.classProfile",
         "curriculum.courseworkAndQuantIntensity",
         "curriculum.practicumAndCapstone",
         "delivery.campus",
-        "delivery.duration",
         "delivery.format",
         "delivery.intake",
         "delivery.legacySummary",
         "delivery.tuitionAndCosts2027",
-        "identity.cultivationType",
-        "identity.degreeType",
         "outcomes.employers",
         "outcomes.employmentResults",
         "outcomes.evidenceType",
@@ -5192,8 +5351,6 @@
         "delivery.intake",
         "delivery.legacySummary",
         "delivery.tuitionAndCosts2027",
-        "identity.cultivationType",
-        "identity.degreeType",
         "outcomes.employers",
         "outcomes.employmentResults",
         "outcomes.evidenceType",
@@ -5214,28 +5371,21 @@
       "name": "MSc AI in Management",
       "uncertainFields": [
         "admissions.applicationRoundsAndDeadlines2027",
-        "admissions.englishProficiency",
         "admissions.gpa.competitiveReference",
-        "admissions.gpa.hardRequirement",
         "admissions.internationalStudentEligibility",
         "admissions.internshipAndWorkExperience",
         "admissions.otherMaterials",
-        "admissions.prerequisites",
         "admissions.recommendations",
         "admissions.researchAndThesis",
         "admissions.standardizedTests",
-        "admissions.undergraduateMajorRestriction",
         "curriculum.classProfile",
         "curriculum.courseworkAndQuantIntensity",
         "curriculum.practicumAndCapstone",
         "delivery.campus",
-        "delivery.duration",
         "delivery.format",
         "delivery.intake",
         "delivery.legacySummary",
         "delivery.tuitionAndCosts2027",
-        "identity.cultivationType",
-        "identity.degreeType",
         "outcomes.employers",
         "outcomes.employmentResults",
         "outcomes.evidenceType",
@@ -5276,8 +5426,6 @@
         "delivery.intake",
         "delivery.legacySummary",
         "delivery.tuitionAndCosts2027",
-        "identity.cultivationType",
-        "identity.degreeType",
         "outcomes.employers",
         "outcomes.employmentResults",
         "outcomes.evidenceType",
@@ -5297,29 +5445,18 @@
       "entityId": "masters.eu-6394b16e83ed",
       "name": "MSc Economics",
       "uncertainFields": [
-        "admissions.applicationRoundsAndDeadlines2027",
-        "admissions.englishProficiency",
         "admissions.gpa.competitiveReference",
-        "admissions.gpa.hardRequirement",
         "admissions.internationalStudentEligibility",
-        "admissions.internshipAndWorkExperience",
         "admissions.otherMaterials",
-        "admissions.prerequisites",
         "admissions.recommendations",
         "admissions.researchAndThesis",
         "admissions.standardizedTests",
-        "admissions.undergraduateMajorRestriction",
         "curriculum.classProfile",
-        "curriculum.courseworkAndQuantIntensity",
         "curriculum.practicumAndCapstone",
         "delivery.campus",
-        "delivery.duration",
         "delivery.format",
         "delivery.intake",
         "delivery.legacySummary",
-        "delivery.tuitionAndCosts2027",
-        "identity.cultivationType",
-        "identity.degreeType",
         "outcomes.employers",
         "outcomes.employmentResults",
         "outcomes.evidenceType",
@@ -5339,29 +5476,19 @@
       "entityId": "masters.eu-acf0d6bb186b",
       "name": "MSc Economic Development",
       "uncertainFields": [
-        "admissions.applicationRoundsAndDeadlines2027",
-        "admissions.englishProficiency",
         "admissions.gpa.competitiveReference",
-        "admissions.gpa.hardRequirement",
         "admissions.internationalStudentEligibility",
         "admissions.internshipAndWorkExperience",
         "admissions.otherMaterials",
-        "admissions.prerequisites",
         "admissions.recommendations",
         "admissions.researchAndThesis",
         "admissions.standardizedTests",
-        "admissions.undergraduateMajorRestriction",
         "curriculum.classProfile",
-        "curriculum.courseworkAndQuantIntensity",
         "curriculum.practicumAndCapstone",
         "delivery.campus",
-        "delivery.duration",
         "delivery.format",
         "delivery.intake",
         "delivery.legacySummary",
-        "delivery.tuitionAndCosts2027",
-        "identity.cultivationType",
-        "identity.degreeType",
         "outcomes.employers",
         "outcomes.employmentResults",
         "outcomes.evidenceType",
@@ -5381,29 +5508,19 @@
       "entityId": "masters.eu-1e890ee35bf4",
       "name": "MSc Investment Banking and Finance",
       "uncertainFields": [
-        "admissions.applicationRoundsAndDeadlines2027",
-        "admissions.englishProficiency",
         "admissions.gpa.competitiveReference",
-        "admissions.gpa.hardRequirement",
         "admissions.internationalStudentEligibility",
         "admissions.internshipAndWorkExperience",
         "admissions.otherMaterials",
-        "admissions.prerequisites",
         "admissions.recommendations",
         "admissions.researchAndThesis",
         "admissions.standardizedTests",
-        "admissions.undergraduateMajorRestriction",
         "curriculum.classProfile",
-        "curriculum.courseworkAndQuantIntensity",
         "curriculum.practicumAndCapstone",
         "delivery.campus",
-        "delivery.duration",
         "delivery.format",
         "delivery.intake",
         "delivery.legacySummary",
-        "delivery.tuitionAndCosts2027",
-        "identity.cultivationType",
-        "identity.degreeType",
         "outcomes.employers",
         "outcomes.employmentResults",
         "outcomes.evidenceType",
@@ -5423,29 +5540,19 @@
       "entityId": "masters.eu-9b3c38ee61e8",
       "name": "MSc Financial Economics",
       "uncertainFields": [
-        "admissions.applicationRoundsAndDeadlines2027",
-        "admissions.englishProficiency",
         "admissions.gpa.competitiveReference",
-        "admissions.gpa.hardRequirement",
         "admissions.internationalStudentEligibility",
         "admissions.internshipAndWorkExperience",
         "admissions.otherMaterials",
-        "admissions.prerequisites",
         "admissions.recommendations",
         "admissions.researchAndThesis",
         "admissions.standardizedTests",
-        "admissions.undergraduateMajorRestriction",
         "curriculum.classProfile",
-        "curriculum.courseworkAndQuantIntensity",
         "curriculum.practicumAndCapstone",
         "delivery.campus",
-        "delivery.duration",
         "delivery.format",
         "delivery.intake",
         "delivery.legacySummary",
-        "delivery.tuitionAndCosts2027",
-        "identity.cultivationType",
-        "identity.degreeType",
         "outcomes.employers",
         "outcomes.employmentResults",
         "outcomes.evidenceType",
@@ -5465,29 +5572,19 @@
       "entityId": "masters.eu-d1f0efbeff7f",
       "name": "MSc Finance & Management",
       "uncertainFields": [
-        "admissions.applicationRoundsAndDeadlines2027",
-        "admissions.englishProficiency",
         "admissions.gpa.competitiveReference",
-        "admissions.gpa.hardRequirement",
         "admissions.internationalStudentEligibility",
         "admissions.internshipAndWorkExperience",
         "admissions.otherMaterials",
-        "admissions.prerequisites",
         "admissions.recommendations",
         "admissions.researchAndThesis",
         "admissions.standardizedTests",
-        "admissions.undergraduateMajorRestriction",
         "curriculum.classProfile",
-        "curriculum.courseworkAndQuantIntensity",
         "curriculum.practicumAndCapstone",
         "delivery.campus",
-        "delivery.duration",
         "delivery.format",
         "delivery.intake",
         "delivery.legacySummary",
-        "delivery.tuitionAndCosts2027",
-        "identity.cultivationType",
-        "identity.degreeType",
         "outcomes.employers",
         "outcomes.employmentResults",
         "outcomes.evidenceType",
@@ -5507,29 +5604,19 @@
       "entityId": "masters.eu-4c7e5049e51b",
       "name": "MSc Corporate Finance & Banking",
       "uncertainFields": [
-        "admissions.applicationRoundsAndDeadlines2027",
-        "admissions.englishProficiency",
         "admissions.gpa.competitiveReference",
-        "admissions.gpa.hardRequirement",
         "admissions.internationalStudentEligibility",
         "admissions.internshipAndWorkExperience",
         "admissions.otherMaterials",
-        "admissions.prerequisites",
         "admissions.recommendations",
         "admissions.researchAndThesis",
         "admissions.standardizedTests",
-        "admissions.undergraduateMajorRestriction",
         "curriculum.classProfile",
-        "curriculum.courseworkAndQuantIntensity",
         "curriculum.practicumAndCapstone",
         "delivery.campus",
-        "delivery.duration",
         "delivery.format",
         "delivery.intake",
         "delivery.legacySummary",
-        "delivery.tuitionAndCosts2027",
-        "identity.cultivationType",
-        "identity.degreeType",
         "outcomes.employers",
         "outcomes.employmentResults",
         "outcomes.evidenceType",
@@ -5549,29 +5636,19 @@
       "entityId": "masters.eu-8eb15fa9be46",
       "name": "MAcc International Accounting & Financial Management",
       "uncertainFields": [
-        "admissions.applicationRoundsAndDeadlines2027",
-        "admissions.englishProficiency",
         "admissions.gpa.competitiveReference",
-        "admissions.gpa.hardRequirement",
         "admissions.internationalStudentEligibility",
         "admissions.internshipAndWorkExperience",
         "admissions.otherMaterials",
-        "admissions.prerequisites",
         "admissions.recommendations",
         "admissions.researchAndThesis",
         "admissions.standardizedTests",
-        "admissions.undergraduateMajorRestriction",
         "curriculum.classProfile",
-        "curriculum.courseworkAndQuantIntensity",
         "curriculum.practicumAndCapstone",
         "delivery.campus",
-        "delivery.duration",
         "delivery.format",
         "delivery.intake",
         "delivery.legacySummary",
-        "delivery.tuitionAndCosts2027",
-        "identity.cultivationType",
-        "identity.degreeType",
         "outcomes.employers",
         "outcomes.employmentResults",
         "outcomes.evidenceType",
@@ -5591,29 +5668,19 @@
       "entityId": "masters.eu-04e6ce066dd2",
       "name": "MSc International Finance",
       "uncertainFields": [
-        "admissions.applicationRoundsAndDeadlines2027",
-        "admissions.englishProficiency",
         "admissions.gpa.competitiveReference",
-        "admissions.gpa.hardRequirement",
         "admissions.internationalStudentEligibility",
         "admissions.internshipAndWorkExperience",
         "admissions.otherMaterials",
-        "admissions.prerequisites",
         "admissions.recommendations",
         "admissions.researchAndThesis",
         "admissions.standardizedTests",
-        "admissions.undergraduateMajorRestriction",
         "curriculum.classProfile",
-        "curriculum.courseworkAndQuantIntensity",
         "curriculum.practicumAndCapstone",
         "delivery.campus",
-        "delivery.duration",
         "delivery.format",
         "delivery.intake",
         "delivery.legacySummary",
-        "delivery.tuitionAndCosts2027",
-        "identity.cultivationType",
-        "identity.degreeType",
         "outcomes.employers",
         "outcomes.employmentResults",
         "outcomes.evidenceType",
@@ -5633,29 +5700,19 @@
       "entityId": "masters.eu-475177f0aed6",
       "name": "MSc Economics, International Banking & Finance",
       "uncertainFields": [
-        "admissions.applicationRoundsAndDeadlines2027",
-        "admissions.englishProficiency",
         "admissions.gpa.competitiveReference",
-        "admissions.gpa.hardRequirement",
         "admissions.internationalStudentEligibility",
         "admissions.internshipAndWorkExperience",
         "admissions.otherMaterials",
-        "admissions.prerequisites",
         "admissions.recommendations",
         "admissions.researchAndThesis",
         "admissions.standardizedTests",
-        "admissions.undergraduateMajorRestriction",
         "curriculum.classProfile",
-        "curriculum.courseworkAndQuantIntensity",
         "curriculum.practicumAndCapstone",
         "delivery.campus",
-        "delivery.duration",
         "delivery.format",
         "delivery.intake",
         "delivery.legacySummary",
-        "delivery.tuitionAndCosts2027",
-        "identity.cultivationType",
-        "identity.degreeType",
         "outcomes.employers",
         "outcomes.employmentResults",
         "outcomes.evidenceType",
@@ -5675,29 +5732,19 @@
       "entityId": "masters.eu-58ef9c0475aa",
       "name": "MSc Financial Risk Management",
       "uncertainFields": [
-        "admissions.applicationRoundsAndDeadlines2027",
-        "admissions.englishProficiency",
         "admissions.gpa.competitiveReference",
-        "admissions.gpa.hardRequirement",
         "admissions.internationalStudentEligibility",
         "admissions.internshipAndWorkExperience",
         "admissions.otherMaterials",
-        "admissions.prerequisites",
         "admissions.recommendations",
         "admissions.researchAndThesis",
         "admissions.standardizedTests",
-        "admissions.undergraduateMajorRestriction",
         "curriculum.classProfile",
-        "curriculum.courseworkAndQuantIntensity",
         "curriculum.practicumAndCapstone",
         "delivery.campus",
-        "delivery.duration",
         "delivery.format",
         "delivery.intake",
         "delivery.legacySummary",
-        "delivery.tuitionAndCosts2027",
-        "identity.cultivationType",
-        "identity.degreeType",
         "outcomes.employers",
         "outcomes.employmentResults",
         "outcomes.evidenceType",
@@ -5717,29 +5764,19 @@
       "entityId": "masters.eu-cbd86f5e98a7",
       "name": "MSc Business Analytics",
       "uncertainFields": [
-        "admissions.applicationRoundsAndDeadlines2027",
-        "admissions.englishProficiency",
         "admissions.gpa.competitiveReference",
-        "admissions.gpa.hardRequirement",
         "admissions.internationalStudentEligibility",
         "admissions.internshipAndWorkExperience",
         "admissions.otherMaterials",
-        "admissions.prerequisites",
         "admissions.recommendations",
         "admissions.researchAndThesis",
         "admissions.standardizedTests",
-        "admissions.undergraduateMajorRestriction",
         "curriculum.classProfile",
-        "curriculum.courseworkAndQuantIntensity",
         "curriculum.practicumAndCapstone",
         "delivery.campus",
-        "delivery.duration",
         "delivery.format",
         "delivery.intake",
         "delivery.legacySummary",
-        "delivery.tuitionAndCosts2027",
-        "identity.cultivationType",
-        "identity.degreeType",
         "outcomes.employers",
         "outcomes.employmentResults",
         "outcomes.evidenceType",
@@ -5759,29 +5796,19 @@
       "entityId": "masters.eu-2a94fbc17f9c",
       "name": "MSc International Financial Analysis",
       "uncertainFields": [
-        "admissions.applicationRoundsAndDeadlines2027",
-        "admissions.englishProficiency",
         "admissions.gpa.competitiveReference",
-        "admissions.gpa.hardRequirement",
         "admissions.internationalStudentEligibility",
         "admissions.internshipAndWorkExperience",
         "admissions.otherMaterials",
-        "admissions.prerequisites",
         "admissions.recommendations",
         "admissions.researchAndThesis",
         "admissions.standardizedTests",
-        "admissions.undergraduateMajorRestriction",
         "curriculum.classProfile",
-        "curriculum.courseworkAndQuantIntensity",
         "curriculum.practicumAndCapstone",
         "delivery.campus",
-        "delivery.duration",
         "delivery.format",
         "delivery.intake",
         "delivery.legacySummary",
-        "delivery.tuitionAndCosts2027",
-        "identity.cultivationType",
-        "identity.degreeType",
         "outcomes.employers",
         "outcomes.employmentResults",
         "outcomes.evidenceType",
@@ -5801,29 +5828,19 @@
       "entityId": "masters.eu-1afa93fd0664",
       "name": "MSc Data Analytics for Economics & Finance",
       "uncertainFields": [
-        "admissions.applicationRoundsAndDeadlines2027",
-        "admissions.englishProficiency",
         "admissions.gpa.competitiveReference",
-        "admissions.gpa.hardRequirement",
         "admissions.internationalStudentEligibility",
         "admissions.internshipAndWorkExperience",
         "admissions.otherMaterials",
-        "admissions.prerequisites",
         "admissions.recommendations",
         "admissions.researchAndThesis",
         "admissions.standardizedTests",
-        "admissions.undergraduateMajorRestriction",
         "curriculum.classProfile",
-        "curriculum.courseworkAndQuantIntensity",
         "curriculum.practicumAndCapstone",
         "delivery.campus",
-        "delivery.duration",
         "delivery.format",
         "delivery.intake",
         "delivery.legacySummary",
-        "delivery.tuitionAndCosts2027",
-        "identity.cultivationType",
-        "identity.degreeType",
         "outcomes.employers",
         "outcomes.employmentResults",
         "outcomes.evidenceType",
@@ -5843,8 +5860,6 @@
       "entityId": "masters.eu-de6f396016d3",
       "name": "MSc Financial Engineering",
       "uncertainFields": [
-        "admissions.applicationRoundsAndDeadlines2027",
-        "admissions.englishProficiency",
         "admissions.evidenceExcerpt",
         "admissions.gpa.competitiveReference",
         "admissions.internationalStudentEligibility",
@@ -5858,7 +5873,6 @@
         "delivery.campus",
         "delivery.format",
         "delivery.legacySummary",
-        "delivery.tuitionAndCosts2027",
         "outcomes.employers",
         "outcomes.employmentResults",
         "outcomes.evidenceType",
@@ -5878,29 +5892,19 @@
       "entityId": "masters.eu-c73e7d6bb3f9",
       "name": "MSc Management",
       "uncertainFields": [
-        "admissions.applicationRoundsAndDeadlines2027",
-        "admissions.englishProficiency",
         "admissions.gpa.competitiveReference",
-        "admissions.gpa.hardRequirement",
         "admissions.internationalStudentEligibility",
         "admissions.internshipAndWorkExperience",
         "admissions.otherMaterials",
-        "admissions.prerequisites",
         "admissions.recommendations",
         "admissions.researchAndThesis",
         "admissions.standardizedTests",
-        "admissions.undergraduateMajorRestriction",
         "curriculum.classProfile",
-        "curriculum.courseworkAndQuantIntensity",
         "curriculum.practicumAndCapstone",
         "delivery.campus",
-        "delivery.duration",
         "delivery.format",
         "delivery.intake",
         "delivery.legacySummary",
-        "delivery.tuitionAndCosts2027",
-        "identity.cultivationType",
-        "identity.degreeType",
         "outcomes.employers",
         "outcomes.employmentResults",
         "outcomes.evidenceType",
@@ -5963,26 +5967,18 @@
         "admissions.applicationRoundsAndDeadlines2027",
         "admissions.englishProficiency",
         "admissions.gpa.competitiveReference",
-        "admissions.gpa.hardRequirement",
         "admissions.internationalStudentEligibility",
         "admissions.internshipAndWorkExperience",
         "admissions.otherMaterials",
-        "admissions.prerequisites",
         "admissions.recommendations",
         "admissions.researchAndThesis",
         "admissions.standardizedTests",
-        "admissions.undergraduateMajorRestriction",
         "curriculum.classProfile",
-        "curriculum.courseworkAndQuantIntensity",
         "curriculum.practicumAndCapstone",
         "delivery.campus",
-        "delivery.duration",
         "delivery.format",
         "delivery.intake",
         "delivery.legacySummary",
-        "delivery.tuitionAndCosts2027",
-        "identity.cultivationType",
-        "identity.degreeType",
         "outcomes.employers",
         "outcomes.employmentResults",
         "outcomes.evidenceType",
@@ -6003,22 +5999,16 @@
       "name": "MSc Accounting and Finance",
       "uncertainFields": [
         "admissions.applicationRoundsAndDeadlines2027",
-        "admissions.englishProficiency",
         "admissions.gpa.competitiveReference",
-        "admissions.gpa.hardRequirement",
         "admissions.internationalStudentEligibility",
         "admissions.internshipAndWorkExperience",
         "admissions.otherMaterials",
-        "admissions.prerequisites",
-        "admissions.recommendations",
         "admissions.researchAndThesis",
         "admissions.standardizedTests",
-        "admissions.undergraduateMajorRestriction",
         "curriculum.classProfile",
         "curriculum.courseworkAndQuantIntensity",
         "curriculum.practicumAndCapstone",
         "delivery.campus",
-        "delivery.duration",
         "delivery.format",
         "delivery.intake",
         "delivery.legacySummary",
@@ -6045,22 +6035,16 @@
       "name": "MSc Banking and Finance",
       "uncertainFields": [
         "admissions.applicationRoundsAndDeadlines2027",
-        "admissions.englishProficiency",
         "admissions.gpa.competitiveReference",
-        "admissions.gpa.hardRequirement",
         "admissions.internationalStudentEligibility",
         "admissions.internshipAndWorkExperience",
         "admissions.otherMaterials",
-        "admissions.prerequisites",
-        "admissions.recommendations",
         "admissions.researchAndThesis",
         "admissions.standardizedTests",
-        "admissions.undergraduateMajorRestriction",
         "curriculum.classProfile",
         "curriculum.courseworkAndQuantIntensity",
         "curriculum.practicumAndCapstone",
         "delivery.campus",
-        "delivery.duration",
         "delivery.format",
         "delivery.intake",
         "delivery.legacySummary",
@@ -6087,22 +6071,16 @@
       "name": "MSc Finance and Investment",
       "uncertainFields": [
         "admissions.applicationRoundsAndDeadlines2027",
-        "admissions.englishProficiency",
         "admissions.gpa.competitiveReference",
-        "admissions.gpa.hardRequirement",
         "admissions.internationalStudentEligibility",
         "admissions.internshipAndWorkExperience",
         "admissions.otherMaterials",
-        "admissions.prerequisites",
-        "admissions.recommendations",
         "admissions.researchAndThesis",
         "admissions.standardizedTests",
-        "admissions.undergraduateMajorRestriction",
         "curriculum.classProfile",
         "curriculum.courseworkAndQuantIntensity",
         "curriculum.practicumAndCapstone",
         "delivery.campus",
-        "delivery.duration",
         "delivery.format",
         "delivery.intake",
         "delivery.legacySummary",
@@ -6129,22 +6107,16 @@
       "name": "MSc Financial Risk Management",
       "uncertainFields": [
         "admissions.applicationRoundsAndDeadlines2027",
-        "admissions.englishProficiency",
         "admissions.gpa.competitiveReference",
-        "admissions.gpa.hardRequirement",
         "admissions.internationalStudentEligibility",
         "admissions.internshipAndWorkExperience",
         "admissions.otherMaterials",
-        "admissions.prerequisites",
-        "admissions.recommendations",
         "admissions.researchAndThesis",
         "admissions.standardizedTests",
-        "admissions.undergraduateMajorRestriction",
         "curriculum.classProfile",
         "curriculum.courseworkAndQuantIntensity",
         "curriculum.practicumAndCapstone",
         "delivery.campus",
-        "delivery.duration",
         "delivery.format",
         "delivery.intake",
         "delivery.legacySummary",
@@ -6207,22 +6179,16 @@
       "name": "MSc AI for Business",
       "uncertainFields": [
         "admissions.applicationRoundsAndDeadlines2027",
-        "admissions.englishProficiency",
         "admissions.gpa.competitiveReference",
-        "admissions.gpa.hardRequirement",
         "admissions.internationalStudentEligibility",
         "admissions.internshipAndWorkExperience",
         "admissions.otherMaterials",
-        "admissions.prerequisites",
-        "admissions.recommendations",
         "admissions.researchAndThesis",
         "admissions.standardizedTests",
-        "admissions.undergraduateMajorRestriction",
         "curriculum.classProfile",
         "curriculum.courseworkAndQuantIntensity",
         "curriculum.practicumAndCapstone",
         "delivery.campus",
-        "delivery.duration",
         "delivery.format",
         "delivery.intake",
         "delivery.legacySummary",
@@ -6249,22 +6215,16 @@
       "name": "MSc Business Analytics and Decision Sciences",
       "uncertainFields": [
         "admissions.applicationRoundsAndDeadlines2027",
-        "admissions.englishProficiency",
         "admissions.gpa.competitiveReference",
-        "admissions.gpa.hardRequirement",
         "admissions.internationalStudentEligibility",
         "admissions.internshipAndWorkExperience",
         "admissions.otherMaterials",
-        "admissions.prerequisites",
-        "admissions.recommendations",
         "admissions.researchAndThesis",
         "admissions.standardizedTests",
-        "admissions.undergraduateMajorRestriction",
         "curriculum.classProfile",
         "curriculum.courseworkAndQuantIntensity",
         "curriculum.practicumAndCapstone",
         "delivery.campus",
-        "delivery.duration",
         "delivery.format",
         "delivery.intake",
         "delivery.legacySummary",
@@ -6291,22 +6251,16 @@
       "name": "MSc Economics",
       "uncertainFields": [
         "admissions.applicationRoundsAndDeadlines2027",
-        "admissions.englishProficiency",
         "admissions.gpa.competitiveReference",
-        "admissions.gpa.hardRequirement",
         "admissions.internationalStudentEligibility",
         "admissions.internshipAndWorkExperience",
         "admissions.otherMaterials",
-        "admissions.prerequisites",
-        "admissions.recommendations",
         "admissions.researchAndThesis",
         "admissions.standardizedTests",
-        "admissions.undergraduateMajorRestriction",
         "curriculum.classProfile",
         "curriculum.courseworkAndQuantIntensity",
         "curriculum.practicumAndCapstone",
         "delivery.campus",
-        "delivery.duration",
         "delivery.format",
         "delivery.intake",
         "delivery.legacySummary",
@@ -6333,22 +6287,16 @@
       "name": "MSc Economics and Finance",
       "uncertainFields": [
         "admissions.applicationRoundsAndDeadlines2027",
-        "admissions.englishProficiency",
         "admissions.gpa.competitiveReference",
-        "admissions.gpa.hardRequirement",
         "admissions.internationalStudentEligibility",
         "admissions.internshipAndWorkExperience",
         "admissions.otherMaterials",
-        "admissions.prerequisites",
-        "admissions.recommendations",
         "admissions.researchAndThesis",
         "admissions.standardizedTests",
-        "admissions.undergraduateMajorRestriction",
         "curriculum.classProfile",
         "curriculum.courseworkAndQuantIntensity",
         "curriculum.practicumAndCapstone",
         "delivery.campus",
-        "delivery.duration",
         "delivery.format",
         "delivery.intake",
         "delivery.legacySummary",
@@ -6375,22 +6323,16 @@
       "name": "MSc International Business",
       "uncertainFields": [
         "admissions.applicationRoundsAndDeadlines2027",
-        "admissions.englishProficiency",
         "admissions.gpa.competitiveReference",
-        "admissions.gpa.hardRequirement",
         "admissions.internationalStudentEligibility",
         "admissions.internshipAndWorkExperience",
         "admissions.otherMaterials",
-        "admissions.prerequisites",
-        "admissions.recommendations",
         "admissions.researchAndThesis",
         "admissions.standardizedTests",
-        "admissions.undergraduateMajorRestriction",
         "curriculum.classProfile",
         "curriculum.courseworkAndQuantIntensity",
         "curriculum.practicumAndCapstone",
         "delivery.campus",
-        "delivery.duration",
         "delivery.format",
         "delivery.intake",
         "delivery.legacySummary",
@@ -6417,22 +6359,16 @@
       "name": "MSc Management",
       "uncertainFields": [
         "admissions.applicationRoundsAndDeadlines2027",
-        "admissions.englishProficiency",
         "admissions.gpa.competitiveReference",
-        "admissions.gpa.hardRequirement",
         "admissions.internationalStudentEligibility",
         "admissions.internshipAndWorkExperience",
         "admissions.otherMaterials",
-        "admissions.prerequisites",
-        "admissions.recommendations",
         "admissions.researchAndThesis",
         "admissions.standardizedTests",
-        "admissions.undergraduateMajorRestriction",
         "curriculum.classProfile",
         "curriculum.courseworkAndQuantIntensity",
         "curriculum.practicumAndCapstone",
         "delivery.campus",
-        "delivery.duration",
         "delivery.format",
         "delivery.intake",
         "delivery.legacySummary",
@@ -6474,7 +6410,6 @@
         "delivery.format",
         "delivery.intake",
         "delivery.legacySummary",
-        "delivery.tuitionAndCosts2027",
         "identity.cultivationType",
         "identity.degreeType",
         "outcomes.employers",
@@ -6516,7 +6451,6 @@
         "delivery.format",
         "delivery.intake",
         "delivery.legacySummary",
-        "delivery.tuitionAndCosts2027",
         "identity.cultivationType",
         "identity.degreeType",
         "outcomes.employers",
@@ -6644,15 +6578,8 @@
         "identity.cultivationType",
         "identity.degreeType",
         "outcomes.employers",
-        "outcomes.employmentResults",
-        "outcomes.evidenceType",
-        "outcomes.industries",
         "outcomes.internationalStudentEvidence",
-        "outcomes.regions",
-        "outcomes.reportCohort",
-        "outcomes.roles",
         "outcomes.salaryAndBasis",
-        "outcomes.summary",
         "recommendation.infoStatus",
         "recommendation.level",
         "recommendation.riskNotes"
@@ -6722,7 +6649,6 @@
         "delivery.duration",
         "delivery.format",
         "delivery.legacySummary",
-        "delivery.tuitionAndCosts2027",
         "identity.cultivationType",
         "identity.degreeType",
         "outcomes.employers",
@@ -6764,7 +6690,6 @@
         "delivery.format",
         "delivery.intake",
         "delivery.legacySummary",
-        "delivery.tuitionAndCosts2027",
         "identity.cultivationType",
         "identity.degreeType",
         "outcomes.employers",
@@ -6806,7 +6731,6 @@
         "delivery.format",
         "delivery.intake",
         "delivery.legacySummary",
-        "delivery.tuitionAndCosts2027",
         "identity.cultivationType",
         "identity.degreeType",
         "outcomes.employers",
@@ -6848,7 +6772,6 @@
         "delivery.format",
         "delivery.intake",
         "delivery.legacySummary",
-        "delivery.tuitionAndCosts2027",
         "identity.cultivationType",
         "identity.degreeType",
         "outcomes.employers",
@@ -6885,7 +6808,6 @@
         "curriculum.classProfile",
         "curriculum.practicumAndCapstone",
         "delivery.campus",
-        "delivery.duration",
         "delivery.format",
         "delivery.legacySummary",
         "delivery.tuitionAndCosts2027",
@@ -6926,7 +6848,6 @@
         "curriculum.courseworkAndQuantIntensity",
         "curriculum.practicumAndCapstone",
         "delivery.campus",
-        "delivery.duration",
         "delivery.format",
         "delivery.intake",
         "delivery.legacySummary",
@@ -7049,7 +6970,6 @@
         "delivery.campus",
         "delivery.format",
         "delivery.legacySummary",
-        "delivery.tuitionAndCosts2027",
         "identity.cultivationType",
         "identity.degreeType",
         "outcomes.employers",
@@ -7085,7 +7005,6 @@
         "delivery.campus",
         "delivery.format",
         "delivery.legacySummary",
-        "delivery.tuitionAndCosts2027",
         "identity.cultivationType",
         "identity.degreeType",
         "outcomes.employers",
@@ -7127,7 +7046,6 @@
         "delivery.format",
         "delivery.intake",
         "delivery.legacySummary",
-        "delivery.tuitionAndCosts2027",
         "identity.cultivationType",
         "identity.degreeType",
         "outcomes.employers",
@@ -7169,7 +7087,6 @@
         "delivery.format",
         "delivery.intake",
         "delivery.legacySummary",
-        "delivery.tuitionAndCosts2027",
         "identity.cultivationType",
         "identity.degreeType",
         "outcomes.employers",
@@ -7211,7 +7128,6 @@
         "delivery.format",
         "delivery.intake",
         "delivery.legacySummary",
-        "delivery.tuitionAndCosts2027",
         "identity.cultivationType",
         "identity.degreeType",
         "outcomes.employers",
@@ -7233,7 +7149,6 @@
       "entityId": "masters.eu-379a7e9c3221",
       "name": "Master’s in Business Analytics",
       "uncertainFields": [
-        "admissions.applicationRoundsAndDeadlines2027",
         "admissions.englishProficiency",
         "admissions.gpa.competitiveReference",
         "admissions.gpa.hardRequirement",
@@ -7253,7 +7168,6 @@
         "delivery.format",
         "delivery.intake",
         "delivery.legacySummary",
-        "delivery.tuitionAndCosts2027",
         "identity.cultivationType",
         "identity.degreeType",
         "outcomes.employers",
@@ -7275,7 +7189,6 @@
       "entityId": "masters.eu-e66f81b00fbc",
       "name": "Master’s in Economics",
       "uncertainFields": [
-        "admissions.applicationRoundsAndDeadlines2027",
         "admissions.englishProficiency",
         "admissions.gpa.competitiveReference",
         "admissions.gpa.hardRequirement",
@@ -7295,7 +7208,6 @@
         "delivery.format",
         "delivery.intake",
         "delivery.legacySummary",
-        "delivery.tuitionAndCosts2027",
         "identity.cultivationType",
         "identity.degreeType",
         "outcomes.employers",
@@ -7317,7 +7229,6 @@
       "entityId": "masters.eu-7e6d27f17a19",
       "name": "Master’s in Finance",
       "uncertainFields": [
-        "admissions.applicationRoundsAndDeadlines2027",
         "admissions.englishProficiency",
         "admissions.evidenceExcerpt",
         "admissions.gpa.competitiveReference",
@@ -7336,16 +7247,13 @@
         "delivery.duration",
         "delivery.format",
         "delivery.legacySummary",
-        "delivery.tuitionAndCosts2027",
         "identity.cultivationType",
         "identity.degreeType",
         "outcomes.employers",
         "outcomes.employmentResults",
-        "outcomes.evidenceType",
         "outcomes.industries",
         "outcomes.internationalStudentEvidence",
         "outcomes.regions",
-        "outcomes.reportCohort",
         "outcomes.roles",
         "outcomes.salaryAndBasis",
         "outcomes.summary",
@@ -7358,7 +7266,6 @@
       "entityId": "masters.eu-08bf21625863",
       "name": "International Master’s in Management",
       "uncertainFields": [
-        "admissions.applicationRoundsAndDeadlines2027",
         "admissions.englishProficiency",
         "admissions.gpa.competitiveReference",
         "admissions.gpa.hardRequirement",
@@ -7378,7 +7285,6 @@
         "delivery.format",
         "delivery.intake",
         "delivery.legacySummary",
-        "delivery.tuitionAndCosts2027",
         "identity.cultivationType",
         "identity.degreeType",
         "outcomes.employers",
@@ -7400,8 +7306,6 @@
       "entityId": "masters.eu-110da11eebd2",
       "name": "International Master’s in Finance",
       "uncertainFields": [
-        "admissions.applicationRoundsAndDeadlines2027",
-        "admissions.englishProficiency",
         "admissions.evidenceExcerpt",
         "admissions.gpa.competitiveReference",
         "admissions.gpa.hardRequirement",
@@ -7413,22 +7317,16 @@
         "admissions.researchAndThesis",
         "admissions.standardizedTests",
         "admissions.undergraduateMajorRestriction",
-        "curriculum.classProfile",
-        "curriculum.practicumAndCapstone",
         "delivery.campus",
-        "delivery.duration",
         "delivery.format",
         "delivery.legacySummary",
-        "delivery.tuitionAndCosts2027",
         "identity.cultivationType",
         "identity.degreeType",
         "outcomes.employers",
         "outcomes.employmentResults",
-        "outcomes.evidenceType",
         "outcomes.industries",
         "outcomes.internationalStudentEvidence",
         "outcomes.regions",
-        "outcomes.reportCohort",
         "outcomes.roles",
         "outcomes.salaryAndBasis",
         "outcomes.summary",
@@ -7441,7 +7339,6 @@
       "entityId": "masters.eu-3acfaad1ea00",
       "name": "Master’s in Impact Entrepreneurship & Innovation",
       "uncertainFields": [
-        "admissions.applicationRoundsAndDeadlines2027",
         "admissions.englishProficiency",
         "admissions.gpa.competitiveReference",
         "admissions.gpa.hardRequirement",
@@ -7457,11 +7354,9 @@
         "curriculum.courseworkAndQuantIntensity",
         "curriculum.practicumAndCapstone",
         "delivery.campus",
-        "delivery.duration",
         "delivery.format",
         "delivery.intake",
         "delivery.legacySummary",
-        "delivery.tuitionAndCosts2027",
         "identity.cultivationType",
         "identity.degreeType",
         "outcomes.employers",
@@ -7503,7 +7398,6 @@
         "delivery.format",
         "delivery.intake",
         "delivery.legacySummary",
-        "delivery.tuitionAndCosts2027",
         "identity.cultivationType",
         "identity.degreeType",
         "outcomes.employers",
@@ -7543,7 +7437,6 @@
         "delivery.format",
         "delivery.intake",
         "delivery.legacySummary",
-        "delivery.tuitionAndCosts2027",
         "identity.cultivationType",
         "identity.degreeType",
         "outcomes.employers",
@@ -7585,7 +7478,6 @@
         "delivery.format",
         "delivery.intake",
         "delivery.legacySummary",
-        "delivery.tuitionAndCosts2027",
         "identity.cultivationType",
         "identity.degreeType",
         "outcomes.employers",
@@ -7627,7 +7519,6 @@
         "delivery.format",
         "delivery.intake",
         "delivery.legacySummary",
-        "delivery.tuitionAndCosts2027",
         "identity.cultivationType",
         "identity.degreeType",
         "outcomes.employers",
@@ -7669,7 +7560,6 @@
         "delivery.format",
         "delivery.intake",
         "delivery.legacySummary",
-        "delivery.tuitionAndCosts2027",
         "identity.cultivationType",
         "identity.degreeType",
         "outcomes.employers",
@@ -7711,7 +7601,6 @@
         "delivery.format",
         "delivery.intake",
         "delivery.legacySummary",
-        "delivery.tuitionAndCosts2027",
         "identity.cultivationType",
         "identity.degreeType",
         "outcomes.employers",
@@ -7753,7 +7642,6 @@
         "delivery.format",
         "delivery.intake",
         "delivery.legacySummary",
-        "delivery.tuitionAndCosts2027",
         "identity.cultivationType",
         "identity.degreeType",
         "outcomes.employers",
@@ -7795,7 +7683,6 @@
         "delivery.format",
         "delivery.intake",
         "delivery.legacySummary",
-        "delivery.tuitionAndCosts2027",
         "identity.cultivationType",
         "identity.degreeType",
         "outcomes.employers",
@@ -7837,7 +7724,6 @@
         "delivery.format",
         "delivery.intake",
         "delivery.legacySummary",
-        "delivery.tuitionAndCosts2027",
         "outcomes.employers",
         "outcomes.employmentResults",
         "outcomes.evidenceType",
@@ -7873,11 +7759,9 @@
         "curriculum.courseworkAndQuantIntensity",
         "curriculum.practicumAndCapstone",
         "delivery.campus",
-        "delivery.duration",
         "delivery.format",
         "delivery.intake",
         "delivery.legacySummary",
-        "delivery.tuitionAndCosts2027",
         "identity.cultivationType",
         "identity.degreeType",
         "outcomes.employers",
@@ -7915,11 +7799,9 @@
         "curriculum.courseworkAndQuantIntensity",
         "curriculum.practicumAndCapstone",
         "delivery.campus",
-        "delivery.duration",
         "delivery.format",
         "delivery.intake",
         "delivery.legacySummary",
-        "delivery.tuitionAndCosts2027",
         "identity.cultivationType",
         "identity.degreeType",
         "outcomes.employers",
@@ -7953,11 +7835,9 @@
         "curriculum.courseworkAndQuantIntensity",
         "curriculum.practicumAndCapstone",
         "delivery.campus",
-        "delivery.duration",
         "delivery.format",
         "delivery.intake",
         "delivery.legacySummary",
-        "delivery.tuitionAndCosts2027",
         "identity.cultivationType",
         "identity.degreeType",
         "outcomes.employers",
@@ -7995,11 +7875,9 @@
         "curriculum.courseworkAndQuantIntensity",
         "curriculum.practicumAndCapstone",
         "delivery.campus",
-        "delivery.duration",
         "delivery.format",
         "delivery.intake",
         "delivery.legacySummary",
-        "delivery.tuitionAndCosts2027",
         "identity.cultivationType",
         "identity.degreeType",
         "outcomes.employers",
@@ -8041,7 +7919,6 @@
         "delivery.format",
         "delivery.intake",
         "delivery.legacySummary",
-        "delivery.tuitionAndCosts2027",
         "identity.cultivationType",
         "identity.degreeType",
         "outcomes.employers",
@@ -8073,10 +7950,8 @@
         "curriculum.classProfile",
         "curriculum.practicumAndCapstone",
         "delivery.campus",
-        "delivery.duration",
         "delivery.format",
         "delivery.legacySummary",
-        "delivery.tuitionAndCosts2027",
         "identity.cultivationType",
         "identity.degreeType",
         "outcomes.employers",
@@ -8261,7 +8136,6 @@
       "name": "Master in Management",
       "uncertainFields": [
         "admissions.applicationRoundsAndDeadlines2027",
-        "admissions.englishProficiency",
         "admissions.gpa.competitiveReference",
         "admissions.gpa.hardRequirement",
         "admissions.internationalStudentEligibility",
@@ -8270,16 +8144,13 @@
         "admissions.prerequisites",
         "admissions.recommendations",
         "admissions.researchAndThesis",
-        "admissions.standardizedTests",
         "admissions.undergraduateMajorRestriction",
         "curriculum.classProfile",
         "curriculum.practicumAndCapstone",
         "delivery.campus",
-        "delivery.duration",
         "delivery.format",
         "delivery.intake",
         "delivery.legacySummary",
-        "delivery.tuitionAndCosts2027",
         "identity.cultivationType",
         "identity.degreeType",
         "outcomes.employers",
@@ -8302,23 +8173,19 @@
       "name": "Master of Finance",
       "uncertainFields": [
         "admissions.applicationRoundsAndDeadlines2027",
-        "admissions.englishProficiency",
         "admissions.gpa.competitiveReference",
         "admissions.internationalStudentEligibility",
         "admissions.internshipAndWorkExperience",
         "admissions.otherMaterials",
         "admissions.recommendations",
         "admissions.researchAndThesis",
-        "admissions.standardizedTests",
         "curriculum.classProfile",
         "curriculum.courseworkAndQuantIntensity",
         "curriculum.practicumAndCapstone",
         "delivery.campus",
-        "delivery.duration",
         "delivery.format",
         "delivery.intake",
         "delivery.legacySummary",
-        "delivery.tuitionAndCosts2027",
         "identity.cultivationType",
         "identity.degreeType",
         "outcomes.employers",
@@ -8358,7 +8225,6 @@
         "delivery.campus",
         "delivery.format",
         "delivery.legacySummary",
-        "delivery.tuitionAndCosts2027",
         "identity.cultivationType",
         "identity.degreeType",
         "outcomes.employers",
@@ -8438,7 +8304,6 @@
         "delivery.campus",
         "delivery.format",
         "delivery.legacySummary",
-        "delivery.tuitionAndCosts2027",
         "identity.cultivationType",
         "identity.degreeType",
         "outcomes.employers",
@@ -8476,19 +8341,14 @@
         "delivery.campus",
         "delivery.format",
         "delivery.legacySummary",
-        "delivery.tuitionAndCosts2027",
         "identity.cultivationType",
         "identity.degreeType",
         "outcomes.employers",
-        "outcomes.employmentResults",
-        "outcomes.evidenceType",
         "outcomes.industries",
         "outcomes.internationalStudentEvidence",
         "outcomes.regions",
-        "outcomes.reportCohort",
         "outcomes.roles",
         "outcomes.salaryAndBasis",
-        "outcomes.summary",
         "recommendation.infoStatus",
         "recommendation.level",
         "recommendation.riskNotes"
@@ -8516,7 +8376,6 @@
         "delivery.campus",
         "delivery.format",
         "delivery.legacySummary",
-        "delivery.tuitionAndCosts2027",
         "identity.cultivationType",
         "identity.degreeType",
         "outcomes.employers",
@@ -8556,7 +8415,6 @@
         "delivery.campus",
         "delivery.format",
         "delivery.legacySummary",
-        "delivery.tuitionAndCosts2027",
         "identity.cultivationType",
         "identity.degreeType",
         "outcomes.employers",
@@ -8593,10 +8451,8 @@
         "curriculum.classProfile",
         "curriculum.practicumAndCapstone",
         "delivery.campus",
-        "delivery.duration",
         "delivery.format",
         "delivery.legacySummary",
-        "delivery.tuitionAndCosts2027",
         "identity.cultivationType",
         "identity.degreeType",
         "outcomes.employers",
@@ -8633,7 +8489,6 @@
         "delivery.campus",
         "delivery.format",
         "delivery.legacySummary",
-        "delivery.tuitionAndCosts2027",
         "identity.cultivationType",
         "identity.degreeType",
         "outcomes.employers",
@@ -8693,20 +8548,17 @@
       "name": "MSc Finance",
       "uncertainFields": [
         "admissions.applicationRoundsAndDeadlines2027",
-        "admissions.englishProficiency",
         "admissions.evidenceExcerpt",
         "admissions.gpa.competitiveReference",
         "admissions.internationalStudentEligibility",
         "admissions.internshipAndWorkExperience",
         "admissions.otherMaterials",
-        "admissions.recommendations",
         "admissions.researchAndThesis",
         "admissions.standardizedTests",
         "curriculum.practicumAndCapstone",
         "delivery.campus",
         "delivery.format",
         "delivery.legacySummary",
-        "delivery.tuitionAndCosts2027",
         "identity.cultivationType",
         "identity.degreeType",
         "outcomes.employers",
@@ -8729,7 +8581,6 @@
       "name": "MSc Business Analytics and AI for Management",
       "uncertainFields": [
         "admissions.applicationRoundsAndDeadlines2027",
-        "admissions.englishProficiency",
         "admissions.gpa.competitiveReference",
         "admissions.gpa.hardRequirement",
         "admissions.internationalStudentEligibility",
@@ -8740,13 +8591,10 @@
         "admissions.researchAndThesis",
         "admissions.standardizedTests",
         "admissions.undergraduateMajorRestriction",
-        "curriculum.classProfile",
         "curriculum.practicumAndCapstone",
         "delivery.campus",
-        "delivery.duration",
         "delivery.format",
         "delivery.legacySummary",
-        "delivery.tuitionAndCosts2027",
         "identity.cultivationType",
         "identity.degreeType",
         "outcomes.employers",
@@ -9135,7 +8983,6 @@
         "admissions.gpa.competitiveReference",
         "admissions.gpa.hardRequirement",
         "admissions.internationalStudentEligibility",
-        "admissions.internshipAndWorkExperience",
         "admissions.otherMaterials",
         "admissions.prerequisites",
         "admissions.recommendations",
@@ -9143,17 +8990,13 @@
         "admissions.standardizedTests",
         "admissions.undergraduateMajorRestriction",
         "curriculum.classProfile",
-        "curriculum.courseworkAndQuantIntensity",
         "curriculum.practicumAndCapstone",
         "delivery.campus",
-        "delivery.duration",
         "delivery.format",
         "delivery.legacySummary",
-        "delivery.tuitionAndCosts2027",
         "identity.cultivationType",
         "identity.degreeType",
         "outcomes.employers",
-        "outcomes.employmentResults",
         "outcomes.evidenceType",
         "outcomes.industries",
         "outcomes.internationalStudentEvidence",
@@ -9186,10 +9029,8 @@
         "curriculum.classProfile",
         "curriculum.practicumAndCapstone",
         "delivery.campus",
-        "delivery.duration",
         "delivery.format",
         "delivery.legacySummary",
-        "delivery.tuitionAndCosts2027",
         "identity.cultivationType",
         "identity.degreeType",
         "outcomes.employers",
@@ -9249,6 +9090,7 @@
       "uncertainFields": [
         "admissions.applicationRoundsAndDeadlines2027",
         "admissions.englishProficiency",
+        "admissions.evidenceExcerpt",
         "admissions.gpa.competitiveReference",
         "admissions.gpa.hardRequirement",
         "admissions.internationalStudentEligibility",
@@ -9338,15 +9180,12 @@
         "admissions.internshipAndWorkExperience",
         "admissions.otherMaterials",
         "admissions.prerequisites",
-        "admissions.recommendations",
         "admissions.researchAndThesis",
         "admissions.standardizedTests",
         "admissions.undergraduateMajorRestriction",
-        "curriculum.classProfile",
         "curriculum.courseworkAndQuantIntensity",
         "curriculum.practicumAndCapstone",
         "delivery.campus",
-        "delivery.duration",
         "delivery.format",
         "delivery.intake",
         "delivery.legacySummary",
@@ -9380,14 +9219,11 @@
         "admissions.internshipAndWorkExperience",
         "admissions.otherMaterials",
         "admissions.prerequisites",
-        "admissions.recommendations",
         "admissions.researchAndThesis",
         "admissions.standardizedTests",
         "admissions.undergraduateMajorRestriction",
-        "curriculum.classProfile",
         "curriculum.practicumAndCapstone",
         "delivery.campus",
-        "delivery.duration",
         "delivery.format",
         "delivery.intake",
         "delivery.legacySummary",
@@ -9430,7 +9266,6 @@
         "delivery.campus",
         "delivery.format",
         "delivery.legacySummary",
-        "delivery.tuitionAndCosts2027",
         "identity.cultivationType",
         "identity.degreeType",
         "outcomes.employers",
@@ -9466,7 +9301,6 @@
         "delivery.campus",
         "delivery.format",
         "delivery.legacySummary",
-        "delivery.tuitionAndCosts2027",
         "identity.cultivationType",
         "identity.degreeType",
         "outcomes.employers",
@@ -9505,7 +9339,6 @@
         "delivery.campus",
         "delivery.format",
         "delivery.legacySummary",
-        "delivery.tuitionAndCosts2027",
         "identity.cultivationType",
         "identity.degreeType",
         "outcomes.employers",
@@ -9541,7 +9374,6 @@
         "delivery.campus",
         "delivery.format",
         "delivery.legacySummary",
-        "delivery.tuitionAndCosts2027",
         "identity.cultivationType",
         "identity.degreeType",
         "outcomes.employers",
@@ -9612,7 +9444,6 @@
         "delivery.campus",
         "delivery.format",
         "delivery.legacySummary",
-        "delivery.tuitionAndCosts2027",
         "identity.cultivationType",
         "identity.degreeType",
         "outcomes.employers",
@@ -9650,7 +9481,6 @@
         "delivery.format",
         "delivery.intake",
         "delivery.legacySummary",
-        "delivery.tuitionAndCosts2027",
         "identity.cultivationType",
         "identity.degreeType",
         "outcomes.employers",
@@ -10161,22 +9991,22 @@
   ],
   "uncertainValueCounts": {
     "master": {
-      "curriculum.practicumAndCapstone": 234,
       "admissions.gpa.competitiveReference": 234,
       "admissions.researchAndThesis": 234,
       "outcomes.internationalStudentEvidence": 234,
+      "curriculum.practicumAndCapstone": 233,
       "admissions.internationalStudentEligibility": 233,
       "outcomes.salaryAndBasis": 232,
-      "curriculum.classProfile": 231,
-      "outcomes.employmentResults": 231,
-      "outcomes.regions": 230,
-      "admissions.internshipAndWorkExperience": 229,
-      "outcomes.roles": 228,
-      "outcomes.summary": 228,
-      "outcomes.employers": 227,
-      "outcomes.reportCohort": 225,
-      "outcomes.evidenceType": 225,
-      "outcomes.industries": 225,
+      "admissions.internshipAndWorkExperience": 227,
+      "outcomes.roles": 227,
+      "outcomes.employers": 226,
+      "outcomes.regions": 226,
+      "curriculum.classProfile": 225,
+      "outcomes.employmentResults": 225,
+      "outcomes.industries": 222,
+      "outcomes.summary": 222,
+      "outcomes.reportCohort": 218,
+      "outcomes.evidenceType": 218,
       "recommendation.riskNotes": 208,
       "recommendation.level": 208,
       "recommendation.infoStatus": 206,
@@ -10185,20 +10015,20 @@
       "admissions.otherMaterials": 201,
       "delivery.legacySummary": 200,
       "delivery.intake": 190,
-      "delivery.tuitionAndCosts2027": 183,
-      "admissions.recommendations": 170,
-      "admissions.applicationRoundsAndDeadlines2027": 168,
-      "admissions.standardizedTests": 163,
-      "admissions.englishProficiency": 159,
-      "identity.degreeType": 153,
-      "identity.cultivationType": 153,
-      "admissions.gpa.hardRequirement": 137,
-      "admissions.prerequisites": 134,
-      "admissions.undergraduateMajorRestriction": 134,
-      "delivery.duration": 123,
-      "curriculum.courseworkAndQuantIntensity": 122,
+      "admissions.standardizedTests": 161,
+      "admissions.recommendations": 157,
+      "admissions.applicationRoundsAndDeadlines2027": 147,
+      "identity.degreeType": 125,
+      "identity.cultivationType": 125,
+      "admissions.englishProficiency": 119,
+      "admissions.gpa.hardRequirement": 107,
+      "curriculum.courseworkAndQuantIntensity": 106,
+      "admissions.prerequisites": 101,
+      "admissions.undergraduateMajorRestriction": 101,
+      "delivery.tuitionAndCosts2027": 93,
+      "delivery.duration": 73,
       "identity.college": 43,
-      "admissions.evidenceExcerpt": 26
+      "admissions.evidenceExcerpt": 27
     },
     "doctoral": {
       "outcomes.academicPlacement": 16,
@@ -10257,5 +10087,1599 @@
     "将所有234个硕士记录保留，包括2027当届申请已关闭记录；未确认有永久停招或完全重复记录。",
     "只有旧CSV的26个项目有逐条结构化申请规则，其他项目在主库保留最新申请叙述与缺口，不能自动从自然语言推定硬性阈值。",
     "浏览阶段实际读取北美学校59、硕士306、博士132；北美学校ID名单用于交叉校验。"
-  ]
+  ],
+  "feeCoverage": {
+    "totalMasters": 234,
+    "tuitionCnyAvailable": 231,
+    "totalBudgetCnyAvailable": 231,
+    "feeStatusCounts": {
+      "继承原表费用，未重核金额": 60,
+      "2027/28官方": 124,
+      "官方所列费率": 23,
+      "历史官方参考": 23,
+      "后续入学官方参考": 1,
+      "尚未核到适用完整学费": 3
+    },
+    "missingTuition": [
+      {
+        "id": "masters.eu-07fbb38e45ab",
+        "schoolId": "emlyon-business-school",
+        "name": "Master’s in Business Analytics",
+        "reason": "本轮未取得适用全日制中国大陆/国际学生官方完整费率，保留缺口",
+        "sources": [
+          "https://em-lyon.com/en/masters-programs"
+        ]
+      },
+      {
+        "id": "masters.eu-7a728ddad74b",
+        "schoolId": "ku-leuven",
+        "name": "Master of Business Economics",
+        "reason": "本轮未取得适用全日制中国大陆/国际学生官方完整费率，保留缺口",
+        "sources": [
+          "https://www.kuleuven.be/programmes/master-business-economics/index.html",
+          "https://www.kuleuven.be/programmes/feb/frequently-asked-questions",
+          "https://icts.kuleuven.be/apps/tuitionfees/"
+        ]
+      },
+      {
+        "id": "masters.eu-1fb18f12e56c",
+        "schoolId": "ku-leuven",
+        "name": "Master of Economics",
+        "reason": "本轮未取得适用全日制中国大陆/国际学生官方完整费率，保留缺口",
+        "sources": [
+          "https://www.kuleuven.be/programmes/master-economics/index.html",
+          "https://www.kuleuven.be/programmes/feb/frequently-asked-questions",
+          "https://icts.kuleuven.be/apps/tuitionfees/"
+        ]
+      }
+    ],
+    "budgetEstimation": "统一2026-12-18参考汇率；原币学费按公布年份与适用轨道，生活费、附加费用及次年涨价为规划假设。学费未知则不计算完整总费用。",
+    "applicationFeeCnyAvailable": 192,
+    "applicationFeeStatusCounts": {
+      "原表金额（未重复核验）": 66,
+      "待核实金额": 42,
+      "部分金额（第二阶段待核）": 1,
+      "官方政策参考；以实际提交条件为准": 86,
+      "官方金额（复用上一轮证据）": 29,
+      "历史官方参考；当届待核": 10
+    },
+    "livingCostScenarioAvailable": 234,
+    "livingCostStatusCounts": {
+      "学校/地区生活费情景；估算含住宿，具体房租和实际支出需核验": 152,
+      "签证资金要求为下限参考；实际学校生活/住宿成本尚待核验": 18,
+      "生活总额为规划区间；已补学校住宿报价（含在生活费内，不重复计）。": 61,
+      "地区规划假设；学校实际生活费与房租仍待核实": 3
+    },
+    "housingSeparateEvidenceAvailable": 88,
+    "missingApplicationFee": [
+      {
+        "id": "masters.eu-0211f8952309",
+        "schoolId": "goethe-university-frankfurt",
+        "name": "MSc Money, Macro and Finance",
+        "status": "待核实金额",
+        "sources": [
+          "https://www.wiwi.uni-frankfurt.de/en/study/study-programs/master/master-in-money-macro-and-finance/admission-and-requirements"
+        ]
+      },
+      {
+        "id": "masters.eu-9d6d048248d2",
+        "schoolId": "norwegian-school-of-economics",
+        "name": "MSc Economics and Business Administration",
+        "status": "待核实金额",
+        "sources": [
+          "https://www.nhh.no/en/study-programmes/application-and-admission/admission-to-masters-studies/"
+        ]
+      },
+      {
+        "id": "masters.eu-23eaccd0a63c",
+        "schoolId": "london-business-school",
+        "name": "Global Masters in Management",
+        "status": "待核实金额",
+        "sources": [
+          "https://www.london.edu/masters-degrees/masters-in-management"
+        ]
+      },
+      {
+        "id": "masters.eu-a66320761ad7",
+        "schoolId": "king-s-college-london",
+        "name": "MSc Sustainable Finance & Reporting",
+        "status": "待核实金额",
+        "sources": [
+          "https://www.kcl.ac.uk/events/postgraduate-open-day-arts-sciences-feb-2027"
+        ]
+      },
+      {
+        "id": "masters.eu-596e4bb99677",
+        "schoolId": "university-of-bath",
+        "name": "MSc Economics",
+        "status": "待核实金额",
+        "sources": [
+          "https://www.bath.ac.uk/courses/postgraduate-2027/taught-postgraduate-courses/"
+        ]
+      },
+      {
+        "id": "masters.eu-051082ade785",
+        "schoolId": "university-of-bath",
+        "name": "MSc Financial Mathematics with Data Science",
+        "status": "待核实金额",
+        "sources": [
+          "https://www.bath.ac.uk/courses/postgraduate-2027/taught-postgraduate-courses/"
+        ]
+      },
+      {
+        "id": "masters.eu-7de380396dd3",
+        "schoolId": "university-of-bath",
+        "name": "MSc Data Science",
+        "status": "待核实金额",
+        "sources": [
+          "https://www.bath.ac.uk/courses/postgraduate-2027/taught-postgraduate-courses/"
+        ]
+      },
+      {
+        "id": "masters.eu-77542584ece2",
+        "schoolId": "university-of-glasgow",
+        "name": "MRes Management",
+        "status": "待核实金额",
+        "sources": [
+          "https://www.gla.ac.uk/schools/business/postgraduate/"
+        ]
+      },
+      {
+        "id": "masters.eu-637278bb714c",
+        "schoolId": "university-of-leeds",
+        "name": "MSc Accounting and Finance",
+        "status": "待核实金额",
+        "sources": [
+          "https://business.leeds.ac.uk/masters-courses"
+        ]
+      },
+      {
+        "id": "masters.eu-07be0d13ba2a",
+        "schoolId": "university-of-leeds",
+        "name": "MSc Banking and Finance",
+        "status": "待核实金额",
+        "sources": [
+          "https://business.leeds.ac.uk/masters-courses"
+        ]
+      },
+      {
+        "id": "masters.eu-91160d4b70da",
+        "schoolId": "university-of-leeds",
+        "name": "MSc Finance and Investment",
+        "status": "待核实金额",
+        "sources": [
+          "https://business.leeds.ac.uk/masters-courses"
+        ]
+      },
+      {
+        "id": "masters.eu-d91aa1e15141",
+        "schoolId": "university-of-leeds",
+        "name": "MSc Financial Risk Management",
+        "status": "待核实金额",
+        "sources": [
+          "https://business.leeds.ac.uk/masters-courses"
+        ]
+      },
+      {
+        "id": "masters.eu-58b81297db38",
+        "schoolId": "university-of-leeds",
+        "name": "MSc Quantitative Finance",
+        "status": "待核实金额",
+        "sources": [
+          "https://business.leeds.ac.uk/masters-courses"
+        ]
+      },
+      {
+        "id": "masters.eu-153484a845c5",
+        "schoolId": "university-of-leeds",
+        "name": "MSc AI for Business",
+        "status": "待核实金额",
+        "sources": [
+          "https://business.leeds.ac.uk/masters-courses"
+        ]
+      },
+      {
+        "id": "masters.eu-60d2d265ed42",
+        "schoolId": "university-of-leeds",
+        "name": "MSc Business Analytics and Decision Sciences",
+        "status": "待核实金额",
+        "sources": [
+          "https://business.leeds.ac.uk/masters-courses"
+        ]
+      },
+      {
+        "id": "masters.eu-e550ab196731",
+        "schoolId": "university-of-leeds",
+        "name": "MSc Economics",
+        "status": "待核实金额",
+        "sources": [
+          "https://business.leeds.ac.uk/masters-courses"
+        ]
+      },
+      {
+        "id": "masters.eu-8047ea685772",
+        "schoolId": "university-of-leeds",
+        "name": "MSc Economics and Finance",
+        "status": "待核实金额",
+        "sources": [
+          "https://business.leeds.ac.uk/masters-courses"
+        ]
+      },
+      {
+        "id": "masters.eu-7cbf36180339",
+        "schoolId": "university-of-leeds",
+        "name": "MSc International Business",
+        "status": "待核实金额",
+        "sources": [
+          "https://business.leeds.ac.uk/masters-courses"
+        ]
+      },
+      {
+        "id": "masters.eu-f06792e7bcbf",
+        "schoolId": "university-of-leeds",
+        "name": "MSc Management",
+        "status": "待核实金额",
+        "sources": [
+          "https://business.leeds.ac.uk/masters-courses"
+        ]
+      },
+      {
+        "id": "masters.eu-52e4a4e05fff",
+        "schoolId": "essec-business-school",
+        "name": "Master in Management (Applying with a Degree)",
+        "status": "待核实金额",
+        "sources": [
+          "https://info.essec.edu/masters-en.html"
+        ]
+      },
+      {
+        "id": "masters.eu-6c6570d9b290",
+        "schoolId": "essec-business-school",
+        "name": "Master in Data Sciences & Business Analytics (ESSEC & CentraleSupélec)",
+        "status": "待核实金额",
+        "sources": [
+          "https://info.essec.edu/masters-en.html"
+        ]
+      },
+      {
+        "id": "masters.eu-ad4b023233c5",
+        "schoolId": "toulouse-school-of-economics",
+        "name": "MSc Finance & Data Science",
+        "status": "待核实金额",
+        "sources": [
+          "https://www.tse-fr.eu/msc-finance-data-science-starting-sept-2027"
+        ]
+      },
+      {
+        "id": "masters.eu-44f8a4f9685e",
+        "schoolId": "toulouse-school-of-economics",
+        "name": "Master in Economics of Markets and Organizations",
+        "status": "待核实金额",
+        "sources": [
+          "https://www.tse-fr.eu/master-economics-markets-and-organizations"
+        ]
+      },
+      {
+        "id": "masters.eu-bb29aa06261a",
+        "schoolId": "dauphine-psl",
+        "name": "Master Finance",
+        "status": "待核实金额",
+        "sources": [
+          "https://dauphine.psl.eu/en/training/masters-degrees/finance"
+        ]
+      },
+      {
+        "id": "masters.eu-a6751a85a673",
+        "schoolId": "dauphine-psl",
+        "name": "Master Economics and Finance",
+        "status": "待核实金额",
+        "sources": [
+          "https://dauphine.psl.eu/en/training/masters-degrees/economics-and-finance"
+        ]
+      },
+      {
+        "id": "masters.eu-51c8255fabcc",
+        "schoolId": "university-of-mannheim",
+        "name": "Mannheim Master in Finance, Accounting and Taxation",
+        "status": "待核实金额",
+        "sources": [
+          "https://www.uni-mannheim.de/en/academics/before-your-studies/programs/mannheim-master-in-finance-accounting-and-taxation/"
+        ]
+      },
+      {
+        "id": "masters.eu-b747040f3eeb",
+        "schoolId": "university-of-mannheim",
+        "name": "MSc Economics",
+        "status": "待核实金额",
+        "sources": [
+          "https://www.uni-mannheim.de/en/academics/before-your-studies/programs/"
+        ]
+      },
+      {
+        "id": "masters.eu-49bef50cc0be",
+        "schoolId": "university-of-mannheim",
+        "name": "MSc Business Informatics",
+        "status": "待核实金额",
+        "sources": [
+          "https://www.uni-mannheim.de/en/academics/before-your-studies/programs/"
+        ]
+      },
+      {
+        "id": "masters.eu-3c412c1c5451",
+        "schoolId": "university-of-mannheim",
+        "name": "MSc Mathematics in Business and Economics",
+        "status": "待核实金额",
+        "sources": [
+          "https://www.uni-mannheim.de/en/academics/before-your-studies/programs/"
+        ]
+      },
+      {
+        "id": "masters.eu-52e8847c4035",
+        "schoolId": "stockholm-school-of-economics",
+        "name": "MSc Business Innovation",
+        "status": "待核实金额",
+        "sources": [
+          "https://www.hhs.se/education/master/"
+        ]
+      },
+      {
+        "id": "masters.eu-6299cfe69f13",
+        "schoolId": "wu-vienna",
+        "name": "MSc Economics",
+        "status": "待核实金额",
+        "sources": [
+          "https://www.wu.ac.at/en/programs/masters-programs/masters-program-economics/overview/"
+        ]
+      },
+      {
+        "id": "masters.eu-c184b9a79ad1",
+        "schoolId": "technical-university-munich",
+        "name": "Master in Finance & Information Management",
+        "status": "待核实金额",
+        "sources": [
+          "https://www.mgt.tum.de/programs/master-in-finance-information-management"
+        ]
+      },
+      {
+        "id": "masters.eu-7416e09dd19a",
+        "schoolId": "technical-university-munich",
+        "name": "Master in Management & Technology (Munich)",
+        "status": "待核实金额",
+        "sources": [
+          "https://www.mgt.tum.de/programs/graduate-programs"
+        ]
+      },
+      {
+        "id": "masters.eu-52a10801dc8d",
+        "schoolId": "technical-university-munich",
+        "name": "Master in Management & Digital Technology (Heilbronn)",
+        "status": "待核实金额",
+        "sources": [
+          "https://www.mgt.tum.de/programs/graduate-programs"
+        ]
+      },
+      {
+        "id": "masters.eu-db0a352d96b8",
+        "schoolId": "technical-university-munich",
+        "name": "Master in Consumer Science",
+        "status": "待核实金额",
+        "sources": [
+          "https://www.mgt.tum.de/programs/graduate-programs"
+        ]
+      },
+      {
+        "id": "masters.eu-c66633aed98f",
+        "schoolId": "technical-university-munich",
+        "name": "Master in Sustainable Management & Technology",
+        "status": "待核实金额",
+        "sources": [
+          "https://www.mgt.tum.de/programs/graduate-programs"
+        ]
+      },
+      {
+        "id": "masters.eu-a98c06c15c94",
+        "schoolId": "ucd-smurfit",
+        "name": "MSc Finance",
+        "status": "待核实金额",
+        "sources": [
+          "https://hub.ucd.ie/usis/%21W_HU_MENU.P_PUBLISH?MAJR=B269&p_tag=COURSE"
+        ]
+      },
+      {
+        "id": "masters.eu-041e97dc1b2d",
+        "schoolId": "university-of-geneva",
+        "name": "MSc Business Analytics",
+        "status": "待核实金额",
+        "sources": [
+          "https://www.unige.ch/gsem/en/programs/masters/business-analytics/"
+        ]
+      },
+      {
+        "id": "masters.eu-4b2e6034edde",
+        "schoolId": "hhl-leipzig",
+        "name": "Master in Management | Finance（全日制方向）",
+        "status": "待核实金额",
+        "sources": [
+          "https://www.hhl.de/programs/full-time-master-in-management-finance/"
+        ]
+      },
+      {
+        "id": "masters.eu-223499a20c23",
+        "schoolId": "hhl-leipzig",
+        "name": "Master in Finance",
+        "status": "待核实金额",
+        "sources": [
+          "https://www.hhl.de/programs/full-time-master-finance/"
+        ]
+      },
+      {
+        "id": "masters.eu-07fbb38e45ab",
+        "schoolId": "emlyon-business-school",
+        "name": "Master’s in Business Analytics",
+        "status": "待核实金额",
+        "sources": [
+          "https://em-lyon.com/en/masters-programs"
+        ]
+      },
+      {
+        "id": "masters.eu-88b6af4b29ca",
+        "schoolId": "university-of-strasbourg",
+        "name": "Master Contrôle de gestion et audit organisationnel – Gestion, audit et intelligence des affaires",
+        "status": "待核实金额",
+        "sources": [
+          "https://ecogestion.unistra.fr/formations/masters/controle-de-gestion-et-audit-organisationnel/odf-parcours-gestion-audit-et-intelligence-des-affaires-LG521MNO-18727/?tab=cours"
+        ]
+      }
+    ],
+    "housingSeparatePending": [
+      {
+        "id": "masters.eu-92a238216d75",
+        "schoolId": "london-school-of-economics-and-political-science",
+        "name": "MSc Finance and Risk",
+        "status": "暂未取得独立住宿报价。生活费为含住房的规划口径，住宿需核验具体房型与租期。"
+      },
+      {
+        "id": "masters.eu-5d4a4a290160",
+        "schoolId": "london-school-of-economics-and-political-science",
+        "name": "MSc Economics (two-year programme)",
+        "status": "暂未取得独立住宿报价。生活费为含住房的规划口径，住宿需核验具体房型与租期。"
+      },
+      {
+        "id": "masters.eu-0ff7ab3eaa9f",
+        "schoolId": "london-school-of-economics-and-political-science",
+        "name": "MSc Finance and Economics",
+        "status": "暂未取得独立住宿报价。生活费为含住房的规划口径，住宿需核验具体房型与租期。"
+      },
+      {
+        "id": "masters.eu-2ca9ae2096ee",
+        "schoolId": "london-school-of-economics-and-political-science",
+        "name": "MSc International Health Policy (Health Economics)",
+        "status": "暂未取得独立住宿报价。生活费为含住房的规划口径，住宿需核验具体房型与租期。"
+      },
+      {
+        "id": "masters.eu-f3218339333e",
+        "schoolId": "london-school-of-economics-and-political-science",
+        "name": "MSc Economics",
+        "status": "暂未取得独立住宿报价。生活费为含住房的规划口径，住宿需核验具体房型与租期。"
+      },
+      {
+        "id": "masters.eu-5f9b218c2022",
+        "schoolId": "london-school-of-economics-and-political-science",
+        "name": "MSc Econometrics and Mathematical Economics",
+        "status": "暂未取得独立住宿报价。生活费为含住房的规划口径，住宿需核验具体房型与租期。"
+      },
+      {
+        "id": "masters.eu-a49b4a8169df",
+        "schoolId": "london-school-of-economics-and-political-science",
+        "name": "MSc Finance (full-time)",
+        "status": "暂未取得独立住宿报价。生活费为含住房的规划口径，住宿需核验具体房型与租期。"
+      },
+      {
+        "id": "masters.eu-43de5606f12c",
+        "schoolId": "london-school-of-economics-and-political-science",
+        "name": "MSc Financial Mathematics",
+        "status": "暂未取得独立住宿报价。生活费为含住房的规划口径，住宿需核验具体房型与租期。"
+      },
+      {
+        "id": "masters.eu-211e3fabc838",
+        "schoolId": "london-school-of-economics-and-political-science",
+        "name": "MSc Finance and Private Equity",
+        "status": "暂未取得独立住宿报价。生活费为含住房的规划口径，住宿需核验具体房型与租期。"
+      },
+      {
+        "id": "masters.eu-090bfbc46a81",
+        "schoolId": "university-of-cambridge",
+        "name": "MPhil in Finance and Economics",
+        "status": "暂未取得独立住宿报价。生活费为含住房的规划口径，住宿需核验具体房型与租期。"
+      },
+      {
+        "id": "masters.eu-93fcb823af89",
+        "schoolId": "imperial-college-london",
+        "name": "MSc Finance",
+        "status": "暂未取得独立住宿报价。生活费为含住房的规划口径，住宿需核验具体房型与租期。"
+      },
+      {
+        "id": "masters.eu-c0e24c11aa3f",
+        "schoolId": "university-college-london",
+        "name": "MSc Economics",
+        "status": "暂未取得独立住宿报价。生活费为含住房的规划口径，住宿需核验具体房型与租期。"
+      },
+      {
+        "id": "masters.eu-4e5d9c781133",
+        "schoolId": "university-of-warwick",
+        "name": "MSc Economics",
+        "status": "暂未取得独立住宿报价。生活费为含住房的规划口径，住宿需核验具体房型与租期。"
+      },
+      {
+        "id": "masters.eu-8e2c0abb528f",
+        "schoolId": "hec-paris",
+        "name": "Master in International Finance",
+        "status": "暂未取得独立住宿报价。生活费为含住房的规划口径，住宿需核验具体房型与租期。"
+      },
+      {
+        "id": "masters.eu-1150331a0c2a",
+        "schoolId": "escp-business-school",
+        "name": "Master in Management",
+        "status": "暂未取得独立住宿报价。生活费为含住房的规划口径，住宿需核验具体房型与租期。"
+      },
+      {
+        "id": "masters.eu-0211f8952309",
+        "schoolId": "goethe-university-frankfurt",
+        "name": "MSc Money, Macro and Finance",
+        "status": "暂未取得独立住宿报价。生活费为含住房的规划口径，住宿需核验具体房型与租期。"
+      },
+      {
+        "id": "masters.eu-6d28a1ac5fc6",
+        "schoolId": "erasmus-university-rotterdam",
+        "name": "MSc Finance & Investments",
+        "status": "暂未取得独立住宿报价。生活费为含住房的规划口径，住宿需核验具体房型与租期。"
+      },
+      {
+        "id": "masters.eu-5eee70018b1b",
+        "schoolId": "maastricht-university",
+        "name": "MSc Financial Economics",
+        "status": "暂未取得独立住宿报价。生活费为含住房的规划口径，住宿需核验具体房型与租期。"
+      },
+      {
+        "id": "masters.eu-9d6d048248d2",
+        "schoolId": "norwegian-school-of-economics",
+        "name": "MSc Economics and Business Administration",
+        "status": "暂未取得独立住宿报价。生活费为含住房的规划口径，住宿需核验具体房型与租期。"
+      },
+      {
+        "id": "masters.eu-6cce17fc08e3",
+        "schoolId": "university-of-zurich-joint-eth-zurich",
+        "name": "MSc Quantitative Finance",
+        "status": "暂未取得独立住宿报价。生活费为含住房的规划口径，住宿需核验具体房型与租期。"
+      },
+      {
+        "id": "masters.eu-12b8ab65339c",
+        "schoolId": "epfl",
+        "name": "Master in Financial Engineering",
+        "status": "暂未取得独立住宿报价。生活费为含住房的规划口径，住宿需核验具体房型与租期。"
+      },
+      {
+        "id": "masters.eu-01a272ab743b",
+        "schoolId": "university-of-st-gallen",
+        "name": "Master in Banking and Finance",
+        "status": "暂未取得独立住宿报价。生活费为含住房的规划口径，住宿需核验具体房型与租期。"
+      },
+      {
+        "id": "masters.eu-216be422d5a2",
+        "schoolId": "esade-business-school",
+        "name": "MSc International Management",
+        "status": "暂未取得独立住宿报价。生活费为含住房的规划口径，住宿需核验具体房型与租期。"
+      },
+      {
+        "id": "masters.eu-e7e8cd39ad56",
+        "schoolId": "university-of-cambridge",
+        "name": "MPhil in Economics",
+        "status": "暂未取得独立住宿报价。生活费为含住房的规划口径，住宿需核验具体房型与租期。"
+      },
+      {
+        "id": "masters.eu-d1253294259a",
+        "schoolId": "university-of-cambridge",
+        "name": "MPhil in Economic Research",
+        "status": "暂未取得独立住宿报价。生活费为含住房的规划口径，住宿需核验具体房型与租期。"
+      },
+      {
+        "id": "masters.eu-a1f5423a5c55",
+        "schoolId": "university-of-cambridge",
+        "name": "MPhil in Finance",
+        "status": "暂未取得独立住宿报价。生活费为含住房的规划口径，住宿需核验具体房型与租期。"
+      },
+      {
+        "id": "masters.eu-681562ed51ff",
+        "schoolId": "london-school-of-economics-and-political-science",
+        "name": "MSc Management, Strategy and Economic Analysis",
+        "status": "暂未取得独立住宿报价。生活费为含住房的规划口径，住宿需核验具体房型与租期。"
+      },
+      {
+        "id": "masters.eu-61cde466e52c",
+        "schoolId": "imperial-college-london",
+        "name": "MSc Finance & Accounting",
+        "status": "暂未取得独立住宿报价。生活费为含住房的规划口径，住宿需核验具体房型与租期。"
+      },
+      {
+        "id": "masters.eu-418359ef0e4d",
+        "schoolId": "imperial-college-london",
+        "name": "MSc Investment & Wealth Management",
+        "status": "暂未取得独立住宿报价。生活费为含住房的规划口径，住宿需核验具体房型与租期。"
+      },
+      {
+        "id": "masters.eu-54ad2360a767",
+        "schoolId": "imperial-college-london",
+        "name": "MSc Risk Management & Financial Engineering",
+        "status": "暂未取得独立住宿报价。生活费为含住房的规划口径，住宿需核验具体房型与租期。"
+      },
+      {
+        "id": "masters.eu-4d5f1b75d669",
+        "schoolId": "imperial-college-london",
+        "name": "MSc Financial Technology",
+        "status": "暂未取得独立住宿报价。生活费为含住房的规划口径，住宿需核验具体房型与租期。"
+      },
+      {
+        "id": "masters.eu-ad29c8de9e55",
+        "schoolId": "university-college-london",
+        "name": "MSc Finance",
+        "status": "暂未取得独立住宿报价。生活费为含住房的规划口径，住宿需核验具体房型与租期。"
+      },
+      {
+        "id": "masters.eu-079175710eb5",
+        "schoolId": "university-college-london",
+        "name": "MSc Finance with Data Science",
+        "status": "暂未取得独立住宿报价。生活费为含住房的规划口径，住宿需核验具体房型与租期。"
+      },
+      {
+        "id": "masters.eu-784136cab666",
+        "schoolId": "university-college-london",
+        "name": "MSc Business Analytics",
+        "status": "暂未取得独立住宿报价。生活费为含住房的规划口径，住宿需核验具体房型与租期。"
+      },
+      {
+        "id": "masters.eu-7a983a907cee",
+        "schoolId": "university-college-london",
+        "name": "MSc Financial Risk Management",
+        "status": "暂未取得独立住宿报价。生活费为含住房的规划口径，住宿需核验具体房型与租期。"
+      },
+      {
+        "id": "masters.eu-6aaef421e99f",
+        "schoolId": "university-of-warwick",
+        "name": "MSc Economics and International Financial Economics",
+        "status": "暂未取得独立住宿报价。生活费为含住房的规划口径，住宿需核验具体房型与租期。"
+      },
+      {
+        "id": "masters.eu-f0908078f68d",
+        "schoolId": "university-of-warwick",
+        "name": "MSc Economics and Data Science",
+        "status": "暂未取得独立住宿报价。生活费为含住房的规划口径，住宿需核验具体房型与租期。"
+      },
+      {
+        "id": "masters.eu-d65406c27b4e",
+        "schoolId": "university-of-warwick",
+        "name": "MSc Finance",
+        "status": "暂未取得独立住宿报价。生活费为含住房的规划口径，住宿需核验具体房型与租期。"
+      },
+      {
+        "id": "masters.eu-a101ea39c53f",
+        "schoolId": "university-of-warwick",
+        "name": "MSc Mathematical Finance",
+        "status": "暂未取得独立住宿报价。生活费为含住房的规划口径，住宿需核验具体房型与租期。"
+      },
+      {
+        "id": "masters.eu-e5fbf2967196",
+        "schoolId": "university-of-warwick",
+        "name": "MSc Business Analytics & Artificial Intelligence",
+        "status": "暂未取得独立住宿报价。生活费为含住房的规划口径，住宿需核验具体房型与租期。"
+      },
+      {
+        "id": "masters.eu-a93028befc63",
+        "schoolId": "hec-paris",
+        "name": "Master in Management",
+        "status": "暂未取得独立住宿报价。生活费为含住房的规划口径，住宿需核验具体房型与租期。"
+      },
+      {
+        "id": "masters.eu-28dba2b83c09",
+        "schoolId": "hec-paris",
+        "name": "Master in Strategic Management",
+        "status": "暂未取得独立住宿报价。生活费为含住房的规划口径，住宿需核验具体房型与租期。"
+      },
+      {
+        "id": "masters.eu-3dc3e20a298d",
+        "schoolId": "hec-paris",
+        "name": "MSc Data Science & AI for Business",
+        "status": "暂未取得独立住宿报价。生活费为含住房的规划口径，住宿需核验具体房型与租期。"
+      },
+      {
+        "id": "masters.eu-a0ef61f9a97f",
+        "schoolId": "escp-business-school",
+        "name": "MSc in Finance",
+        "status": "暂未取得独立住宿报价。生活费为含住房的规划口径，住宿需核验具体房型与租期。"
+      },
+      {
+        "id": "masters.eu-d2f8efaa0310",
+        "schoolId": "escp-business-school",
+        "name": "MSc in Business Analytics & AI",
+        "status": "暂未取得独立住宿报价。生活费为含住房的规划口径，住宿需核验具体房型与租期。"
+      },
+      {
+        "id": "masters.eu-1c1bad7cc94f",
+        "schoolId": "erasmus-university-rotterdam",
+        "name": "MScBA Business Analytics & Management",
+        "status": "暂未取得独立住宿报价。生活费为含住房的规划口径，住宿需核验具体房型与租期。"
+      },
+      {
+        "id": "masters.eu-b6e96de2e285",
+        "schoolId": "erasmus-university-rotterdam",
+        "name": "MSc Strategic Management",
+        "status": "暂未取得独立住宿报价。生活费为含住房的规划口径，住宿需核验具体房型与租期。"
+      },
+      {
+        "id": "masters.eu-11a36309e37a",
+        "schoolId": "erasmus-university-rotterdam",
+        "name": "MSc International Management / CEMS",
+        "status": "暂未取得独立住宿报价。生活费为含住房的规划口径，住宿需核验具体房型与租期。"
+      },
+      {
+        "id": "masters.eu-dd10d9a6e90a",
+        "schoolId": "maastricht-university",
+        "name": "MSc Economics and Strategy in Emerging Markets",
+        "status": "暂未取得独立住宿报价。生活费为含住房的规划口径，住宿需核验具体房型与租期。"
+      },
+      {
+        "id": "masters.eu-7ae1d74b188f",
+        "schoolId": "maastricht-university",
+        "name": "MSc Business Intelligence and Smart Services",
+        "status": "暂未取得独立住宿报价。生活费为含住房的规划口径，住宿需核验具体房型与租期。"
+      },
+      {
+        "id": "masters.eu-9dac53ae7274",
+        "schoolId": "university-of-st-gallen",
+        "name": "Master’s in Quantitative Economics and Finance",
+        "status": "暂未取得独立住宿报价。生活费为含住房的规划口径，住宿需核验具体房型与租期。"
+      },
+      {
+        "id": "masters.eu-8581639732da",
+        "schoolId": "university-of-st-gallen",
+        "name": "Master’s in Strategy and International Management",
+        "status": "暂未取得独立住宿报价。生活费为含住房的规划口径，住宿需核验具体房型与租期。"
+      },
+      {
+        "id": "masters.eu-7e7d3ab08f8e",
+        "schoolId": "epfl",
+        "name": "MSc Sustainable Management and Technology",
+        "status": "暂未取得独立住宿报价。生活费为含住房的规划口径，住宿需核验具体房型与租期。"
+      },
+      {
+        "id": "masters.eu-98fee5457d73",
+        "schoolId": "esade-business-school",
+        "name": "MSc in Finance",
+        "status": "暂未取得独立住宿报价。生活费为含住房的规划口径，住宿需核验具体房型与租期。"
+      },
+      {
+        "id": "masters.eu-98e5d26c5423",
+        "schoolId": "esade-business-school",
+        "name": "MSc in Business Analytics",
+        "status": "暂未取得独立住宿报价。生活费为含住房的规划口径，住宿需核验具体房型与租期。"
+      },
+      {
+        "id": "masters.eu-660dc31f551e",
+        "schoolId": "university-of-manchester",
+        "name": "MSc Finance",
+        "status": "暂未取得独立住宿报价。生活费为含住房的规划口径，住宿需核验具体房型与租期。"
+      },
+      {
+        "id": "masters.eu-bcdd6bec03aa",
+        "schoolId": "london-business-school",
+        "name": "Masters in Management",
+        "status": "暂未取得独立住宿报价。生活费为含住房的规划口径，住宿需核验具体房型与租期。"
+      },
+      {
+        "id": "masters.eu-e94badbc6974",
+        "schoolId": "london-business-school",
+        "name": "Masters in Analytics and Management",
+        "status": "暂未取得独立住宿报价。生活费为含住房的规划口径，住宿需核验具体房型与租期。"
+      },
+      {
+        "id": "masters.eu-ac99756e3955",
+        "schoolId": "london-business-school",
+        "name": "Masters in Financial Analysis",
+        "status": "暂未取得独立住宿报价。生活费为含住房的规划口径，住宿需核验具体房型与租期。"
+      },
+      {
+        "id": "masters.eu-23eaccd0a63c",
+        "schoolId": "london-business-school",
+        "name": "Global Masters in Management",
+        "status": "暂未取得独立住宿报价。生活费为含住房的规划口径，住宿需核验具体房型与租期。"
+      },
+      {
+        "id": "masters.eu-07a70b5a4c9d",
+        "schoolId": "edinburgh-business-school",
+        "name": "MSc Accounting and Financial Management",
+        "status": "暂未取得独立住宿报价。生活费为含住房的规划口径，住宿需核验具体房型与租期。"
+      },
+      {
+        "id": "masters.eu-c8915ce763bc",
+        "schoolId": "edinburgh-business-school",
+        "name": "MSc Banking Innovation and Risk Analytics",
+        "status": "暂未取得独立住宿报价。生活费为含住房的规划口径，住宿需核验具体房型与租期。"
+      },
+      {
+        "id": "masters.eu-0863c2b84fbb",
+        "schoolId": "edinburgh-business-school",
+        "name": "MSc Business Analytics",
+        "status": "暂未取得独立住宿报价。生活费为含住房的规划口径，住宿需核验具体房型与租期。"
+      },
+      {
+        "id": "masters.eu-377758d76e32",
+        "schoolId": "edinburgh-business-school",
+        "name": "MSc Climate Change Finance and Investment",
+        "status": "暂未取得独立住宿报价。生活费为含住房的规划口径，住宿需核验具体房型与租期。"
+      },
+      {
+        "id": "masters.eu-8c6fa424d7fa",
+        "schoolId": "edinburgh-business-school",
+        "name": "MSc Finance and Investment",
+        "status": "暂未取得独立住宿报价。生活费为含住房的规划口径，住宿需核验具体房型与租期。"
+      },
+      {
+        "id": "masters.eu-2ff3cc549ece",
+        "schoolId": "edinburgh-business-school",
+        "name": "MSc Finance Technology and Policy",
+        "status": "暂未取得独立住宿报价。生活费为含住房的规划口径，住宿需核验具体房型与租期。"
+      },
+      {
+        "id": "masters.eu-b908fa60c700",
+        "schoolId": "edinburgh-business-school",
+        "name": "MSc Management",
+        "status": "暂未取得独立住宿报价。生活费为含住房的规划口径，住宿需核验具体房型与租期。"
+      },
+      {
+        "id": "masters.eu-4994cb2b8ef1",
+        "schoolId": "edinburgh-business-school",
+        "name": "MSc AI for Business",
+        "status": "暂未取得独立住宿报价。生活费为含住房的规划口径，住宿需核验具体房型与租期。"
+      },
+      {
+        "id": "masters.eu-b3d4eddcf6f0",
+        "schoolId": "king-s-college-london",
+        "name": "MSc Accounting, Accountability & Financial Management",
+        "status": "暂未取得独立住宿报价。生活费为含住房的规划口径，住宿需核验具体房型与租期。"
+      },
+      {
+        "id": "masters.eu-141e4e9ad916",
+        "schoolId": "king-s-college-london",
+        "name": "MSc Banking & Finance",
+        "status": "暂未取得独立住宿报价。生活费为含住房的规划口径，住宿需核验具体房型与租期。"
+      },
+      {
+        "id": "masters.eu-7217bfd5ac82",
+        "schoolId": "king-s-college-london",
+        "name": "MSc Economics & Finance",
+        "status": "暂未取得独立住宿报价。生活费为含住房的规划口径，住宿需核验具体房型与租期。"
+      },
+      {
+        "id": "masters.eu-4c4db44779a4",
+        "schoolId": "king-s-college-london",
+        "name": "MSc Finance (Asset Pricing)",
+        "status": "暂未取得独立住宿报价。生活费为含住房的规划口径，住宿需核验具体房型与租期。"
+      },
+      {
+        "id": "masters.eu-a44486bdc7de",
+        "schoolId": "king-s-college-london",
+        "name": "MSc Finance (Corporate Finance)",
+        "status": "暂未取得独立住宿报价。生活费为含住房的规划口径，住宿需核验具体房型与租期。"
+      },
+      {
+        "id": "masters.eu-238de41d4a9c",
+        "schoolId": "king-s-college-london",
+        "name": "MSc Finance Analytics",
+        "status": "暂未取得独立住宿报价。生活费为含住房的规划口径，住宿需核验具体房型与租期。"
+      },
+      {
+        "id": "masters.eu-40bfea0221d9",
+        "schoolId": "king-s-college-london",
+        "name": "MSc International Management",
+        "status": "暂未取得独立住宿报价。生活费为含住房的规划口径，住宿需核验具体房型与租期。"
+      },
+      {
+        "id": "masters.eu-4bb0d607c4e2",
+        "schoolId": "king-s-college-london",
+        "name": "MSc Public Policy & Management",
+        "status": "暂未取得独立住宿报价。生活费为含住房的规划口径，住宿需核验具体房型与租期。"
+      },
+      {
+        "id": "masters.eu-a66320761ad7",
+        "schoolId": "king-s-college-london",
+        "name": "MSc Sustainable Finance & Reporting",
+        "status": "暂未取得独立住宿报价。生活费为含住房的规划口径，住宿需核验具体房型与租期。"
+      },
+      {
+        "id": "masters.eu-90baada65156",
+        "schoolId": "durham-university-business-school",
+        "name": "MSc Economics",
+        "status": "暂未取得独立住宿报价。生活费为含住房的规划口径，住宿需核验具体房型与租期。"
+      },
+      {
+        "id": "masters.eu-fbb48766f27f",
+        "schoolId": "durham-university-business-school",
+        "name": "MSc Finance",
+        "status": "暂未取得独立住宿报价。生活费为含住房的规划口径，住宿需核验具体房型与租期。"
+      },
+      {
+        "id": "masters.eu-2b25c9320244",
+        "schoolId": "durham-university-business-school",
+        "name": "MSc Finance (Economics and Finance)",
+        "status": "暂未取得独立住宿报价。生活费为含住房的规划口径，住宿需核验具体房型与租期。"
+      },
+      {
+        "id": "masters.eu-1147c57d6350",
+        "schoolId": "durham-university-business-school",
+        "name": "MSc International Business",
+        "status": "暂未取得独立住宿报价。生活费为含住房的规划口径，住宿需核验具体房型与租期。"
+      },
+      {
+        "id": "masters.eu-ac335984531c",
+        "schoolId": "durham-university-business-school",
+        "name": "MSc Business Analytics",
+        "status": "暂未取得独立住宿报价。生活费为含住房的规划口径，住宿需核验具体房型与租期。"
+      },
+      {
+        "id": "masters.eu-e63cb234372e",
+        "schoolId": "bayes-business-school",
+        "name": "MSc Finance",
+        "status": "暂未取得独立住宿报价。生活费为含住房的规划口径，住宿需核验具体房型与租期。"
+      },
+      {
+        "id": "masters.eu-18769058f71d",
+        "schoolId": "bayes-business-school",
+        "name": "MSc Business Analytics",
+        "status": "暂未取得独立住宿报价。生活费为含住房的规划口径，住宿需核验具体房型与租期。"
+      },
+      {
+        "id": "masters.eu-52e4a4e05fff",
+        "schoolId": "essec-business-school",
+        "name": "Master in Management (Applying with a Degree)",
+        "status": "暂未取得独立住宿报价。生活费为含住房的规划口径，住宿需核验具体房型与租期。"
+      },
+      {
+        "id": "masters.eu-6c6570d9b290",
+        "schoolId": "essec-business-school",
+        "name": "Master in Data Sciences & Business Analytics (ESSEC & CentraleSupélec)",
+        "status": "暂未取得独立住宿报价。生活费为含住房的规划口径，住宿需核验具体房型与租期。"
+      },
+      {
+        "id": "masters.eu-54b34bee7ee1",
+        "schoolId": "essec-business-school",
+        "name": "Master in Finance",
+        "status": "暂未取得独立住宿报价。生活费为含住房的规划口径，住宿需核验具体房型与租期。"
+      },
+      {
+        "id": "masters.eu-3dabc83157e3",
+        "schoolId": "essec-business-school",
+        "name": "Master in Strategy & Management of International Business",
+        "status": "暂未取得独立住宿报价。生活费为含住房的规划口径，住宿需核验具体房型与租期。"
+      },
+      {
+        "id": "masters.eu-ab5267a188fb",
+        "schoolId": "edhec-business-school",
+        "name": "Master in Management – Finance",
+        "status": "暂未取得独立住宿报价。生活费为含住房的规划口径，住宿需核验具体房型与租期。"
+      },
+      {
+        "id": "masters.eu-3522125e893a",
+        "schoolId": "edhec-business-school",
+        "name": "MSc Data Analytics & Artificial Intelligence",
+        "status": "暂未取得独立住宿报价。生活费为含住房的规划口径，住宿需核验具体房型与租期。"
+      },
+      {
+        "id": "masters.eu-10115cc805b2",
+        "schoolId": "sciences-po",
+        "name": "Master in Economics",
+        "status": "暂未取得独立住宿报价。生活费为含住房的规划口径，住宿需核验具体房型与租期。"
+      },
+      {
+        "id": "masters.eu-2d4cc993cf4a",
+        "schoolId": "sciences-po",
+        "name": "Master in Finance and Strategy",
+        "status": "暂未取得独立住宿报价。生活费为含住房的规划口径，住宿需核验具体房型与租期。"
+      },
+      {
+        "id": "masters.eu-ad4b023233c5",
+        "schoolId": "toulouse-school-of-economics",
+        "name": "MSc Finance & Data Science",
+        "status": "暂未取得独立住宿报价。生活费为含住房的规划口径，住宿需核验具体房型与租期。"
+      },
+      {
+        "id": "masters.eu-44f8a4f9685e",
+        "schoolId": "toulouse-school-of-economics",
+        "name": "Master in Economics of Markets and Organizations",
+        "status": "暂未取得独立住宿报价。生活费为含住房的规划口径，住宿需核验具体房型与租期。"
+      },
+      {
+        "id": "masters.eu-bb29aa06261a",
+        "schoolId": "dauphine-psl",
+        "name": "Master Finance",
+        "status": "暂未取得独立住宿报价。生活费为含住房的规划口径，住宿需核验具体房型与租期。"
+      },
+      {
+        "id": "masters.eu-a6751a85a673",
+        "schoolId": "dauphine-psl",
+        "name": "Master Economics and Finance",
+        "status": "暂未取得独立住宿报价。生活费为含住房的规划口径，住宿需核验具体房型与租期。"
+      },
+      {
+        "id": "masters.eu-960fea741e6e",
+        "schoolId": "barcelona-school-of-economics",
+        "name": "Financial Economics Program (Master’s Degree in Economics and Finance)",
+        "status": "暂未取得独立住宿报价。生活费为含住房的规划口径，住宿需核验具体房型与租期。"
+      },
+      {
+        "id": "masters.eu-c07e46c7905e",
+        "schoolId": "barcelona-school-of-economics",
+        "name": "Economics Program (Master’s Degree in Economics and Finance)",
+        "status": "暂未取得独立住宿报价。生活费为含住房的规划口径，住宿需核验具体房型与租期。"
+      },
+      {
+        "id": "masters.eu-4d9b67549808",
+        "schoolId": "ie-business-school",
+        "name": "Master in Finance",
+        "status": "暂未取得独立住宿报价。生活费为含住房的规划口径，住宿需核验具体房型与租期。"
+      },
+      {
+        "id": "masters.eu-a88050f7684b",
+        "schoolId": "ie-business-school",
+        "name": "Master in Applied Economics",
+        "status": "暂未取得独立住宿报价。生活费为含住房的规划口径，住宿需核验具体房型与租期。"
+      },
+      {
+        "id": "masters.eu-d7629c9e1ade",
+        "schoolId": "ie-business-school",
+        "name": "Master in Management & Strategy",
+        "status": "暂未取得独立住宿报价。生活费为含住房的规划口径，住宿需核验具体房型与租期。"
+      },
+      {
+        "id": "masters.eu-4541338819a4",
+        "schoolId": "tilburg-university",
+        "name": "MSc Accountancy and Control",
+        "status": "暂未取得独立住宿报价。生活费为含住房的规划口径，住宿需核验具体房型与租期。"
+      },
+      {
+        "id": "masters.eu-6d4921979af0",
+        "schoolId": "tilburg-university",
+        "name": "MSc Finance",
+        "status": "暂未取得独立住宿报价。生活费为含住房的规划口径，住宿需核验具体房型与租期。"
+      },
+      {
+        "id": "masters.eu-26bc8d6700e3",
+        "schoolId": "tilburg-university",
+        "name": "MSc Strategic Management",
+        "status": "暂未取得独立住宿报价。生活费为含住房的规划口径，住宿需核验具体房型与租期。"
+      },
+      {
+        "id": "masters.eu-a02e16cca51f",
+        "schoolId": "tilburg-university",
+        "name": "MSc International Management",
+        "status": "暂未取得独立住宿报价。生活费为含住房的规划口径，住宿需核验具体房型与租期。"
+      },
+      {
+        "id": "masters.eu-657b076ecc73",
+        "schoolId": "tilburg-university",
+        "name": "MSc Economics",
+        "status": "暂未取得独立住宿报价。生活费为含住房的规划口径，住宿需核验具体房型与租期。"
+      },
+      {
+        "id": "masters.eu-e9a1239194e7",
+        "schoolId": "tilburg-university",
+        "name": "MSc Business Analytics and Operations Research",
+        "status": "暂未取得独立住宿报价。生活费为含住房的规划口径，住宿需核验具体房型与租期。"
+      },
+      {
+        "id": "masters.eu-3241e8a59b54",
+        "schoolId": "tilburg-university",
+        "name": "MSc Econometrics and Mathematical Economics",
+        "status": "暂未取得独立住宿报价。生活费为含住房的规划口径，住宿需核验具体房型与租期。"
+      },
+      {
+        "id": "masters.eu-357b1bc8d0ee",
+        "schoolId": "tilburg-university",
+        "name": "MSc Quantitative Finance and Actuarial Science",
+        "status": "暂未取得独立住宿报价。生活费为含住房的规划口径，住宿需核验具体房型与租期。"
+      },
+      {
+        "id": "masters.eu-4c7f1444f3e6",
+        "schoolId": "tilburg-university",
+        "name": "Research Master in Economics – Management Analytics",
+        "status": "暂未取得独立住宿报价。生活费为含住房的规划口径，住宿需核验具体房型与租期。"
+      },
+      {
+        "id": "masters.eu-6049c8f62047",
+        "schoolId": "university-of-amsterdam",
+        "name": "MSc Business Administration",
+        "status": "暂未取得独立住宿报价。生活费为含住房的规划口径，住宿需核验具体房型与租期。"
+      },
+      {
+        "id": "masters.eu-8492cffe2e7b",
+        "schoolId": "university-of-amsterdam",
+        "name": "MSc Business Economics",
+        "status": "暂未取得独立住宿报价。生活费为含住房的规划口径，住宿需核验具体房型与租期。"
+      },
+      {
+        "id": "masters.eu-41871d64d97c",
+        "schoolId": "university-of-amsterdam",
+        "name": "MSc Finance",
+        "status": "暂未取得独立住宿报价。生活费为含住房的规划口径，住宿需核验具体房型与租期。"
+      },
+      {
+        "id": "masters.eu-fb8a65fdc285",
+        "schoolId": "university-of-amsterdam",
+        "name": "MSc Econometrics",
+        "status": "暂未取得独立住宿报价。生活费为含住房的规划口径，住宿需核验具体房型与租期。"
+      },
+      {
+        "id": "masters.eu-c8adae504b24",
+        "schoolId": "university-of-amsterdam",
+        "name": "MSc Data Science and Business Analytics",
+        "status": "暂未取得独立住宿报价。生活费为含住房的规划口径，住宿需核验具体房型与租期。"
+      },
+      {
+        "id": "masters.eu-0c9fa31f3bf6",
+        "schoolId": "university-of-bonn",
+        "name": "MSc Economics",
+        "status": "暂未取得独立住宿报价。生活费为含住房的规划口径，住宿需核验具体房型与租期。"
+      },
+      {
+        "id": "masters.eu-51c8255fabcc",
+        "schoolId": "university-of-mannheim",
+        "name": "Mannheim Master in Finance, Accounting and Taxation",
+        "status": "暂未取得独立住宿报价。生活费为含住房的规划口径，住宿需核验具体房型与租期。"
+      },
+      {
+        "id": "masters.eu-b747040f3eeb",
+        "schoolId": "university-of-mannheim",
+        "name": "MSc Economics",
+        "status": "暂未取得独立住宿报价。生活费为含住房的规划口径，住宿需核验具体房型与租期。"
+      },
+      {
+        "id": "masters.eu-49bef50cc0be",
+        "schoolId": "university-of-mannheim",
+        "name": "MSc Business Informatics",
+        "status": "暂未取得独立住宿报价。生活费为含住房的规划口径，住宿需核验具体房型与租期。"
+      },
+      {
+        "id": "masters.eu-3c412c1c5451",
+        "schoolId": "university-of-mannheim",
+        "name": "MSc Mathematics in Business and Economics",
+        "status": "暂未取得独立住宿报价。生活费为含住房的规划口径，住宿需核验具体房型与租期。"
+      },
+      {
+        "id": "masters.eu-94a3ce5331ff",
+        "schoolId": "frankfurt-school-of-finance-and-management",
+        "name": "Master in Management",
+        "status": "暂未取得独立住宿报价。生活费为含住房的规划口径，住宿需核验具体房型与租期。"
+      },
+      {
+        "id": "masters.eu-16f46e255dcb",
+        "schoolId": "frankfurt-school-of-finance-and-management",
+        "name": "Master of Finance",
+        "status": "暂未取得独立住宿报价。生活费为含住房的规划口径，住宿需核验具体房型与租期。"
+      },
+      {
+        "id": "masters.eu-d52f46fd81e6",
+        "schoolId": "aalto-university",
+        "name": "MSc Information and Service Management",
+        "status": "暂未取得独立住宿报价。生活费为含住房的规划口径，住宿需核验具体房型与租期。"
+      },
+      {
+        "id": "masters.eu-6855e227db71",
+        "schoolId": "aalto-university",
+        "name": "MSc Economics",
+        "status": "暂未取得独立住宿报价。生活费为含住房的规划口径，住宿需核验具体房型与租期。"
+      },
+      {
+        "id": "masters.eu-6299cfe69f13",
+        "schoolId": "wu-vienna",
+        "name": "MSc Economics",
+        "status": "暂未取得独立住宿报价。生活费为含住房的规划口径，住宿需核验具体房型与租期。"
+      },
+      {
+        "id": "masters.eu-47495c5cc82c",
+        "schoolId": "trinity-college-dublin",
+        "name": "MSc Finance",
+        "status": "暂未取得独立住宿报价。生活费为含住房的规划口径，住宿需核验具体房型与租期。"
+      },
+      {
+        "id": "masters.eu-8da4c950c910",
+        "schoolId": "trinity-college-dublin",
+        "name": "MSc Business Analytics and AI for Management",
+        "status": "暂未取得独立住宿报价。生活费为含住房的规划口径，住宿需核验具体房型与租期。"
+      },
+      {
+        "id": "masters.eu-c184b9a79ad1",
+        "schoolId": "technical-university-munich",
+        "name": "Master in Finance & Information Management",
+        "status": "暂未取得独立住宿报价。生活费为含住房的规划口径，住宿需核验具体房型与租期。"
+      },
+      {
+        "id": "masters.eu-7416e09dd19a",
+        "schoolId": "technical-university-munich",
+        "name": "Master in Management & Technology (Munich)",
+        "status": "暂未取得独立住宿报价。生活费为含住房的规划口径，住宿需核验具体房型与租期。"
+      },
+      {
+        "id": "masters.eu-52a10801dc8d",
+        "schoolId": "technical-university-munich",
+        "name": "Master in Management & Digital Technology (Heilbronn)",
+        "status": "暂未取得独立住宿报价。生活费为含住房的规划口径，住宿需核验具体房型与租期。"
+      },
+      {
+        "id": "masters.eu-db0a352d96b8",
+        "schoolId": "technical-university-munich",
+        "name": "Master in Consumer Science",
+        "status": "暂未取得独立住宿报价。生活费为含住房的规划口径，住宿需核验具体房型与租期。"
+      },
+      {
+        "id": "masters.eu-c66633aed98f",
+        "schoolId": "technical-university-munich",
+        "name": "Master in Sustainable Management & Technology",
+        "status": "暂未取得独立住宿报价。生活费为含住房的规划口径，住宿需核验具体房型与租期。"
+      },
+      {
+        "id": "masters.eu-a98c06c15c94",
+        "schoolId": "ucd-smurfit",
+        "name": "MSc Finance",
+        "status": "暂未取得独立住宿报价。生活费为含住房的规划口径，住宿需核验具体房型与租期。"
+      },
+      {
+        "id": "masters.eu-041e97dc1b2d",
+        "schoolId": "university-of-geneva",
+        "name": "MSc Business Analytics",
+        "status": "暂未取得独立住宿报价。生活费为含住房的规划口径，住宿需核验具体房型与租期。"
+      },
+      {
+        "id": "masters.eu-4b2e6034edde",
+        "schoolId": "hhl-leipzig",
+        "name": "Master in Management | Finance（全日制方向）",
+        "status": "暂未取得独立住宿报价。生活费为含住房的规划口径，住宿需核验具体房型与租期。"
+      },
+      {
+        "id": "masters.eu-223499a20c23",
+        "schoolId": "hhl-leipzig",
+        "name": "Master in Finance",
+        "status": "暂未取得独立住宿报价。生活费为含住房的规划口径，住宿需核验具体房型与租期。"
+      },
+      {
+        "id": "masters.eu-0c997eb35077",
+        "schoolId": "insead",
+        "name": "Master in Finance",
+        "status": "暂未取得独立住宿报价。生活费为含住房的规划口径，住宿需核验具体房型与租期。"
+      },
+      {
+        "id": "masters.eu-3211ff2d21d3",
+        "schoolId": "iscte-lisbon",
+        "name": "Master in Finance",
+        "status": "暂未取得独立住宿报价。生活费为含住房的规划口径，住宿需核验具体房型与租期。"
+      },
+      {
+        "id": "masters.eu-4a999bbd8744",
+        "schoolId": "emlyon-business-school",
+        "name": "Master in Finance",
+        "status": "暂未取得独立住宿报价。生活费为含住房的规划口径，住宿需核验具体房型与租期。"
+      },
+      {
+        "id": "masters.eu-07fbb38e45ab",
+        "schoolId": "emlyon-business-school",
+        "name": "Master’s in Business Analytics",
+        "status": "暂未取得独立住宿报价。生活费为含住房的规划口径，住宿需核验具体房型与租期。"
+      },
+      {
+        "id": "masters.eu-88b6af4b29ca",
+        "schoolId": "university-of-strasbourg",
+        "name": "Master Contrôle de gestion et audit organisationnel – Gestion, audit et intelligence des affaires",
+        "status": "暂未取得独立住宿报价。生活费为含住房的规划口径，住宿需核验具体房型与租期。"
+      },
+      {
+        "id": "masters.eu-513a0cb187ad",
+        "schoolId": "institut-polytechnique-de-paris",
+        "name": "Master in Economics",
+        "status": "暂未取得独立住宿报价。生活费为含住房的规划口径，住宿需核验具体房型与租期。"
+      },
+      {
+        "id": "masters.eu-f875718ef52e",
+        "schoolId": "institut-polytechnique-de-paris",
+        "name": "Master in Data Science",
+        "status": "暂未取得独立住宿报价。生活费为含住房的规划口径，住宿需核验具体房型与租期。"
+      },
+      {
+        "id": "masters.eu-68cb38867519",
+        "schoolId": "institut-polytechnique-de-paris",
+        "name": "Master in Innovation, Industry and Society",
+        "status": "暂未取得独立住宿报价。生活费为含住房的规划口径，住宿需核验具体房型与租期。"
+      },
+      {
+        "id": "masters.eu-70b8aa844886",
+        "schoolId": "delft-university-of-technology",
+        "name": "MSc Management of Technology",
+        "status": "暂未取得独立住宿报价。生活费为含住房的规划口径，住宿需核验具体房型与租期。"
+      },
+      {
+        "id": "masters.eu-68896545b123",
+        "schoolId": "delft-university-of-technology",
+        "name": "MSc Applied Mathematics – Financial Engineering specialisation",
+        "status": "暂未取得独立住宿报价。生活费为含住房的规划口径，住宿需核验具体房型与租期。"
+      }
+    ],
+    "checklistBaseline": {
+      "document": "missing-data-checklist.md",
+      "mainCommit": "d1aa8e8fae3639e51233c77c594fa7ca9eb211dd",
+      "tuitionPending": 170,
+      "applicationFeePending": 164,
+      "structuredTotalBudgetMissing": 199,
+      "livingAccommodationTextMissing": 187,
+      "structuredTuitionCnyMissing": 172,
+      "applicationFeeAmountMissingIncludingOtherUnknownText": 166
+    },
+    "comparisonNote": "清单学费170条为旧文字待核，旧结构化人民币学费缺172条。现有金额与当届核验状态分开统计。申请费旧清单164条，另2条原文明确未核金额。生活情景覆盖不代表校方单独住房报价已核。"
+  },
+  "masterFieldCoverage": {
+    "definition": "空值或以待核/未公开等缺口状态开头的原字段；包含部分资料的混合文本另见uncertainValueCounts；有文本不表示事实已完整核验。",
+    "total": 234,
+    "fields": {
+      "学校": {
+        "missingOrUnknown": 0
+      },
+      "项目": {
+        "missingOrUnknown": 0
+      },
+      "国家／地区": {
+        "missingOrUnknown": 0
+      },
+      "目标入学季": {
+        "missingOrUnknown": 0
+      },
+      "资料状态": {
+        "missingOrUnknown": 0
+      },
+      "学制（月）": {
+        "missingOrUnknown": 73
+      },
+      "学费（万元）": {
+        "missingOrUnknown": 3
+      },
+      "总预算估算（万元）": {
+        "missingOrUnknown": 3
+      },
+      "申请截止／到校": {
+        "missingOrUnknown": 83
+      },
+      "本科与先修": {
+        "missingOrUnknown": 98
+      },
+      "GRE／GMAT": {
+        "missingOrUnknown": 154
+      },
+      "语言要求": {
+        "missingOrUnknown": 103
+      },
+      "硕士课程概览": {
+        "missingOrUnknown": 104
+      },
+      "活动与职业发展": {
+        "missingOrUnknown": 143
+      },
+      "特殊规则": {
+        "missingOrUnknown": 152
+      },
+      "奖学金": {
+        "missingOrUnknown": 150
+      },
+      "岭院关联与申请案例": {
+        "missingOrUnknown": 0
+      },
+      "公开录取案例详表": {
+        "missingOrUnknown": 167
+      },
+      "申请背景侧重点": {
+        "missingOrUnknown": 0
+      },
+      "侧重点依据": {
+        "missingOrUnknown": 0
+      },
+      "项目官网或来源": {
+        "missingOrUnknown": 0
+      },
+      "核验日期": {
+        "missingOrUnknown": 0
+      },
+      "职业方向（培养匹配）": {
+        "missingOrUnknown": 0
+      },
+      "公开就业结果及口径": {
+        "missingOrUnknown": 157
+      },
+      "就业资料来源": {
+        "missingOrUnknown": 213
+      },
+      "奖学金类型与金额": {
+        "missingOrUnknown": 167
+      },
+      "奖学金申请方式／条件与时间": {
+        "missingOrUnknown": 164
+      },
+      "奖学金详情来源": {
+        "missingOrUnknown": 204
+      },
+      "全支出低估（万元）": {
+        "missingOrUnknown": 3
+      },
+      "全支出高估（万元）": {
+        "missingOrUnknown": 3
+      },
+      "全支出估算口径与来源": {
+        "missingOrUnknown": 0
+      },
+      "志愿组合限制／招聘准备": {
+        "missingOrUnknown": 154
+      },
+      "2027/28申请入口与流程": {
+        "missingOrUnknown": 150
+      },
+      "开放日期与申请轮次": {
+        "missingOrUnknown": 146
+      },
+      "申请材料清单": {
+        "missingOrUnknown": 130
+      },
+      "文书任务与字数": {
+        "missingOrUnknown": 149
+      },
+      "推荐信要求": {
+        "missingOrUnknown": 151
+      },
+      "申请费（当地币种）": {
+        "missingOrUnknown": 40
+      },
+      "标化、考试与面试": {
+        "missingOrUnknown": 163
+      },
+      "放榜时间／通知渠道": {
+        "missingOrUnknown": 138
+      },
+      "留位费／缴费期限": {
+        "missingOrUnknown": 146
+      },
+      "接受录取及入学前手续": {
+        "missingOrUnknown": 154
+      },
+      "申请流程政策来源": {
+        "missingOrUnknown": 0
+      },
+      "项目ID": {
+        "missingOrUnknown": 0
+      },
+      "院校ID": {
+        "missingOrUnknown": 0
+      },
+      "官方英文项目名": {
+        "missingOrUnknown": 0
+      },
+      "学院／院系": {
+        "missingOrUnknown": 0
+      },
+      "校区／城市": {
+        "missingOrUnknown": 205
+      },
+      "学位类型": {
+        "missingOrUnknown": 0
+      },
+      "培养类型": {
+        "missingOrUnknown": 0
+      },
+      "专业领域": {
+        "missingOrUnknown": 0
+      },
+      "授课形式": {
+        "missingOrUnknown": 200
+      },
+      "开学季（核实口径）": {
+        "missingOrUnknown": 182
+      },
+      "官方网站信息年份": {
+        "missingOrUnknown": 0
+      },
+      "官方最低GPA／原始口径": {
+        "missingOrUnknown": 98
+      },
+      "竞争性GPA／参考类型": {
+        "missingOrUnknown": 234
+      },
+      "本科专业限制": {
+        "missingOrUnknown": 98
+      },
+      "科研／论文要求（明确规则）": {
+        "missingOrUnknown": 234
+      },
+      "实习／工作经验（明确规则）": {
+        "missingOrUnknown": 227
+      },
+      "班级画像／规模": {
+        "missingOrUnknown": 222
+      },
+      "数学强度（分析）": {
+        "missingOrUnknown": 0
+      },
+      "编程强度（分析）": {
+        "missingOrUnknown": 0
+      },
+      "实践／毕业论文／Capstone": {
+        "missingOrUnknown": 142
+      },
+      "岭南适配与补课（分析）": {
+        "missingOrUnknown": 0
+      },
+      "国际生资格": {
+        "missingOrUnknown": 233
+      },
+      "毕业后工作政策（国家级）": {
+        "missingOrUnknown": 4
+      },
+      "工作政策官方来源": {
+        "missingOrUnknown": 4
+      },
+      "项目学费原币与口径": {
+        "missingOrUnknown": 3
+      },
+      "原始币种": {
+        "missingOrUnknown": 3
+      },
+      "汇率日期与来源": {
+        "missingOrUnknown": 3
+      },
+      "就业报告届别": {
+        "missingOrUnknown": 218
+      },
+      "就业证据类型": {
+        "missingOrUnknown": 0
+      },
+      "就业行业": {
+        "missingOrUnknown": 222
+      },
+      "典型岗位": {
+        "missingOrUnknown": 224
+      },
+      "主要雇主": {
+        "missingOrUnknown": 226
+      },
+      "就业地区": {
+        "missingOrUnknown": 224
+      },
+      "薪酬与统计口径": {
+        "missingOrUnknown": 229
+      },
+      "国际学生就业证据": {
+        "missingOrUnknown": 234
+      },
+      "官方申请专页／来源ID": {
+        "missingOrUnknown": 0
+      },
+      "案例证据等级与缺口": {
+        "missingOrUnknown": 0
+      },
+      "核验范围与具体缺口": {
+        "missingOrUnknown": 0
+      },
+      "更新记录": {
+        "missingOrUnknown": 0
+      },
+      "第二轮就业结果与统计口径": {
+        "missingOrUnknown": 217
+      },
+      "第二轮就业官方来源": {
+        "missingOrUnknown": 217
+      },
+      "第二轮新增公开录取案例（来源及证据等级）": {
+        "missingOrUnknown": 231
+      }
+    }
+  }
 }

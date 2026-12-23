@@ -685,6 +685,27 @@
                 "exchangeRateAndDate",
                 "budgetBasis",
                 "scholarships",
+                "tuitionYear",
+                "tuitionStatus",
+                "budgetStatus",
+                "applicationFeeYear",
+                "applicationFeeStatus",
+                "livingCostStatus",
+                "housingOriginal",
+                "tuitionSources",
+                "budgetSources",
+                "exchangeRateSources",
+                "applicationFeeSources",
+                "housingSources",
+                "tuitionSourcesIds",
+                "budgetSourcesIds",
+                "exchangeRateSourcesIds",
+                "applicationFeeSourcesIds",
+                "housingSourcesIds",
+                "applicationFeeCnyEstimate",
+                "applicationFeeCurrency",
+                "applicationFeeAmountOriginal",
+                "budgetBreakdownCny",
                 "tuitionCnyEstimate",
                 "totalBudgetCnyEstimate",
                 "totalBudgetLowCny",
@@ -706,6 +727,129 @@
                 },
                 "scholarships": {
                   "$ref": "#/$defs/nonEmptyString"
+                },
+                "tuitionYear": {
+                  "$ref": "#/$defs/nonEmptyString"
+                },
+                "tuitionStatus": {
+                  "$ref": "#/$defs/nonEmptyString"
+                },
+                "budgetStatus": {
+                  "$ref": "#/$defs/nonEmptyString"
+                },
+                "applicationFeeYear": {
+                  "$ref": "#/$defs/nonEmptyString"
+                },
+                "applicationFeeStatus": {
+                  "$ref": "#/$defs/nonEmptyString"
+                },
+                "livingCostStatus": {
+                  "$ref": "#/$defs/nonEmptyString"
+                },
+                "housingOriginal": {
+                  "$ref": "#/$defs/nonEmptyString"
+                },
+                "tuitionSources": {
+                  "$ref": "#/$defs/urlArray"
+                },
+                "budgetSources": {
+                  "$ref": "#/$defs/urlArray"
+                },
+                "exchangeRateSources": {
+                  "$ref": "#/$defs/urlArray"
+                },
+                "applicationFeeSources": {
+                  "$ref": "#/$defs/urlArray"
+                },
+                "housingSources": {
+                  "$ref": "#/$defs/urlArray"
+                },
+                "tuitionSourcesIds": {
+                  "$ref": "#/$defs/sourceIdArray"
+                },
+                "budgetSourcesIds": {
+                  "$ref": "#/$defs/sourceIdArray"
+                },
+                "exchangeRateSourcesIds": {
+                  "$ref": "#/$defs/sourceIdArray"
+                },
+                "applicationFeeSourcesIds": {
+                  "$ref": "#/$defs/sourceIdArray"
+                },
+                "housingSourcesIds": {
+                  "$ref": "#/$defs/sourceIdArray"
+                },
+                "applicationFeeCnyEstimate": {
+                  "type": [
+                    "number",
+                    "null"
+                  ]
+                },
+                "applicationFeeCurrency": {
+                  "$ref": "#/$defs/nullableString"
+                },
+                "applicationFeeAmountOriginal": {
+                  "type": [
+                    "number",
+                    "null"
+                  ]
+                },
+                "budgetBreakdownCny": {
+                  "type": "object",
+                  "required": [
+                    "tuition",
+                    "applicationFee",
+                    "otherSchoolFees",
+                    "livingLow",
+                    "livingHigh",
+                    "visaTravelAndSettlementReserve",
+                    "tuitionIncreaseReserve"
+                  ],
+                  "properties": {
+                    "tuition": {
+                      "type": [
+                        "number",
+                        "null"
+                      ]
+                    },
+                    "applicationFee": {
+                      "type": [
+                        "number",
+                        "null"
+                      ]
+                    },
+                    "otherSchoolFees": {
+                      "type": [
+                        "number",
+                        "null"
+                      ]
+                    },
+                    "livingLow": {
+                      "type": [
+                        "number",
+                        "null"
+                      ]
+                    },
+                    "livingHigh": {
+                      "type": [
+                        "number",
+                        "null"
+                      ]
+                    },
+                    "visaTravelAndSettlementReserve": {
+                      "type": [
+                        "number",
+                        "null"
+                      ]
+                    },
+                    "tuitionIncreaseReserve": {
+                      "type": [
+                        "number",
+                        "null"
+                      ]
+                    }
+                  },
+                  "additionalProperties": false
                 },
                 "tuitionCnyEstimate": {
                   "type": [

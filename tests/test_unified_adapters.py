@@ -245,11 +245,42 @@ class UnifiedAdaptersTest(unittest.TestCase):
         budgets = [item for item in self.dataset["costs"] if item["costType"] == "total_budget"]
         self.assertTrue(budgets)
         self.assertTrue(all(item["currency"] == "CNY" for item in budgets))
-        self.assertTrue(any(item["amountMin"] == 638500 for item in budgets))
+        # LSE MSc Finance and Risk: resolve the original programme ID to its canonical intake.
+        program_source = next(
+            item
+            for item in self.dataset["sourceRecords"]
+            if item["datasetId"] == "europe"
+            and item["collection"] == "programs.json"
+            and item["externalKey"] == "masters.eu-92a238216d75"
+        )
+        program_id = next(
+            link["entityId"]
+            for link in program_source["canonicalLinks"]
+            if link["entityType"] == "program"
+        )
+        lse_intakes = [
+            item for item in self.dataset["intakes"] if item["programId"] == program_id
+        ]
+        self.assertEqual(len(lse_intakes), 1)
+        lse_intake_id = lse_intakes[0]["id"]
+        lse_budgets = [item for item in budgets if item["intakeId"] == lse_intake_id]
+        self.assertEqual(len(lse_budgets), 1)
+        budget = lse_budgets[0]
+        self.assertIn(program_source["id"], budget["sourceRecordIds"])
+        self.assertEqual(budget["amountMin"], 634300)
+        self.assertEqual(budget["amountMax"], 694100)
+        self.assertEqual(budget["currency"], "CNY")
+        self.assertEqual(budget["period"], "total")
+        self.assertTrue(budget["isEstimate"])
+        # The canonical cost stores the range; the midpoint is retained in the raw source.
+        raw_costs = program_source["rawPayload"]["europe"]["costs"]
+        self.assertEqual(raw_costs["totalBudgetCnyEstimate"], 664200)
+        self.assertEqual((budget["amountMin"] + budget["amountMax"]) / 2, 664200)
+
         lse_living = [
             item
             for item in self.dataset["costs"]
-            if item["intakeId"] == "c9a696dd-6ad0-5294-b35f-8e4e6b1ecce0"
+            if item["intakeId"] == lse_intake_id
             and item["costType"] == "living"
         ]
         self.assertTrue(

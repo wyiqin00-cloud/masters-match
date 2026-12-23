@@ -1,6 +1,6 @@
 {
   "status": "PASS",
-  "executedAt": "2026-12-18T14:15:41+00:00",
+  "executedAt": "2026-12-21T09:33:15+00:00",
   "checks": [
     {
       "check": "JSON and JSONL parsing",
@@ -43,8 +43,8 @@
       "check": "Deduplicated sources and field references",
       "status": "PASS",
       "detail": {
-        "sourceURLs": 602,
-        "entitySourceReferences": 3045,
+        "sourceURLs": 786,
+        "entitySourceReferences": 3762,
         "unreferencedSources": 0
       }
     },
@@ -79,6 +79,18 @@
           "snapshot_review": 196
         },
         "schoolCountsRecomputed": 59
+      }
+    },
+    {
+      "check": "Fee coverage and budget arithmetic",
+      "status": "PASS",
+      "detail": {
+        "tuitionCnyAvailable": 231,
+        "totalBudgetsRecalculated": 231,
+        "livingScenarios": 234,
+        "housingSeparateEvidence": 88,
+        "applicationFees": 192,
+        "missingTuitionPreserved": 3
       }
     },
     {
@@ -131,7 +143,7 @@
     "masters": 234,
     "doctoralPrograms": 16,
     "archivedPrograms": 51,
-    "sources": 602,
+    "sources": 786,
     "applicationRules": 885,
     "casesAndPartnerships": 213,
     "originalDoctoralPaths": 67,
@@ -140,10 +152,10 @@
     "legacyCases": 62,
     "doctoralExplicit": 10,
     "doctoralException": 6,
-    "masterUnclassified": 153,
+    "masterUnclassified": 125,
     "catalogueOnlyMasters": 141
   },
-  "passed": 11,
+  "passed": 12,
   "failed": 0,
   "skipped": 0
 }

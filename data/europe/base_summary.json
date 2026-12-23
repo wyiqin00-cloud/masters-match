@@ -17,7 +17,7 @@
   },
   {
     "metric": "sources",
-    "value": 602
+    "value": 786
   },
   {
     "metric": "applicationRules",
@@ -53,7 +53,7 @@
   },
   {
     "metric": "masterUnclassified",
-    "value": 153
+    "value": 125
   },
   {
     "metric": "catalogueOnlyMasters",

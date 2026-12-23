@@ -21,8 +21,24 @@ class MissingDataChecklistTest(unittest.TestCase):
         self.assertEqual(self.summary["asia"]["livingMissing"], 19)
         self.assertEqual(self.summary["northAmerica"]["currentFeeVerify"], 147)
         self.assertEqual(self.summary["northAmerica"]["livingMissing"], 216)
-        self.assertEqual(self.summary["europe"]["tuitionPending"], 170)
-        self.assertEqual(self.summary["europe"]["applicationFeeVerify"], 164)
+        self.assertEqual(self.summary["europe"]["tuitionPending"], 5)
+        self.assertEqual(self.summary["europe"]["applicationFeeVerify"], 53)
+
+        # The checklist includes both absent amounts and amounts whose terms need review.
+        from scripts.build_missing_data_checklist import EU_GAP_MARKERS, has_any, read_json
+
+        tuition_costs = [
+            program["europe"]["costs"]
+            for program in read_json(ROOT / "data/europe/programs.json")
+        ]
+        pending = [
+            cost for cost in tuition_costs
+            if has_any(cost.get("currency", ""), EU_GAP_MARKERS)
+            or has_any(cost.get("tuitionOriginal", ""), EU_GAP_MARKERS)
+        ]
+        self.assertEqual(len(pending), 5)
+        self.assertEqual(sum(cost["tuitionCnyEstimate"] is None for cost in pending), 3)
+        self.assertEqual(sum(cost["tuitionCnyEstimate"] is not None for cost in pending), 2)
 
     def test_checklist_has_actionable_school_items(self):
         self.assertIn("- [ ] **大陆｜中央财经大学**", self.markdown)
