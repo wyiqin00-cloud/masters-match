@@ -2,6 +2,7 @@ import { getData } from "../data";
 import { classifyFeeStatus } from "../fee-status";
 import { findCityForSchool } from "./cities";
 import {
+  durationBucket,
   estimateAnnualLivingWan,
   estimateLivingCostWan,
   ieltsShortfall,
@@ -94,8 +95,12 @@ function toCard(item: ProgramListItem, state: SandboxState): SandboxProgramCard 
 
   const tags: string[] = [];
   if (item.testPolicy === "必需") tags.push("必交GMAT/GRE");
-  if (item.durationMonths && item.durationMonths <= 14) tags.push("一年制");
-  else if (item.durationMonths && item.durationMonths >= 20) tags.push("两年制");
+  const durationClass = durationBucket({
+    durationMonths: item.durationMonths,
+    durationText: item.durationText || "",
+  });
+  if (durationClass === "one") tags.push("一年制");
+  else if (durationClass === "two") tags.push("两年制");
   if (item.country === "中国香港" || item.country === "中国大陆") tags.push("离家近");
   if (qsNum !== null && qsNum <= 50) tags.push(qs.label);
   if (cityInfo?.carNeeded === "不需要（地铁/公交便利）") tags.push("免开车");
@@ -173,9 +178,9 @@ function pickContrastPair(
         dimension = "成本 vs 校名";
         prompt = "预算与名气撞车时，你先保哪一边？";
       }
-      const aShort = a.durationMonths !== null && a.durationMonths <= 14;
-      const bShort = b.durationMonths !== null && b.durationMonths <= 14;
-      if (aShort !== bShort) {
+      const aDuration = durationBucket(a);
+      const bDuration = durationBucket(b);
+      if (aDuration && bDuration && aDuration !== bDuration) {
         score += 2.5;
         dimension = "一年制 vs 两年制";
         prompt = "更想要快节奏省时间，还是多一年实习缓冲？";
