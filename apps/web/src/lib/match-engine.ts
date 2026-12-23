@@ -8,6 +8,32 @@ import type {
   StudentProfile,
 } from "./types";
 
+const CAREER_TOPIC_PATTERNS: Record<string, RegExp> = {
+  finance: /金融|投资|投行|银行|资产|证券|基金|私募|买方|卖方|财务|financ|invest|bank/i,
+  accounting: /会计|审计|税务|account/i,
+  analytics: /商业分析|数据分析|量化|数据|商业智能|analytics|data/i,
+  consulting: /咨询|战略|运营|consult|strateg/i,
+  economics: /经济|政策|宏观|研究|科研|学术|博士|econom|research|phd/i,
+  marketing: /营销|市场|品牌|marketing/i,
+  tech: /科技|互联网|信息|技术|软件|tech|software/i,
+  general: /商科|商业|商管|管理|business/i,
+};
+
+function careerTopics(text: string): Set<string> {
+  const topics = new Set<string>();
+  for (const [topic, re] of Object.entries(CAREER_TOPIC_PATTERNS)) {
+    if (re.test(text)) topics.add(topic);
+  }
+  return topics;
+}
+
+function usableCareerEvidence(raw: string): string | null {
+  const text = (raw ?? "").trim();
+  if (!text) return null;
+  if (/^(待核|待补充|未核验|未公开|官网未公开|未知|暂无)/.test(text)) return null;
+  return text;
+}
+
 /**
  * Single source of truth for diagnosing one program against one StudentProfile.
  * Both `/programs/[id]` and `/discover` share the exact same rule engine + signals.
@@ -118,11 +144,38 @@ export async function diagnoseProgram(
       }
     }
     if (pref.careerDirections.length > 0) {
-      dimensions.push({
-        label: "职业方向",
-        status: "契合",
-        detail: `目标方向「${pref.careerDirections.join("、")}」，项目就业记录：${program.outcomes.industries || program.careerTracks.join("、") || "待核"}`,
-      });
+      const targetText = pref.careerDirections.join("、");
+      const evidence = usableCareerEvidence(program.outcomes.industries);
+      if (!evidence) {
+        dimensions.push({
+          label: "职业方向",
+          status: "项目待核",
+          detail: `目标方向「${targetText}」，项目就业记录待核（${program.outcomes.industries || "未提供"}），暂不能判断方向契合度`,
+        });
+      } else {
+        const targetTopics = careerTopics(targetText);
+        const evidenceTopics = careerTopics(evidence);
+        const matched = [...targetTopics].some((topic) => evidenceTopics.has(topic));
+        if (targetTopics.size === 0 || evidenceTopics.size === 0) {
+          dimensions.push({
+            label: "职业方向",
+            status: "项目待核",
+            detail: `目标方向「${targetText}」，项目就业记录「${evidence}」缺少可比较的方向信息，暂不能判断是否契合`,
+          });
+        } else if (matched) {
+          dimensions.push({
+            label: "职业方向",
+            status: "契合",
+            detail: `目标方向「${targetText}」与项目就业记录「${evidence}」方向相符`,
+          });
+        } else {
+          dimensions.push({
+            label: "职业方向",
+            status: "冲突",
+            detail: `目标方向「${targetText}」与项目就业记录「${evidence}」未发现对应方向，请结合课程与个人规划判断`,
+          });
+        }
+      }
     }
   }
 
