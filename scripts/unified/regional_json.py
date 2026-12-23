@@ -454,11 +454,21 @@ def build_regional_json(builder: Builder, root: Path, dataset: str):
                 )
                 links.append(("cost", budget_id))
             budget_living_text = costs.get("budgetBasis", "")
-            for clause_index, clause in enumerate(re.split(r"[；;]", budget_living_text)):
-                if not clause.strip() or not any(marker in clause for marker in ("生活", "住宿")):
+            for clause_index, clause in enumerate(re.split(r"[；;\n]", budget_living_text)):
+                clause = clause.strip()
+                if not clause or not any(marker in clause for marker in ("生活", "住宿")):
+                    continue
+                if re.match(r"^(?:生活费|住宿(?:费)?|费用)?(?:汇率|来源|核验日期)\s*[：:]", clause):
+                    continue
+                cleaned_clause = re.sub(
+                    r"[（(]?(?:生活费|住宿(?:费)?|费用)?汇率\s*[：:]\s*(?:20\d{2}-\d{2}-\d{2}\s*)?[A-Z]{3}/[A-Z]{3}\s*\d+(?:\.\d+)?[）)]?",
+                    "",
+                    clause,
+                ).strip()
+                if not cleaned_clause or not any(marker in cleaned_clause for marker in ("生活", "住宿")):
                     continue
                 living_rows = parse_cost_text(
-                    clause.strip(),
+                    cleaned_clause,
                     source_record_id=rid,
                     intake_id=intake_id,
                     default_type="living",

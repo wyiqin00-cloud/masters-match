@@ -11,15 +11,14 @@ while upgrading to:
 from __future__ import annotations
 
 import json
+import os
 import re
 from collections import Counter, defaultdict
 from pathlib import Path
 from typing import Any
 
 ROOT = Path(__file__).resolve().parent.parent
-UNIFIED_DIR = Path(
-    r"C:\Users\HONOR\.gemini\antigravity\brain\8f94e704-5592-4baf-85fd-5e2822c41222\scratch\repo_main_new\masters-match-main\build\unified"
-)
+UNIFIED_DIR = Path(os.environ.get("MASTERS_UNIFIED_DIR", ROOT / "build" / "unified"))
 OUT_DIR = ROOT / "apps" / "web" / "src" / "data" / "canonical"
 
 SCHOOL_ZH_MAP = {
