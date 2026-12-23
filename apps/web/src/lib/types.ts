@@ -283,6 +283,7 @@ export interface StudentProfile {
     careerDirections: string[];
     targetRegions: string[]; // e.g., ["北美", "欧洲", "大陆", "香港", "新加坡", "澳洲"]
     budgetMaxWan: number | null; // total tuition budget in 10k CNY
+    budgetIncludeLiving?: boolean; // whether the budget covers estimated living costs
     preferredDurationMaxMonths: number | null;
     degreePreference: ("授课型" | "研究型" | "直博")[] | null;
   };
