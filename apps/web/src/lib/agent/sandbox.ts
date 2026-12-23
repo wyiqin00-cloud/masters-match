@@ -236,29 +236,6 @@ function pickContrastPair(
   return scoredPairs[idx].pair;
 }
 
-function buildSeal(state: SandboxState, matchedCount: number): { title: string; reason: string } {
-  const prefStr = state.preferences.map((p) => p.summary).join(" ");
-  if (state.careerGoal === "phd") {
-    return { title: "学术苗子", reason: "优先看研究训练与博士衔接，不被一年制快项目带偏。" };
-  }
-  if (state.budgetWan <= 35) {
-    return { title: "精算省钱王", reason: "严控投入产出比，优先过滤高溢价项目。" };
-  }
-  if (/离家近/.test(prefStr) || state.regionFilter === "香港" || state.regionFilter === "大陆") {
-    return { title: "港陆务实派", reason: "更看重回国便利与校招地理优势。" };
-  }
-  if (state.rankingFloor <= 50 && state.budgetWan >= 60) {
-    return { title: "敢冲名校流", reason: "校名优先级靠前，愿意为头部平台投入预算和标化。" };
-  }
-  if (state.careerGoal === "stay") {
-    return { title: "留当地实干", reason: "重点盯工签与当地就业出口，而非只看回国知名度。" };
-  }
-  if (matchedCount <= 25 && state.round >= 3) {
-    return { title: "精准收敛型", reason: "已经把千条库压进小圈子，可以直接落到时间线。" };
-  }
-  return { title: "均衡归国派", reason: "兼顾成本、梯队与毕业去向，留有腾挪空间。" };
-}
-
 export function evaluateSandbox(
   state: SandboxState,
   prevMatchedCount?: number
@@ -463,7 +440,6 @@ export function evaluateSandbox(
     pair,
     buckets,
     unknownFeeSamples: unknownFeePool.slice(0, 4),
-    seal: buildSeal(state, strictMatched.length),
     gmatRequiredInPool,
     londonCutCount,
   };
