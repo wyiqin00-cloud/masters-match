@@ -61,9 +61,10 @@ interface Props {
   initialEvaluation: SandboxEvaluation;
   atlasSchools: AtlasSchoolItem[];
   toolsAvailable: boolean;
+  aiDisplayName?: string | null;
 }
 
-export function SandboxStudio({ initialEvaluation, atlasSchools, toolsAvailable }: Props) {
+export function SandboxStudio({ initialEvaluation, atlasSchools, toolsAvailable, aiDisplayName }: Props) {
   const { profile, setProfile } = useApp();
   const [screen, setScreen] = useState<Screen>("intro");
   const hydratedRef = useRef(false);
@@ -662,7 +663,8 @@ export function SandboxStudio({ initialEvaluation, atlasSchools, toolsAvailable 
       if (reqId !== toolReqId.current || toolKindRef.current !== kind) return;
       if (data?.provider === "none") {
         setToolError(
-          "当前未配置模型服务，申请工具暂不可用。请在 apps/web/.env.local 配置 DEEPSEEK_API_KEY 并重启服务，当前草稿已保留。"
+          data?.output ||
+            "当前未配置默认模型服务，申请工具暂不可用。请由部署者配置 AI_PROVIDER、AI_MODEL、AI_API_KEY（自定义接口再设置 AI_BASE_URL）后重启服务，当前草稿已保留。"
         );
         return;
       }
@@ -1525,6 +1527,7 @@ export function SandboxStudio({ initialEvaluation, atlasSchools, toolsAvailable 
         toolError={toolError}
         setToolError={setToolError}
         toolsAvailable={toolsAvailable}
+        aiDisplayName={aiDisplayName}
         toolBusy={toolBusy}
         runTool={runTool}
       />

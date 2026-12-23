@@ -1,3 +1,5 @@
+import { z } from "zod";
+import { generateAIObject, isAIConfigured } from "./ai";
 import type {
   CanonicalProgram,
   DecisionSignals,
@@ -6,9 +8,43 @@ import type {
   StudentProfile,
 } from "./types";
 
-function deepSeekConfigured(): boolean {
-  return Boolean(process.env.DEEPSEEK_API_KEY?.trim());
-}
+const extractedProfileSchema = z
+  .object({
+    eligibility: z.object({}).passthrough(),
+    competitiveness: z.object({}).passthrough(),
+    preferences: z.object({}).passthrough(),
+    snippets: z.record(z.string()).optional(),
+    unknownFields: z.array(z.string()).optional(),
+  })
+  .passthrough();
+
+const explainerSchema = z.object({
+  summaryReason: z.string().trim().min(1),
+  strengths: z
+    .array(
+      z
+        .object({
+          title: z.string().optional(),
+          detail: z.string().optional(),
+          studentFact: z.string().optional(),
+          projectBasis: z.string().optional(),
+        })
+        .passthrough()
+    )
+    .default([]),
+  optionalUpgrades: z
+    .array(
+      z
+        .object({
+          title: z.string().optional(),
+          detail: z.string().optional(),
+          studentFact: z.string().optional(),
+          projectBasis: z.string().optional(),
+        })
+        .passthrough()
+    )
+    .default([]),
+});
 
 /**
  * Extract structured 3-layer StudentProfile from raw resume text.
@@ -19,27 +55,14 @@ export async function extractProfileFromText(rawText: string): Promise<{
   provider: string;
 }> {
   const cleaned = rawText.trim().slice(0, 12000);
-  if (!deepSeekConfigured()) {
+  if (!isAIConfigured()) {
     return { profile: fallbackRegexExtract(cleaned), provider: "local-regex" };
   }
 
-  const baseUrl = (process.env.DEEPSEEK_BASE_URL || "https://api.deepseek.com").replace(/\/$/, "");
-  const model = process.env.DEEPSEEK_MODEL || "deepseek-chat";
-
-  const res = await fetch(`${baseUrl}/chat/completions`, {
-    method: "POST",
-    headers: {
-      Authorization: `Bearer ${process.env.DEEPSEEK_API_KEY}`,
-      "Content-Type": "application/json",
-    },
-    body: JSON.stringify({
-      model,
-      temperature: 0,
-      response_format: { type: "json_object" },
-      messages: [
-        {
-          role: "system",
-          content: `你是「寻津 · Masters Index」的简历结构化拆分器。
+  try {
+    const { object, provider, model } = await generateAIObject({
+      schema: extractedProfileSchema,
+      system: `你是「寻津 · Masters Index」的简历结构化拆分器。
 铁律：
 1. 只能提取简历原文中明确出现的事实。原文未提及的任何字段必须返回 null 或空数组 []，绝对禁止猜测或填默认值！
 2. 保留关键原文片段到 snippets（键为字段名，值为简历里的短句，方便学生核对）。
@@ -85,20 +108,24 @@ export async function extractProfileFromText(rawText: string): Promise<{
   "snippets": { [fieldName: string]: string },
   "unknownFields": string[]
 }`,
-        },
-        { role: "user", content: cleaned },
-      ],
-    }),
-    signal: AbortSignal.timeout(20000),
-  });
-
-  if (!res.ok) {
-    throw new Error(`DeepSeek extraction HTTP ${res.status}`);
+      prompt: cleaned,
+      temperature: 0,
+      timeoutMs: 20000,
+    });
+    const parsed = object as Record<string, any>;
+    const providerLabel = `${provider} (${model})`;
+    return { profile: mapExtractedProfile(parsed, providerLabel), provider: providerLabel };
+  } catch (err) {
+    console.warn("[LLM Extractor] falling back to local regex:", err);
+    return { profile: fallbackRegexExtract(cleaned), provider: "local-regex" };
   }
-  const json = await res.json();
-  const parsed = JSON.parse(json.choices[0].message.content);
+}
 
-  const profile: StudentProfile = {
+function mapExtractedProfile(
+  parsed: Record<string, any>,
+  providerLabel: string
+): StudentProfile {
+  return {
     confirmed: false,
     updatedAt: new Date().toISOString(),
     eligibility: {
@@ -145,21 +172,22 @@ export async function extractProfileFromText(rawText: string): Promise<{
         ? parsed.preferences.targetRegions
         : [],
       budgetMaxWan: parsed?.preferences?.budgetMaxWan ?? null,
-      preferredDurationMaxMonths: parsed?.preferences?.preferredDurationMaxMonths ?? null,
+      preferredDurationMaxMonths:
+        parsed?.preferences?.preferredDurationMaxMonths ?? null,
       degreePreference: Array.isArray(parsed?.preferences?.degreePreference)
         ? parsed.preferences.degreePreference
         : null,
     },
     extractionMeta: {
       sourceType: "resume_text",
-      provider: `deepseek (${model})`,
+      provider: providerLabel,
       extractedAt: new Date().toISOString(),
       snippets: parsed?.snippets ?? {},
-      unknownFields: Array.isArray(parsed?.unknownFields) ? parsed.unknownFields : [],
+      unknownFields: Array.isArray(parsed?.unknownFields)
+        ? parsed.unknownFields
+        : [],
     },
   };
-
-  return { profile, provider: "deepseek" };
 }
 
 /**
@@ -177,32 +205,20 @@ export async function generateStructuredExplanation(
   strengths: DiagnosticBullet[];
   optionalUpgrades: DiagnosticBullet[];
   summaryReason: string;
-  used: "deepseek" | "template";
+  used: "deepseek" | "openai-compatible" | "template";
+  model?: string | null;
 }> {
   const sids = program.provenance.sourceIds.slice(0, 3);
   const templateFallback = buildTemplateExplanation(program, profile, gates, signals);
 
-  if (options?.useRemoteAI === false || !deepSeekConfigured()) {
-    return { ...templateFallback, used: "template" };
+  if (options?.useRemoteAI === false || !isAIConfigured()) {
+    return { ...templateFallback, used: "template", model: null };
   }
 
   try {
-    const baseUrl = (process.env.DEEPSEEK_BASE_URL || "https://api.deepseek.com").replace(/\/$/, "");
-    const model = process.env.DEEPSEEK_MODEL || "deepseek-chat";
-    const res = await fetch(`${baseUrl}/chat/completions`, {
-      method: "POST",
-      headers: {
-        Authorization: `Bearer ${process.env.DEEPSEEK_API_KEY}`,
-        "Content-Type": "application/json",
-      },
-      body: JSON.stringify({
-        model,
-        temperature: 0.2,
-        response_format: { type: "json_object" },
-        messages: [
-          {
-            role: "system",
-            content: `你是「寻津 · Masters Index」的匹配诊断撰写器（System Two 解释层）。
+    const { object: parsed, provider, model } = await generateAIObject({
+      schema: explainerSchema,
+      system: `你是「寻津 · Masters Index」的匹配诊断撰写器（System Two 解释层）。
 铁律：
 1. 严禁输出任何“录取率/上岸概率”预测。
 2. 严禁把项目未公开的偏好写成“招生方会优先录取”。
@@ -219,10 +235,7 @@ export async function generateStructuredExplanation(
   ]
 }
 strengths 与 optionalUpgrades 各 1–3 条即可，无依据时宁可少写。`,
-          },
-          {
-            role: "user",
-            content: JSON.stringify({
+      prompt: JSON.stringify({
               program: {
                 school: program.schoolNameZh || program.schoolNameEn,
                 name: program.name,
@@ -242,39 +255,30 @@ strengths 与 optionalUpgrades 各 1–3 条即可，无依据时宁可少写。
                 overseas: profile.competitiveness.overseasExperience,
               },
               gateSummary: gates.map((g) => `${g.label}: ${g.status}`),
-              tier: signals.tier,
-            }),
-          },
-        ],
-      }),
-      signal: AbortSignal.timeout(15000),
+              tier: signals.tier,}),
+      temperature: 0.2,
+      timeoutMs: 15000,
     });
 
-    if (!res.ok) throw new Error(`DeepSeek explainer HTTP ${res.status}`);
-    const payload = await res.json();
-    const parsed = JSON.parse(payload.choices[0].message.content);
+    const strengths: DiagnosticBullet[] = parsed.strengths.slice(0, 3).map((b) => ({
+      title: b.title || "经历契合点",
+      detail: b.detail || "",
+      studentFact: b.studentFact || "",
+      projectBasis: b.projectBasis || "",
+      evidenceKind: "推论" as const,
+      sourceIds: sids,
+    }));
 
-    const strengths: DiagnosticBullet[] = Array.isArray(parsed.strengths)
-      ? parsed.strengths.slice(0, 3).map((b: Record<string, string>) => ({
-          title: b.title || "经历契合点",
-          detail: b.detail || "",
-          studentFact: b.studentFact || "",
-          projectBasis: b.projectBasis || "",
-          evidenceKind: "推论" as const,
-          sourceIds: sids,
-        }))
-      : templateFallback.strengths;
-
-    const optionalUpgrades: DiagnosticBullet[] = Array.isArray(parsed.optionalUpgrades)
-      ? parsed.optionalUpgrades.slice(0, 3).map((b: Record<string, string>) => ({
-          title: b.title || "可选强化方向",
-          detail: b.detail || "",
-          studentFact: b.studentFact || "",
-          projectBasis: b.projectBasis || "",
-          evidenceKind: "推论" as const,
-          sourceIds: sids,
-        }))
-      : templateFallback.optionalUpgrades;
+    const optionalUpgrades: DiagnosticBullet[] = parsed.optionalUpgrades
+      .slice(0, 3)
+      .map((b) => ({
+        title: b.title || "可选强化方向",
+        detail: b.detail || "",
+        studentFact: b.studentFact || "",
+        projectBasis: b.projectBasis || "",
+        evidenceKind: "推论" as const,
+        sourceIds: sids,
+      }));
 
     return {
       strengths: strengths.length ? strengths : templateFallback.strengths,
@@ -282,11 +286,12 @@ strengths 与 optionalUpgrades 各 1–3 条即可，无依据时宁可少写。
         ? optionalUpgrades
         : templateFallback.optionalUpgrades,
       summaryReason: parsed.summaryReason || templateFallback.summaryReason,
-      used: "deepseek",
+      used: provider,
+      model,
     };
   } catch (err) {
     console.warn("[LLM Explainer] falling back to template:", err);
-    return { ...templateFallback, used: "template" };
+    return { ...templateFallback, used: "template", model: null };
   }
 }
 

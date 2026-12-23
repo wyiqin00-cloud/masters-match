@@ -37,6 +37,10 @@ interface Props {
   programCases: AlumniCase[];
   schoolCases: AlumniCase[];
   sources: Record<string, SourceRecord>;
+  aiStatus?: {
+    available: boolean;
+    displayName: string | null;
+  };
 }
 
 const STATUS_BADGE: Record<
@@ -79,6 +83,7 @@ export function ProgramDetailClient({
   programCases,
   schoolCases,
   sources,
+  aiStatus,
 }: Props) {
   const { profile, setProfile, hasSavedProfile, compareIds, toggleCompare } =
     useApp();
@@ -624,15 +629,25 @@ export function ProgramDetailClient({
               <SlidersHorizontal className="w-3.5 h-3.5" />
               <span>What-If 背景沙盒</span>
             </button>
+            <span
+              className="text-[11.5px] text-ink-faint"
+              title={
+                aiStatus?.available
+                  ? `默认模型：${aiStatus.displayName ?? "已配置"}`
+                  : "未配置默认模型，将返回规则决策与模板解释"
+              }
+            >
+              {aiStatus?.available && aiStatus.displayName
+                ? `默认模型：${aiStatus.displayName}`
+                : "未配置默认模型 · 规则/模板模式"}
+            </span>
             <button
               onClick={() => runDiagnosis(profile, true)}
               disabled={diagLoading}
               className="h-9 px-4 rounded-full bg-oxford text-paper-light text-[12.5px] font-medium hover:bg-oxford-hover disabled:opacity-50 flex items-center gap-1.5 transition-colors"
             >
               <Sparkles className="w-3.5 h-3.5" />
-              <span>
-                {diagLoading ? "Agent 分析中..." : "运行 DeepSeek 深度诊断"}
-              </span>
+              <span>{diagLoading ? "诊断中..." : "运行深度诊断"}</span>
             </button>
           </div>
         </div>
