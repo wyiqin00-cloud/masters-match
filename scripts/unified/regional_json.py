@@ -458,7 +458,7 @@ def build_regional_json(builder: Builder, root: Path, dataset: str):
                 clause = clause.strip()
                 if not clause or not any(marker in clause for marker in ("生活", "住宿")):
                     continue
-                if re.match(r"^(?:生活费|住宿(?:费)?|费用)?(?:汇率|来源|核验日期)\s*[：:]", clause):
+                if re.match(r"^(?:生活费(?:用)?|住宿(?:费)?|费用)?(?:汇率|来源|核验日期|状态)\s*[：:]", clause):
                     continue
                 cleaned_clause = re.sub(
                     r"[（(]?(?:生活费|住宿(?:费)?|费用)?汇率\s*[：:]\s*(?:20\d{2}-\d{2}-\d{2}\s*)?[A-Z]{3}/[A-Z]{3}\s*\d+(?:\.\d+)?[）)]?",

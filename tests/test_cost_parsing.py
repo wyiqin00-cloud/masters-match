@@ -372,6 +372,26 @@ class CostParsingTest(unittest.TestCase):
         )
         self.assertEqual(len(distinct_stages), 2)
 
+        multiline_stages = self.parse(
+            "第一阶段 GBP 95（原币申请费）\n第二阶段 £95",
+            source_record_id="record",
+            intake_id="intake",
+            default_currency="GBP",
+            default_type="application_fee",
+            id_prefix="multiline-stage-fee",
+        )
+        self.assertEqual(len(multiline_stages), 2)
+
+        review_interview_stages = self.parse(
+            "材料审核阶段申请费 GBP 95\n面试阶段申请费 £95",
+            source_record_id="record",
+            intake_id="intake",
+            default_currency="GBP",
+            default_type="application_fee",
+            id_prefix="review-interview-fee",
+        )
+        self.assertEqual(len(review_interview_stages), 2)
+
     def test_europe_budget_basis_fx_metadata_is_not_parsed_as_living_cost(self):
         import json
         import shutil
@@ -390,7 +410,8 @@ class CostParsingTest(unittest.TestCase):
                 "住宿参考：GBP 880–1025/月；"
                 "生活费 GBP 1,500/月（生活费汇率：2026-12-18 GBP/CNY 8.57824268）；"
                 "生活费来源：https://www.lse.ac.uk/study-at-lse/graduate/msc-finance-and-risk\n"
-                "生活费汇率：2026-12-18 GBP/CNY 8.57824268"
+                "生活费汇率：2026-12-18 GBP/CNY 8.57824268\n"
+                "生活费用状态：学校/地区生活费情景"
             )
             eu_path.write_text(json.dumps(programs, ensure_ascii=False), encoding="utf-8")
 
@@ -406,6 +427,10 @@ class CostParsingTest(unittest.TestCase):
             self.assertFalse(
                 any(c["amountMin"] is not None and c["amountMin"] < 50 for c in living_or_housing),
                 f"FX rate leaked into living/housing costs: {living_or_housing}",
+            )
+            self.assertFalse(
+                any((c.get("originalText") or "").startswith("生活费用状态：") for c in living_or_housing),
+                f"Living status metadata leaked into living costs: {living_or_housing}",
             )
             amounts = {(c["costType"], c["amountMin"], c["amountMax"], c["currency"]) for c in living_or_housing}
             self.assertIn(("housing", 880.0, 1025.0, "GBP"), amounts)
