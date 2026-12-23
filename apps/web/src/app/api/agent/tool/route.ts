@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
+import { AgentToolRequestSchema, checkRateLimit } from "@/lib/agent/schemas";
 
 type ToolKind = "timeline" | "email" | "audit" | "essay";
 
@@ -31,12 +32,19 @@ const PROMPTS: Record<ToolKind, string> = {
 };
 
 export async function POST(req: NextRequest) {
+  const limited = checkRateLimit(req, "agent-tool", 15, 60_000);
+  if (limited) return limited;
+
   try {
-    const body = await req.json();
-    const kind = (body?.kind ?? "timeline") as ToolKind;
-    const input = String(body?.input ?? "").trim();
-    const profile = body?.profile ?? {};
-    const targetProgram = String(body?.targetProgram ?? "").trim();
+    const rawBody = await req.json();
+    const parsedReq = AgentToolRequestSchema.safeParse(rawBody);
+    if (!parsedReq.success) {
+      return NextResponse.json({ error: "请求参数无效或内容过长（上限 12,000 字）" }, { status: 400 });
+    }
+    const kind = parsedReq.data.kind as ToolKind;
+    const input = parsedReq.data.input.trim();
+    const profile = parsedReq.data.profile;
+    const targetProgram = parsedReq.data.targetProgram.trim();
 
     if (!PROMPTS[kind]) {
       return NextResponse.json({ error: "未知工具类型" }, { status: 400 });

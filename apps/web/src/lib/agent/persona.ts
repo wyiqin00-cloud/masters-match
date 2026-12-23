@@ -1,5 +1,85 @@
-import { getData } from "@/lib/data";
-import type { PersonaSnapshot, SlotKey } from "./types";
+import { getData } from "../data";
+import { parseBudgetMaxWan, parseGpa, parseLanguage, parseRegions } from "./slot-parser";
+import { MUST_ASK_SLOTS } from "./state-machine";
+import type { CitedProgramRef, PersonaSnapshot, SlotKey } from "./types";
+
+function filterMatchingItems(slots: Partial<Record<SlotKey, string>>) {
+  const { listItems } = getData();
+  const wantRegs = parseRegions(slots.regions_pref ?? "");
+  const tm = (slots.target_major ?? "").toLowerCase();
+  const budgetMax = parseBudgetMaxWan(slots.budget ?? "");
+
+  const filtered = listItems.filter((item) => {
+    if (wantRegs.length > 0 && !wantRegs.includes(item.region as (typeof wantRegs)[number])) {
+      return false;
+    }
+    if (tm && !/不确定|都可以|全部/.test(tm)) {
+      const wantsFin = /金融|fin|mif/i.test(tm);
+      const wantsEcon = /经济|econ/i.test(tm);
+      const wantsMgmt = /管理|mim|商科交叉|战略/i.test(tm);
+      const wantsBa = /分析|量化|ba\b|data|quant/i.test(tm);
+      const wantsAcc = /会计|税务|acc/i.test(tm);
+      const anySpecified = wantsFin || wantsEcon || wantsMgmt || wantsBa || wantsAcc;
+      if (anySpecified) {
+        const hit =
+          (wantsFin && item.discipline.includes("金融")) ||
+          (wantsEcon && item.discipline.includes("经济")) ||
+          (wantsMgmt && item.discipline.includes("管理")) ||
+          (wantsBa && (item.discipline.includes("分析") || item.discipline.includes("量化"))) ||
+          (wantsAcc && item.discipline.includes("会计"));
+        if (!hit) return false;
+      }
+    }
+    // Preserve unknown-fee programs (tuitionWan === null) instead of silently dropping them
+    if (
+      budgetMax !== null &&
+      budgetMax < 999 &&
+      item.tuitionWan !== null &&
+      item.tuitionWan > budgetMax + 8
+    ) {
+      return false;
+    }
+    return true;
+  });
+
+  return { totalPool: listItems.length, filtered, budgetMax, wantRegs };
+}
+
+/**
+ * Returns up to `limit` real verified (or best-available) programs matching the
+ * user's current slots so insights can cite verifiable program pages & URLs.
+ */
+export function getCitedProgramsForSlots(
+  slots: Partial<Record<SlotKey, string>>,
+  limit = 3
+): CitedProgramRef[] {
+  const { filtered } = filterMatchingItems(slots);
+  const sorted = [...filtered].sort((a, b) => {
+    const av = a.verificationStatus === "已核验" ? 1 : 0;
+    const bv = b.verificationStatus === "已核验" ? 1 : 0;
+    if (bv !== av) return bv - av;
+    const af = a.tuitionWan !== null && a.tuitionWan > 0 ? 1 : 0;
+    const bf = b.tuitionWan !== null && b.tuitionWan > 0 ? 1 : 0;
+    return bf - af;
+  });
+
+  const picked: CitedProgramRef[] = [];
+  const seenSchools = new Set<string>();
+  for (const item of sorted) {
+    if (seenSchools.has(item.schoolId)) continue;
+    seenSchools.add(item.schoolId);
+    picked.push({
+      id: item.id,
+      schoolName: item.schoolNameZh || item.schoolNameEn,
+      name: item.name,
+      tuitionDisplay: item.tuitionDisplay || "待核验",
+      verificationStatus: item.verificationStatus,
+      sourceUrl: item.sourceUrl || undefined,
+    });
+    if (picked.length >= limit) break;
+  }
+  return picked;
+}
 
 /**
  * Computes real shrinking candidate pool + MBTI-style 4-letter persona snapshot
@@ -8,55 +88,16 @@ import type { PersonaSnapshot, SlotKey } from "./types";
 export function computePersona(
   slots: Partial<Record<SlotKey, string>>,
   turnCount: number,
-  llmPersona?: { title?: string; roast?: string }
+  llmPersona?: { title?: string; roast?: string },
+  skippedSlots: SlotKey[] = []
 ): PersonaSnapshot {
-  const { listItems } = getData();
-  const totalPool = listItems.length;
-
-  // Real database filtering for live pool counter
+  const { totalPool, filtered, budgetMax, wantRegs } = filterMatchingItems(slots);
+  const poolCount = filtered.length;
   const regStr = slots.regions_pref ?? "";
-  const wantRegs: string[] = [];
-  if (/北美|美|加/.test(regStr)) wantRegs.push("北美");
-  if (/欧|英|法|德|荷|瑞/.test(regStr)) wantRegs.push("欧洲");
-  if (/港|HK/i.test(regStr)) wantRegs.push("香港");
-  if (/大陆|国内|清北|中大/.test(regStr)) wantRegs.push("大陆");
-
-  const tm = (slots.target_major ?? "").toLowerCase();
-  const budgetM = (slots.budget ?? "").match(/(\d{2,3})/);
-  const budgetMax = /30\s*万以内|30万内/.test(slots.budget ?? "")
-    ? 30
-    : /30[–-]50/.test(slots.budget ?? "")
-      ? 50
-      : /50[–-]80/.test(slots.budget ?? "")
-        ? 80
-        : budgetM
-          ? parseInt(budgetM[1], 10)
-          : null;
-
-  const filtered = listItems.filter((item) => {
-    if (wantRegs.length > 0 && !wantRegs.includes(item.region)) return false;
-    if (tm && !/不确定/.test(tm)) {
-      if (
-        (tm.includes("金融") && !item.discipline.includes("金融")) &&
-        (tm.includes("经济") && !item.discipline.includes("经济")) &&
-        (tm.includes("管理") && !item.discipline.includes("管理")) &&
-        (tm.includes("分析") && !item.discipline.includes("分析")) &&
-        (tm.includes("会计") && !item.discipline.includes("会计"))
-      ) {
-        return false;
-      }
-    }
-    if (budgetMax !== null && item.tuitionWan !== null && item.tuitionWan > budgetMax + 8) {
-      return false;
-    }
-    return true;
-  });
-
-  const poolCount = Math.max(filtered.length, wantRegs.length || tm ? 12 : totalPool);
 
   // Extract top representative countries/regions
   const countMap: Record<string, number> = {};
-  for (const x of filtered.slice(0, 120)) {
+  for (const x of filtered.slice(0, 200)) {
     countMap[x.country] = (countMap[x.country] ?? 0) + 1;
   }
   const topCities = Object.entries(countMap)
@@ -64,15 +105,18 @@ export function computePersona(
     .slice(0, 3)
     .map(([k]) => k.replace("中国", ""));
 
+  const parsedGpa = parseGpa(slots.gpa ?? "", slots.gpa_scale ?? "");
+  const parsedLang = parseLanguage(`${slots.language ?? ""} ${slots.language_score ?? ""}`);
+
   // ── 4 MBTI-like axes (null until signal appears → shown as dashed "待解锁"!) ──
   // 1. Strategy: 稳妥 (0) ↔ 敢冲 (100)
   let strategy: number | null = null;
-  if (slots.ranking_floor || slots.risk || slots.gpa) {
+  if (slots.ranking_floor || slots.risk || parsedGpa) {
     strategy = 50;
     if (/前\s*50|G5|顶尖|名校|冲/i.test(`${slots.ranking_floor ?? ""} ${slots.risk ?? ""}`)) strategy = 82;
     else if (/保底|稳|不卡/.test(`${slots.ranking_floor ?? ""} ${slots.risk ?? ""}`)) strategy = 26;
-    else if (/3\.7|3\.8|3\.9|88|90/.test(slots.gpa ?? "")) strategy = 72;
-    else if (/3\.0|3\.1|3\.2|78/.test(slots.gpa ?? "")) strategy = 38;
+    else if (parsedGpa && parsedGpa.pct >= 88) strategy = 72;
+    else if (parsedGpa && parsedGpa.pct < 80) strategy = 38;
   }
 
   // 2. Focus: 专业对口 (0) ↔ 校名优先 (100)
@@ -87,8 +131,8 @@ export function computePersona(
 
   // 3. City: 小镇 (0) ↔ 都市 (100)
   let city: number | null = null;
-  const cityStr = `${slots.city_size_pref ?? ""} ${slots.car_need ?? ""} ${slots.regions_pref ?? ""}`;
-  if (/大城市|都市|地铁|不开车|不需要开车|伦敦|纽约|香港|上海|北京/.test(cityStr)) city = 84;
+  const cityStr = `${slots.city_size_pref ?? ""} ${slots.car_need ?? ""} ${regStr}`;
+  if (/大城市|都市|地铁|不开车|不需要开车|伦敦|纽约|香港|新加坡|上海|北京|悉尼|墨尔本/.test(cityStr)) city = 84;
   else if (/小镇|大学城|安静|开车/.test(cityStr)) city = 22;
 
   // 4. Pace: 早规划 (0) ↔ 当届冲 (100)
@@ -105,15 +149,16 @@ export function computePersona(
   const c4 = pace === null ? "?" : pace >= 50 ? "A" : "P";
   const code = `${c1}-${c2}-${c3}-${c4}`;
 
-  // Short catchy 2–4 char titles (NO clunky long sentences!)
+  // Short catchy 2–5 char titles
   let title = "寻津新手";
   if (Object.keys(slots).length === 0) title = "待解锁";
   else if (/读博|直博|PhD/i.test(slots.career_goal ?? "")) title = "学术苗子";
-  else if (/30\s*万|省钱|紧/.test(slots.budget ?? "")) title = "精算省钱王";
-  else if (/不开车|地铁|大城市/.test(cityStr) && /英|欧/.test(regStr)) title = "都市派";
+  else if (budgetMax !== null && budgetMax <= 35) title = "精算省钱王";
+  else if (/不开车|地铁|大城市/.test(cityStr) && wantRegs.includes("欧洲")) title = "都市派";
   else if (/大一|大二/.test(slots.grade ?? "")) title = "早鸟选手";
-  else if (/港|HK/i.test(regStr)) title = "港新急先锋";
-  else if (/欧|法|德|荷/.test(regStr)) title = "欧陆清醒派";
+  else if (wantRegs.includes("香港") || wantRegs.includes("新加坡")) title = "港新急先锋";
+  else if (wantRegs.includes("澳洲")) title = "澳新务实派";
+  else if (wantRegs.includes("欧洲")) title = "欧陆清醒派";
   else if (c1 === "R" && c2 === "B") title = "冲校派";
   else if (c2 === "M") title = "硬核专业党";
   else if (c1 === "S") title = "稳健派";
@@ -126,13 +171,13 @@ export function computePersona(
 
   // Crisp, punchy stamp tags
   const tags: string[] = [];
-  if (slots.gpa) tags.push(`GPA ${slots.gpa.replace(/[^0-9.]/g, "").slice(0, 4) || slots.gpa.slice(0, 6)}`);
-  if (/雅思.*7|7\.0|7\.5|8/.test(`${slots.language ?? ""} ${slots.language_score ?? ""}`)) tags.push("雅思已过关");
-  else if (/还没考|未考/.test(slots.language ?? "")) tags.push("语言待出分");
+  if (parsedGpa) tags.push(`GPA ${parsedGpa.value}`);
+  if (parsedLang.band === "7.0+") tags.push("语言达高线");
+  else if (parsedLang.band === "未考") tags.push("语言待出分");
   if (/不开车|地铁|公交/.test(slots.car_need ?? "")) tags.push("不开车");
-  if (budgetMax !== null) tags.push(`${budgetMax}万内`);
+  if (budgetMax !== null && budgetMax < 999) tags.push(`${budgetMax}万内`);
   if (/头部|券商|投行|咨询/.test(slots.internships ?? "")) tags.push("实习加分");
-  else if (!slots.internships || /没有|无/.test(slots.internships)) {
+  else if (!slots.internships || /^(暂时)?(没有|无)/.test(slots.internships.trim())) {
     if (Object.keys(slots).length >= 3) tags.push("实习待补");
   }
   if (/量化|分析|数/.test(`${slots.target_major ?? ""} ${slots.major ?? ""}`)) tags.push("量化路线");
@@ -140,9 +185,9 @@ export function computePersona(
   // Sharp, concise roast line
   let roast = "再聊一句，你的申研原型就快出来了。";
   if (Object.keys(slots).length >= 2) {
-    if (tags.includes("不开车") && budgetMax !== null) {
+    if (tags.includes("不开车") && budgetMax !== null && budgetMax < 999) {
       roast = `想住地铁方便的城，又要卡住 ${budgetMax} 万预算——伦敦边角料可不少。`;
-    } else if (/还没考/.test(slots.language ?? "")) {
+    } else if (parsedLang.band === "未考") {
       roast = "学校先挑着，但语言线才是第一道真门槛。";
     } else if (tags.includes("实习待补") && /金融|商|管理/.test(slots.target_major ?? "")) {
       roast = "分数底子还行，接下来最值钱的筹码是 1 段对口实习。";
@@ -158,8 +203,10 @@ export function computePersona(
     roast = llmPersona.roast.trim();
   }
 
-  const mustDone = ["grade", "school", "major", "gpa", "language", "internships", "regions_pref", "target_major", "budget"]
-    .every((k) => Boolean(slots[k as SlotKey]));
+  const skippedSet = new Set(skippedSlots);
+  const mustDone = MUST_ASK_SLOTS.every(
+    (k) => Boolean(slots[k]) || skippedSet.has(k)
+  );
 
   return {
     code,
@@ -170,6 +217,6 @@ export function computePersona(
     poolCount,
     totalPool,
     topCities,
-    stamped: mustDone,
+    stamped: mustDone || turnCount >= 12,
   };
 }

@@ -2,10 +2,24 @@ import { NextRequest, NextResponse } from "next/server";
 import { getData } from "@/lib/data";
 import { classifyFeeStatus } from "@/lib/fee-status";
 import { findCityForSchool } from "@/lib/agent/cities";
+import {
+  parseBudgetMaxWan,
+  parseGpa,
+  parseLanguage,
+  parseRegions,
+} from "@/lib/agent/slot-parser";
+import {
+  AgentDiagnoseRequestSchema,
+  checkRateLimit,
+  sanitizeSlotsRecord,
+} from "@/lib/agent/schemas";
+import { SLOT_LABELS } from "@/lib/agent/question-bank";
 import { discoverPrograms } from "@/lib/match-engine";
 import { createEmptyProfile } from "@/lib/client-profile";
 import type { StudentProfile } from "@/lib/types";
 import type { AgentDiagnosisPayload, SlotKey } from "@/lib/agent/types";
+
+const ALLOWED_SLOTS = new Set<string>(Object.keys(SLOT_LABELS));
 
 function slotsToStudentProfile(slots: Partial<Record<SlotKey, string>>): StudentProfile {
   const p = createEmptyProfile();
@@ -13,36 +27,17 @@ function slotsToStudentProfile(slots: Partial<Record<SlotKey, string>>): Student
   p.eligibility.undergradSchool = slots.school ?? null;
   p.eligibility.major = slots.major ?? null;
 
-  const gpaStr = slots.gpa ?? "";
-  const numM = gpaStr.match(/(\d+(?:\.\d+)?)/);
-  if (numM) {
-    const val = parseFloat(numM[1]);
-    p.competitiveness.gpa = val;
-    if ((slots.gpa_scale ?? "").includes("100") || val > 5) {
-      p.competitiveness.gpaScale = 100;
-    } else if ((slots.gpa_scale ?? "").includes("5")) {
-      p.competitiveness.gpaScale = 5;
-    } else {
-      p.competitiveness.gpaScale = 4;
-    }
+  const parsedGpa = parseGpa(slots.gpa ?? "", slots.gpa_scale ?? "");
+  if (parsedGpa) {
+    p.competitiveness.gpa = parsedGpa.value;
+    p.competitiveness.gpaScale = parsedGpa.scale;
   }
 
-  const langStr = `${slots.language ?? ""} ${slots.language_score ?? ""}`;
-  const ieltsM = langStr.match(/(\d(?:\.\d)?)/);
-  if (/雅思|IELTS/i.test(langStr) && ieltsM) {
-    const v = parseFloat(ieltsM[1]);
-    if (v >= 4 && v <= 9) {
-      p.eligibility.englishTest = "IELTS";
-      p.eligibility.ieltsOverall = v;
-    }
-  } else if (/托福|TOEFL/i.test(langStr)) {
-    const tm = langStr.match(/(\d{2,3})/);
-    if (tm) {
-      p.eligibility.englishTest = "TOEFL";
-      p.eligibility.toeflOverall = parseInt(tm[1], 10);
-    }
-  } else if (/还没考|未考/.test(langStr)) {
-    p.eligibility.englishTest = "未考";
+  const parsedLang = parseLanguage(`${slots.language ?? ""} ${slots.language_score ?? ""}`);
+  if (parsedLang.test) {
+    p.eligibility.englishTest = parsedLang.test;
+    p.eligibility.ieltsOverall = parsedLang.ieltsOverall;
+    p.eligibility.toeflOverall = parsedLang.toeflOverall;
   }
 
   const testStr = slots.gmat_gre ?? "";
@@ -87,25 +82,12 @@ function slotsToStudentProfile(slots: Partial<Record<SlotKey, string>>): Student
     p.competitiveness.overseasExperience = slots.overseas;
   }
 
-  // Preferences
-  const regStr = slots.regions_pref ?? "";
-  const regNoSg = regStr.replace(/新加坡/g, "");
-  const regs: string[] = [];
-  if (/北美|美国|美硕|美博|加拿大|加国/.test(regNoSg) || (/(?<![新])美(?![国])/.test(regNoSg) && !/拉美|南美/.test(regNoSg))) regs.push("北美");
-  if (/欧|英|法|德|荷|瑞/.test(regNoSg)) regs.push("欧洲");
-  if (/港|HK/i.test(regNoSg)) regs.push("香港");
-  if (/新加坡|新国立|南洋|NUS|NTU|SMU/i.test(regStr)) regs.push("新加坡");
-  if (/澳|悉尼|墨尔本|莫纳什|蒙纳什|昆士兰|UNSW|澳国立/i.test(regNoSg)) regs.push("澳洲");
-  if (/大陆|国内|清北|中大/.test(regNoSg)) regs.push("大陆");
-  p.preferences.targetRegions = regs;
+  // Preferences (reusing unified parser)
+  p.preferences.targetRegions = parseRegions(slots.regions_pref ?? "");
 
-  const bStr = slots.budget ?? "";
-  if (/30\s*万以内|30万内/.test(bStr)) p.preferences.budgetMaxWan = 30;
-  else if (/30[–-]50/.test(bStr)) p.preferences.budgetMaxWan = 50;
-  else if (/50[–-]80/.test(bStr)) p.preferences.budgetMaxWan = 80;
-  else {
-    const bm = bStr.match(/(\d{2,3})/);
-    if (bm) p.preferences.budgetMaxWan = parseInt(bm[1], 10);
+  const budgetMax = parseBudgetMaxWan(slots.budget ?? "");
+  if (budgetMax !== null && budgetMax < 999) {
+    p.preferences.budgetMaxWan = budgetMax;
   }
 
   if (/一年/.test(slots.duration ?? "")) p.preferences.preferredDurationMaxMonths = 15;
@@ -116,9 +98,16 @@ function slotsToStudentProfile(slots: Partial<Record<SlotKey, string>>): Student
 }
 
 export async function POST(req: NextRequest) {
+  const limited = checkRateLimit(req, "agent-diagnose", 20, 60_000);
+  if (limited) return limited;
+
   try {
-    const body = await req.json();
-    const slots = (body?.slots ?? {}) as Partial<Record<SlotKey, string>>;
+    const rawBody = await req.json();
+    const parsedReq = AgentDiagnoseRequestSchema.safeParse(rawBody);
+    if (!parsedReq.success) {
+      return NextResponse.json({ error: "请求参数无效" }, { status: 400 });
+    }
+    const slots = sanitizeSlotsRecord(parsedReq.data.slots, ALLOWED_SLOTS);
     const profile = slotsToStudentProfile(slots);
     const { cases, schoolById, programById } = getData();
 

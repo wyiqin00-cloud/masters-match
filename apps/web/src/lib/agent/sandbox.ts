@@ -1,5 +1,5 @@
-import { getData } from "@/lib/data";
-import { classifyFeeStatus } from "@/lib/fee-status";
+import { getData } from "../data";
+import { classifyFeeStatus } from "../fee-status";
 import { findCityForSchool } from "./cities";
 import type { CityLifestyle } from "./types";
 import type { ProgramListItem } from "@/lib/types";
@@ -269,11 +269,14 @@ export function evaluateSandbox(
   const rejectedSet = new Set(state.rejectedIds);
   const rejectedSchoolSet = new Set(state.rejectedSchoolIds);
 
-  // 1. Base filter: degree kind (phd -> doctoral or research, else master) + discipline + region + rejected
+  // 1. Base filter: degree kind (phd -> doctoral or research master's, else master) + discipline + region + rejected
   const baseEligible = listItems.filter((item) => {
     if (rejectedSet.has(item.id) || rejectedSchoolSet.has(item.schoolId)) return false;
     if (state.careerGoal === "phd") {
-      if (item.kind !== "doctoral") return false;
+      const isResearchStep =
+        item.kind === "doctoral" ||
+        /\bmres\b|research|研究型/i.test(`${item.name} ${item.nameZh} ${item.route}`);
+      if (!isResearchStep) return false;
     } else if (item.kind !== "master") {
       return false;
     }
@@ -449,6 +452,26 @@ export function evaluateSandbox(
     { label: "保底", items: strictMatched.filter((x) => x.tier === "保底").slice(0, 3) },
   ];
 
+  // Grounded citations: up to 3 distinct verified programs backing the pool/insight
+  const itemById = new Map(listItems.map((it) => [it.id, it]));
+  const citedPrograms: NonNullable<SandboxEvaluation["citedPrograms"]> = [];
+  const seenCitedSchools = new Set<string>();
+  for (const c of strictMatched.length > 0 ? strictMatched : effectiveShown) {
+    if (seenCitedSchools.has(c.schoolId)) continue;
+    seenCitedSchools.add(c.schoolId);
+    const rawItem = itemById.get(c.id);
+    citedPrograms.push({
+      id: c.id,
+      schoolName: c.schoolName,
+      name: c.name,
+      tuitionDisplay: c.tuitionDisplay,
+      qsRank: c.qsRank,
+      verificationStatus: c.verificationStatus,
+      sourceUrl: rawItem?.sourceUrl || undefined,
+    });
+    if (citedPrograms.length >= 3) break;
+  }
+
   return {
     totalBase,
     matchedCount: strictMatched.length,
@@ -460,6 +483,7 @@ export function evaluateSandbox(
     countryCounts,
     hardGaps: hardGaps.slice(0, 3),
     insight,
+    citedPrograms,
     pair,
     buckets,
     unknownFeeSamples: unknownFeePool.slice(0, 4),
