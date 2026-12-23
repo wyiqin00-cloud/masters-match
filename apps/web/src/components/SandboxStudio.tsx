@@ -821,6 +821,14 @@ export function SandboxStudio({ initialEvaluation, atlasSchools, toolsAvailable 
                     全部项目
                   </Link>
                 </div>
+
+                <Link
+                  href="/plan"
+                  className="inline-flex items-center gap-2 px-4 py-2 rounded-full border border-oxford/25 bg-paper-card/85 text-[13px] text-oxford hover:border-oxford transition-colors"
+                >
+                  <span>四步申请流程：填背景 → 推荐 → 对比 → 行动清单</span>
+                  <ArrowRight className="w-3.5 h-3.5" />
+                </Link>
               </div>
             </div>
 
