@@ -35,21 +35,13 @@ export async function diagnoseProgram(
   );
 
   // Step 4: System Two structured explanation
-  const explanation = useRemote
-    ? await generateStructuredExplanation(
-        program,
-        profile,
-        ruleRes.hardRequirements,
-        signals
-      )
-    : {
-        ...(await generateStructuredExplanation(
-          program,
-          profile,
-          ruleRes.hardRequirements,
-          signals
-        )),
-      };
+  const explanation = await generateStructuredExplanation(
+    program,
+    profile,
+    ruleRes.hardRequirements,
+    signals,
+    { useRemoteAI: useRemote }
+  );
 
   // Goal fit matrix (NEVER infer unstated preferences)
   const pref = profile.preferences;
