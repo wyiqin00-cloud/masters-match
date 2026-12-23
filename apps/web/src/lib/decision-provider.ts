@@ -127,7 +127,7 @@ async function callDeepSeekSystemOneAdapter(
       messages: [
         {
           role: "system",
-          content: `你是「问津 · Masters Index」的 System One 决策适配器（模拟 Jev 校准概率判断）。
+          content: `你是「寻津 · Masters Index」的 System One 决策适配器（模拟 Jev 校准概率判断）。
 严格规则：
 1. 禁止估算或提及“录取率/上岸概率”。
 2. 只能基于传入的 student 与 program 事实做判断，缺失字段标低证据完整度，不把未知算短板。

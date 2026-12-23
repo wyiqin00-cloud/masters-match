@@ -1,6 +1,7 @@
 import type { CityLifestyle } from "./types";
+import type { FeeStatusKind } from "@/lib/fee-status";
 
-export type SchoolOrigin = "中山大学" | "其他";
+export type SchoolOrigin = "中山大学" | "985" | "211" | "双非" | "海本" | "其他";
 export type GpaBand = "<80" | "80-85" | "85-90" | "90+";
 export type LangStatus = "未考" | "6.5" | "7.0+";
 export type CareerGoal = "return" | "stay" | "phd";
@@ -74,6 +75,8 @@ export interface SandboxProgramCard {
   tuitionDisplay: string;
   tuitionWan: number | null;
   tuitionUnknown: boolean;
+  feeStatus?: FeeStatusKind;
+  feeBadgeLabel?: string;
   estimatedTotalWan: number | null;
   qsRank: string;
   qsNum: number | null;

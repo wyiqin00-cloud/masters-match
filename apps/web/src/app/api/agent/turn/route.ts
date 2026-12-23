@@ -27,7 +27,7 @@ const PERSONAL_SYSTEM = `你是「寻津」的留学申请顾问（软萌但说�
 2. 严禁假温柔套话（禁用：别慌、太正常了、贴心、小手卡、抽屉、梦想之旅、开启旅程、加油哦、完全没关系、底子挺扎实的）。
 3. **一次只问 1 个最关键的短问题**（优先从 candidate_questions 里挑，绝不漏掉 GPA、语言成绩、实习经历、目标地区、目标方向、预算）。
 4. 若用户回复很短（如“3.6”“还没考”“没有”），对照 last_asked_slot 精准写入 updated_slots！
-5. 绝不虚构录取率。绝不重复已问/已填槽位。school 问法仅保留 ["中山大学","其他"]。
+5. 绝不虚构录取率。绝不重复已问/已填槽位。school 问法建议提供 ["985","211","双非","海本"]（用户也可直接输入校名）。
 6. 同时生成好记有趣的「申研原型」：persona_title（2–5字短称号）与 persona_roast（一句锐评，12–28字）。
 7. 返回严格 JSON：
 {
@@ -220,7 +220,7 @@ export async function POST(req: NextRequest) {
                       text: String(modelQ.text),
                       options:
                         modelQ.slot === "school"
-                          ? ["中山大学", "其他"]
+                          ? ["985", "211", "双非", "海本"]
                           : Array.isArray(modelQ.options)
                             ? modelQ.options.slice(0, 3).map(String)
                             : [],
@@ -234,7 +234,7 @@ export async function POST(req: NextRequest) {
                         slot: fallbackQ.slot,
                         text: fallbackQ.text,
                         options:
-                          fallbackQ.slot === "school" ? ["中山大学", "其他"] : [],
+                          fallbackQ.slot === "school" ? ["985", "211", "双非", "海本"] : [],
                         optional: true,
                       },
                     ]
@@ -278,7 +278,7 @@ export async function POST(req: NextRequest) {
               id: q.id,
               slot: q.slot,
               text: q.text,
-              options: q.slot === "school" ? ["中山大学", "其他"] : [],
+              options: q.slot === "school" ? ["985", "211", "双非", "海本"] : [],
               optional: true,
             },
           ]

@@ -10,7 +10,6 @@ import { cn } from "@/lib/utils";
 export function SiteHeader() {
   const pathname = usePathname();
   const { setPaletteOpen, compareIds, setCompareOpen } = useApp();
-  const isHome = pathname === "/";
 
   return (
     <header className="sticky top-0 z-40 h-16 bg-paper/95 backdrop-blur-md border-b border-rule/80">
@@ -48,16 +47,18 @@ export function SiteHeader() {
           >
             项目库
           </Link>
-          {!isHome && (
-            <button
-              onClick={() => setPaletteOpen(true)}
-              className="h-8 px-3 rounded-full bg-paper-card border border-rule text-[12px] text-ink-secondary hover:border-oxford flex items-center gap-1.5"
-              aria-label="全局搜索"
-            >
-              <Search className="w-3.5 h-3.5" />
-              <span className="hidden sm:inline">检索</span>
-            </button>
-          )}
+          <button
+            onClick={() => setPaletteOpen(true)}
+            className="h-8 px-3 rounded-full bg-paper-card border border-rule text-[12px] text-ink-secondary hover:border-oxford flex items-center gap-1.5 transition-colors"
+            aria-label="全局搜索（⌘K）"
+            title="全局搜索（⌘K / Ctrl+K）"
+          >
+            <Search className="w-3.5 h-3.5" />
+            <span className="hidden sm:inline">检索</span>
+            <kbd className="hidden md:inline text-[10px] font-mono text-ink-faint border border-rule/80 rounded px-1 py-px">
+              ⌘K
+            </kbd>
+          </button>
           {compareIds.length > 0 && (
             <button
               onClick={() => setCompareOpen(true)}

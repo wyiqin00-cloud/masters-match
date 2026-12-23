@@ -41,21 +41,12 @@ export default function RootLayout({
       className={`${jakarta.variable} ${nunito.variable}`}
     >
       <head>
-        {/* Free commercial Chinese webfonts (smart-sliced CDN) */}
+        {/* Default Chinese webfont only; alternative presets load on demand in FontSwitcher */}
         <link
-          rel="stylesheet"
-          crossOrigin="anonymous"
-          href="https://cdn.jsdelivr.net/npm/misans@5.0.0/lib/Normal/MiSansVF.min.css"
-        />
-        <link
+          id="font-preset-wenkai"
           rel="stylesheet"
           crossOrigin="anonymous"
           href="https://cdn.jsdelivr.net/npm/lxgw-wenkai-screen-webfont@1.7.0/style.css"
-        />
-        <link
-          rel="stylesheet"
-          crossOrigin="anonymous"
-          href="https://cdn.jsdelivr.net/npm/@chinese-fonts/dyh@3.0.0/dist/SmileySans-Oblique/result.css"
         />
         <noscript>
           <style>{`#opening-curtain{display:none !important}`}</style>

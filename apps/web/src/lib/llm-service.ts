@@ -39,7 +39,7 @@ export async function extractProfileFromText(rawText: string): Promise<{
       messages: [
         {
           role: "system",
-          content: `你是「问津 · Masters Index」的简历结构化拆分器。
+          content: `你是「寻津 · Masters Index」的简历结构化拆分器。
 铁律：
 1. 只能提取简历原文中明确出现的事实。原文未提及的任何字段必须返回 null 或空数组 []，绝对禁止猜测或填默认值！
 2. 保留关键原文片段到 snippets（键为字段名，值为简历里的短句，方便学生核对）。
@@ -201,7 +201,7 @@ export async function generateStructuredExplanation(
         messages: [
           {
             role: "system",
-            content: `你是「问津 · Masters Index」的匹配诊断撰写器（System Two 解释层）。
+            content: `你是「寻津 · Masters Index」的匹配诊断撰写器（System Two 解释层）。
 铁律：
 1. 严禁输出任何“录取率/上岸概率”预测。
 2. 严禁把项目未公开的偏好写成“招生方会优先录取”。
