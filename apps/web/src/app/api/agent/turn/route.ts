@@ -6,6 +6,10 @@ import { sanitizeAgentText, sanitizeUserInput } from "@/lib/agent/guardrails";
 import { checkRateLimit } from "@/lib/agent/rate-limit";
 import { parseRequest } from "@/lib/agent/request";
 import { AgentTurnRequestSchema } from "@/lib/agent/schemas";
+import {
+  buildFallbackAck,
+  extractDeterministicSlots,
+} from "@/lib/agent/fallback-extract";
 import { AGENT_TOOL_DEFINITIONS, normalizeToolCalls, runToolCalls } from "@/lib/agent/tools";
 import { getData } from "@/lib/data";
 import type {
@@ -315,10 +319,16 @@ export async function POST(req: NextRequest) {
       }
     }
 
-    const nextPick = selectCandidateQuestions(preSlots, lastMessage, 1);
+    const extracted = extractDeterministicSlots(lastMessage, lastAskedSlot);
+    const mergedState: AgentProfileState = {
+      ...preSlots,
+      slots: { ...preSlots.slots, ...extracted.updated_slots },
+      skipped: Array.from(new Set([...preSlots.skipped, ...extracted.skipped_slots])),
+    };
+    const nextPick = selectCandidateQuestions(mergedState, lastMessage, 1);
     const q = nextPick.questions[0];
     return NextResponse.json<AgentTurnResponse>({
-      ack: lastMessage ? "记下了。" : "跟我说说你的情况就行。",
+      ack: buildFallbackAck(extracted, lastMessage),
       questions: q
         ? [
             {
@@ -330,12 +340,12 @@ export async function POST(req: NextRequest) {
             },
           ]
         : [],
-      updated_slots: {},
-      skipped_slots: [],
+      updated_slots: extracted.updated_slots,
+      skipped_slots: extracted.skipped_slots,
       next_action: q ? "continue" : "show_results",
       stage: q ? nextPick.stage : "results",
       provider: "state-machine",
-      persona: computePersona(preSlots.slots, turnCount),
+      persona: computePersona(mergedState.slots, turnCount),
     });
   } catch (err) {
     console.error("[/api/agent/turn]", err);
