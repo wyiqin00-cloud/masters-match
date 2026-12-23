@@ -33,7 +33,10 @@ COST_KEYWORDS = [
 ]
 SUMMARY_LINE_RE = re.compile(r"原币(?:申请费|学费|费用)")
 DISTINCT_STAGE_RE = re.compile(
-    r"第[一二三四1234](?:阶段|轮|批|学期|年)|round\s*\d+|stage\s*\d+|\bM[12]\b|单一方向|两个方向|本地生|本地学生|国际生|国际学生|非欧盟|海外本科|认可高校",
+    r"第[一二三四五12345](?:阶段|轮|批|学期|年)|round\s*\d+|stage\s*\d+|\bM[12]\b|"
+    r"材料审核(?:阶段)?|初审(?:阶段)?|复审(?:阶段)?|面试(?:阶段)?|笔试(?:阶段)?|审核(?:阶段)?|"
+    r"评估(?:阶段)?|网申(?:阶段)?|提交(?:阶段)?|补交(?:阶段)?|review|interview|"
+    r"单一方向|两个方向|本地生|本地学生|国际生|国际学生|非欧盟|海外本科|认可高校",
     re.IGNORECASE,
 )
 
@@ -269,13 +272,19 @@ def _is_equivalent_restatement(clause: str, left_entry, right_entry) -> bool:
         return False
     left_line = clause[left_span[0]:left_span[1]]
     right_line = clause[right_span[0]:right_span[1]]
-    # A summary prefix line restates the detailed charge on a following line.
-    if SUMMARY_LINE_RE.search(left_line) or SUMMARY_LINE_RE.search(right_line):
-        return True
+    # Check distinct stage / applicability markers BEFORE summary-line matching
+    # so different stages (e.g. stage 1 vs stage 2, document review vs interview)
+    # are never collapsed even when one line carries an "原币申请费" note.
     left_stages = _local_segment_label(left_line, left_match.start() - left_span[0], left_match.end() - left_span[0])
     right_stages = _local_segment_label(right_line, right_match.start() - right_span[0], right_match.end() - right_span[0])
     if left_stages and right_stages and left_stages != right_stages:
         return False
+    left_is_summary = bool(SUMMARY_LINE_RE.search(left_line))
+    right_is_summary = bool(SUMMARY_LINE_RE.search(right_line))
+    if (left_is_summary and right_is_summary) or (left_stages != right_stages and not (left_is_summary or right_is_summary)):
+        return False
+    if left_is_summary or right_is_summary:
+        return True
     left_token = (left_match.group("currency") or "").strip().upper()
     right_token = (right_match.group("currency") or "").strip().upper()
     return left_token != right_token
