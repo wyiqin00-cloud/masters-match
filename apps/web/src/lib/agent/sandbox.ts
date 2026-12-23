@@ -2,7 +2,7 @@ import { getData } from "@/lib/data";
 import { classifyFeeStatus } from "@/lib/fee-status";
 import { classifyProgramTier, parseQsNum } from "@/lib/tiering";
 import { findCityForSchool } from "./cities";
-import type { CityLifestyle } from "./types";
+import { estimateAnnualLivingWan, estimateLivingCostWan } from "./sandbox-shared";
 import type { ProgramListItem } from "@/lib/types";
 import type {
   ContrastPair,
@@ -13,23 +13,6 @@ import type {
 } from "./sandbox-shared";
 
 export * from "./sandbox-shared";
-
-function estimateAnnualLivingWan(city: CityLifestyle | null, country: string): number {
-  if (city?.monthlyLivingCny) {
-    const nums = city.monthlyLivingCny.match(/(\d+(?:\.\d+)?)/g);
-    if (nums && nums.length > 0) {
-      const vals = nums.map(Number);
-      const avgMonthly = vals.reduce((a, b) => a + b, 0) / vals.length;
-      return Math.round(avgMonthly * 10) / 10 * 1.2; // ~12 months rough estimate
-    }
-  }
-  if (country === "美国") return 18;
-  if (country === "英国") return 15;
-  if (country === "瑞士") return 18;
-  if (country === "中国香港") return 12;
-  if (country === "中国大陆") return 4;
-  return 11;
-}
 
 function computeTier(
   item: ProgramListItem,
@@ -89,13 +72,15 @@ function toCard(item: ProgramListItem, state: SandboxState): SandboxProgramCard 
     kind: item.kind,
   });
   const tuitionWan = item.tuitionWan !== null && item.tuitionWan > 0 ? item.tuitionWan : null;
-  const livingWan = estimateAnnualLivingWan(cityInfo, item.country);
-  const years = item.durationMonths ? Math.max(0.75, Math.min(2.5, item.durationMonths / 12)) : 1;
+  const livingWan = estimateLivingCostWan(
+    estimateAnnualLivingWan(cityInfo, item.country),
+    item.durationMonths
+  );
   const estimatedTotalWan =
     fee.kind === "free"
-      ? Math.round(livingWan * years * 10) / 10
+      ? Math.round(livingWan * 10) / 10
       : tuitionWan !== null
-        ? Math.round((tuitionWan + livingWan * years) * 10) / 10
+        ? Math.round((tuitionWan + livingWan) * 10) / 10
         : null;
   const language = languageCheck(item, state);
   const tier = language.languageGap ? "冲刺" : computeTier(item, qsNum, state);
