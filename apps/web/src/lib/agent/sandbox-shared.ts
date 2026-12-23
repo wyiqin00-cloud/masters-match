@@ -154,11 +154,23 @@ export function detectTimelineConflicts(
   state: SandboxState
 ): TimelineConflict[] {
   const conflicts: TimelineConflict[] = [];
-  if (placement.ielts === "autumn" && placement.apply === "autumn") {
+  const slotOrder: Record<string, number> = {
+    now: 0,
+    summer: 1,
+    autumn: 2,
+    winter: 3,
+  };
+  const ieltsOrder = slotOrder[placement.ielts];
+  const applyOrder = slotOrder[placement.apply];
+  if (ieltsOrder !== undefined && applyOrder !== undefined && ieltsOrder >= applyOrder) {
     conflicts.push({
       severity: "high",
-      title: "语言考试与首轮网申撞在同一窗口",
-      advice: "港校/北美多数要求递交时带合格语言；把雅思前移到暑期或近期，才能赶上首轮红利。",
+      title:
+        ieltsOrder > applyOrder
+          ? "语言考试晚于网申，出分可能赶不上申请"
+          : "语言考试与首轮网申撞在同一窗口",
+      advice:
+        "申请时必须提交语言成绩的项目需要网申前出分；若目标项目允许后补，请核实官网的补交截止、最低分数及是否影响审理。政策未知时以官网为准，不能默认可以后补或时间充足。",
     });
   }
   if (
