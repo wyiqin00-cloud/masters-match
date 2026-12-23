@@ -763,9 +763,9 @@ export function SandboxStudio({ initialEvaluation, atlasSchools, toolsAvailable 
                   className="w-[144px] sm:w-[162px] aspect-square select-none pointer-events-none"
                 >
                   <img
-                    src="/images/lingnan-lion.jpg"
+                    src="/images/lingnan-lion-cutout.png"
                     alt="岭南学院红灰小狮子"
-                    className="w-full h-full object-contain"
+                    className="w-full h-full object-contain scale-[0.83]"
                   />
                 </motion.div>
               </div>
