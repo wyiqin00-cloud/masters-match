@@ -1,16 +1,18 @@
-import { getData } from "@/lib/data";
-import { classifyFeeStatus } from "@/lib/fee-status";
+import { getData } from "../data";
+import { classifyFeeStatus } from "../fee-status";
 import { findCityForSchool } from "./cities";
 import {
   estimateAnnualLivingWan,
   estimateLivingCostWan,
+  ieltsShortfall,
   parseQsRank,
 } from "./sandbox-shared";
 import type { CityLifestyle } from "./types";
-import type { ProgramListItem } from "@/lib/types";
+import type { ProgramListItem } from "../types";
 import type {
   ContrastPair,
   HardGap,
+  SandboxBudgetExit,
   SandboxEvaluation,
   SandboxProgramCard,
   SandboxState,
@@ -123,7 +125,9 @@ function toCard(item: ProgramListItem, state: SandboxState): SandboxProgramCard 
     qsNum,
     testPolicy: item.testPolicy,
     ieltsMin: item.ieltsMin,
+    deadlineStatus: item.deadlineStatus,
     verificationStatus: item.verificationStatus,
+    sourceUrl: item.sourceUrl,
     tier,
     cityInfo,
     tags: tags.slice(0, 4),
@@ -264,6 +268,7 @@ export function evaluateSandbox(
   const unknownFeePool: SandboxProgramCard[] = [];
   let unknownRankCount = 0;
   let overBudgetCount = 0;
+  const budgetExits: SandboxBudgetExit[] = [];
   let londonCutCount = 0;
 
   for (const item of baseEligible) {
@@ -289,6 +294,13 @@ export function evaluateSandbox(
       : card.tuitionWan!;
     if (state.budgetWan < 999 && costToCheck > state.budgetWan) {
       overBudgetCount += 1;
+      budgetExits.push({
+        id: card.id,
+        schoolName: card.schoolName,
+        name: card.name,
+        costWan: Math.round(costToCheck * 10) / 10,
+        overByWan: Math.round((costToCheck - state.budgetWan) * 10) / 10,
+      });
       if (card.cityInfo?.city === "伦敦") londonCutCount += 1;
       continue;
     }
@@ -336,13 +348,28 @@ export function evaluateSandbox(
       severity: "high",
     });
   } else if (state.language === "6.5") {
-    const need7 = strictMatched.filter((x) => x.ieltsMin !== null && x.ieltsMin >= 7).length;
-    if (need7 > 0) {
+    const need7Cards = strictMatched.filter(
+      (x) => x.ieltsMin !== null && x.ieltsMin >= 7
+    );
+    if (need7Cards.length > 0) {
       hardGaps.push({
         id: "lang-7",
-        label: `${need7} 项卡雅思 7.0+`,
+        label: `${need7Cards.length} 项卡雅思 7.0+`,
         detail: "6.5 可先递部分学校，但头部项目有小分/总分硬线。",
         severity: "mid",
+        items: need7Cards.map((card) => {
+          const required = card.ieltsMin ?? 0;
+          const gap = ieltsShortfall(required, state.language);
+          return {
+            id: card.id,
+            schoolName: card.schoolName,
+            name: card.name,
+            note:
+              gap !== null
+                ? `雅思要求 ${required.toFixed(1)}，还差 ${gap.toFixed(1)} 分`
+                : `雅思要求 ${required.toFixed(1)}`,
+          };
+        }),
       });
     }
   }
@@ -352,6 +379,14 @@ export function evaluateSandbox(
       label: `${gmatRequiredInPool} 项必交 GMAT/GRE`,
       detail: "未准备标化的话，这一批在首轮会直接卡资格。",
       severity: "mid",
+      items: strictMatched
+        .filter((x) => x.testPolicy === "必需")
+        .map((card) => ({
+          id: card.id,
+          schoolName: card.schoolName,
+          name: card.name,
+          note: "须提交 GMAT/GRE",
+        })),
     });
   }
   if (!state.hasInternship && state.discipline !== "经济学" && state.careerGoal !== "phd") {
@@ -394,10 +429,10 @@ export function evaluateSandbox(
     const diff = strictMatched.length - prevMatchedCount;
     insight =
       diff < 0
-        ? `这一步把已知费用候选池从 ${prevMatchedCount} 收窄到 ${strictMatched.length}（另有 ${unknownFeePool.length} 项费用待核未误杀）。`
+        ? `这一步把已知费用候选池从 ${prevMatchedCount} 收窄到 ${strictMatched.length}（另有 ${unknownFeePool.length} 项费用待核验，未计入预算筛选）。`
         : `这一步把已知费用候选池扩回了 ${strictMatched.length} 个（多出 ${diff} 个可比选项）。`;
   } else if (unknownFeePool.length > 0) {
-    insight = `已核验费用内有 ${strictMatched.length} 项（另有 ${unknownFeePool.length} 项费用待核单独保留，没悄悄剔除）。先做一次二选一，暴露你真正的取舍。`;
+    insight = `已核验费用内有 ${strictMatched.length} 项（另有 ${unknownFeePool.length} 项费用待核验，未计入预算筛选）。先做一次二选一，暴露你真正的取舍。`;
   } else {
     insight = `当前 ${strictMatched.length} 个候选已按院校梯队初分为 冲 ${tiers.reach} · 稳 ${tiers.match} · 保 ${tiers.safety}（不预测录取率），做几组二选一会越收越准。`;
   }
@@ -415,6 +450,8 @@ export function evaluateSandbox(
     { label: "保底", items: strictMatched.filter((x) => x.tier === "保底").slice(0, 3) },
   ];
 
+  budgetExits.sort((a, b) => a.overByWan - b.overByWan);
+
   return {
     totalBase,
     matchedCount: strictMatched.length,
@@ -422,6 +459,7 @@ export function evaluateSandbox(
     unknownFeeCount: unknownFeePool.length,
     unknownRankCount,
     overBudgetCount,
+    budgetExits,
     tiers,
     topCountries,
     countryCounts,

@@ -142,7 +142,9 @@ export interface SandboxProgramCard {
   qsNum: number | null;
   testPolicy: string;
   ieltsMin: number | null;
+  deadlineStatus: string;
   verificationStatus: string;
+  sourceUrl: string;
   tier: "冲刺" | "匹配" | "保底";
   cityInfo: CityLifestyle | null;
   tags: string[];
@@ -155,11 +157,27 @@ export interface ContrastPair {
   right: SandboxProgramCard;
 }
 
+export interface SandboxGapItem {
+  id: string;
+  schoolName: string;
+  name: string;
+  note: string;
+}
+
 export interface HardGap {
   id: string;
   label: string;
   detail: string;
   severity: "high" | "mid";
+  items?: SandboxGapItem[];
+}
+
+export interface SandboxBudgetExit {
+  id: string;
+  schoolName: string;
+  name: string;
+  costWan: number;
+  overByWan: number;
 }
 
 export interface SandboxEvaluation {
@@ -169,6 +187,7 @@ export interface SandboxEvaluation {
   unknownFeeCount: number;
   unknownRankCount: number;
   overBudgetCount: number;
+  budgetExits: SandboxBudgetExit[];
   tiers: { reach: number; match: number; safety: number };
   topCountries: { country: string; count: number }[];
   countryCounts: Record<string, number>;
@@ -182,6 +201,41 @@ export interface SandboxEvaluation {
   unknownFeeSamples: SandboxProgramCard[];
   gmatRequiredInPool: number;
   londonCutCount: number;
+}
+
+export function ieltsShortfall(
+  required: number | null,
+  language: LangStatus
+): number | null {
+  if (language !== "6.5" || required === null) return null;
+  const diff = Math.round((required - 6.5) * 10) / 10;
+  return diff > 0 ? diff : null;
+}
+
+export function programKeyNote(
+  card: Pick<
+    SandboxProgramCard,
+    "deadlineStatus" | "ieltsMin" | "testPolicy" | "feeStatus"
+  >,
+  state: Pick<SandboxState, "language">
+): string {
+  const required = card.ieltsMin;
+  const gap = ieltsShortfall(required, state.language);
+  if (gap !== null && required !== null) {
+    return `雅思还差 ${gap.toFixed(1)} 分（要求 ${required.toFixed(1)}）`;
+  }
+  if (state.language === "未考" && required !== null) {
+    return `需雅思 ${required.toFixed(1)}，尚未考`;
+  }
+  if (card.testPolicy === "必需") return "必交 GMAT/GRE";
+  if (card.feeStatus === "pending" || card.feeStatus === "not_published") {
+    return "费用待核验";
+  }
+  if (card.deadlineStatus === "已截止") return "当届已截止";
+  if (card.deadlineStatus && card.deadlineStatus !== "当届有效") {
+    return `截止：${card.deadlineStatus}`;
+  }
+  return card.deadlineStatus || "当届有效";
 }
 
 export interface TimelineConflict {
