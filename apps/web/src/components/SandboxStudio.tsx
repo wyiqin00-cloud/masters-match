@@ -73,7 +73,7 @@ export function SandboxStudio({ initialEvaluation, atlasSchools, toolsAvailable 
   const [viaCurtain, setViaCurtain] = useState(false);
   const [state, setState] = useState<SandboxState>(DEFAULT_SANDBOX_STATE);
   const [evaluation, setEvaluation] = useState<SandboxEvaluation>(initialEvaluation);
-  const [prevCount, setPrevCount] = useState<number>(initialEvaluation.totalBase);
+  const [prevCount, setPrevCount] = useState<number>(initialEvaluation.matchedCount);
   const [insightText, setInsightText] = useState<string>(initialEvaluation.insight);
   const [insightBusy, setInsightBusy] = useState(false);
 
@@ -184,7 +184,7 @@ export function SandboxStudio({ initialEvaluation, atlasSchools, toolsAvailable 
         if (merged.school === "其他" && merged.customSchool) {
           setShowCustomSchool(true);
         }
-        reEvaluate(merged);
+        reEvaluate(merged, { resetPrevCount: true });
       }
     } catch {
       // ignore corrupted storage
@@ -222,7 +222,7 @@ export function SandboxStudio({ initialEvaluation, atlasSchools, toolsAvailable 
 
   const reEvaluate = async (
     nextState: SandboxState,
-    options?: { askInsight?: string; overrideInsight?: string }
+    options?: { askInsight?: string; overrideInsight?: string; resetPrevCount?: boolean }
   ) => {
     const reqId = ++evalReqId.current;
     const oldMatched = evaluation.matchedCount;
@@ -237,7 +237,7 @@ export function SandboxStudio({ initialEvaluation, atlasSchools, toolsAvailable 
       if (!res.ok) return;
       const data: SandboxEvaluation = await res.json();
       if (reqId !== evalReqId.current) return;
-      setPrevCount(oldMatched);
+      setPrevCount(options?.resetPrevCount ? data.matchedCount : oldMatched);
       setEvaluation(data);
       setInsightText(options?.overrideInsight ?? data.insight);
 
@@ -693,6 +693,7 @@ export function SandboxStudio({ initialEvaluation, atlasSchools, toolsAvailable 
     }
     reEvaluate(DEFAULT_SANDBOX_STATE, {
       overrideInsight: "拖动预算或排名，看看候选池怎么动。",
+      resetPrevCount: true,
     });
     setScreen("levers");
   };
@@ -1488,6 +1489,7 @@ export function SandboxStudio({ initialEvaluation, atlasSchools, toolsAvailable 
             setMapFilteredOnly={setMapFilteredOnly}
             openDrawer={openDrawer}
             removePick={removePick}
+            previousMatchedCount={prevCount}
           />
         )}
 
