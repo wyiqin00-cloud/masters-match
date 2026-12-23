@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { getData } from "@/lib/data";
 import { classifyFeeStatus } from "@/lib/fee-status";
 import { findCityForSchool } from "@/lib/agent/cities";
+import { parseQsRank } from "@/lib/agent/sandbox-shared";
 import { discoverPrograms } from "@/lib/match-engine";
 import { createEmptyProfile } from "@/lib/client-profile";
 import type { StudentProfile } from "@/lib/types";
@@ -160,9 +161,9 @@ export async function POST(req: NextRequest) {
       /oxford|cambridge|lse|london-school-of-economics|imperial|mit|massachusetts-institute|harvard|stanford|princeton|yale|columbia|chicago|upenn|pennsylvania|hec-paris|eth-zurich|london-business-school|pku|s01|s02|s27|s26/i;
 
     const getSelectivity = (e: (typeof enriched)[number]) => {
-      const qsNum = parseInt(String(e.r.program.qsRank).replace(/[^\d]/g, ""), 10);
-      const isElite = ELITE_RE.test(e.r.program.schoolId) || (!Number.isNaN(qsNum) && qsNum <= 35);
-      const isTop80 = !Number.isNaN(qsNum) && qsNum <= 80;
+      const qsNum = parseQsRank(e.r.program.qsRank).num;
+      const isElite = ELITE_RE.test(e.r.program.schoolId) || (qsNum !== null && qsNum <= 35);
+      const isTop80 = qsNum !== null && qsNum <= 80;
       if (isElite) return 3;
       if (e.r.failedGates > 0 || e.r.program.testPolicy === "必需") return 3;
       if (isTop80 || /university-of-warwick|university-of-edinburgh|erasmus|bocconi|essec|escp|nyu|cornell|duke|michigan/i.test(e.r.program.schoolId)) return 2;
