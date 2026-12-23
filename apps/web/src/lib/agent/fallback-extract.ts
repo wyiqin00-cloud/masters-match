@@ -1,5 +1,5 @@
 import { QUESTION_BANK, SLOT_LABELS } from "./question-bank";
-import { parseBudgetWan, parseTargetRegions } from "./profile-parser";
+import { parseBudgetWan, parseGpa, parseLanguage, parseTargetRegions } from "./profile-parser";
 import type { SlotKey } from "./types";
 
 type Extraction = {
@@ -18,9 +18,42 @@ export function extractDeterministicSlots(message: string, asked?: SlotKey): Ext
   }
 
   // A selected option has an unambiguous owner. Free text can answer a different question.
-  if (asked && QUESTION_BANK.some(q => q.slot === asked && q.options?.includes(text))) {
+  if (asked && text !== "其他" && QUESTION_BANK.some(q => q.slot === asked && q.options?.includes(text))) {
     updated[asked] = text;
     return result;
+  }
+  const grade = text.match(/大[一二三四五]|研[一二三]|已毕业|已工作|gap\s*year/i);
+  if (grade) updated.grade = grade[0];
+
+  for (const chunk of text.split(/[,，。；;]/)) {
+    const part = chunk.trim().replace(/^(?:我(?:是|在)?|就读于|本科(?:就读于|在)?|学校是|毕业于|大[一二三四五])+/g, "");
+    const edu = part.match(/^([\u4e00-\u9fa5]{2,12}大学|清华|复旦|北大|中大|985|211|双非|海本)(?:的|本科)?\s*(.*)$/);
+    if (edu && !/申请|想去|目标|希望|想读|考虑/.test(edu[1])) updated.school = edu[1];
+    const field = (edu?.[2] ?? part).replace(/^(?:专业(?:是|为)?|主修|学的是|读的是|本科专业)\s*[:：]?\s*/, "");
+    if (/^(?:金融(?:工程|学)?|经济(?:学)?|会计(?:学)?|商业分析|计算机(?:科学与技术)?|统计(?:学)?|数学|管理(?:学)?|数据科学|CS)$/i.test(field)) {
+      if (!edu && asked === "target_major") updated.target_major = field;
+      else if (edu || asked === "major" || part !== field) updated.major = field;
+    }
+  }
+
+  const resultText = text.match(/(?:GPA|绩点|均分)\s*[:：]?\s*(\d+(?:\.\d+)?(?:\s*[/／]\s*(?:4(?:\.[03])?|5(?:\.0)?|100))?)/i)?.[1]
+    ?? (asked === "gpa" && /^\d+(?:\.\d+)?(?:\s*[/／]\s*(?:4(?:\.[03])?|5(?:\.0)?|100))?$/.test(text) ? text : "");
+  const scale = text.match(/(?:百分制|(?:4(?:\.[03])?|5(?:\.0)?|100)\s*分?制)/)?.[0];
+  const parsed = parseGpa(resultText, scale);
+  if (parsed.gpa !== null) {
+    updated.gpa = resultText;
+    if (scale || /[/／]/.test(resultText)) updated.gpa_scale = `${parsed.gpaScale}分制`;
+  } else if (asked === "gpa_scale" && scale) updated.gpa_scale = scale;
+
+  const exam = text.match(/(?:雅思|托福|IELTS|TOEFL)[^，,。；;]*(?:[，,](?:小分|单项|最低)[\d.]+)?/i);
+  const raw = exam && !/(?:目标|想考|计划考)\s*$/.test(text.slice(0, exam.index))
+    ? exam[0]
+    : (asked === "language" || asked === "language_score") && /^(?:还没考|未考|没考|[4-9](?:\.[05])?)$/.test(text) ? text : "";
+  const lang = parseLanguage(raw);
+  if (lang.englishTest === "未考") updated.language = "未考";
+  else if (lang.ieltsOverall !== null || lang.toeflOverall !== null) {
+    updated.language = `${lang.ieltsOverall !== null ? "雅思" : "托福"} ${lang.ieltsOverall ?? lang.toeflOverall}`;
+    updated.language_score = raw;
   }
   const major = text.match(
     /(?:目标专业|申请方向|(?:想|要|打算|计划|准备|希望)(?:申请|读|学|申|报|念|转))\s*(?:是|：|:|一个?)?\s*(商业分析|数据分析|金融(?:学)?|经济(?:学)?|会计|税务|管理|量化|BA\b|MiM\b|MiF\b)/i
