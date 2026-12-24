@@ -27,6 +27,28 @@ function isUnknownText(txt: string): boolean {
   return /^(待核|待核验|官网未公开|未知|尚未公布|不适用)/.test(t) && t.length < 48;
 }
 
+function requiredTestName(testText: string): string {
+  const greExclusion =
+    /不接受[^。；]{0,25}GMAT|GMAT\s*(?:不可替代|不可代替)|不可用\s*GMAT|GMAT\s*不能替代|仅接受\s*GRE|只接受\s*GRE|仅认可\s*GRE|\bGMAT\s+not\s+accepted\b/i.test(
+      testText
+    );
+  const altPair =
+    /(?:GMAT|GRE)\s*(?:或|\/|、)\s*(?:GMAT|GRE)|(?:或|接受)\s*GMAT/i.test(testText);
+  const greOnly =
+    greExclusion ||
+    (/GRE[^。；]{0,18}(?:必需|必须|强制|required)|(?:必需|必须提交|须提交|要求)\s*GRE/i.test(
+      testText
+    ) &&
+      !altPair);
+  if (greOnly) return /GRE\s+General/i.test(testText) ? "GRE General" : "GRE";
+
+  const gmatOnly =
+    /不接受\s*GRE\s*(?!Subject)|仅接受\s*GMAT|只接受\s*GMAT/i.test(testText) ||
+    (/GMAT[^。；]{0,18}(?:必需|必须|强制|required)/i.test(testText) && !altPair);
+  if (gmatOnly) return "GMAT";
+  return "GMAT 或 GRE";
+}
+
 export interface RuleEngineResult {
   hardRequirements: GateCheckItem[];
   mustImprove: GateCheckItem[];
@@ -286,8 +308,9 @@ export function evaluateRulesDeterministic(
     });
   } else if (policy === "必需") {
     const hasScore = ev.gmatScore !== null || ev.greScore !== null;
+    const testName = requiredTestName(testText);
     if (!hasScore) {
-      studentMissing.add("GMAT 或 GRE 成绩");
+      studentMissing.add(`${testName} 成绩`);
     }
     gates.push({
       id: "test-gate",
@@ -301,7 +324,7 @@ export function evaluateRulesDeterministic(
       changeable: true,
       nextStep: hasScore
         ? "核对成绩有效期及官方送分要求"
-        : "该项目要求提交 GMAT 或 GRE，需尽早安排备考与出分",
+        : `该项目要求提交 ${testName}，需尽早安排备考与出分`,
     });
   } else if (policy === "统考初试") {
     gates.push({
