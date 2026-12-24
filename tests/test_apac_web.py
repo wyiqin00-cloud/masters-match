@@ -59,20 +59,54 @@ class ApacWebTests(unittest.TestCase):
 
     def test_international_tuition_preferred_for_explicit_domestic_pair(self):
         tuition = build_canonical.parse_cny_tuition_wan
+        pending = {"minWan": None, "maxWan": None, "display": "待核", "note": ""}
+
         ubc = tuition("2027 intake学费：本地生 CAD $46,322、国际生 CAD $75,436（Sauder官网学费表）；学生杂费约 CAD $1,119", "北美")
-        self.assertEqual(ubc["minWan"], 54.3)
-        self.assertEqual(ubc["maxWan"], 54.3)
-        self.assertIn("75,436", ubc["display"])
+        self.assertEqual(ubc["minWan"], 35.2)
+        self.assertEqual(ubc["maxWan"], 35.2)
+        self.assertIn("CAD $75,436", ubc["display"])
+        self.assertNotIn("USD", ubc["note"])
+        self.assertIn("4.67", ubc["note"])
+        self.assertIn("2026-12-24", ubc["note"])
+        self.assertIn("boc.cn", ubc["note"])
         self.assertIn("46,322", ubc["note"])
-        # Per-term rates and living-cost breakdowns are not treated as total international tuition.
-        per_term = tuition("本地生 CAD $1,912.84/期、国际生 CAD $10,797.91/期（每年3期，最低3期）", "北美")
-        self.assertNotIn("国际生 CAD $10,797.91", per_term["display"])
-        living = tuition("校外住宿与生活等估算：本地学生 $26,835/年、国际学生 $27,085/年（含健康保险）", "北美")
-        self.assertEqual(living["minWan"], 19.3)
+
+        # Explicit USD pair keeps USD label and the existing USD reference rate, never CAD.
+        usd_pair = tuition("学费：本地生 USD $32,000、国际生 USD $50,000", "北美")
+        self.assertEqual(usd_pair["minWan"], 36.0)
+        self.assertIn("USD $50,000", usd_pair["display"])
+        self.assertNotIn("CAD", usd_pair["display"])
+
+        # Unconfirmed currency in pair is not converted.
+        unknown_cur = tuition("学费：本地生 $32,000、国际生 $50,000", "北美")
+        self.assertEqual(unknown_cur, pending)
+
+        # Full decimal is preserved (no lookahead backtracking) and /期 or /学期 yields 待核.
+        for per_term_text in (
+            "学费：本地生 CAD $1,912.84、国际生 CAD $10,797.91/期（每年3期，最低3期）",
+            "学费：国际生 CAD $10,797.91/期",
+            "学费：国际生 CAD $25,000/学期",
+            "学费：国际生 CAD $10,797.91/学期",
+        ):
+            self.assertEqual(tuition(per_term_text, "北美"), pending, per_term_text)
+
+        # Living/housing/stipend/fee contexts never enter total tuition via $ fallback.
+        for non_tuition in (
+            "校外住宿与生活等估算：本地学生 $26,835/年、国际学生 $27,085/年（含健康保险）",
+            "学费另计；生活费约 $25,000/年",
+            "学费另计；住宿费 $25,000",
+            "学费另计；奖学金最高 $25,000",
+            "学费另计；押金 $25,000",
+        ):
+            self.assertEqual(tuition(non_tuition, "北美"), pending, non_tuition)
+
+        # Plain program total in USD with a tuition label still works.
+        plain_total = tuition("2026–2027学费约 $63,350（不含杂费）", "北美")
+        self.assertEqual(plain_total["minWan"], 45.6)
 
         canonical_page = self.pages[0]
         ubc_rec = next(p for p in canonical_page if p["id"] == "masters.reczz28mcDEnP4Ky")
-        self.assertEqual(ubc_rec["tuition"]["minWan"], 54.3)
+        self.assertEqual(ubc_rec["tuition"]["minWan"], 35.2)
         self.assertIn("75,436", ubc_rec["tuition"]["display"])
 
     def test_fudan_rank_and_exam_are_not_shared(self):
