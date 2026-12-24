@@ -122,6 +122,29 @@ describe("shared AI model config", () => {
     expect(isAIConfigured()).toBe(false);
   });
 
+  it("does not mix legacy DeepSeek url, model, or key into openai-compatible config", () => {
+    process.env.AI_PROVIDER = "openai-compatible";
+    process.env.AI_API_KEY = "new-key";
+    process.env.DEEPSEEK_BASE_URL = "https://api.deepseek.com";
+    process.env.DEEPSEEK_MODEL = "deepseek-reasoner";
+    process.env.DEEPSEEK_API_KEY = "old-deepseek-key";
+
+    expect(getAIConfig()).toBeNull();
+    expect(getAIPublicStatus()).toMatchObject({
+      available: false,
+      reason: "missing_base_url",
+    });
+
+    process.env.AI_BASE_URL = "https://compat.example/v1";
+    const config = getAIConfig();
+    expect(config?.baseUrl).toBe("https://compat.example/v1");
+    expect(config?.model).toBe("gpt-4o-mini");
+    expect(config?.apiKey).toBe("new-key");
+
+    delete process.env.AI_API_KEY;
+    expect(getAIConfig()).toBeNull();
+  });
+
   it("switches provider, model and request target from runtime config", async () => {
     const schema = z.object({ ok: z.string() });
 
@@ -212,6 +235,76 @@ describe("remote AI guards and failure handling", () => {
     expect(fetchMock).toHaveBeenCalledTimes(1);
     expect(result.provider).toBe("local-regex");
     expect(result.profile.eligibility.undergradSchool).toBe("中山大学");
+  });
+
+  it("falls back to local regex when resume output has invalid field values or missing groups", async () => {
+    process.env.AI_PROVIDER = "openai-compatible";
+    process.env.AI_BASE_URL = "https://compat.example/v1";
+    process.env.AI_API_KEY = "test-key";
+
+    const validProfileJson = {
+      eligibility: {
+        undergradSchool: "某大学",
+        major: null,
+        rankScope: null,
+        rankPercent: null,
+        baoyanStatus: null,
+        englishTest: "IELTS",
+        ieltsOverall: 7,
+        ieltsListening: null,
+        ieltsReading: null,
+        ieltsWriting: null,
+        ieltsSpeaking: null,
+        toeflOverall: null,
+        cet6Score: null,
+        standardizedTest: null,
+        gmatScore: null,
+        greScore: null,
+        greQuant: null,
+        prerequisites: [],
+      },
+      competitiveness: {
+        gpa: 3.5,
+        gpaScale: 4,
+        internships: [],
+        research: [],
+        competitions: [],
+        overseasExperience: null,
+      },
+      preferences: {
+        careerDirections: [],
+        targetRegions: [],
+        budgetMaxWan: null,
+        preferredDurationMaxMonths: null,
+        degreePreference: null,
+      },
+    };
+
+    const badIelts = structuredClone(validProfileJson);
+    badIelts.eligibility.ieltsOverall = 99;
+    const badGpa = structuredClone(validProfileJson) as Record<string, any>;
+    badGpa.competitiveness.gpa = "A+";
+    const missingGroup = structuredClone(validProfileJson) as Record<string, any>;
+    delete missingGroup.preferences;
+
+    const fetchMock = vi
+      .fn()
+      .mockResolvedValueOnce(chatResponse(JSON.stringify(badIelts)))
+      .mockResolvedValueOnce(chatResponse(JSON.stringify(badGpa)))
+      .mockResolvedValueOnce(chatResponse(JSON.stringify(missingGroup)))
+      .mockResolvedValueOnce(chatResponse(JSON.stringify(validProfileJson)));
+    vi.stubGlobal("fetch", fetchMock);
+
+    const text = "张三 中山大学 金融学 GPA 3.5/4.0 雅思 7.0";
+    for (let i = 0; i < 3; i++) {
+      const res = await extractProfileFromText(text);
+      expect(res.provider).toBe("local-regex");
+    }
+
+    const ok = await extractProfileFromText(text);
+    expect(ok.provider).not.toBe("local-regex");
+    expect(ok.profile.eligibility.ieltsOverall).toBe(7);
+    expect(fetchMock).toHaveBeenCalledTimes(4);
   });
 
   it("reports timeout errors and still rejects empty tool output", async () => {

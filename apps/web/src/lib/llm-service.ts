@@ -8,15 +8,65 @@ import type {
   StudentProfile,
 } from "./types";
 
-const extractedProfileSchema = z
-  .object({
-    eligibility: z.object({}).passthrough(),
-    competitiveness: z.object({}).passthrough(),
-    preferences: z.object({}).passthrough(),
-    snippets: z.record(z.string()).optional(),
-    unknownFields: z.array(z.string()).optional(),
-  })
-  .passthrough();
+const nullableString = z.string().nullable();
+const ieltsScore = z.number().min(0).max(9).nullable();
+
+const extractedProfileSchema = z.object({
+  eligibility: z.object({
+    undergradSchool: nullableString,
+    major: nullableString,
+    rankScope: z.enum(["专业", "年级", "未知"]).nullable(),
+    rankPercent: z.number().min(0).max(100).nullable(),
+    baoyanStatus: z.enum(["已获推免", "有望推免", "走统考/境外", "不确定"]).nullable(),
+    englishTest: z.enum(["IELTS", "TOEFL", "未考"]).nullable(),
+    ieltsOverall: ieltsScore,
+    ieltsListening: ieltsScore,
+    ieltsReading: ieltsScore,
+    ieltsWriting: ieltsScore,
+    ieltsSpeaking: ieltsScore,
+    toeflOverall: z.number().min(0).max(120).nullable(),
+    cet6Score: z.number().min(0).max(710).nullable(),
+    standardizedTest: z.enum(["GMAT", "GRE", "未考"]).nullable(),
+    gmatScore: z.number().min(0).max(805).nullable(),
+    greScore: z.number().min(0).max(340).nullable(),
+    greQuant: z.number().min(0).max(170).nullable(),
+    prerequisites: z.array(z.string()),
+  }),
+  competitiveness: z
+    .object({
+      gpa: z.number().positive().max(100).nullable(),
+      gpaScale: z.number().positive().max(100).nullable(),
+      internships: z.array(
+        z.object({
+          org: z.string(),
+          role: z.string(),
+          durationMonths: z.number().positive().max(120).nullable(),
+          highlight: z.string(),
+        })
+      ),
+      research: z.array(z.string()),
+      competitions: z.array(z.string()),
+      overseasExperience: nullableString,
+    })
+    .superRefine((val, ctx) => {
+      if (val.gpa !== null && val.gpaScale !== null && val.gpa > val.gpaScale) {
+        ctx.addIssue({
+          code: z.ZodIssueCode.custom,
+          path: ["gpa"],
+          message: "gpa must not exceed gpaScale",
+        });
+      }
+    }),
+  preferences: z.object({
+    careerDirections: z.array(z.string()),
+    targetRegions: z.array(z.string()),
+    budgetMaxWan: z.number().nonnegative().max(10000).nullable(),
+    preferredDurationMaxMonths: z.number().positive().max(120).nullable(),
+    degreePreference: z.array(z.enum(["授课型", "研究型", "直博"])).nullable(),
+  }),
+  snippets: z.record(z.string()).optional(),
+  unknownFields: z.array(z.string()).optional(),
+});
 
 const explainerSchema = z.object({
   summaryReason: z.string().trim().min(1),
@@ -112,7 +162,8 @@ export async function extractProfileFromText(rawText: string): Promise<{
       temperature: 0,
       timeoutMs: 20000,
     });
-    const parsed = object as Record<string, any>;
+    const validated = extractedProfileSchema.parse(object);
+    const parsed = validated as unknown as Record<string, any>;
     const providerLabel = `${provider} (${model})`;
     return { profile: mapExtractedProfile(parsed, providerLabel), provider: providerLabel };
   } catch (err) {

@@ -46,21 +46,6 @@ interface ResolvedAIConfig {
 }
 
 function resolveAIConfig(): ResolvedAIConfig {
-  const apiKey =
-    process.env.AI_API_KEY?.trim() || process.env.DEEPSEEK_API_KEY?.trim();
-  if (!apiKey) {
-    return {
-      config: null,
-      status: {
-        available: false,
-        provider: null,
-        model: null,
-        displayName: null,
-        reason: "missing_api_key",
-      },
-    };
-  }
-
   const explicitProvider = process.env.AI_PROVIDER?.trim();
   let provider: AIProvider = "deepseek";
   if (explicitProvider) {
@@ -80,13 +65,31 @@ function resolveAIConfig(): ResolvedAIConfig {
     provider = normalized;
   }
 
+  const legacyDeepSeek = provider === "deepseek";
+  const apiKey =
+    process.env.AI_API_KEY?.trim() ||
+    (legacyDeepSeek ? process.env.DEEPSEEK_API_KEY?.trim() : "") ||
+    "";
+  if (!apiKey) {
+    return {
+      config: null,
+      status: {
+        available: false,
+        provider: null,
+        model: null,
+        displayName: null,
+        reason: "missing_api_key",
+      },
+    };
+  }
+
   const model =
     process.env.AI_MODEL?.trim() ||
-    process.env.DEEPSEEK_MODEL?.trim() ||
+    (legacyDeepSeek ? process.env.DEEPSEEK_MODEL?.trim() : "") ||
     DEFAULT_MODELS[provider];
   const baseUrl =
     process.env.AI_BASE_URL?.trim() ||
-    process.env.DEEPSEEK_BASE_URL?.trim() ||
+    (legacyDeepSeek ? process.env.DEEPSEEK_BASE_URL?.trim() : "") ||
     undefined;
 
   if (provider === "openai-compatible" && !baseUrl) {
