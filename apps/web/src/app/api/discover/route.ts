@@ -14,7 +14,7 @@ export async function POST(req: NextRequest) {
     const ielts = profile.eligibility?.ieltsOverall;
     const toefl = profile.eligibility?.toeflOverall;
     if (
-      (gpa != null && !isGpaInRange(gpa, profile.competitiveness?.gpaScale ?? 4)) ||
+      (gpa != null && !isGpaInRange(gpa, profile.competitiveness?.gpaScale ?? null)) ||
       (ielts != null && !isLanguageScoreInRange("IELTS", ielts)) ||
       (toefl != null && !isLanguageScoreInRange("TOEFL", toefl))
     ) {

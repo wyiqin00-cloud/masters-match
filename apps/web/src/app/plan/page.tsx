@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useEffect, useMemo, useRef, useState } from "react";
+import React, { useEffect, useMemo, useReducer, useRef, useState } from "react";
 import Link from "next/link";
 import {
   ArrowLeft,
@@ -17,14 +17,16 @@ import { useApp } from "@/components/AppContext";
 import { DISCIPLINES } from "@/lib/config";
 import {
   buildPlanProfile,
-  buildPlanTodos,
+  createInitialPlanFlowState,
   DEFAULT_PLAN_FORM,
   filterRecommendations,
+  getPlanDiagnosisView,
   gpaMaxForScale,
+  planFlowReducer,
   validatePlanFormScores,
+  type PlanDiscoverResult,
   type PlanForm,
   type PlanLanguage,
-  type PlanTodo,
 } from "@/lib/plan";
 import type {
   CanonicalProgram,
@@ -34,11 +36,7 @@ import type {
 } from "@/lib/types";
 import { cn } from "@/lib/utils";
 
-interface DiscoverPayload {
-  active: DiscoverResultItem[];
-  tierCounts?: Record<string, number>;
-  totalEvaluated?: number;
-}
+type DiscoverPayload = PlanDiscoverResult;
 
 type Step = 1 | 2 | 3 | 4;
 
@@ -72,18 +70,23 @@ export default function PlanPage() {
 
   const [step, setStep] = useState<Step>(1);
   const [form, setForm] = useState<PlanForm>(DEFAULT_PLAN_FORM);
-  const [savedForm, setSavedForm] = useState<PlanForm>(DEFAULT_PLAN_FORM);
-  const [result, setResult] = useState<DiscoverPayload | null>(null);
+  const [flow, dispatchFlow] = useReducer(planFlowReducer, createInitialPlanFlowState());
+  const {
+    result,
+    savedForm,
+    details,
+    reports,
+    failedDiagIds,
+    checkedTodos,
+  } = flow;
+  const [editedFields, setEditedFields] = useState<Partial<Record<keyof PlanForm, boolean>>>({});
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
-
-  const [details, setDetails] = useState<Record<string, CanonicalProgram>>({});
-  const [reports, setReports] = useState<Record<string, DiagnosisReport>>({});
-  const [failedDiagIds, setFailedDiagIds] = useState<string[]>([]);
   const [generatedProfile, setGeneratedProfile] = useState<StudentProfile | null>(null);
   const [planLoading, setPlanLoading] = useState(false);
   const [planError, setPlanError] = useState<string | null>(null);
-  const [checkedTodos, setCheckedTodos] = useState<Record<string, boolean>>({});
+  const discoverReqRef = useRef(0);
+  const diagBatchRef = useRef(0);
 
   useEffect(() => {
     if (prefilledRef.current || !hasSavedProfile) return;
@@ -120,6 +123,9 @@ export default function PlanPage() {
 
   const updateForm = <K extends keyof PlanForm>(key: K, value: PlanForm[K]) => {
     setForm((prev) => ({ ...prev, [key]: value }));
+    setEditedFields((prev) => ({ ...prev, [key]: true }));
+    setGeneratedProfile(null);
+    dispatchFlow({ type: "form_edited" });
   };
 
   const recommendations = useMemo(
@@ -127,12 +133,17 @@ export default function PlanPage() {
     [result, savedForm.targetMajor]
   );
 
+  const activeCompareIds = useMemo(
+    () => compareIds.filter((id) => result?.active.some((item) => item.program.id === id)),
+    [compareIds, result]
+  );
+
   const selectedItems = useMemo(
     () =>
-      compareIds
+      activeCompareIds
         .map((id) => result?.active.find((item) => item.program.id === id))
         .filter((item): item is DiscoverResultItem => Boolean(item)),
-    [compareIds, result]
+    [activeCompareIds, result]
   );
 
   const handleGenerate = async () => {
@@ -159,10 +170,12 @@ export default function PlanPage() {
       return;
     }
 
-    const nextProfile = buildPlanProfile(form, profile);
-    setGeneratedProfile(nextProfile);
-    setProfile(nextProfile);
-    setSavedForm(form);
+    const nextProfile = buildPlanProfile(form, profile, {
+      targetMajorEdited: editedFields.targetMajor === true,
+    });
+    const version = ++discoverReqRef.current;
+    dispatchFlow({ type: "discover_start", version });
+    setGeneratedProfile(null);
     setError(null);
     setStep(2);
     setLoading(true);
@@ -172,10 +185,18 @@ export default function PlanPage() {
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ profile: nextProfile, limit: 120 }),
       });
-      const data = await res.json();
+      const data = await res.json().catch(() => null);
       if (!res.ok) throw new Error(data?.error || "推荐清单生成失败");
-      setResult(data as DiscoverPayload);
+      dispatchFlow({
+        type: "discover_success",
+        version,
+        result: data as DiscoverPayload,
+        savedForm: form,
+      });
+      setGeneratedProfile(nextProfile);
+      setProfile(nextProfile);
     } catch (err) {
+      dispatchFlow({ type: "discover_failure", version });
       setError(err instanceof Error ? err.message : "推荐清单生成失败");
     } finally {
       setLoading(false);
@@ -184,9 +205,16 @@ export default function PlanPage() {
 
   const fetchPlanData = async (ids: string[]) => {
     if (ids.length === 0) return;
+    const roundVersion = flow.roundVersion;
+    const batchId = ++diagBatchRef.current;
+    dispatchFlow({ type: "diagnose_start", batchId, roundVersion, ids });
     setPlanLoading(true);
     setPlanError(null);
-    const currentProfile = generatedProfile ?? buildPlanProfile(savedForm, profile);
+    const currentProfile =
+      generatedProfile ??
+      buildPlanProfile(savedForm, profile, {
+        targetMajorEdited: editedFields.targetMajor === true,
+      });
     try {
       const results = await Promise.all(
         ids.map(async (id) => {
@@ -209,25 +237,17 @@ export default function PlanPage() {
             const detail = detailRes.ok
               ? ((await detailRes.json()) as { program?: CanonicalProgram })
               : null;
-            return { id, diag, program: detail?.program ?? null };
+            return { id, report: diag, program: detail?.program ?? null };
           } catch {
-            return { id, diag: null, program: null };
+            return { id, report: null, program: null };
           }
         })
       );
-      const nextReports: Record<string, DiagnosisReport> = {};
-      const nextDetails: Record<string, CanonicalProgram> = {};
-      for (const r of results) {
-        if (r.diag) nextReports[r.id] = r.diag;
-        if (r.program) nextDetails[r.id] = r.program;
-      }
-      setReports((prev) => ({ ...prev, ...nextReports }));
-      setDetails((prev) => ({ ...prev, ...nextDetails }));
-      setFailedDiagIds((prev) => {
-        const fetched = new Set(ids);
-        const stillFailed = prev.filter((id) => !fetched.has(id));
-        const nowFailed = results.filter((r) => !r.diag).map((r) => r.id);
-        return Array.from(new Set([...stillFailed, ...nowFailed]));
+      dispatchFlow({
+        type: "diagnose_complete",
+        batchId,
+        roundVersion,
+        results,
       });
     } catch {
       setPlanError("行动清单生成失败，请检查网络后重试。");
@@ -238,13 +258,13 @@ export default function PlanPage() {
 
   const goToStep4 = () => {
     setStep(4);
-    void fetchPlanData(compareIds);
+    void fetchPlanData(activeCompareIds);
   };
 
   const canEnterStep = (n: Step) =>
     n === 1 ||
     (n === 2 && Boolean(result)) ||
-    ((n === 3 || n === 4) && compareIds.length > 0);
+    ((n === 3 || n === 4) && Boolean(result) && activeCompareIds.length > 0);
 
   const goToStep = (n: Step) => {
     if (!canEnterStep(n)) return;
@@ -339,7 +359,7 @@ export default function PlanPage() {
                   type="number"
                   step="0.01"
                   min={0}
-                  max={gpaMaxForScale(Number(form.gpaScale))}
+                  max={gpaMaxForScale(Number(form.gpaScale)) ?? undefined}
                   value={form.gpa}
                   onChange={(e) => updateForm("gpa", e.target.value)}
                   placeholder="如 3.7 或 88"
@@ -374,7 +394,7 @@ export default function PlanPage() {
                 {form.language !== "未考" && (
                   <input
                     type="number"
-                    step="0.5"
+                    step={form.language === "IELTS" ? 0.5 : 1}
                     min={0}
                     max={form.language === "IELTS" ? 9 : 120}
                     value={form.langScore}
@@ -579,7 +599,7 @@ export default function PlanPage() {
                   <button
                     type="button"
                     onClick={() => setStep(3)}
-                    disabled={compareIds.length === 0}
+                    disabled={activeCompareIds.length === 0}
                     className="h-10 px-5 rounded-full bg-oxford text-paper-light text-[13.5px] font-medium hover:bg-oxford-hover disabled:opacity-40 disabled:cursor-not-allowed inline-flex items-center gap-1.5"
                   >
                     <span>下一步：并排对比</span>
@@ -588,7 +608,11 @@ export default function PlanPage() {
                 </div>
               </div>
             </>
-          ) : null}
+          ) : (
+            <div className="py-12 text-center text-[13.5px] text-ink-muted border border-dashed border-rule rounded-[4px]">
+              本轮推荐未生成或已失效，请点击上方“修改背景”核对后重新生成。
+            </div>
+          )}
         </section>
       )}
 
@@ -781,7 +805,7 @@ export default function PlanPage() {
               <span>{planError}</span>
               <button
                 type="button"
-                onClick={() => void fetchPlanData(compareIds)}
+                onClick={() => void fetchPlanData(activeCompareIds)}
                 className="h-8 px-3 rounded-full border border-status-fail/40 hover:bg-paper-card"
               >
                 重试
@@ -789,43 +813,27 @@ export default function PlanPage() {
             </div>
           )}
 
-          {!planLoading && !planError && compareIds.length === 0 && (
+          {!planLoading && !planError && activeCompareIds.length === 0 && (
             <div className="vellum-card rounded-[4px] p-8 text-center text-[14px] text-ink-secondary">
-              还没有已选项目，请先回到推荐清单勾选项目。
+              当前推荐清单下暂无已选项目，请先回到推荐清单勾选项目。
             </div>
           )}
 
-          {!planLoading && !planError && compareIds.length > 0 && (
+          {!planLoading && !planError && activeCompareIds.length > 0 && (
             <div className="space-y-5">
-              {compareIds.map((id) => {
+              {activeCompareIds.map((id) => {
                 const item = result?.active.find((x) => x.program.id === id);
                 const program = details[id];
                 const report = reports[id];
-                const fallbackTodos: PlanTodo[] = item?.keyBlocker
-                  ? [
-                      {
-                        key: `blocker:${id}`,
-                        programId: id,
-                        kind: "核验",
-                        label: `关键条件：${item.keyBlocker}`,
-                        detail: "诊断报告暂不可用，请打开项目详情人工核对。",
-                      },
-                    ]
-                  : [];
-                const diagFailed = !report && (failedDiagIds.includes(id) || !planLoading);
-                const todos: PlanTodo[] = report
-                  ? buildPlanTodos(id, report)
-                  : [
-                      ...fallbackTodos,
-                      {
-                        key: `diag-failed:${id}`,
-                        programId: id,
-                        kind: "核验",
-                        label: "该项目诊断未完成，待重试",
-                        detail:
-                          "诊断接口未成功返回结果，不能视为零缺口；请重试诊断或进入项目详情人工核对。",
-                      },
-                    ];
+                const view = getPlanDiagnosisView(
+                  reports,
+                  failedDiagIds,
+                  id,
+                  item?.keyBlocker,
+                  planLoading
+                );
+                const diagFailed = view.failed;
+                const todos = view.todos;
                 const schoolName =
                   program?.schoolNameZh ||
                   program?.schoolNameEn ||
@@ -899,7 +907,7 @@ export default function PlanPage() {
                       </div>
                       {diagFailed && (
                         <div className="ml-5 mb-2 p-2.5 rounded-[4px] bg-status-pendingBg text-status-pending text-[12px] flex flex-wrap items-center justify-between gap-2">
-                          <span>诊断接口暂不可用，以下仅列出已知线索，不代表完整检查结果。</span>
+                          <span>本轮诊断失败、待重试，旧报告不作为本轮结果。</span>
                           <button
                             type="button"
                             onClick={() => void fetchPlanData([id])}
@@ -909,12 +917,8 @@ export default function PlanPage() {
                           </button>
                         </div>
                       )}
-                      {todos.length === 0 ? (
-                        <p className="text-[12.5px] text-ink-muted pl-5">
-                          {report
-                            ? "当前规则检查没有发现需要补齐或核验的条件，递交前仍请核对官网最新要求。"
-                            : "诊断尚未完成，请重试或进入项目详情核对。"}
-                        </p>
+                      {view.emptyText !== null ? (
+                        <p className="text-[12.5px] text-ink-muted pl-5">{view.emptyText}</p>
                       ) : (
                         <ul className="space-y-2 pl-1">
                           {todos.map((todo) => {
@@ -926,10 +930,7 @@ export default function PlanPage() {
                                     type="checkbox"
                                     checked={checked}
                                     onChange={() =>
-                                      setCheckedTodos((prev) => ({
-                                        ...prev,
-                                        [todo.key]: !prev[todo.key],
-                                      }))
+                                      dispatchFlow({ type: "toggle_todo", key: todo.key })
                                     }
                                     className="mt-1 accent-[#134957]"
                                   />
@@ -981,7 +982,7 @@ export default function PlanPage() {
                 <div className="flex flex-wrap items-center gap-2">
                   <button
                     type="button"
-                    onClick={() => void fetchPlanData(compareIds)}
+                    onClick={() => void fetchPlanData(activeCompareIds)}
                     className="h-10 px-4 rounded-full border border-rule-strong text-[13px] text-ink hover:border-oxford inline-flex items-center gap-1.5"
                   >
                     <RotateCcw className="w-3.5 h-3.5" />
