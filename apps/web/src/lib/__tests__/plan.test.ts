@@ -1,8 +1,10 @@
 import { describe, expect, it } from "vitest";
+import { createDemoLingnanProfile } from "../client-profile";
 import {
   buildPlanProfile,
   buildPlanTodos,
   filterRecommendations,
+  validatePlanFormScores,
   type PlanForm,
 } from "../plan";
 import type { DiagnosisReport, DiscoverResultItem } from "../types";
@@ -38,6 +40,59 @@ describe("plan flow helpers", () => {
     expect(unknown.eligibility.undergradSchool).toBeNull();
     expect(unknown.eligibility.englishTest).toBe("未考");
     expect(unknown.preferences.careerDirections).toEqual([]);
+  });
+
+  it("preserves saved profile fields not edited by the plan form", () => {
+    const existing = createDemoLingnanProfile();
+    existing.preferences.targetRegions = ["欧洲"];
+    existing.preferences.preferredDurationMaxMonths = 18;
+    const internshipCount = existing.competitiveness.internships.length;
+    expect(internshipCount).toBeGreaterThan(0);
+
+    const next = buildPlanProfile(
+      {
+        school: "中山大学",
+        gpa: "88",
+        gpaScale: "100",
+        language: "IELTS",
+        langScore: "7.0",
+        budgetWan: "60",
+        targetMajor: "金融与投资",
+      },
+      existing
+    );
+    expect(next.eligibility.major).toBe("经济学 / 金融学");
+    expect(next.eligibility.greScore).toBe(325);
+    expect(next.eligibility.ieltsListening).toBe(7.5);
+    expect(next.competitiveness.internships).toHaveLength(internshipCount);
+    expect(next.preferences.targetRegions).toEqual(["欧洲"]);
+    expect(next.preferences.preferredDurationMaxMonths).toBe(18);
+    expect(next.preferences.budgetMaxWan).toBe(60);
+    expect(next.competitiveness.gpa).toBe(88);
+  });
+
+  it("rejects out-of-range GPA and language scores in form and profile mapping", () => {
+    const badGpa: PlanForm = {
+      school: "中山大学",
+      gpa: "8",
+      gpaScale: "4.0",
+      language: "IELTS",
+      langScore: "7",
+      budgetWan: "50",
+      targetMajor: "金融与投资",
+    };
+    expect(validatePlanFormScores(badGpa)).toBeTruthy();
+    expect(buildPlanProfile(badGpa).competitiveness.gpa).toBeNull();
+
+    const badIelts = { ...badGpa, gpa: "3.8", langScore: "12" };
+    expect(validatePlanFormScores(badIelts)).toBeTruthy();
+    const profile = buildPlanProfile(badIelts);
+    expect(profile.eligibility.ieltsOverall).toBeNull();
+    expect(profile.eligibility.englishTest).toBe("未考");
+
+    const valid = { ...badIelts, langScore: "7.5" };
+    expect(validatePlanFormScores(valid)).toBeNull();
+    expect(buildPlanProfile(valid).eligibility.ieltsOverall).toBe(7.5);
   });
 
   it("filters recommendations by target major only when one is chosen", () => {

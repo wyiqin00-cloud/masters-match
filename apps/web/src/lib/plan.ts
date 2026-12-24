@@ -28,6 +28,24 @@ export const DEFAULT_PLAN_FORM: PlanForm = {
   targetMajor: "金融与投资",
 };
 
+export function gpaMaxForScale(scale: number | null): number {
+  if (scale === 100) return 100;
+  if (scale === 5) return 5;
+  return 4.3;
+}
+
+export function isGpaInRange(gpa: number, scale: number | null): boolean {
+  return Number.isFinite(gpa) && gpa > 0 && gpa <= gpaMaxForScale(scale);
+}
+
+export function isLanguageScoreInRange(
+  language: "IELTS" | "TOEFL",
+  score: number
+): boolean {
+  const max = language === "IELTS" ? 9 : 120;
+  return Number.isFinite(score) && score > 0 && score <= max;
+}
+
 function parseNumber(value: string): number | null {
   const trimmed = value.trim();
   if (!trimmed) return null;
@@ -35,10 +53,39 @@ function parseNumber(value: string): number | null {
   return Number.isFinite(n) && n > 0 ? n : null;
 }
 
-export function buildPlanProfile(form: PlanForm): StudentProfile {
-  const base = createEmptyProfile();
-  const gpa = parseNumber(form.gpa);
-  const score = parseNumber(form.langScore);
+export function validatePlanFormScores(form: PlanForm): string | null {
+  if (form.gpa.trim()) {
+    const n = Number(form.gpa);
+    if (!isGpaInRange(n, Number(form.gpaScale))) {
+      return `GPA 超出满分制上限（当前 ${form.gpaScale} 制上限为 ${gpaMaxForScale(Number(form.gpaScale))}）。`;
+    }
+  }
+  if (form.language !== "未考" && form.langScore.trim()) {
+    const n = Number(form.langScore);
+    if (!isLanguageScoreInRange(form.language, n)) {
+      return form.language === "IELTS"
+        ? "雅思总分需在 0–9 之间。"
+        : "托福总分需在 0–120 之间。";
+    }
+  }
+  return null;
+}
+
+export function buildPlanProfile(
+  form: PlanForm,
+  existingProfile?: StudentProfile
+): StudentProfile {
+  const base = existingProfile ?? createEmptyProfile();
+  const scale = Number(form.gpaScale);
+  const rawGpa = parseNumber(form.gpa);
+  const gpa = rawGpa !== null && isGpaInRange(rawGpa, scale) ? rawGpa : null;
+  const rawScore = parseNumber(form.langScore);
+  const score =
+    form.language !== "未考" &&
+    rawScore !== null &&
+    isLanguageScoreInRange(form.language, rawScore)
+      ? rawScore
+      : null;
   const budget = parseNumber(form.budgetWan);
   const hasIelts = form.language === "IELTS" && score !== null;
   const hasToefl = form.language === "TOEFL" && score !== null;
@@ -54,12 +101,14 @@ export function buildPlanProfile(form: PlanForm): StudentProfile {
       undergradSchool: form.school.trim() || null,
       englishTest: hasIelts ? "IELTS" : hasToefl ? "TOEFL" : "未考",
       ieltsOverall: hasIelts ? score : null,
+      ...({ ieltsOverallRange: null } as object),
       toeflOverall: hasToefl ? score : null,
     },
     competitiveness: {
       ...base.competitiveness,
       gpa,
-      gpaScale: Number(form.gpaScale),
+      ...({ gpaRange: null } as object),
+      gpaScale: scale,
     },
     preferences: {
       ...base.preferences,

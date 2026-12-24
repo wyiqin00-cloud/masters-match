@@ -20,6 +20,8 @@ import {
   buildPlanTodos,
   DEFAULT_PLAN_FORM,
   filterRecommendations,
+  gpaMaxForScale,
+  validatePlanFormScores,
   type PlanForm,
   type PlanLanguage,
   type PlanTodo,
@@ -28,6 +30,7 @@ import type {
   CanonicalProgram,
   DiagnosisReport,
   DiscoverResultItem,
+  StudentProfile,
 } from "@/lib/types";
 import { cn } from "@/lib/utils";
 
@@ -76,6 +79,8 @@ export default function PlanPage() {
 
   const [details, setDetails] = useState<Record<string, CanonicalProgram>>({});
   const [reports, setReports] = useState<Record<string, DiagnosisReport>>({});
+  const [failedDiagIds, setFailedDiagIds] = useState<string[]>([]);
+  const [generatedProfile, setGeneratedProfile] = useState<StudentProfile | null>(null);
   const [planLoading, setPlanLoading] = useState(false);
   const [planError, setPlanError] = useState<string | null>(null);
   const [checkedTodos, setCheckedTodos] = useState<Record<string, boolean>>({});
@@ -148,8 +153,14 @@ export default function PlanPage() {
       setError(`请填写${form.language === "IELTS" ? "雅思" : "托福"}成绩，或把语言状态改为未考。`);
       return;
     }
+    const scoreError = validatePlanFormScores(form);
+    if (scoreError) {
+      setError(scoreError);
+      return;
+    }
 
-    const nextProfile = buildPlanProfile(form);
+    const nextProfile = buildPlanProfile(form, profile);
+    setGeneratedProfile(nextProfile);
     setProfile(nextProfile);
     setSavedForm(form);
     setError(null);
@@ -175,29 +186,33 @@ export default function PlanPage() {
     if (ids.length === 0) return;
     setPlanLoading(true);
     setPlanError(null);
-    const currentProfile = buildPlanProfile(savedForm);
+    const currentProfile = generatedProfile ?? buildPlanProfile(savedForm, profile);
     try {
       const results = await Promise.all(
         ids.map(async (id) => {
-          const [diagRes, detailRes] = await Promise.all([
-            fetch("/api/diagnose", {
-              method: "POST",
-              headers: { "Content-Type": "application/json" },
-              body: JSON.stringify({
-                programId: id,
-                profile: currentProfile,
-                useRemoteAI: false,
+          try {
+            const [diagRes, detailRes] = await Promise.all([
+              fetch("/api/diagnose", {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({
+                  programId: id,
+                  profile: currentProfile,
+                  useRemoteAI: false,
+                }),
               }),
-            }),
-            fetch(`/api/programs/${encodeURIComponent(id)}`),
-          ]);
-          const diag = diagRes.ok
-            ? ((await diagRes.json()) as DiagnosisReport)
-            : null;
-          const detail = detailRes.ok
-            ? ((await detailRes.json()) as { program?: CanonicalProgram })
-            : null;
-          return { id, diag, program: detail?.program ?? null };
+              fetch(`/api/programs/${encodeURIComponent(id)}`),
+            ]);
+            const diag = diagRes.ok
+              ? ((await diagRes.json()) as DiagnosisReport)
+              : null;
+            const detail = detailRes.ok
+              ? ((await detailRes.json()) as { program?: CanonicalProgram })
+              : null;
+            return { id, diag, program: detail?.program ?? null };
+          } catch {
+            return { id, diag: null, program: null };
+          }
         })
       );
       const nextReports: Record<string, DiagnosisReport> = {};
@@ -206,8 +221,14 @@ export default function PlanPage() {
         if (r.diag) nextReports[r.id] = r.diag;
         if (r.program) nextDetails[r.id] = r.program;
       }
-      setReports(nextReports);
-      setDetails(nextDetails);
+      setReports((prev) => ({ ...prev, ...nextReports }));
+      setDetails((prev) => ({ ...prev, ...nextDetails }));
+      setFailedDiagIds((prev) => {
+        const fetched = new Set(ids);
+        const stillFailed = prev.filter((id) => !fetched.has(id));
+        const nowFailed = results.filter((r) => !r.diag).map((r) => r.id);
+        return Array.from(new Set([...stillFailed, ...nowFailed]));
+      });
     } catch {
       setPlanError("行动清单生成失败，请检查网络后重试。");
     } finally {
@@ -318,6 +339,7 @@ export default function PlanPage() {
                   type="number"
                   step="0.01"
                   min={0}
+                  max={gpaMaxForScale(Number(form.gpaScale))}
                   value={form.gpa}
                   onChange={(e) => updateForm("gpa", e.target.value)}
                   placeholder="如 3.7 或 88"
@@ -354,6 +376,7 @@ export default function PlanPage() {
                     type="number"
                     step="0.5"
                     min={0}
+                    max={form.language === "IELTS" ? 9 : 120}
                     value={form.langScore}
                     onChange={(e) => updateForm("langScore", e.target.value)}
                     placeholder={form.language === "IELTS" ? "总分如 6.5" : "总分如 100"}
@@ -789,7 +812,20 @@ export default function PlanPage() {
                       },
                     ]
                   : [];
-                const todos = report ? buildPlanTodos(id, report) : fallbackTodos;
+                const diagFailed = !report && (failedDiagIds.includes(id) || !planLoading);
+                const todos: PlanTodo[] = report
+                  ? buildPlanTodos(id, report)
+                  : [
+                      ...fallbackTodos,
+                      {
+                        key: `diag-failed:${id}`,
+                        programId: id,
+                        kind: "核验",
+                        label: "该项目诊断未完成，待重试",
+                        detail:
+                          "诊断接口未成功返回结果，不能视为零缺口；请重试诊断或进入项目详情人工核对。",
+                      },
+                    ];
                 const schoolName =
                   program?.schoolNameZh ||
                   program?.schoolNameEn ||
@@ -861,9 +897,23 @@ export default function PlanPage() {
                         <ClipboardList className="w-3.5 h-3.5 text-oxford" />
                         <span>待办与核验清单（{todos.length}）</span>
                       </div>
+                      {diagFailed && (
+                        <div className="ml-5 mb-2 p-2.5 rounded-[4px] bg-status-pendingBg text-status-pending text-[12px] flex flex-wrap items-center justify-between gap-2">
+                          <span>诊断接口暂不可用，以下仅列出已知线索，不代表完整检查结果。</span>
+                          <button
+                            type="button"
+                            onClick={() => void fetchPlanData([id])}
+                            className="px-2.5 py-1 rounded-full border border-status-pending/40 hover:bg-paper-card"
+                          >
+                            重试该项目诊断
+                          </button>
+                        </div>
+                      )}
                       {todos.length === 0 ? (
                         <p className="text-[12.5px] text-ink-muted pl-5">
-                          当前规则检查没有发现需要补齐或核验的条件，递交前仍请核对官网最新要求。
+                          {report
+                            ? "当前规则检查没有发现需要补齐或核验的条件，递交前仍请核对官网最新要求。"
+                            : "诊断尚未完成，请重试或进入项目详情核对。"}
                         </p>
                       ) : (
                         <ul className="space-y-2 pl-1">
