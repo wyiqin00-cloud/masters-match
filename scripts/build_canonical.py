@@ -213,6 +213,24 @@ def parse_cny_tuition_wan(text: str, region: str) -> dict[str, Any]:
         if yuan >= 1000:
             wan = round(yuan / 10000, 1)
             return {"minWan": wan, "maxWan": wan, "display": f"约 ¥{wan}万", "note": "原币"}
+    # Explicit domestic vs international total tuition pair: cross-border applicants pay
+    # the international rate, not the first (local) dollar figure.
+    m_pair = re.search(
+        r"学费[^。；\n]{0,40}?本地生\s*(?:CAD|USD)?\s*\$?\s*([\d,]+(?:\.\d+)?)\s*、\s*国际生(?:学费)?\s*(?:CAD|USD)?\s*\$?\s*([\d,]+(?:\.\d+)?)(?!\s*/(?:期|年))",
+        text,
+        re.I,
+    )
+    if m_pair:
+        local_v = float(m_pair.group(1).replace(",", ""))
+        v = float(m_pair.group(2).replace(",", ""))
+        if v >= 8000:
+            wan = round(v * 7.2 / 10000, 1)
+            return {
+                "minWan": wan,
+                "maxWan": wan,
+                "display": f"约 ¥{wan}万 (国际生 CAD ${m_pair.group(2)})",
+                "note": f"国际生学费口径（本地生 CAD ${m_pair.group(1)}）；汇率参考 1 CAD≈7.2 CNY",
+            }
     # USD approximate (1 USD ≈ 7.2 CNY)
     usd_matches = re.findall(r"\$\s*([\d,]+(?:\.\d+)?)", text)
     if usd_matches:

@@ -57,6 +57,24 @@ class ApacWebTests(unittest.TestCase):
                 self.assertIsNone(p["tuition"]["minWan"], p["name"])
                 self.assertIsNone(p["tuition"]["maxWan"])
 
+    def test_international_tuition_preferred_for_explicit_domestic_pair(self):
+        tuition = build_canonical.parse_cny_tuition_wan
+        ubc = tuition("2027 intake学费：本地生 CAD $46,322、国际生 CAD $75,436（Sauder官网学费表）；学生杂费约 CAD $1,119", "北美")
+        self.assertEqual(ubc["minWan"], 54.3)
+        self.assertEqual(ubc["maxWan"], 54.3)
+        self.assertIn("75,436", ubc["display"])
+        self.assertIn("46,322", ubc["note"])
+        # Per-term rates and living-cost breakdowns are not treated as total international tuition.
+        per_term = tuition("本地生 CAD $1,912.84/期、国际生 CAD $10,797.91/期（每年3期，最低3期）", "北美")
+        self.assertNotIn("国际生 CAD $10,797.91", per_term["display"])
+        living = tuition("校外住宿与生活等估算：本地学生 $26,835/年、国际学生 $27,085/年（含健康保险）", "北美")
+        self.assertEqual(living["minWan"], 19.3)
+
+        canonical_page = self.pages[0]
+        ubc_rec = next(p for p in canonical_page if p["id"] == "masters.reczz28mcDEnP4Ky")
+        self.assertEqual(ubc_rec["tuition"]["minWan"], 54.3)
+        self.assertIn("75,436", ubc_rec["tuition"]["display"])
+
     def test_fudan_rank_and_exam_are_not_shared(self):
         for page in self.pages:
             count = 0
