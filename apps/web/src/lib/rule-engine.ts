@@ -27,26 +27,71 @@ function isUnknownText(txt: string): boolean {
   return /^(待核|待核验|官网未公开|未知|尚未公布|不适用)/.test(t) && t.length < 48;
 }
 
-function requiredTestName(testText: string): string {
-  const greExclusion =
-    /不接受[^。；]{0,25}GMAT|GMAT\s*(?:不可替代|不可代替)|不可用\s*GMAT|GMAT\s*不能替代|仅接受\s*GRE|只接受\s*GRE|仅认可\s*GRE|\bGMAT\s+not\s+accepted\b/i.test(
-      testText
-    );
-  const altPair =
-    /(?:GMAT|GRE)\s*(?:或|\/|、)\s*(?:GMAT|GRE)|(?:或|接受)\s*GMAT/i.test(testText);
-  const greOnly =
-    greExclusion ||
-    (/GRE[^。；]{0,18}(?:必需|必须|强制|required)|(?:必需|必须提交|须提交|要求)\s*GRE/i.test(
-      testText
-    ) &&
-      !altPair);
-  if (greOnly) return /GRE\s+General/i.test(testText) ? "GRE General" : "GRE";
+interface ExamAcceptance {
+  greGeneral: boolean;
+  gmat: boolean;
+  label: string;
+}
 
-  const gmatOnly =
-    /不接受\s*GRE\s*(?!Subject)|仅接受\s*GMAT|只接受\s*GMAT/i.test(testText) ||
-    (/GMAT[^。；]{0,18}(?:必需|必须|强制|required)/i.test(testText) && !altPair);
-  if (gmatOnly) return "GMAT";
-  return "GMAT 或 GRE";
+export function parseAcceptedExamTypes(testText: string): ExamAcceptance {
+  const segments = testText.split(/[，,；;。（）()\n]/);
+  const pos = new Set<string>();
+  const neg = new Set<string>();
+  let genericGrePos = false;
+
+  for (const seg of segments) {
+    const kws: { idx: number; sign: "pos" | "neg" }[] = [];
+    for (const m of seg.matchAll(/不接受|不认可|不可替代|不可代替|不能替代|不可用|not\s+accepted|接受|认可/gi)) {
+      kws.push({
+        idx: m.index!,
+        sign: m[0].startsWith("不") || /^not/i.test(m[0]) ? "neg" : "pos",
+      });
+    }
+    for (const m of seg.matchAll(/GRE\s+General|GRE\s+Subject|(?<!Subject\s)GRE|GMAT(?:\s+Focus)?/gi)) {
+      const raw = m[0].replace(/\s+/g, " ");
+      const tok = raw.startsWith("GMAT")
+        ? "GMAT"
+        : /subject/i.test(raw)
+          ? "SUBJECT"
+          : raw === "GRE"
+            ? "GRE_GENERIC"
+            : "GRE_GENERAL";
+      const after = seg.slice(m.index! + m[0].length, m.index! + m[0].length + 10);
+      const postNeg = /^\s*(?:不可替代|不可代替|不能替代)/.test(after);
+      let lastSign: "pos" | "neg" | null = null;
+      for (const kw of kws) {
+        if (kw.idx < m.index!) lastSign = kw.sign;
+      }
+      const sign = postNeg ? "neg" : lastSign;
+      if (sign === "neg") neg.add(tok);
+      else if (tok === "GRE_GENERIC") genericGrePos = true;
+      else pos.add(tok);
+    }
+  }
+
+  if (neg.has("GRE_GENERIC")) neg.add("GRE_GENERAL");
+  let greGeneral = (pos.has("GRE_GENERAL") || genericGrePos) && !neg.has("GRE_GENERAL");
+  let gmat = pos.has("GMAT") && !neg.has("GMAT");
+
+  if (/仅(?:接受|认可)?\s*GMAT|只(?:接受|认可)?\s*GMAT/i.test(testText)) greGeneral = false;
+  if (/仅(?:接受|认可)?\s*GRE(?!\s*Subject)|只(?:接受|认可)?\s*GRE(?!\s*Subject)/i.test(testText)) gmat = false;
+
+  if (!greGeneral && !gmat) {
+    greGeneral = true;
+    gmat = true;
+  }
+
+  const label =
+    greGeneral && gmat
+      ? pos.has("GRE_GENERAL")
+        ? "GMAT 或 GRE General"
+        : "GMAT 或 GRE"
+      : gmat
+        ? "GMAT"
+        : pos.has("GRE_GENERAL")
+          ? "GRE General"
+          : "GRE";
+  return { greGeneral, gmat, label };
 }
 
 export interface RuleEngineResult {
@@ -307,24 +352,29 @@ export function evaluateRulesDeterministic(
       nextStep: hasScore ? null : "可按竞争情况决定是否补充高分标化以增强竞争力",
     });
   } else if (policy === "必需") {
-    const hasScore = ev.gmatScore !== null || ev.greScore !== null;
-    const testName = requiredTestName(testText);
-    if (!hasScore) {
-      studentMissing.add(`${testName} 成绩`);
+    const examTypes = parseAcceptedExamTypes(testText);
+    const hasAcceptedScore =
+      (examTypes.greGeneral && ev.greScore !== null) ||
+      (examTypes.gmat && ev.gmatScore !== null);
+    const hasAnyScore = ev.gmatScore !== null || ev.greScore !== null;
+    if (!hasAcceptedScore) {
+      studentMissing.add(`${examTypes.label} 成绩`);
     }
     gates.push({
       id: "test-gate",
       label: "标化考试 · GMAT / GRE",
       studentFact: formatTestFact(ev),
       projectBasis: testText.slice(0, 140),
-      status: hasScore ? "符合" : "不符合",
+      status: hasAcceptedScore ? "符合" : "待核",
       alternativeNote: null,
       evidenceKind: atomicRules.some((r) => r.category === "标化") ? "规则" : "官网",
       sourceIds: sids,
       changeable: true,
-      nextStep: hasScore
+      nextStep: hasAcceptedScore
         ? "核对成绩有效期及官方送分要求"
-        : `该项目要求提交 ${testName}，需尽早安排备考与出分`,
+        : hasAnyScore
+          ? `已填写的考试不能替代该项目接受的 ${examTypes.label}，需补交合格成绩并核对官方送分要求`
+          : `该项目要求提交 ${examTypes.label}，需尽早安排备考与出分`,
     });
   } else if (policy === "统考初试") {
     gates.push({
