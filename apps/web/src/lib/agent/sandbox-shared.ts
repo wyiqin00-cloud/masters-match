@@ -119,6 +119,46 @@ export function parseQsRank(qsRank: string): { num: number | null; label: string
   return { num: null, label: `QS ${raw}` };
 }
 
+export function durationBucket(d: {
+  durationMonths: number | null;
+  durationText: string;
+}): "one" | "two" | null {
+  if (d.durationMonths === null) return null;
+  const text = d.durationText || "";
+  const durationMonths = d.durationMonths;
+
+  const monthRange = text.match(
+    /(\d+(?:\.\d+)?)\s*[-–—~～至]\s*(\d+(?:\.\d+)?)\s*(?:个)?月/
+  );
+  if (monthRange && parseFloat(monthRange[2]) > 14) return null;
+
+  const yearRange = text.match(/(\d+(?:\.\d+)?)\s*[-–—~～至]\s*(\d+(?:\.\d+)?)\s*年/);
+  if (yearRange) {
+    const lo = parseFloat(yearRange[1]) * 12;
+    const hi = parseFloat(yearRange[2]) * 12;
+    const explicitMonths = new RegExp(
+      `(?:^|[^\\d.])${String(durationMonths).replace(".", "\\.")}\\s*个月`
+    ).test(text);
+    if (lo <= durationMonths && durationMonths <= hi && !explicitMonths) {
+      return null;
+    }
+  }
+
+  const altMonths = text.match(
+    /(\d+(?:\.\d+)?)\s*个月\s*(?:或|\/|or)\s*(\d+(?:\.\d+)?)\s*个月/i
+  );
+  if (
+    altMonths &&
+    Math.max(parseFloat(altMonths[1]), parseFloat(altMonths[2])) > 14
+  ) {
+    return null;
+  }
+
+  if (durationMonths <= 14) return "one";
+  if (durationMonths >= 20) return "two";
+  return null;
+}
+
 export interface SandboxProgramCard {
   id: string;
   schoolId: string;
