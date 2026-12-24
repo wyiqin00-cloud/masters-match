@@ -27,6 +27,13 @@ function isUnknownText(txt: string): boolean {
   return /^(待核|待核验|官网未公开|未知|尚未公布|不适用)/.test(t) && t.length < 48;
 }
 
+function isConditionalTestWaiver(testText: string): boolean {
+  if (!testText || testText.includes("勾选豁免")) return false;
+  return /(?:\bunless\b|除非|符合豁免条件|(?:条件|全部)可?豁免|则[^。；]{0,8}(?<!不)豁免|仅[^。；]{1,28}可[^。；]{0,2}(?<!不)豁免|申请(?!表|者)[^。；]{0,12}?(?:豁免|waiver)|获批[^。；]{0,6}(?<!不)豁免|approved\s+waiver|test\s+waiver|[^不]可豁免)/i.test(
+    testText
+  );
+}
+
 export interface RuleEngineResult {
   hardRequirements: GateCheckItem[];
   mustImprove: GateCheckItem[];
@@ -240,7 +247,10 @@ export function evaluateRulesDeterministic(
       ];
       const knownSubScores = subScores.filter((x): x is number => x !== null);
       const minSub = knownSubScores.length > 0 ? Math.min(...knownSubScores) : null;
-      if (ieltsRange.max < ieltsMin) {
+      if (minSub !== null && ieltsSubMin !== null && minSub < ieltsSubMin) {
+        status = "不符合";
+        nextStep = `单项最低 ${minSub} < ${ieltsSubMin}，建议重考或单项重考`;
+      } else if (ieltsRange.max < ieltsMin) {
         status = "不符合";
         nextStep = `雅思总分最高 ${ieltsRange.max} < ${ieltsMin}，需补考至目标线以上`;
       } else if (ieltsRange.min < ieltsMin) {
@@ -248,10 +258,7 @@ export function evaluateRulesDeterministic(
         studentMissing.add("准确雅思总分");
         nextStep = `当前雅思档位跨过 ${ieltsMin} 门槛，请补充准确总分`;
       } else if (ieltsSubMin !== null) {
-        if (minSub !== null && minSub < ieltsSubMin) {
-          status = "不符合";
-          nextStep = `总分达标但单项最低 ${minSub} < ${ieltsSubMin}，建议重考或单项重考`;
-        } else if (knownSubScores.length < 4) {
+        if (knownSubScores.length < 4) {
           status = "待核";
           studentMissing.add("雅思四个单项成绩");
           nextStep = `总分已达 ${ieltsMin}，请补填听/说/读/写单项确认是否均 ≥ ${ieltsSubMin}`;
@@ -306,17 +313,28 @@ export function evaluateRulesDeterministic(
     });
   } else if (policy === "可选/可豁免") {
     const hasScore = ev.gmatScore !== null || ev.greScore !== null;
+    const conditionalWaiver = isConditionalTestWaiver(testText);
+    const unverifiedWaiver = conditionalWaiver && !hasScore;
+    if (unverifiedWaiver) {
+      studentMissing.add("标化豁免条件核验");
+    }
     gates.push({
       id: "test-gate",
       label: "标化考试 · GMAT / GRE",
       studentFact: formatTestFact(ev),
       projectBasis: testText.slice(0, 140),
-      status: "不适用",
-      alternativeNote: "非硬性必交（可选提交或符合条件可豁免）",
+      status: unverifiedWaiver ? "待核" : "不适用",
+      alternativeNote: conditionalWaiver
+        ? "满足豁免条件或提交成绩后可免硬性交标化"
+        : "非硬性必交（明确可选提交）",
       evidenceKind: "官网",
       sourceIds: sids,
       changeable: true,
-      nextStep: hasScore ? null : "可按竞争情况决定是否补充高分标化以增强竞争力",
+      nextStep: unverifiedWaiver
+        ? "核实是否满足豁免条件并提交证明；若不满足须补交 GMAT/GRE 或获批豁免"
+        : hasScore || conditionalWaiver
+          ? "提交成绩或获批豁免后需按官网要求官方送分"
+          : "可按竞争情况决定是否补充高分标化以增强竞争力",
     });
   } else if (policy === "必需") {
     const hasScore = ev.gmatScore !== null || ev.greScore !== null;

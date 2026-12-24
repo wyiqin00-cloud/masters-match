@@ -220,6 +220,48 @@ describe("eligibility boundary regressions", () => {
     expect(hardGate(program, profile, "english-gate").gate.status).toBe("符合");
   });
 
+  it("treats unverified conditional test waivers as pending rather than optional", () => {
+    const profile = createEmptyProfile();
+    profile.eligibility.englishTest = "IELTS";
+    profile.eligibility.ieltsOverall = 7.5;
+    profile.competitiveness.gpa = 90;
+    profile.competitiveness.gpaScale = 100;
+    const program = makeProgram({
+      standardizedTests:
+        "GMAT required unless applicant has at least five years of relevant work experience",
+      testPolicy: "可选/可豁免",
+    });
+    const { gates, gate } = hardGate(program, profile, "test-gate");
+    expect(gate.status).toBe("待核");
+    expect(assessEligibility(gates).status).toBe("待核验");
+
+    const domesticWaiver = makeProgram({
+      standardizedTests:
+        "须提交 GMAT 或 GRE（5 年内有效）；仅在美国机构取得学士学位者可申请豁免（非美国本科不可豁免）",
+      testPolicy: "可选/可豁免",
+    });
+    expect(hardGate(domesticWaiver, profile, "test-gate").gate.status).toBe("待核");
+
+    profile.eligibility.gmatScore = 650;
+    expect(hardGate(domesticWaiver, profile, "test-gate").gate.status).toBe("不适用");
+
+    const optionalProgram = makeProgram({
+      standardizedTests: "GMAT is optional",
+      testPolicy: "可选/可豁免",
+    });
+    expect(hardGate(optionalProgram, createEmptyProfile(), "test-gate").gate.status).toBe("不适用");
+  });
+
+  it("flags a known failing IELTS subscore even when the overall band crosses the threshold", () => {
+    const profile = createEmptyProfile();
+    profile.eligibility.englishTest = "IELTS";
+    profile.eligibility.ieltsOverall = 7.5;
+    profile.eligibility.ieltsOverallRange = { min: 7, max: 9 };
+    profile.eligibility.ieltsWriting = 6;
+    const program = makeProgram({ ieltsMin: 7.5, ieltsSubMin: 7 });
+    expect(hardGate(program, profile, "english-gate").gate.status).toBe("不符合");
+  });
+
   it("uses exact agent scores instead of stale sandbox ranges", () => {
     const banded = mergeSandboxIntoProfile(createEmptyProfile(), {
       ...DEFAULT_SANDBOX_STATE,
