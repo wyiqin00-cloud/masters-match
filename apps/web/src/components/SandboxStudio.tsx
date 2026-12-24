@@ -17,6 +17,7 @@ import {
   SlidersHorizontal,
 } from "lucide-react";
 import { useApp } from "./AppContext";
+import { DiaryProfileModal } from "./sandbox/DiaryProfileModal";
 import { SandboxDrawer } from "./sandbox/SandboxDrawer";
 import { SandboxSummaryScreen } from "./sandbox/SandboxSummaryScreen";
 import { SandboxTimelineScreen } from "./sandbox/SandboxTimelineScreen";
@@ -43,6 +44,13 @@ import {
   type SandboxState,
 } from "@/lib/agent/sandbox-shared";
 import {
+  diaryFormToAgentState,
+  summarizeDiarySlots,
+  type DiaryProfileForm,
+} from "@/lib/agent/diary-profile";
+import {
+  applyAgentSlotsToSandbox,
+  mergeAgentSlotsIntoProfile,
   mergeSandboxIntoProfile,
   SANDBOX_STORAGE_KEY,
 } from "@/lib/profile-sync";
@@ -135,6 +143,7 @@ export function SandboxStudio({ initialEvaluation, atlasSchools, toolsAvailable 
   const [chatInput, setChatInput] = useState("");
   const [chatBusy, setChatBusy] = useState(false);
   const [showInlinePair, setShowInlinePair] = useState(false);
+  const [diaryOpen, setDiaryOpen] = useState(false);
   // CTA（开始按钮）入场用状态驱动 + CSS 过渡，不用 framer 的 delay 动画：
   // delay 动画对象在幕布卸载等时点可能被重建/节流而永久卡住，状态翻转没有这个问题。
   const [ctaIn, setCtaIn] = useState(false);
@@ -222,12 +231,22 @@ export function SandboxStudio({ initialEvaluation, atlasSchools, toolsAvailable 
 
   const reEvaluate = async (
     nextState: SandboxState,
-    options?: { askInsight?: string; overrideInsight?: string; resetPrevCount?: boolean }
+    options?: {
+      askInsight?: string;
+      overrideInsight?: string;
+      resetPrevCount?: boolean;
+      profileSlots?: Partial<Record<SlotKey, string>>;
+    }
   ) => {
     const reqId = ++evalReqId.current;
     const oldMatched = evaluation.matchedCount;
     setState(nextState);
-    setProfile(mergeSandboxIntoProfile(profile, nextState));
+    const baseProfile = mergeSandboxIntoProfile(profile, nextState);
+    setProfile(
+      options?.profileSlots
+        ? mergeAgentSlotsIntoProfile(baseProfile, options.profileSlots)
+        : baseProfile
+    );
     try {
       const res = await fetch("/api/sandbox/evaluate", {
         method: "POST",
@@ -283,7 +302,8 @@ export function SandboxStudio({ initialEvaluation, atlasSchools, toolsAvailable 
     else if (s.customSchool?.trim()) slots.school = s.customSchool.trim();
     else slots.school = s.school === "其他" ? "其他本科" : `${s.school}高校`;
     slots.gpa = s.gpaBand;
-    slots.language = s.language === "未考" ? "未考" : `雅思 ${s.language}`;
+    slots.language =
+      s.language === "未考" ? "未考" : s.language === "中文项目" ? "看中文项目" : `雅思 ${s.language}`;
     if (s.hasInternship) slots.internships = "有相关实习";
     if (s.discipline !== "全部") slots.target_major = s.discipline;
     if (s.regionFilter !== "全球") slots.regions_pref = s.regionFilter;
@@ -379,113 +399,50 @@ export function SandboxStudio({ initialEvaluation, atlasSchools, toolsAvailable 
 
   // Sync answered Q&A slots back into sandbox levers so adjusting sliders uses REAL profile!
   const syncSlotsToSandbox = (slots: Partial<Record<SlotKey, string>>) => {
-    const next: SandboxState = { ...state };
-    let changed = false;
-    const unrecognized: string[] = [];
-    if (slots.school) {
-      if (/中山|中大|SYSU/i.test(slots.school)) next.school = "中山大学";
-      else {
-        next.school = "其他";
-        next.customSchool = slots.school;
-      }
-      changed = true;
-    }
-    if (slots.gpa) {
-      const m = slots.gpa.match(/(\d+(?:\.\d+)?)/);
-      if (m) {
-        const g = parseFloat(m[1]);
-        const pct = g > 5 ? g : g <= 4 ? (g / 4) * 100 : (g / 5) * 100;
-        next.gpaBand = pct >= 90 ? "90+" : pct >= 85 ? "85-90" : pct >= 80 ? "80-85" : "<80";
-        changed = true;
-      }
-    }
-    if (slots.language || slots.language_score) {
-      const ls = `${slots.language ?? ""} ${slots.language_score ?? ""}`;
-      if (/未考|没考/.test(ls)) next.language = "未考";
-      else if (/7(\.\d)?|10\d/.test(ls)) next.language = "7.0+";
-      else if (/6\.5|6\.0|9\d/.test(ls)) next.language = "6.5";
-      changed = true;
-    }
-    if (slots.internships && !/没有|无|暂时/.test(slots.internships)) {
-      next.hasInternship = true;
-      changed = true;
-    }
-    if (slots.regions_pref) {
-      const regionText = slots.regions_pref;
-      const withoutSg = regionText.replace(/新加坡/g, "");
-      if (/英|欧|法|德|荷/.test(withoutSg)) next.regionFilter = "欧洲";
-      else if (/美|加拿大|加国|北美/.test(withoutSg)) next.regionFilter = "北美";
-      else if (/港/.test(withoutSg)) next.regionFilter = "香港";
-      else if (/新加坡|新国立|南洋|NUS|NTU|SMU/i.test(regionText))
-        next.regionFilter = "新加坡";
-      else if (/澳|悉尼|墨尔本|莫纳什|蒙纳什|昆士兰|UNSW/i.test(withoutSg))
-        next.regionFilter = "澳洲";
-      else if (/大陆|国内/.test(withoutSg)) next.regionFilter = "大陆";
-      changed = true;
-    }
-    if (slots.budget) {
-      const bm = slots.budget.match(/(\d{2,3})/);
-      if (bm) {
-        next.budgetWan = Math.min(100, Math.max(25, parseInt(bm[1], 10)));
-        changed = true;
-      }
-    }
-    if (slots.target_major) {
-      const tm = slots.target_major.trim();
-      let mapped: string | null = null;
-      if (/金融|投资|风险|证券/.test(tm)) mapped = "金融与投资";
-      else if (/商业分析|数据分析|量化|数据|BA/i.test(tm)) mapped = "商业分析与量化";
-      else if (/会计|税务|审计/.test(tm)) mapped = "会计与税务";
-      else if (/经济/.test(tm)) mapped = "经济学";
-      else if (/管理|MiM|商业|市场|营销/i.test(tm)) mapped = "管理与商业";
-      else if (/不确定|没想好|都可以|不限/.test(tm)) mapped = "全部";
-      if (mapped) {
-        next.discipline = mapped;
-        changed = true;
-      } else {
-        unrecognized.push(`专业方向「${tm}」`);
-      }
-    }
-    if (slots.budget_scope) {
-      const bs = slots.budget_scope.trim();
-      if (/含生活|含总|总预算|总计/.test(bs)) {
-        next.includeLiving = true;
-        changed = true;
-      } else if (/仅学费|只算学费|只学费|学费/.test(bs)) {
-        next.includeLiving = false;
-        changed = true;
-      } else if (!/不确定/.test(bs)) {
-        unrecognized.push(`预算口径「${bs}」`);
-      }
-    }
+    const { state: next, changed, unrecognized } = applyAgentSlotsToSandbox(state, slots);
     if (changed || unrecognized.length > 0) {
       reEvaluate(
         next,
         unrecognized.length > 0
           ? {
               overrideInsight: `以下内容未能对应到现有筛选项，请手动确认：${unrecognized.join("、")}。`,
+              profileSlots: slots,
             }
-          : undefined
+          : { profileSlots: slots }
       );
     }
   };
 
-  // Start straight from Intro into clean 1-on-1 Q&A (NO premature sliders!)
-  const startFreshChat = () => {
-    const empty: AgentProfileState = {
-      slots: {},
-      skipped: [],
-      askedIds: [],
-      stage: "core",
-      userPath: "default",
-    };
-    setAgentState(empty);
+  const handleDiarySubmit = (
+    form: DiaryProfileForm,
+    options: { deferUnfilled?: boolean } = {}
+  ) => {
+    const nextState = diaryFormToAgentState(form, options);
+    setDiaryOpen(false);
+    setAgentState(nextState);
     setTurnCount(0);
-    setMessages([]);
     setActiveQuestion(null);
+    setOtherSchoolMode(false);
+    setOtherSchoolText("");
+    setChatInput("");
     setShowInlinePair(false);
+    const summary = summarizeDiarySlots(nextState.slots);
+    setMessages([
+      {
+        id: `diary-${Date.now()}`,
+        role: "agent",
+        text: summary
+          ? `档案收好啦：${summary}。
+这些基础信息我不会再重复问你。接下来想先聊哪一块：申请竞争力、院校取舍，还是地区与专业比较？也可以直接说说你的顾虑。`
+          : "档案先空着也可以。接下来想先从申请竞争力、选校取舍，还是地区与专业比较聊起？",
+        insight: "基础信息已记入手账，接下来只聊真正影响选择的分析与建议。",
+        createdAt: Date.now(),
+      },
+    ]);
     setScreen("chat");
-    callChatTurn("", empty);
+    if (Object.keys(nextState.slots).length > 0) {
+      syncSlotsToSandbox(nextState.slots);
+    }
   };
 
   const handleChatSend = (overrideText?: string) => {
@@ -792,7 +749,8 @@ export function SandboxStudio({ initialEvaluation, atlasSchools, toolsAvailable 
                 )}
               >
                 <button
-                  onClick={startFreshChat}
+                  onClick={() => setDiaryOpen(true)}
+                  aria-haspopup="dialog"
                   className="h-13 px-10 py-3.5 rounded-full bg-oxford text-paper-light text-[17px] font-medium shadow-float hover:bg-oxford-hover transition-all flex items-center gap-2 group"
                 >
                   <span>开始</span>
@@ -875,7 +833,7 @@ export function SandboxStudio({ initialEvaluation, atlasSchools, toolsAvailable 
                 <span className="text-rule-strong">·</span>
                 <span>均分 {state.gpaBand}</span>
                 <span className="text-rule-strong">·</span>
-                <span>雅思 {state.language}</span>
+                <span>{state.language === "中文项目" ? "中文授课" : `雅思 ${state.language}`}</span>
                 <span className="text-rule-strong">·</span>
                 <span>{discLabel}</span>
                 <span className="ml-1.5 text-oxford underline underline-offset-4 decoration-oxford/40 text-[13px]">
@@ -970,8 +928,8 @@ export function SandboxStudio({ initialEvaluation, atlasSchools, toolsAvailable 
                       </div>
 
                       <div className="flex items-center gap-1">
-                        <span className="text-ink-muted mr-1">雅思</span>
-                        {(["未考", "6.5", "7.0+"] as LangStatus[]).map((l) => (
+                        <span className="text-ink-muted mr-1">语言</span>
+                        {(["未考", "6.5", "7.0+", "中文项目"] as LangStatus[]).map((l) => (
                           <button
                             key={l}
                             onClick={() => reEvaluate({ ...state, language: l })}
@@ -1527,6 +1485,11 @@ export function SandboxStudio({ initialEvaluation, atlasSchools, toolsAvailable 
         toolsAvailable={toolsAvailable}
         toolBusy={toolBusy}
         runTool={runTool}
+      />
+      <DiaryProfileModal
+        open={diaryOpen}
+        onClose={() => setDiaryOpen(false)}
+        onSubmit={handleDiarySubmit}
       />
     </div>
   );

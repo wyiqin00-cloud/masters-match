@@ -3,7 +3,7 @@ import type { FeeStatusKind } from "@/lib/fee-status";
 
 export type SchoolOrigin = "中山大学" | "985" | "211" | "双非" | "海本" | "其他";
 export type GpaBand = "<80" | "80-85" | "85-90" | "90+";
-export type LangStatus = "未考" | "6.5" | "7.0+";
+export type LangStatus = "未考" | "6.5" | "7.0+" | "中文项目";
 export type CareerGoal = "return" | "stay" | "phd";
 export type FeedbackKind = "too_hard" | "too_expensive" | "dislike" | "wrong_track";
 export type RegionFilter = "全球" | "欧洲" | "北美" | "香港" | "新加坡" | "澳洲" | "大陆";
@@ -287,6 +287,9 @@ export function programKeyNote(
   state: Pick<SandboxState, "language">
 ): string {
   const required = card.ieltsMin;
+  if (state.language === "中文项目") {
+    return "中文授课偏好，请核对项目语言要求";
+  }
   const gap = ieltsShortfall(required, state.language);
   if (gap !== null && required !== null) {
     return `雅思还差 ${gap.toFixed(1)} 分（要求 ${required.toFixed(1)}）`;
