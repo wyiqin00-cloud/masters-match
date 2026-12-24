@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { createDemoLingnanProfile, createEmptyProfile } from "../client-profile";
+import { getData } from "../data";
 import { assessEligibility, deriveCompetitiveness } from "../eligibility";
 import { discoverPrograms, diagnoseProgram } from "../match-engine";
 import { mergeAgentSlotsIntoProfile, mergeSandboxIntoProfile } from "../profile-sync";
@@ -260,6 +261,97 @@ describe("eligibility boundary regressions", () => {
     profile.eligibility.ieltsWriting = 6;
     const program = makeProgram({ ieltsMin: 7.5, ieltsSubMin: 7 });
     expect(hardGate(program, profile, "english-gate").gate.status).toBe("不符合");
+  });
+
+  it("handles Toronto MFE and Georgia Tech MSA policy/text conflicts conservatively", () => {
+    const { programById } = getData();
+    const toronto = programById.get("masters.reczz28mcAKhXwHC")!;
+    const gtech = programById.get("masters.reczz28lQgITsZhW")!;
+    expect(toronto.admissions.testPolicy).toBe("可选/可豁免");
+    expect(gtech.admissions.testPolicy).toBe("可选/可豁免");
+
+    const empty = createEmptyProfile();
+    const torontoEmpty = hardGate(toronto, empty, "test-gate");
+    expect(torontoEmpty.gate.status).toBe("待核");
+    expect(assessEligibility(torontoEmpty.gates).status).toBe("待核验");
+    expect(
+      evaluateRulesDeterministic(toronto, [], empty).studentMissing.length
+    ).toBeGreaterThan(0);
+
+    const gtechEmpty = hardGate(gtech, empty, "test-gate");
+    expect(gtechEmpty.gate.status).toBe("待核");
+    expect(assessEligibility(gtechEmpty.gates).status).toBe("待核验");
+
+    const withGre = createEmptyProfile();
+    withGre.eligibility.greScore = 320;
+    expect(hardGate(gtech, withGre, "test-gate").gate.status).toBe("符合");
+  });
+
+  it("separates pure optional, conditional waiver, no waiver, and unknown waiver cases", () => {
+    const profile = createEmptyProfile();
+    profile.eligibility.englishTest = "IELTS";
+    profile.eligibility.ieltsOverall = 7.5;
+    profile.competitiveness.gpa = 90;
+    profile.competitiveness.gpaScale = 100;
+
+    const pureOpt = makeProgram({ testPolicy: "可选/可豁免", standardizedTests: "GMAT is optional" });
+    expect(hardGate(pureOpt, profile, "test-gate").gate.status).toBe("不适用");
+
+    const unknownWaiver = makeProgram({ testPolicy: "可选/可豁免", standardizedTests: "豁免条件以院系审核为准" });
+    expect(hardGate(unknownWaiver, profile, "test-gate").gate.status).toBe("待核");
+
+    const gmatRequiredUnless = makeProgram({
+      testPolicy: "可选/可豁免",
+      standardizedTests: "GMAT required unless applicant has at least five years of relevant work experience",
+    });
+    const onlyGre = createEmptyProfile();
+    onlyGre.eligibility.greScore = 320;
+    expect(hardGate(gmatRequiredUnless, onlyGre, "test-gate").gate.status).toBe("待核");
+
+    const withGmat = createEmptyProfile();
+    withGmat.eligibility.gmatScore = 650;
+    expect(hardGate(gmatRequiredUnless, withGmat, "test-gate").gate.status).toBe("不适用");
+  });
+
+  it("combines IELTS and TOEFL alternative routes with OR semantics", () => {
+    const program = makeProgram({
+      english: "IELTS 7.5（单项不低于7）或 TOEFL 100",
+      ieltsMin: 7.5,
+      ieltsSubMin: 7,
+      toeflMin: 100,
+      testPolicy: "免除/不要求",
+    });
+    const profile = createEmptyProfile();
+    profile.eligibility.englishTest = "IELTS";
+    profile.eligibility.ieltsOverall = 6.5;
+    profile.eligibility.ieltsListening = 6.5;
+    profile.eligibility.ieltsReading = 6.5;
+    profile.eligibility.ieltsWriting = 6;
+    profile.eligibility.ieltsSpeaking = 6.5;
+    profile.eligibility.toeflOverall = 105;
+    profile.competitiveness.gpa = 90;
+    profile.competitiveness.gpaScale = 100;
+
+    const orPass = hardGate(program, profile, "english-gate");
+    expect(orPass.gate.status).toBe("符合");
+    expect(orPass.gate.nextStep).toBeNull();
+    expect(assessEligibility(orPass.gates).status).toBe("符合");
+    expect(evaluateRulesDeterministic(program, [], profile).studentMissing).not.toContain("雅思四个单项成绩");
+
+    profile.eligibility.toeflOverall = 98;
+    expect(hardGate(program, profile, "english-gate").gate.status).toBe("不符合");
+
+    profile.eligibility.toeflOverall = 105;
+    profile.eligibility.ieltsOverall = 7.5;
+    profile.eligibility.ieltsOverallRange = { min: 7, max: 8 };
+    profile.eligibility.ieltsWriting = 7;
+    expect(hardGate(program, profile, "english-gate").gate.status).toBe("符合");
+
+    profile.eligibility.ieltsListening = 7;
+    profile.eligibility.ieltsReading = 7;
+    profile.eligibility.ieltsSpeaking = 7;
+    profile.eligibility.toeflOverall = 90;
+    expect(hardGate(program, profile, "english-gate").gate.status).toBe("待核");
   });
 
   it("uses exact agent scores instead of stale sandbox ranges", () => {

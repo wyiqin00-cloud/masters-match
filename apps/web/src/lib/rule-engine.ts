@@ -29,9 +29,52 @@ function isUnknownText(txt: string): boolean {
 
 function isConditionalTestWaiver(testText: string): boolean {
   if (!testText || testText.includes("勾选豁免")) return false;
-  return /(?:\bunless\b|除非|符合豁免条件|(?:条件|全部)可?豁免|则[^。；]{0,8}(?<!不)豁免|仅[^。；]{1,28}可[^。；]{0,2}(?<!不)豁免|申请(?!表|者)[^。；]{0,12}?(?:豁免|waiver)|获批[^。；]{0,6}(?<!不)豁免|approved\s+waiver|test\s+waiver|[^不]可豁免)/i.test(
+  if (/不提供[^，。；]{0,6}豁免|未提及[^。；]{0,15}豁免|不接受[^。；]{0,10}豁免/i.test(testText)) return false;
+  return /(?:\bunless\b|除非|符合豁免条件|(?:条件|全部)可?豁免|则[^。；]{0,8}(?<!不)豁免|仅[^。；]{1,28}可[^。；]{0,2}(?<!不)豁免|申请(?!表|者)[^。；]{0,12}?(?:豁免|waiver)|获批[^。；]{0,6}(?<!不)豁免|approved\s+waiver|test\s+waiver|[^不]可豁免|通常豁免|可获豁免|waiver)/i.test(
     testText
   );
+}
+
+type OptionalTestBranchKind =
+  | "pure_optional"
+  | "conditional_waiver"
+  | "required_no_waiver"
+  | "waiver_unknown";
+
+function classifyOptionalTestPolicy(
+  testText: string
+): OptionalTestBranchKind {
+  const noWaiver =
+    /不提供[^，。；]{0,6}豁免|任何情况下不豁免|不可豁免[^）)]*$|不豁免任何/i.test(testText) &&
+    !/(?:可|能)申请[^。；]{0,8}豁免|申请[^。；]{0,8}waiver|conditional/i.test(testText);
+  const cleaned = testText.replace(/not\s+required|非必需|非强制/gi, "");
+  const requiredInText =
+    /必须|必需|须提交|需提交|强制|required|mandatory/i.test(cleaned);
+  const explicitOptional = /可选|optional|不强制|非必需/i.test(testText);
+
+  if (noWaiver || (requiredInText && !isConditionalTestWaiver(testText))) {
+    return "required_no_waiver";
+  }
+  if (isConditionalTestWaiver(testText)) {
+    return "conditional_waiver";
+  }
+  if (explicitOptional && !requiredInText) {
+    return "pure_optional";
+  }
+  return "waiver_unknown";
+}
+
+function hasMatchingTestScore(
+  testText: string,
+  ev: StudentProfile["eligibility"]
+): boolean {
+  const hasGmat = ev.gmatScore !== null;
+  const hasGre = ev.greScore !== null;
+  const mentionsGmat = /GMAT/i.test(testText);
+  const mentionsGre = /GRE/i.test(testText);
+  if (mentionsGmat && !mentionsGre) return hasGmat;
+  if (mentionsGre && !mentionsGmat) return hasGre;
+  return hasGmat || hasGre;
 }
 
 export interface RuleEngineResult {
@@ -238,6 +281,12 @@ export function evaluateRulesDeterministic(
       ev.ieltsOverall !== null
         ? ev.ieltsOverallRange ?? { min: ev.ieltsOverall, max: ev.ieltsOverall }
         : null;
+    type LangOption = {
+      status: GateStatus;
+      nextStep: string | null;
+      missing: string[];
+    };
+    let ieltsOption: LangOption | null = null;
     if (ieltsRange !== null && ieltsMin !== null) {
       const subScores = [
         ev.ieltsListening,
@@ -248,30 +297,64 @@ export function evaluateRulesDeterministic(
       const knownSubScores = subScores.filter((x): x is number => x !== null);
       const minSub = knownSubScores.length > 0 ? Math.min(...knownSubScores) : null;
       if (minSub !== null && ieltsSubMin !== null && minSub < ieltsSubMin) {
-        status = "不符合";
-        nextStep = `单项最低 ${minSub} < ${ieltsSubMin}，建议重考或单项重考`;
+        ieltsOption = {
+          status: "不符合",
+          nextStep: `雅思单项最低 ${minSub} < ${ieltsSubMin}，建议重考或单项重考`,
+          missing: [],
+        };
       } else if (ieltsRange.max < ieltsMin) {
-        status = "不符合";
-        nextStep = `雅思总分最高 ${ieltsRange.max} < ${ieltsMin}，需补考至目标线以上`;
+        ieltsOption = {
+          status: "不符合",
+          nextStep: `雅思总分最高 ${ieltsRange.max} < ${ieltsMin}，需补考至目标线以上`,
+          missing: [],
+        };
       } else if (ieltsRange.min < ieltsMin) {
-        status = "待核";
-        studentMissing.add("准确雅思总分");
-        nextStep = `当前雅思档位跨过 ${ieltsMin} 门槛，请补充准确总分`;
-      } else if (ieltsSubMin !== null) {
-        if (knownSubScores.length < 4) {
-          status = "待核";
-          studentMissing.add("雅思四个单项成绩");
-          nextStep = `总分已达 ${ieltsMin}，请补填听/说/读/写单项确认是否均 ≥ ${ieltsSubMin}`;
-        } else {
-          status = "符合";
-        }
+        ieltsOption = {
+          status: "待核",
+          nextStep: `当前雅思档位跨过 ${ieltsMin} 门槛，请补充准确总分`,
+          missing: ["准确雅思总分"],
+        };
+      } else if (ieltsSubMin !== null && knownSubScores.length < 4) {
+        ieltsOption = {
+          status: "待核",
+          nextStep: `雅思总分已达 ${ieltsMin}，请补填听/说/读/写单项确认是否均 ≥ ${ieltsSubMin}`,
+          missing: ["雅思四个单项成绩"],
+        };
       } else {
-        status = "符合";
+        ieltsOption = { status: "符合", nextStep: null, missing: [] };
       }
-    } else if (ev.toeflOverall !== null && toeflMin !== null) {
-      status = ev.toeflOverall >= toeflMin ? "符合" : "不符合";
-      nextStep =
-        status === "不符合" ? `托福 ${ev.toeflOverall} < ${toeflMin}，需继续刷分` : null;
+    }
+
+    const toeflOption: LangOption | null =
+      ev.toeflOverall !== null && toeflMin !== null
+        ? ev.toeflOverall >= toeflMin
+          ? { status: "符合", nextStep: null, missing: [] }
+          : {
+              status: "不符合",
+              nextStep: `托福 ${ev.toeflOverall} < ${toeflMin}，需继续刷分`,
+              missing: [],
+            }
+        : null;
+
+    const rank: Record<GateStatus, number> = {
+      符合: 3,
+      待核: 2,
+      不符合: 1,
+      不适用: 0,
+    };
+    const combined =
+      ieltsOption && toeflOption
+        ? rank[toeflOption.status] > rank[ieltsOption.status]
+          ? toeflOption
+          : ieltsOption
+        : ieltsOption ?? toeflOption;
+
+    if (combined) {
+      status = combined.status;
+      nextStep = combined.nextStep;
+      if (status === "待核") {
+        for (const m of combined.missing) studentMissing.add(m);
+      }
     } else if (ev.englishTest === "未考" || (ev.ieltsOverall === null && ev.toeflOverall === null)) {
       studentMissing.add("雅思/托福总分与单项成绩");
       status = "待核";
@@ -312,29 +395,57 @@ export function evaluateRulesDeterministic(
       nextStep: null,
     });
   } else if (policy === "可选/可豁免") {
-    const hasScore = ev.gmatScore !== null || ev.greScore !== null;
-    const conditionalWaiver = isConditionalTestWaiver(testText);
-    const unverifiedWaiver = conditionalWaiver && !hasScore;
-    if (unverifiedWaiver) {
-      studentMissing.add("标化豁免条件核验");
+    const kind = classifyOptionalTestPolicy(testText);
+    const hasMatchScore = hasMatchingTestScore(testText, ev);
+    let status: GateStatus = "不适用";
+    let nextStep: string | null = null;
+    let alternativeNote: string | null = "非硬性必交（明确可选提交）";
+
+    if (kind === "pure_optional") {
+      status = "不适用";
+      nextStep = hasMatchScore
+        ? "提交成绩后需按官网要求官方送分"
+        : "可按竞争情况决定是否补充高分标化以增强竞争力";
+    } else if (kind === "required_no_waiver") {
+      status = hasMatchScore ? "符合" : "待核";
+      alternativeNote = "文本显示必交且不提供豁免（与政策标签冲突，按必交口径处理）";
+      if (!hasMatchScore) {
+        studentMissing.add("GRE 或 GMAT 成绩");
+        nextStep = "项目文本要求提交标化成绩且不提供豁免，当前未填写；正式申请前须补交并核对送分要求";
+      } else {
+        nextStep = "核对成绩有效期及官方送分要求";
+      }
+    } else if (kind === "conditional_waiver") {
+      status = hasMatchScore ? "不适用" : "待核";
+      alternativeNote = "满足豁免条件或提交认可考试成绩后可免硬性交标化";
+      if (!hasMatchScore) {
+        studentMissing.add("标化成绩或豁免条件核验");
+        nextStep = "核实是否满足豁免条件并提交证明；若不满足须补交项目认可的标化成绩";
+      } else {
+        nextStep = "提交成绩或获批豁免后需按官网要求官方送分";
+      }
+    } else {
+      status = hasMatchScore ? "不适用" : "待核";
+      alternativeNote = "标化豁免条件或政策口径待核";
+      if (!hasMatchScore) {
+        studentMissing.add("标化成绩或豁免条件核验");
+        nextStep = "豁免条件不明确且未提供标化成绩，请核对官网要求并补充成绩或豁免证明";
+      } else {
+        nextStep = "核对成绩有效期、接受类型及官方送分要求";
+      }
     }
+
     gates.push({
       id: "test-gate",
       label: "标化考试 · GMAT / GRE",
       studentFact: formatTestFact(ev),
       projectBasis: testText.slice(0, 140),
-      status: unverifiedWaiver ? "待核" : "不适用",
-      alternativeNote: conditionalWaiver
-        ? "满足豁免条件或提交成绩后可免硬性交标化"
-        : "非硬性必交（明确可选提交）",
+      status,
+      alternativeNote,
       evidenceKind: "官网",
       sourceIds: sids,
       changeable: true,
-      nextStep: unverifiedWaiver
-        ? "核实是否满足豁免条件并提交证明；若不满足须补交 GMAT/GRE 或获批豁免"
-        : hasScore || conditionalWaiver
-          ? "提交成绩或获批豁免后需按官网要求官方送分"
-          : "可按竞争情况决定是否补充高分标化以增强竞争力",
+      nextStep,
     });
   } else if (policy === "必需") {
     const hasScore = ev.gmatScore !== null || ev.greScore !== null;
