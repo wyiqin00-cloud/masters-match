@@ -80,7 +80,12 @@ function toCard(item: ProgramListItem, state: SandboxState): SandboxProgramCard 
     tuitionWan: item.tuitionWan,
     kind: item.kind,
   });
-  const tuitionWan = item.tuitionWan !== null && item.tuitionWan > 0 ? item.tuitionWan : null;
+  const tuitionWan =
+    fee.kind === "free"
+      ? 0
+      : item.tuitionWan !== null && item.tuitionWan > 0
+        ? item.tuitionWan
+        : null;
   const cost = estimateTotalCostWan(
     fee.kind === "free" ? 0 : tuitionWan,
     estimateAnnualLivingWan(cityInfo, item.country),

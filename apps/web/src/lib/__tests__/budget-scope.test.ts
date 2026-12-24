@@ -92,6 +92,36 @@ describe("budget scope across sandbox and diagnosis", () => {
     expect(computeLocalHeuristic(unknownDuration, profile, []).preferenceFit).toBeNull();
   });
 
+  it("keeps budget pending visible in score and rationale when another preference matches", () => {
+    const { programById } = getData();
+    const program = programById.get("masters.eu-93fcb823af89")!;
+    const profile = createEmptyProfile();
+    profile.preferences.targetRegions = [program.region];
+    profile.preferences.budgetMaxWan = 70;
+    profile.preferences.budgetIncludeLiving = true;
+    const unknownDuration = { ...program, durationMonths: null, durationText: "待核" };
+    const signals = computeLocalHeuristic(unknownDuration, profile, []);
+    expect(signals.preferenceFit).toBeLessThan(1);
+    expect(signals.rationale).toContain("预算总价待核");
+  });
+
+  it("treats verified zero tuition as known zero in budget-only sandbox filtering", () => {
+    const { listItems } = getData();
+    const free = listItems.find((item) => item.id === "masters.eu-0211f8952309");
+    expect(free?.tuitionWan).toBe(0);
+    const result = evaluateSandbox({
+      ...DEFAULT_SANDBOX_STATE,
+      discipline: "全部",
+      regionFilter: "全球",
+      rankingFloor: 999,
+      budgetWan: 50,
+      includeLiving: false,
+      rejectedIds: listItems.filter((item) => item.id !== free!.id).map((item) => item.id),
+    });
+    expect(result.matchedCount).toBe(1);
+    expect(result.unknownFeeCount).toBe(0);
+  });
+
   it("marks diagnosis total cost pending when program duration is unknown", async () => {
     const { programs } = getData();
     const pending = programs.find(
