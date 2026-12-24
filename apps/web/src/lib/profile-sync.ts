@@ -33,7 +33,11 @@ export function mergeSandboxIntoProfile(
         : state.customSchool?.trim() || `${state.school}高校`;
 
   const englishTest: StudentProfile["eligibility"]["englishTest"] =
-    state.language === "未考" ? "未考" : "IELTS";
+    state.language === "中文项目"
+      ? base.eligibility.englishTest
+      : state.language === "未考"
+        ? "未考"
+        : "IELTS";
   const ieltsOverall =
     state.language === "7.0+" ? 7.0 : state.language === "6.5" ? 6.5 : null;
 
@@ -76,6 +80,130 @@ export function mergeSandboxIntoProfile(
       careerDirections,
     },
   };
+}
+
+export interface SandboxSlotSyncResult {
+  state: SandboxState;
+  changed: boolean;
+  unrecognized: string[];
+}
+
+export function applyAgentSlotsToSandbox(
+  base: SandboxState,
+  slots: Partial<Record<SlotKey, string>>
+): SandboxSlotSyncResult {
+  const next: SandboxState = { ...base };
+  let changed = false;
+  const unrecognized: string[] = [];
+  if (slots.school) {
+    if (/中山|中大|SYSU/i.test(slots.school)) next.school = "中山大学";
+    else {
+      next.school = "其他";
+      next.customSchool = slots.school;
+    }
+    changed = true;
+  }
+  if (slots.gpa) {
+    const m = slots.gpa.match(/(\d+(?:\.\d+)?)/);
+    if (m) {
+      const g = parseFloat(m[1]);
+      const scaleMatch = (slots.gpa_scale ?? "").match(/(\d+(?:\.\d+)?)/);
+      const scale = scaleMatch ? parseFloat(scaleMatch[1]) : null;
+      const pct =
+        scale && scale > 0
+          ? (g / scale) * 100
+          : g > 5
+            ? g
+            : g <= 4
+              ? (g / 4) * 100
+              : (g / 5) * 100;
+      next.gpaBand = pct >= 90 ? "90+" : pct >= 85 ? "85-90" : pct >= 80 ? "80-85" : "<80";
+      changed = true;
+    }
+  }
+  if (slots.language || slots.language_score) {
+    const ls = `${slots.language ?? ""} ${slots.language_score ?? ""}`;
+    const scoreText = slots.language_score || slots.language || "";
+    const scoreMatch = scoreText.match(/(\d+(?:\.\d+)?)/);
+    const score = scoreMatch ? Number(scoreMatch[1]) : null;
+    let mapped: SandboxState["language"] | null = null;
+    if (/看中文|中文授课|中文项目/.test(ls)) {
+      mapped = "中文项目";
+    } else if (/未考|没考/.test(ls)) {
+      mapped = "未考";
+    } else if (/雅思|IELTS/i.test(ls) && score !== null) {
+      if (score >= 7 && score <= 9) mapped = "7.0+";
+      else if (score >= 6 && score < 7) mapped = "6.5";
+    } else if (/托福|TOEFL/i.test(ls) && score !== null) {
+      if (score >= 100 && score <= 120) mapped = "7.0+";
+      else if (score >= 78 && score < 100) mapped = "6.5";
+    }
+    if (mapped) {
+      next.language = mapped;
+      changed = true;
+    } else {
+      unrecognized.push(`语言成绩「${ls.trim()}」`);
+    }
+  }
+  if (slots.internships && !/没有|无|暂时/.test(slots.internships)) {
+    next.hasInternship = true;
+    changed = true;
+  }
+  if (slots.regions_pref) {
+    const regionText = slots.regions_pref;
+    const withoutSg = regionText.replace(/新加坡/g, "");
+    if (/英|欧|法|德|荷/.test(withoutSg)) next.regionFilter = "欧洲";
+    else if (/美|加拿大|加国|北美/.test(withoutSg)) next.regionFilter = "北美";
+    else if (/港/.test(withoutSg)) next.regionFilter = "香港";
+    else if (/新加坡|新国立|南洋|NUS|NTU|SMU/i.test(regionText)) next.regionFilter = "新加坡";
+    else if (/澳|悉尼|墨尔本|莫纳什|蒙纳什|昆士兰|UNSW/i.test(withoutSg)) next.regionFilter = "澳洲";
+    else if (/大陆|国内/.test(withoutSg)) next.regionFilter = "大陆";
+    changed = true;
+  }
+  if (slots.budget) {
+    let budget: number | null = null;
+    if (/80\s*万以上|灵活|不限预算|预算不限/.test(slots.budget)) budget = 999;
+    else if (/30\s*万以内|30万内/.test(slots.budget)) budget = 30;
+    else if (/30[–-]50/.test(slots.budget)) budget = 50;
+    else if (/50[–-]80/.test(slots.budget)) budget = 80;
+    else {
+      const bm = slots.budget.match(/(\d{2,3})/);
+      if (bm) budget = parseInt(bm[1], 10);
+    }
+    if (budget !== null) {
+      next.budgetWan = budget === 999 ? 999 : Math.min(100, Math.max(25, budget));
+      changed = true;
+    }
+  }
+  if (slots.target_major) {
+    const tm = slots.target_major.trim();
+    let mapped: string | null = null;
+    if (/金融|投资|风险|证券/.test(tm)) mapped = "金融与投资";
+    else if (/商业分析|数据分析|量化|数据|BA/i.test(tm)) mapped = "商业分析与量化";
+    else if (/会计|税务|审计/.test(tm)) mapped = "会计与税务";
+    else if (/经济/.test(tm)) mapped = "经济学";
+    else if (/管理|MiM|商业|市场|营销/i.test(tm)) mapped = "管理与商业";
+    else if (/不确定|没想好|都可以|不限/.test(tm)) mapped = "全部";
+    if (mapped) {
+      next.discipline = mapped;
+      changed = true;
+    } else {
+      unrecognized.push(`专业方向「${tm}」`);
+    }
+  }
+  if (slots.budget_scope) {
+    const bs = slots.budget_scope.trim();
+    if (/含生活|含总|总预算|总计/.test(bs)) {
+      next.includeLiving = true;
+      changed = true;
+    } else if (/仅学费|只算学费|只学费|学费/.test(bs)) {
+      next.includeLiving = false;
+      changed = true;
+    } else if (!/不确定/.test(bs)) {
+      unrecognized.push(`预算口径「${bs}」`);
+    }
+  }
+  return { state: next, changed, unrecognized };
 }
 
 /**
@@ -146,7 +274,9 @@ export function mergeAgentSlotsIntoProfile(
   }
 
   if (slots.budget) {
-    if (/30\s*万以内|30万内/.test(slots.budget)) next.preferences.budgetMaxWan = 30;
+    if (/80\s*万以上|灵活|不限预算|预算不限/.test(slots.budget)) {
+      next.preferences.budgetMaxWan = null;
+    } else if (/30\s*万以内|30万内/.test(slots.budget)) next.preferences.budgetMaxWan = 30;
     else if (/30[–-]50/.test(slots.budget)) next.preferences.budgetMaxWan = 50;
     else if (/50[–-]80/.test(slots.budget)) next.preferences.budgetMaxWan = 80;
     else {
