@@ -83,7 +83,7 @@ export function estimateLivingCostWan(
   durationMonths: number | null
 ): number | null {
   if (!durationMonths || durationMonths <= 0) return null;
-  return annualLivingWan * Math.max(0.75, durationMonths / 12);
+  return annualLivingWan * (durationMonths / 12);
 }
 
 export interface TotalCostEstimate {

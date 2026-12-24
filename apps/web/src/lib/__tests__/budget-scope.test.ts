@@ -6,6 +6,8 @@ import { computeLocalHeuristic } from "../decision-provider";
 import { mergeSandboxIntoProfile } from "../profile-sync";
 import { DEFAULT_SANDBOX_STATE } from "../agent/sandbox-shared";
 import { evaluateSandbox } from "../agent/sandbox";
+import { estimateAnnualLivingWan, estimateTotalCostWan } from "../agent/sandbox-shared";
+import { findCityForSchool } from "../agent/cities";
 
 function budgetStatus(report: NonNullable<Awaited<ReturnType<typeof diagnoseProgram>>>) {
   return report.goalFit.dimensions.find((d) => d.label === "学费预算");
@@ -161,5 +163,79 @@ describe("budget scope across sandbox and diagnosis", () => {
     expect(result.unknownFeeCount).toBe(1);
     expect(result.unknownFeeSamples[0]?.id).toBe(target!.id);
     expect(result.unknownFeeSamples[0]?.estimatedTotalWan).toBeNull();
+  });
+
+  it("prorates MIT DEDP 8-month living cost to 14.4 and passes a 40 万 living-inclusive budget everywhere", async () => {
+    const id = "masters.reczz28lQgITsSC9";
+    const { programById, listItems } = getData();
+    const program = programById.get(id)!;
+    const item = listItems.find((i) => i.id === id)!;
+    expect(program.durationMonths).toBe(8);
+    expect(program.tuition.minWan).toBeCloseTo(24, 5);
+
+    const annual = estimateAnnualLivingWan(
+      findCityForSchool(program.schoolId, program.country),
+      program.country
+    );
+    expect(annual).toBeCloseTo(21.6, 5);
+    const estimate = estimateTotalCostWan(program.tuition.minWan, annual, 8);
+    expect(estimate.livingWan).toBeCloseTo(14.4, 5);
+    expect(estimate.totalWan).toBeCloseTo(38.4, 5);
+
+    const sandbox = evaluateSandbox({
+      ...DEFAULT_SANDBOX_STATE,
+      discipline: "全部",
+      regionFilter: "全球",
+      rankingFloor: 999,
+      budgetWan: 40,
+      includeLiving: true,
+      rejectedIds: listItems.filter((i) => i.id !== id).map((i) => i.id),
+    });
+    expect(sandbox.matchedCount).toBe(1);
+    expect(sandbox.overBudgetCount).toBe(0);
+
+    const profile = createEmptyProfile();
+    profile.preferences.budgetMaxWan = 40;
+    profile.preferences.budgetIncludeLiving = true;
+    const report = await diagnoseProgram(id, profile, { useRemoteAI: false });
+    expect(budgetStatus(report!)?.status).toBe("契合");
+    expect(budgetStatus(report!)?.detail).toContain("38.4");
+    expect(computeLocalHeuristic(program, profile, []).preferenceFit).toBe(1);
+    expect(item.durationMonths).toBe(8);
+  });
+
+  it("keeps a real 6-month program consistent across sandbox, detail and preferenceFit", async () => {
+    const id = "masters.reczz28lQgITsdEJ";
+    const { programById, listItems } = getData();
+    const program = programById.get(id)!;
+    expect(program.durationMonths).toBe(6);
+
+    const annual = estimateAnnualLivingWan(
+      findCityForSchool(program.schoolId, program.country),
+      program.country
+    );
+    const estimate = estimateTotalCostWan(program.tuition.minWan, annual, 6);
+    const total = estimate.totalWan!;
+    expect(estimate.livingWan!).toBeLessThan(annual * 0.75 - 1e-6);
+
+    const budget = Math.ceil(total);
+    const sandbox = evaluateSandbox({
+      ...DEFAULT_SANDBOX_STATE,
+      discipline: "全部",
+      regionFilter: "全球",
+      rankingFloor: 999,
+      budgetWan: budget,
+      includeLiving: true,
+      rejectedIds: listItems.filter((i) => i.id !== id).map((i) => i.id),
+    });
+    expect(sandbox.matchedCount).toBe(1);
+    expect(sandbox.overBudgetCount).toBe(0);
+
+    const profile = createEmptyProfile();
+    profile.preferences.budgetMaxWan = budget;
+    profile.preferences.budgetIncludeLiving = true;
+    const report = await diagnoseProgram(id, profile, { useRemoteAI: false });
+    expect(budgetStatus(report!)?.status).toBe("契合");
+    expect(computeLocalHeuristic(program, profile, []).preferenceFit).toBe(1);
   });
 });

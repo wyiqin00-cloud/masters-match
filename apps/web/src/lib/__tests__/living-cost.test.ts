@@ -45,4 +45,10 @@ describe("living cost estimation", () => {
   it("does not cap programs longer than 30 months", () => {
     expect(estimateLivingCostWan(21, 36)).toBeCloseTo(63, 5);
   });
+
+  it("prorates programs shorter than 9 months without a minimum-duration floor", () => {
+    expect(estimateLivingCostWan(21.6, 8)).toBeCloseTo(14.4, 5);
+    expect(estimateLivingCostWan(21.6, 6)).toBeCloseTo(10.8, 5);
+    expect(estimateLivingCostWan(21.6, 3)).toBeCloseTo(5.4, 5);
+  });
 });
