@@ -19,7 +19,7 @@ export interface SandboxState {
 
   // 3 core sandbox levers
   rankingFloor: number; // 30 | 50 | 100 | 999 (unlimited)
-  budgetWan: number; // 25..100 or 999 (unlimited)
+  budgetWan: number; // exact ceiling in 万 or 999 (unlimited)
   includeLiving: boolean;
   careerGoal: CareerGoal;
   regionFilter: RegionFilter;

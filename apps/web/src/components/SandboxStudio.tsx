@@ -1086,7 +1086,7 @@ export function SandboxStudio({ initialEvaluation, atlasSchools, toolsAvailable 
                         {state.includeLiving ? "已含参考生活费" : "仅算学费"}
                       </button>
                       <span className="font-display text-[24px] font-bold text-ink tabular-nums">
-                        {sliderDraftBudget >= 100 || state.budgetWan === 999
+                        {sliderDraftBudget === 999
                           ? "不限"
                           : `${sliderDraftBudget} 万`}
                       </span>
@@ -1097,7 +1097,7 @@ export function SandboxStudio({ initialEvaluation, atlasSchools, toolsAvailable 
                     min={25}
                     max={100}
                     step={5}
-                    value={state.budgetWan === 999 ? 100 : sliderDraftBudget}
+                    value={sliderDraftBudget === 999 ? 100 : Math.min(95, sliderDraftBudget)}
                     onChange={(e) => {
                       const v = Number(e.target.value);
                       handleBudgetSlide(v >= 100 ? 999 : v);
