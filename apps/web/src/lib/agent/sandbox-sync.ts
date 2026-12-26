@@ -94,6 +94,17 @@ export function applyAgentSlotsToSandbox(
     }
   }
 
+  if (slots.ranking_floor) {
+    const match = slots.ranking_floor.match(/(?:QS\s*)?前\s*(\d+)/i);
+    if (match || /不限|不卡|先帮我看/.test(slots.ranking_floor)) {
+      next.rankingFloor = match ? Number(match[1]) : 999;
+      changed = true;
+    }
+  }
+  if (slots.career_goal && /读博|学术|留当地|回国/.test(slots.career_goal)) {
+    next.careerGoal = /读博|学术/.test(slots.career_goal) ? "phd" : /留当地/.test(slots.career_goal) ? "stay" : "return";
+    changed = true;
+  }
   if (slots.target_major) {
     const tm = slots.target_major.trim();
     let mapped: string | null = null;
