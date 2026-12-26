@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import {
   Sparkles,
@@ -47,22 +47,52 @@ export default function DiscoverPage() {
 
   const { filled, total } = countProfileFilled(hasSavedProfile ? profile : null);
 
+  const [moreBusy, setMoreBusy] = useState(false);
+  const [error, setError] = useState("");
+  const controller = useRef<AbortController | null>(null);
+
+  async function load(offset: number) {
+    controller.current?.abort();
+    const request = new AbortController();
+    controller.current = request;
+    if (offset) setMoreBusy(true);
+    else {
+      setLoading(true);
+      setMoreBusy(false);
+      setData(null);
+    }
+    setError("");
+    try {
+      const response = await fetch("/api/discover", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ profile, tier: tierFilter, limit: 50, offset }),
+        signal: request.signal,
+      });
+      if (!response.ok) throw new Error();
+      const page: DiscoverPayload = await response.json();
+      if (request.signal.aborted) return;
+      setData((prev) => offset && prev
+        ? { ...prev, active: [...prev.active, ...page.active] }
+        : page);
+    } catch {
+      if (!request.signal.aborted) setError("项目暂时加载失败，请重试。");
+    } finally {
+      if (!request.signal.aborted) {
+        setLoading(false);
+        setMoreBusy(false);
+      }
+    }
+  }
+
   useEffect(() => {
-    setLoading(true);
-    fetch("/api/discover", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ profile, limit: 100 }),
-    })
-      .then((r) => r.json())
-      .then((d) => setData(d))
-      .finally(() => setLoading(false));
-  }, [profile]);
+    void load(0);
+    return () => controller.current?.abort();
+    // Each profile or tier starts its own ordered result set.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [profile, tierFilter]);
 
-  const activeItems = (data?.active ?? []).filter(
-    (x) => tierFilter === "全部" || x.tier === tierFilter
-  );
-
+  const activeItems = data?.active ?? [];
   const tierCounts = data?.tierCounts ?? {
     高度适配: (data?.active ?? []).filter((x) => x.tier === "高度适配").length,
     值得争取: (data?.active ?? []).filter((x) => x.tier === "值得争取").length,
@@ -161,9 +191,9 @@ export default function DiscoverPage() {
         <div className="pt-3 text-[11.5px] text-ink-muted">
           当前范围共{" "}
           <span className="font-mono tabular-nums text-ink">{totalForFilter}</span>{" "}
-          项，本次已加载{" "}
-          <span className="font-mono tabular-nums text-ink">{activeItems.length}</span>{" "}
-          项
+          项，{activeItems.length ? `当前展示第 1–${activeItems.length} 项` : "暂无展示项目"}。
+          另有 {data?.foldedClosed.length ?? 0} 项已截止、{data?.foldedIncomplete.length ?? 0} 项关键资料不足，
+          均已折叠，未计入全部或分档数量。
         </div>
       )}
 
@@ -299,6 +329,14 @@ export default function DiscoverPage() {
               })
             )}
           </div>
+
+          {error && <p role="alert" className="mt-4 text-status-fail">{error}</p>}
+          {(error || activeItems.length < totalForFilter) && (
+            <button type="button" disabled={moreBusy} onClick={() => void load(activeItems.length)}
+              className="mt-4 px-5 py-2 border border-oxford rounded-full text-oxford disabled:opacity-50">
+              {moreBusy ? "加载中…" : error ? "重新加载" : `继续查看（剩余 ${totalForFilter - activeItems.length} 项）`}
+            </button>
+          )}
 
           {/* Folded Sections (As requested in memo & user confirmation!) */}
           <div className="mt-8 space-y-3">

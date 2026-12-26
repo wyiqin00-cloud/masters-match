@@ -474,11 +474,12 @@ export function evaluateSandbox(
     state
   );
 
-  // Buckets for stage conclusion (max 3 each)
+  // Only comparison cards use the full city guide. Avoid repeating it on every list row.
+  const rows = strictMatched.map((item) => ({ ...item, cityInfo: null }));
   const buckets: SandboxEvaluation["buckets"] = [
-    { label: "冲刺", items: strictMatched.filter((x) => x.tier === "冲刺").slice(0, 3) },
-    { label: "匹配", items: strictMatched.filter((x) => x.tier === "匹配").slice(0, 3) },
-    { label: "保底", items: strictMatched.filter((x) => x.tier === "保底").slice(0, 3) },
+    { label: "冲刺", items: rows.filter((x) => x.tier === "冲刺") },
+    { label: "匹配", items: rows.filter((x) => x.tier === "匹配") },
+    { label: "保底", items: rows.filter((x) => x.tier === "保底") },
   ];
 
   budgetExits.sort((a, b) => a.overByWan - b.overByWan);

@@ -85,6 +85,120 @@ export interface RuleEngineResult {
   programMissing: string[];
 }
 
+const TOEFL_NEW_NUM = "(?<![\\d.])(\\d(?:\\.\\d+)?)(?![\\d.])";
+const TOEFL_NEW_KEYWORD =
+  "(?:新制|新分制|新评分制|新评分|新托福|新版|new\\s+scale)";
+const TOEFL_SUB_BEFORE_NUM = new RegExp(
+  "(?:口语|写作|阅读|听力|单项|小分|各section|各小分|各部分|每部分|Speaking|Writing|Reading|Listening|section)[^0-9]{0,8}" +
+    TOEFL_NEW_NUM +
+    "$",
+  "i"
+);
+
+function maskToeflNoise(text: string): string {
+  return text
+    .replace(/\d{4}\s*[-年/]\s*\d{1,2}\s*[-月/]\s*\d{1,2}\s*[日号]?/g, " @@D@@ ")
+    .replace(/2026\s*年\s*1\s*月(?:\s*\d{1,2}\s*[日号])?/g, " @@D@@ ")
+    .replace(/2026[-/]\d{1,2}[-/]\d{1,2}/g, " @@D@@ ")
+    .replace(/1\s*[-–—~]\s*6\s*分?制?/g, " ")
+    .replace(/0\s*[-–—~]\s*120\s*分?制?/g, " ")
+    .replace(/满分\s*6(?:\.0)?/g, " ")
+    .replace(/\/\s*(?:120|6)(?:\.0)?\b/g, " ")
+    .replace(/120\s*分制/g, " ");
+}
+
+function validToeflNewCandidate(masked: string, match: RegExpExecArray): number | null {
+  const v = parseFloat(match[1]);
+  if (!(v >= 1 && v <= 6)) return null;
+  const before = masked.slice(Math.max(0, match.index - 60), match.index);
+  if (
+    /(口语|写作|阅读|听力|单项|小分|Speaking|Writing|Reading|Listening|section|平均)\s*(?:不低于|最低|至少|≥|>=)?\s*$/i.test(
+      before
+    )
+  ) {
+    return null;
+  }
+  if (
+    !/(TOEFL|托福)/i.test(
+      masked.slice(Math.max(0, match.index - 150), match.index + match[0].length)
+    )
+  ) {
+    return null;
+  }
+  return v;
+}
+
+/** Extract the TOEFL 1–6 new-scale overall minimum stated in admissions.english, if any. */
+export function parseToeflNewScaleMin(eng: string): number | null {
+  if (!eng || !/(TOEFL|托福)/i.test(eng)) return null;
+  const m = maskToeflNoise(eng);
+  let match: RegExpExecArray | null;
+
+  const parenAfter = new RegExp(
+    TOEFL_NEW_NUM +
+      "\\s*[（(][^）)]{0,30}(?:新制|新分制|新评分制|新评分|新版|新托福)",
+    "g"
+  );
+  while ((match = parenAfter.exec(m)) !== null) {
+    const v = validToeflNewCandidate(m, match);
+    if (v !== null) return v;
+  }
+
+  const kwFirst = new RegExp(TOEFL_NEW_KEYWORD + "[^0-9]{0,24}?" + TOEFL_NEW_NUM, "gi");
+  while ((match = kwFirst.exec(m)) !== null) {
+    if (TOEFL_SUB_BEFORE_NUM.test(match[0])) continue;
+    const v = validToeflNewCandidate(m, match);
+    if (v !== null) return v;
+  }
+
+  const dateAfterParen = new RegExp(
+    TOEFL_NEW_NUM + "\\s*[（(]\\s*@@D@@\\s*(?:起|后|之后)[^）)]{0,10}[）)]",
+    "g"
+  );
+  while ((match = dateAfterParen.exec(m)) !== null) {
+    if (/(口语|写作|阅读|听力|section)/i.test(match[0])) continue;
+    const before = m.slice(Math.max(0, match.index - 30), match.index);
+    if (TOEFL_SUB_BEFORE_NUM.test(before)) continue;
+    const v = validToeflNewCandidate(m, match);
+    if (v !== null) return v;
+  }
+
+  const dateBeforeNum = new RegExp(
+    "@@D@@\\s*(?:日\\s*)?(?:及之后|之后|起|后)[^0-9]{0,18}?" + TOEFL_NEW_NUM,
+    "g"
+  );
+  while ((match = dateBeforeNum.exec(m)) !== null) {
+    const tail = match[0];
+    const afterNum = m.slice(
+      match.index + match[0].length,
+      match.index + match[0].length + 25
+    );
+    if (TOEFL_SUB_BEFORE_NUM.test(tail)) continue;
+    if (
+      /^\s*[、/，]\s*(?:口语|写作|阅读|听力|单项|各)/i.test(afterNum) &&
+      !/总分/.test(tail)
+    ) {
+      continue;
+    }
+    if (!/最低\s*\d/.test(tail) && !/总/.test(tail) && !/≥|>=/.test(tail)) continue;
+    const v = validToeflNewCandidate(m, match);
+    if (v !== null) return v;
+  }
+
+  const zhCutoff = new RegExp(
+    "(?:当日及之后考|此日起)[^0-9]{0,6}(?:≥\\s*)?" + TOEFL_NEW_NUM,
+    "g"
+  );
+  while ((match = zhCutoff.exec(m)) !== null) {
+    const before = m.slice(Math.max(0, match.index - 80), match.index);
+    if (!/(托福|TOEFL)/i.test(before) || /平均/.test(before.slice(-20))) continue;
+    const v = validToeflNewCandidate(m, match);
+    if (v !== null) return v;
+  }
+
+  return null;
+}
+
 export function evaluateRulesDeterministic(
   program: CanonicalProgram,
   atomicRules: AtomicRule[],
@@ -241,8 +355,14 @@ export function evaluateRulesDeterministic(
   const ieltsMin = program.admissions.ieltsMin;
   const ieltsSubMin = program.admissions.ieltsSubMin;
   const toeflMin = program.admissions.toeflMin;
+  const toeflNewScaleMin = parseToeflNewScaleMin(engText);
 
-  if (program.teachingLanguage.includes("中文") && !ieltsMin && !toeflMin) {
+  if (
+    program.teachingLanguage.includes("中文") &&
+    !ieltsMin &&
+    !toeflMin &&
+    !toeflNewScaleMin
+  ) {
     gates.push({
       id: "english-gate",
       label: "语言要求",
@@ -325,16 +445,56 @@ export function evaluateRulesDeterministic(
       }
     }
 
-    const toeflOption: LangOption | null =
-      ev.toeflOverall !== null && toeflMin !== null
-        ? ev.toeflOverall >= toeflMin
+    const toeflOption: LangOption | null = (() => {
+      if (ev.toeflOverall === null) return null;
+      const studentScale =
+        ev.toeflScale == null || ev.toeflScale === "legacy"
+          ? "legacy"
+          : ev.toeflScale === "new"
+            ? "new"
+            : null;
+      const targetMin =
+        studentScale === "new"
+          ? toeflNewScaleMin
+          : studentScale === "legacy"
+            ? toeflMin
+            : null;
+      if (studentScale === null) {
+        return {
+          status: "待核",
+          nextStep: "请先确认托福成绩所属分制（旧制 0–120 或新制 1–6）后再核对门槛",
+          missing: [],
+        };
+      }
+      if (targetMin !== null) {
+        return ev.toeflOverall >= targetMin
           ? { status: "符合", nextStep: null, missing: [] }
           : {
               status: "不符合",
-              nextStep: `托福 ${ev.toeflOverall} < ${toeflMin}，需继续刷分`,
+              nextStep:
+                studentScale === "new"
+                  ? `托福新制总分 ${ev.toeflOverall} < ${targetMin}（1–6 分制），需继续刷分`
+                  : `托福 ${ev.toeflOverall} < ${targetMin}，需继续刷分`,
               missing: [],
-            }
-        : null;
+            };
+      }
+      const targetLabel = studentScale === "new" ? "新制（1–6 分）" : "旧制（0–120）";
+      const listedLine =
+        studentScale === "new"
+          ? toeflMin !== null
+            ? `旧制 TOEFL ${toeflMin}`
+            : null
+          : toeflNewScaleMin !== null
+            ? `新制 ${toeflNewScaleMin}（1–6 分）`
+            : null;
+      return {
+        status: "待核",
+        nextStep: listedLine
+          ? `请确认托福成绩分制：你填写的是${targetLabel}成绩，该项目仅列${listedLine}，请按官网或 ETS 官方换算口径核对对应分制线`
+          : `请确认托福成绩分制并查阅项目官网：未提取到该项目的${targetLabel}总分线，请按官网口径核对`,
+        missing: [],
+      };
+    })();
 
     const rank: Record<GateStatus, number> = {
       符合: 3,
@@ -501,28 +661,41 @@ export function evaluateRulesDeterministic(
   const preText = program.admissions.prerequisites;
   if (majText && !isUnknownText(majText)) {
     const anyMajor = /不限专业|任何专业|all disciplines|any major/i.test(majText);
+    const hasPreReq = hasPrerequisiteRequirement(preText);
+    const prereqSummary = hasPreReq ? summarizePrerequisiteRequirement(preText) : null;
+    const prereqDetail = prereqSummary ?? `原文要求：${preText}`;
     gates.push({
       id: "major-gate",
       label: "本科专业与先修背景",
       studentFact: ev.major
         ? `${ev.major}${ev.prerequisites.length ? `（已修：${ev.prerequisites.slice(0, 4).join("、")}）` : ""}`
         : "未填写本科专业",
-      projectBasis: `${majText}${preText ? `｜先修：${preText}` : ""}`.slice(0, 160),
-      status: anyMajor
-        ? "符合"
-        : ev.major
-          ? "待核"
-          : "待核",
-      alternativeNote: anyMajor ? "官网明确不限本科专业" : null,
+      projectBasis:
+        anyMajor && hasPreReq
+          ? `${majText}｜先修：${preText}`
+          : `${majText}${preText ? `｜先修：${preText}` : ""}`.slice(0, 160),
+      status: anyMajor && !hasPreReq ? "符合" : "待核",
+      alternativeNote: anyMajor
+        ? hasPreReq
+          ? `本科专业不限；${prereqDetail}`
+          : "官网明确不限本科专业"
+        : null,
       evidenceKind: "官网",
       sourceIds: sids,
       changeable: anyMajor || Boolean(preText),
       nextStep: anyMajor
-        ? null
+        ? hasPreReq
+          ? ev.prerequisites.length
+            ? `请人工核对已修先修课程与要求的相关性；${prereqDetail}`
+            : `请补填相关先修课程供人工核对；${prereqDetail}`
+          : null
         : ev.major
           ? "由语义层进一步核对专业相关性与先修学分"
           : "填写本科专业及已修数理/经管核心课",
     });
+    if (anyMajor && hasPreReq && ev.prerequisites.length === 0) {
+      studentMissing.add("相关先修课程");
+    }
     if (!ev.major) studentMissing.add("本科专业与先修课程清单");
   }
 
@@ -597,6 +770,46 @@ export function evaluateRulesDeterministic(
   };
 }
 
+function hasPrerequisiteRequirement(text: string): boolean {
+  const t = text.trim();
+  if (!t || isUnknownText(t)) return false;
+  return !/^(?:无|不要求|无需)[^；;，,]{0,12}(?:先修|前置课程)(?:要求|门槛)?\s*(?:[。；;]|$)/.test(t);
+}
+
+function parsePrerequisiteCount(raw: string): number | null {
+  if (/^\d+$/.test(raw)) return Number(raw);
+  const map: Record<string, number> = {
+    一: 1,
+    二: 2,
+    两: 2,
+    三: 3,
+    四: 4,
+    五: 5,
+    六: 6,
+    七: 7,
+    八: 8,
+    九: 9,
+    十: 10,
+  };
+  return map[raw] ?? null;
+}
+
+function summarizePrerequisiteRequirement(text: string): string | null {
+  const num = "(\\d+|[一二两三四五六七八九十]+)";
+  const minMatch =
+    text.match(new RegExp(`申请时至少完成\\s*${num}\\s*门`)) ??
+    text.match(new RegExp(`至少完成\\s*${num}\\s*门`));
+  if (!minMatch) return null;
+  const minCount = parsePrerequisiteCount(minMatch[1]);
+  if (minCount === null) return null;
+  const scopeMatch = text.match(new RegExp(`${num}\\s*门(?:前置|先修)?课程`));
+  const scopeCount = scopeMatch ? parsePrerequisiteCount(scopeMatch[1]) : null;
+  const canMakeUp = text.includes("入学前") && text.includes("补修");
+  const scopeText = scopeCount !== null ? `（${scopeCount} 门范围内）` : "";
+  const makeupText = canMakeUp ? "，其余可入学前补修" : "";
+  return `申请时至少 ${minCount} 门${scopeText}${makeupText}`;
+}
+
 function formatEnglishFact(ev: StudentProfile["eligibility"]): string {
   if (ev.ieltsOverall !== null) {
     const subs = [
@@ -607,7 +820,8 @@ function formatEnglishFact(ev: StudentProfile["eligibility"]): string {
     ].filter(Boolean);
     return `IELTS ${ev.ieltsOverallRange ? `${ev.ieltsOverallRange.min}–${ev.ieltsOverallRange.max}（档位）` : ev.ieltsOverall}${subs.length ? ` (${subs.join("/")})` : ""}`;
   }
-  if (ev.toeflOverall !== null) return `TOEFL ${ev.toeflOverall}`;
+  if (ev.toeflOverall !== null)
+    return `TOEFL ${ev.toeflOverall}${ev.toeflScale === "new" ? "（新制）" : ""}`;
   if (ev.cet6Score !== null) return `CET-6 ${ev.cet6Score}`;
   if (ev.englishTest === "未考") return "尚未参加语言考试";
   return "未填写语言成绩";

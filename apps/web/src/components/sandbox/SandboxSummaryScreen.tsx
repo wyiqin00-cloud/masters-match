@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState } from "react";
+import React, { useLayoutEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { motion } from "framer-motion";
 import {
@@ -18,7 +18,7 @@ import {
   type SandboxProgramCard,
   type SandboxState,
 } from "@/lib/agent/sandbox-shared";
-import { cn } from "@/lib/utils";
+import { cn, extractSourceUrls } from "@/lib/utils";
 import {
   EASE,
   competitivenessColor,
@@ -136,7 +136,7 @@ function SummaryProgramRow({
             </Link>
             {item.sourceUrl && (
               <a
-                href={item.sourceUrl}
+                href={extractSourceUrls(item.sourceUrl)[0]}
                 target="_blank"
                 rel="noopener noreferrer"
                 className="underline hover:text-oxford"
@@ -144,6 +144,21 @@ function SummaryProgramRow({
                 官方来源
               </a>
             )}
+            {item.sourceUrl &&
+              extractSourceUrls(item.sourceUrl)
+                .slice(1)
+                .map((url, idx) => (
+                  <a
+                    key={`${url}-${idx}`}
+                    href={url}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    title={url}
+                    className="underline hover:text-oxford"
+                  >
+                    来源 {idx + 2}
+                  </a>
+                ))}
           </div>
         </div>
       </details>
@@ -181,7 +196,14 @@ export function SandboxSummaryScreen({
     `语言 ${state.language}`,
   ];
   const canShowBudgetExits = evaluation.budgetExits.length > 0;
+  const heading = useRef<HTMLHeadingElement>(null);
+  useLayoutEffect(() => {
+    if (window.location.hash.startsWith("#shortlist-")) return;
+    heading.current?.focus({ preventScroll: true });
+    window.scrollTo({ top: 0, behavior: "instant" });
+  }, []);
 
+  const [limits, setLimits] = React.useState<Record<string, number>>({});
   return (
     <motion.section
       key="summary"
@@ -209,7 +231,7 @@ export function SandboxSummaryScreen({
 
       <div className="flex flex-wrap items-start justify-between gap-4">
         <div className="max-w-[600px]">
-          <h2 className="font-display text-[32px] sm:text-[36px] font-bold text-oxford leading-tight">
+          <h2 ref={heading} tabIndex={-1} className="font-display text-[32px] sm:text-[36px] font-bold text-oxford leading-tight">
             你的初筛清单
           </h2>
           <p className="text-[15.5px] text-ink-secondary mt-2 leading-relaxed">
@@ -435,9 +457,17 @@ export function SandboxSummaryScreen({
               </div>
             ) : (
               <div className="divide-y divide-rule/70 border-t border-rule/70">
-                {b.items.map((item) => (
+                {b.items.slice(0, limits[b.label] ?? 3).map((item) => (
                   <SummaryProgramRow key={item.id} item={item} state={state} />
                 ))}
+                {b.items.length > (limits[b.label] ?? 3) && (
+                  <button type="button" className="py-3 text-sm text-oxford hover:underline"
+                    onClick={() => setLimits((current) => ({
+                      ...current, [b.label]: (current[b.label] ?? 3) + 20,
+                    }))}>
+                    继续查看{b.label}项目（还剩 {b.items.length - (limits[b.label] ?? 3)} 项）
+                  </button>
+                )}
               </div>
             )}
           </div>

@@ -62,9 +62,18 @@ export function mergeSandboxIntoProfile(
       ...base.eligibility,
       undergradSchool: schoolLabel,
       englishTest,
-      ieltsOverall: ieltsOverall ?? base.eligibility.ieltsOverall,
+      ieltsOverall: state.language === "未考" ? null : ieltsOverall ?? base.eligibility.ieltsOverall,
       ieltsOverallRange:
-        state.language === "7.0+" ? { min: 7, max: 9 } : null,
+        state.language === "未考"
+          ? null
+          : state.language === "7.0+"
+            ? { min: 7, max: 9 }
+            : base.eligibility.ieltsOverallRange ?? null,
+      ieltsListening: state.language === "未考" ? null : base.eligibility.ieltsListening,
+      ieltsReading: state.language === "未考" ? null : base.eligibility.ieltsReading,
+      ieltsWriting: state.language === "未考" ? null : base.eligibility.ieltsWriting,
+      ieltsSpeaking: state.language === "未考" ? null : base.eligibility.ieltsSpeaking,
+      toeflOverall: state.language === "未考" ? null : base.eligibility.toeflOverall,
     },
     competitiveness: {
       ...base.competitiveness,

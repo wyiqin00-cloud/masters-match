@@ -217,7 +217,7 @@ export async function diagnoseProgram(
  */
 export function discoverPrograms(
   profile: StudentProfile,
-  options?: { limit?: number }
+  options?: { limit?: number; tier?: string; offset?: number }
 ): {
   active: DiscoverResultItem[];
   tierCounts: Record<string, number>;
@@ -294,8 +294,8 @@ export function discoverPrograms(
       b.signals.eligibilityCertainty * 0.4 +
       b.signals.experienceFit * 0.35 +
       (b.signals.preferenceFit ?? 0.5) * 0.25;
-    if (Math.abs(sb - sa) > 0.001) return sb - sa;
-    return b.program.caseCount - a.program.caseCount;
+    return sb - sa || b.program.caseCount - a.program.caseCount ||
+      a.program.id.localeCompare(b.program.id);
   };
 
   active.sort(sortFn);
@@ -303,25 +303,41 @@ export function discoverPrograms(
   foldedIncomplete.sort(sortFn);
 
   const lim = options?.limit ?? 120;
-  // Ensure every tier has representation in active counts & results
+  // Counts always refer to the complete active pool, before filtering or paging.
   const tierCounts = {
     高度适配: active.filter((x) => x.tier === "高度适配").length,
     值得争取: active.filter((x) => x.tier === "值得争取").length,
     资料待核: active.filter((x) => x.tier === "资料待核").length,
     需补硬项: active.filter((x) => x.tier === "需补硬项").length,
   };
-  const balancedActive = [
-    ...active.filter((x) => x.tier === "高度适配").slice(0, Math.max(40, lim)),
-    ...active.filter((x) => x.tier === "值得争取").slice(0, 40),
-    ...active.filter((x) => x.tier === "资料待核").slice(0, 20),
-    ...active.filter((x) => x.tier === "需补硬项").slice(0, 30),
-  ];
-
+  const filtered = options?.tier && options.tier !== "全部"
+    ? active.filter((item) => item.tier === options.tier)
+    : active;
+  const offset = options?.offset ?? 0;
   return {
-    active: balancedActive,
+    active: filtered.slice(offset, offset + lim),
     tierCounts,
-    foldedClosed: foldedClosed.slice(0, 40),
-    foldedIncomplete: foldedIncomplete.slice(0, 60),
+    foldedClosed: offset ? [] : foldedClosed,
+    foldedIncomplete: offset ? [] : foldedIncomplete,
     totalEvaluated: programs.length,
   };
+}
+
+/** Compare the complete active set, with unresolved gates distinct from known failures. */
+export function simulationChanges(before: StudentProfile, after: StudentProfile) {
+  const limit = getData().programs.length;
+  const previous = discoverPrograms(before, { limit }).active;
+  const current = discoverPrograms(after, { limit }).active;
+  const old = new Map(previous.map(row => [row.program.id, row]));
+  return current.flatMap(row => {
+    const prior = old.get(row.program.id);
+    if (!prior || (prior.failedGates === 0) === (row.failedGates === 0)) return [];
+    const entered = row.failedGates === 0;
+    const blocker = (entered ? prior : row).keyBlocker ?? "硬性要求";
+    return [{
+      name: (row.program.schoolNameZh || row.program.schoolNameEn) + " · " + row.program.name,
+      direction: entered ? "新增" : "移出",
+      reason: entered ? blocker + "不再明确不符" : blocker + "不符合",
+    }];
+  });
 }
