@@ -101,6 +101,11 @@ export function CompareDrawer() {
                 </button>
               </div>
             </div>
+            {compareIds.length >= 4 && (
+              <p role="status" className="border-b border-rule bg-paper-well px-6 py-3 text-[13px] text-oxford">
+                对比已满，最多可选 4 项。请先移除一项，再回到原页面添加新项目。直接关闭可保留当前选择。
+              </p>
+            )}
 
             <div className="flex-1 overflow-auto px-6 py-5">
               {compareIds.length === 0 ? (
@@ -144,8 +149,9 @@ export function CompareDrawer() {
                                 onClick={() => toggleCompare(p.id)}
                                 className="text-ink-faint hover:text-status-fail p-0.5"
                                 title="移除"
+                                aria-label={`移除 ${p.name}`}
                               >
-                                <X className="w-3.5 h-3.5" />
+                                {compareIds.length >= 4 ? <span className="whitespace-nowrap text-xs text-oxford underline">移除</span> : <X className="w-3.5 h-3.5" />}
                               </button>
                             </div>
                           </th>

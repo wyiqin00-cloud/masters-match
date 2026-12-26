@@ -249,10 +249,18 @@ export interface ProgramQueryParams {
   offset?: number;
 }
 
+// Only resolve whole search tokens, so 西北大学 and 芝加哥大学 stay intact.
+const exactSchoolTerms = new Map([
+  ["北大", "北京大学"],
+  ["哥大", "哥伦比亚大学"],
+  ["哥伦比亚大学", "哥伦比亚大学"], // Also a substring of 不列颠哥伦比亚大学.
+]);
+
 export function queryPrograms(params: ProgramQueryParams) {
   const { listItems, programById } = getData();
   const q = (params.q ?? "").trim().toLowerCase();
 
+  const tokens = q.split(/\s+/).filter(Boolean);
   const filtered = listItems.filter((item) => {
     if (params.region && params.region !== "全部" && item.region !== params.region)
       return false;
@@ -288,12 +296,15 @@ export function queryPrograms(params: ProgramQueryParams) {
         item.discipline,
         item.country,
         ...(full?.aliases ?? []),
+        ...(full?.tracks ?? []),
       ]
         .join(" ")
         .toLowerCase();
       // Match all whitespace-separated tokens
-      const tokens = q.split(/\s+/).filter(Boolean);
-      if (!tokens.every((t) => hay.includes(t))) return false;
+      if (!tokens.every((token) => {
+        const school = exactSchoolTerms.get(token);
+        return school ? item.schoolNameZh === school : hay.includes(token);
+      })) return false;
     }
     return true;
   });

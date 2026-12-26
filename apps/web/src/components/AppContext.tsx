@@ -96,23 +96,19 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
   }, []);
 
   const toggleCompare = useCallback((id: string) => {
-    setCompareIds((prev) => {
-      let next: string[];
-      if (prev.includes(id)) {
-        next = prev.filter((x) => x !== id);
-      } else if (prev.length >= 4) {
-        next = [...prev.slice(1), id];
-      } else {
-        next = [...prev, id];
-      }
-      try {
-        localStorage.setItem(COMPARE_STORAGE_KEY, JSON.stringify(next));
-      } catch {
-        // ignore
-      }
-      return next;
-    });
-  }, []);
+    const selected = compareIds.includes(id);
+    if (!selected && compareIds.length >= 4) {
+      setCompareOpen(true);
+      return;
+    }
+    const next = selected ? compareIds.filter((x) => x !== id) : [...compareIds, id];
+    setCompareIds(next);
+    try {
+      localStorage.setItem(COMPARE_STORAGE_KEY, JSON.stringify(next));
+    } catch {
+      // Keep the selection in memory when storage is unavailable.
+    }
+  }, [compareIds]);
 
   const clearCompare = useCallback(() => {
     setCompareIds([]);
