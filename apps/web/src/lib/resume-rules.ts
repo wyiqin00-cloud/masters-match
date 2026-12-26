@@ -23,7 +23,11 @@ export function fallbackRegexExtract(text: string): StudentProfile {
   const gpaMatch = text.match(/GPA[^\d]{0,8}(\d\.\d{1,2})\s*(?:\/\s*(\d(?:\.\d)?))?/i);
 
   const prereqCandidates = ["微积分", "线性代数", "概率论", "统计学", "计量经济学", "Python", "SQL", "R语言", "会计学", "公司金融"];
-  const prereqs = prereqCandidates.filter((k) => text.toLowerCase().includes(k.toLowerCase()));
+  // Keep coordinated lists together so “未修 A、B 和 C” negates the entire list.
+  const confirmed = text.split(/[，,；;。\n]|(?:但是|但|然而)/)
+    .filter(part => !/未(?:曾)?(?:修|学|掌握|接触)|没有(?:修|学|掌握|接触)|没(?:有)?学过|不会|不熟悉|不掌握|计划学习|打算学/.test(part))
+    .join(" ").toLowerCase();
+  const prereqs = prereqCandidates.filter(k => confirmed.includes(k.toLowerCase()));
 
   return {
     confirmed: false,

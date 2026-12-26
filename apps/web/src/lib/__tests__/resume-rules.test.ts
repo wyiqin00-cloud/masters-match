@@ -7,3 +7,8 @@ it("separates exam dates and future plans from actual scores", () => {
   expect(parse("IELTS（2025.12）7.5").eligibility.ieltsOverall).toBe(7.5);
   expect(parse("GRE 310，托福 100").eligibility).toMatchObject({ greScore: 310, toeflOverall: 100 });
 });
+
+it("does not award credit for negated courses or skills", () => {
+  expect(parse("未修微积分、线性代数和统计学，不会 Python 和 SQL。").eligibility.prerequisites).toEqual([]);
+  expect(parse("已修微积分和线性代数，未修统计学").eligibility.prerequisites).toEqual(["微积分", "线性代数"]);
+});
