@@ -193,6 +193,47 @@ _MIN_TERMS_RE = re.compile(
     re.I,
 )
 
+_DOLLAR_UNIT_AFTER = re.compile(
+    r"\s*(?:元)?\s*(?:[/／]|每)\s*(?:学年|年|学期|期|学分|门|课程)"
+    r"|\s*(?:[/／]\s*|per\s+)(?:year|semester|term|credit|instalment|installment)s?\b",
+    re.I,
+)
+_DOLLAR_UNIT_BEFORE = re.compile(r"每\s*(?:学年|年|学期|期|学分|门|课程)\s*[:：]?\s*$")
+_DOLLAR_NOT_TUITION = re.compile(
+    r"生活费|生活成本|住宿|预算|总费用|押金|申请费|奖学金|stipend|保险|医保", re.I
+)
+
+_CAD_RATE = 4.67
+_CAD_RATE_NOTE = (
+    "汇率参考 1 CAD≈4.67 CNY（来源：中国银行外汇牌价 https://www.boc.cn/sourcedb/whpj/ "
+    "2026-12-24 中行折算价 466.75/100=4.6675）"
+)
+_USD_RATE = 7.2
+
+def is_program_total_dollar(text: str, start: int, end: int) -> bool:
+    if _DOLLAR_UNIT_AFTER.match(text, end):
+        return False
+    clause = re.split(r"[，；;。\n]", text[:start])[-1]
+    if _DOLLAR_UNIT_BEFORE.search(clause):
+        return False
+    if "学费" in clause or "tuition" in clause.lower():
+        return not re.search(r"奖学金|stipend|押金|申请费|生活费", clause[-10:], re.I)
+    return not _DOLLAR_NOT_TUITION.search(clause)
+
+def _match_label_tuition(text: str, label_pattern: str) -> tuple[str | None, str, bool] | None:
+    m = re.search(
+        rf"(?:{label_pattern})[^0-9]{{0,24}}?((?:USD|CAD)\s*\$?|US\$|C\$|\$)\s*([\d,]+(?:\.\d+)?)",
+        text,
+        re.I,
+    )
+    if not m:
+        return None
+    cur_tok = m.group(1).upper().replace(" ", "")
+    currency = "USD" if cur_tok.startswith(("USD", "US$")) else ("CAD" if cur_tok.startswith(("CAD", "C$")) else None)
+    amt_str = m.group(2)
+    is_periodic = bool(_DOLLAR_UNIT_AFTER.match(text, m.end()))
+    return currency, amt_str, is_periodic
+
 def is_program_total_cny(text: str, m: re.Match[str]) -> bool:
     """Whether a matched CNY amount is the program total, not a unit price or a budget line."""
     if _CNY_UNIT_AFTER.match(text, m.end()):
@@ -225,18 +266,58 @@ def parse_cny_tuition_wan(text: str, region: str) -> dict[str, Any]:
         if yuan >= 1000:
             wan = round(yuan / 10000, 1)
             return {"minWan": wan, "maxWan": wan, "display": f"约 ¥{wan}万", "note": "原币"}
-    # USD approximate (1 USD ≈ 7.2 CNY); North America also uses "$" for CAD and needs context checks.
+    # North America periodic unit prices / 合计总价: prorate explicit minimum terms and pick
+    # explicit program totals before generic international-pair and $ total rules.
     if region == "北美":
-        na_usd = _parse_na_dollar_tuition_wan(text)
-        if na_usd is not None:
-            return na_usd
-    usd_matches = re.findall(r"\$\s*([\d,]+(?:\.\d+)?)", text)
-    if usd_matches and region != "北美":
-        vals = [float(x.replace(",", "")) for x in usd_matches if float(x.replace(",", "")) >= 8000]
-        if vals:
-            v = vals[0]
-            wan = round(v * 7.2 / 10000, 1)
-            return {"minWan": wan, "maxWan": wan, "display": f"约 ¥{wan}万 (按${int(v):,})", "note": "汇率参考 1 USD≈7.2 CNY"}
+        na_wan = _parse_na_dollar_tuition_wan(text)
+        if na_wan is not None:
+            return na_wan
+    # Explicit domestic vs international pair: cross-border applicants pay the international
+    # amount. Periodic unit prices or unconfirmed currencies never fall through to $ fallback.
+    if "本地生" in text and ("国际生" in text or "国际学生" in text) and "学费" in text:
+        local = _match_label_tuition(text, r"本地生")
+        intl = _match_label_tuition(text, r"国际生|国际学生")
+        if local and intl:
+            local_cur, local_amt, local_periodic = local
+            intl_cur, intl_amt, intl_periodic = intl
+            currency = intl_cur or local_cur
+            if local_periodic or intl_periodic or not currency:
+                return {"minWan": None, "maxWan": None, "display": "待核", "note": ""}
+            v = float(intl_amt.replace(",", ""))
+            if v < 8000:
+                return {"minWan": None, "maxWan": None, "display": "待核", "note": ""}
+            rate = _CAD_RATE if currency == "CAD" else _USD_RATE
+            fx_note = _CAD_RATE_NOTE if currency == "CAD" else "汇率参考 1 USD≈7.2 CNY（沿用数据集既有粗估汇率）"
+            local_label = f"{local_cur or currency} ${local_amt}"
+            wan = round(v * rate / 10000, 1)
+            return {
+                "minWan": wan,
+                "maxWan": wan,
+                "display": f"约 ¥{wan}万 (国际生 {currency} ${intl_amt})",
+                "note": f"国际生学费口径（本地生 {local_label}）；{fx_note}",
+            }
+        return {"minWan": None, "maxWan": None, "display": "待核", "note": ""}
+
+    # Dollar amounts: keep full decimal token, require currency-specific rate, and never let
+    # per-term/per-year unit prices or non-tuition fee clauses enter program total tuition.
+    for m in re.finditer(r"((?:USD|CAD)\s*\$?|US\$|C\$|\$)\s*([\d,]+(?:\.\d+)?)", text, re.I):
+        amt_str = m.group(2)
+        v = float(amt_str.replace(",", ""))
+        if v < 8000:
+            continue
+        if not is_program_total_dollar(text, m.start(), m.end()):
+            return {"minWan": None, "maxWan": None, "display": "待核", "note": ""}
+        tok = m.group(1).upper().replace(" ", "")
+        if tok.startswith(("CAD", "C$")):
+            wan = round(v * _CAD_RATE / 10000, 1)
+            return {
+                "minWan": wan,
+                "maxWan": wan,
+                "display": f"约 ¥{wan}万 (CAD ${amt_str})",
+                "note": _CAD_RATE_NOTE,
+            }
+        wan = round(v * _USD_RATE / 10000, 1)
+        return {"minWan": wan, "maxWan": wan, "display": f"约 ¥{wan}万 (按${int(v):,})", "note": "汇率参考 1 USD≈7.2 CNY"}
     # GBP approximate (1 GBP ≈ 9.1 CNY)
     m = re.search(r"(?:GBP|£)\s*([\d,]+(?:\.\d+)?)", text)
     if m:
@@ -317,11 +398,9 @@ def _parse_na_dollar_tuition_wan(text: str) -> dict[str, Any] | None:
             cur = (chosen.group(1) or "USD").upper()
             rate = float(chosen.group(2).replace(",", ""))
             total = rate * min_terms
-            wan = round(total * 7.2 / 10000, 1)
-            fx_note = (
-                "汇率参考 1 CAD≈7.2 CNY（沿用原记录 7.2 粗估口径）"
-                if cur == "CAD" else "汇率参考 1 USD≈7.2 CNY"
-            )
+            fx_rate = _CAD_RATE if cur == "CAD" else _USD_RATE
+            fx_note = _CAD_RATE_NOTE if cur == "CAD" else "汇率参考 1 USD≈7.2 CNY"
+            wan = round(total * fx_rate / 10000, 1)
             return {
                 "minWan": wan,
                 "maxWan": wan,
@@ -333,23 +412,54 @@ def _parse_na_dollar_tuition_wan(text: str) -> dict[str, Any] | None:
             }
         return pending
 
+    total_sum_m = None
+    mixed_total = False
+    for cand in re.finditer(r"合计约[^$\d]{0,12}((?:CAD|USD)\s*)?\$?\s*([\d,]+(?:\.\d+)?)", text, re.I):
+        c_start = max(text.rfind("；", 0, cand.start()), text.rfind("。", 0, cand.start())) + 1
+        c_end_m = re.search(r"[；;。]", text[cand.end():])
+        c_end = cand.end() + c_end_m.start() if c_end_m else len(text)
+        clause = text[c_start:c_end]
+        if not _FUNDING_CONTEXT_RE.search(clause) and "分摊" not in clause and "生活费" not in clause and "杂费" not in clause:
+            total_sum_m = cand
+            break
+        mixed_total = True
+    if mixed_total and total_sum_m is None:
+        return pending
+    if total_sum_m:
+        cur = (total_sum_m.group(1) or "USD").strip().upper()
+        v = float(total_sum_m.group(2).replace(",", ""))
+        if v >= 8000:
+            fx_rate = _CAD_RATE if cur == "CAD" else _USD_RATE
+            fx_note = _CAD_RATE_NOTE if cur == "CAD" else "汇率参考 1 USD≈7.2 CNY"
+            wan = round(v * fx_rate / 10000, 1)
+            return {
+                "minWan": wan,
+                "maxWan": wan,
+                "display": f"约 ¥{wan}万 (按合计总价 {cur} ${int(v):,})",
+                "note": f"项目合计学费口径；{fx_note}",
+            }
+
     vals = [
-        float(m.group(2).replace(",", ""))
+        (float(m.group(2).replace(",", "")), (m.group(1) or "USD").upper())
         for m in matches
         if float(m.group(2).replace(",", "")) >= 8000
-        and not _is_term_unit_price(text, m)
-        and not _is_funding_amount(text, m)
+        and is_program_total_dollar(text, m.start(), m.end())
     ]
-    if vals:
-        v = vals[0]
-        wan = round(v * 7.2 / 10000, 1)
+    has_pair_labels = "本地生" in text and ("国际生" in text or "国际学生" in text)
+    if vals and not has_pair_labels:
+        v, cur = vals[0]
+        fx_rate = _CAD_RATE if cur == "CAD" else _USD_RATE
+        fx_note = _CAD_RATE_NOTE if cur == "CAD" else "汇率参考 1 USD≈7.2 CNY"
+        wan = round(v * fx_rate / 10000, 1)
         return {
             "minWan": wan,
             "maxWan": wan,
-            "display": f"约 ¥{wan}万 (按${int(v):,})",
-            "note": "汇率参考 1 USD≈7.2 CNY",
+            "display": f"约 ¥{wan}万 (按{cur} ${int(v):,})" if cur == "CAD" else f"约 ¥{wan}万 (按${int(v):,})",
+            "note": fx_note,
         }
-    return pending
+    if rates:
+        return pending
+    return None
 
 def infer_ielts_min(text: str) -> tuple[float | None, float | None]:
     if not text:
