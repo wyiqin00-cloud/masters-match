@@ -52,7 +52,7 @@ export async function POST(req: NextRequest) {
                     budgetWan: state.budgetWan === 999 ? "不限" : `${state.budgetWan}万`,
                     includeLiving: state.includeLiving,
                     careerGoal: state.careerGoal,
-                    regionFilter: state.regionFilter,
+                    regionFilter: state.regionFilters?.join("、") || state.regionFilter,
                   }
                 : null,
               action: actionSummary,

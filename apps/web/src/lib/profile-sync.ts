@@ -1,3 +1,4 @@
+import { DEFAULT_SANDBOX_STATE, selectedRegions, type RegionFilter } from "./agent/sandbox-shared";
 import type { StudentProfile } from "@/lib/types";
 import type { SandboxState } from "@/lib/agent/sandbox-shared";
 import type { SlotKey } from "@/lib/agent/types";
@@ -35,10 +36,7 @@ export function mergeSandboxIntoProfile(
   const ieltsOverall =
     state.language === "7.0+" ? 7.0 : state.language === "6.5" ? 6.5 : null;
 
-  const targetRegions =
-    state.regionFilter === "全球"
-      ? []
-      : [state.regionFilter];
+  const targetRegions = selectedRegions(state);
 
   const careerDirections =
     state.discipline === "全部" ? base.preferences.careerDirections : [state.discipline];
@@ -141,15 +139,21 @@ export function applyAgentSlotsToSandbox(
     changed = true;
   }
   if (slots.regions_pref) {
-    const regionText = slots.regions_pref;
-    const withoutSg = regionText.replace(/新加坡/g, "");
-    if (/英|欧|法|德|荷/.test(withoutSg)) next.regionFilter = "欧洲";
-    else if (/美|加拿大|加国|北美/.test(withoutSg)) next.regionFilter = "北美";
-    else if (/港/.test(withoutSg)) next.regionFilter = "香港";
-    else if (/新加坡|新国立|南洋|NUS|NTU|SMU/i.test(regionText)) next.regionFilter = "新加坡";
-    else if (/澳|悉尼|墨尔本|莫纳什|蒙纳什|昆士兰|UNSW/i.test(withoutSg)) next.regionFilter = "澳洲";
-    else if (/大陆|国内/.test(withoutSg)) next.regionFilter = "大陆";
-    changed = true;
+    const raw = slots.regions_pref;
+    const regions: RegionFilter[] = [];
+    if (/英国|英港/.test(raw)) regions.push("英国");
+    if (/欧陆|欧洲|法国|德国|荷兰|瑞士/.test(raw)) regions.push("欧陆");
+    if (/欧洲/.test(raw) && !regions.includes("英国")) regions.push("英国");
+    if (/美国|加拿大|北美/.test(raw)) regions.push("北美");
+    if (/港|HK/i.test(raw)) regions.push("香港");
+    if (/新加坡|新国立|南洋|NUS|NTU|SMU/i.test(raw)) regions.push("新加坡");
+    if (/澳|悉尼|墨尔本|UNSW/i.test(raw)) regions.push("澳洲");
+    if (/大陆|国内/.test(raw)) regions.push("大陆");
+    if (regions.length || /全球|不限|都看看/.test(raw)) {
+      next.regionFilters = regions;
+      next.regionFilter = regions[0] ?? "全球";
+      changed = true;
+    }
   }
   if (slots.budget) {
     let budget: number | null = null;
@@ -247,17 +251,12 @@ export function mergeAgentSlotsIntoProfile(
   }
 
   if (slots.regions_pref) {
-    const regs: string[] = [];
-    const cleaned = slots.regions_pref.replace(/新加坡/g, "");
-    if (/北美|美国|美硕|美博|加拿大|加硕/.test(cleaned) || /(?<!新)加(?!坡)/.test(cleaned) && /北|美|国/.test(cleaned)) {
-      regs.push("北美");
+    const { state, changed } = applyAgentSlotsToSandbox(DEFAULT_SANDBOX_STATE, { regions_pref: slots.regions_pref });
+    if (changed) {
+      const regions = selectedRegions(state);
+      next.preferences.targetRegions = regions.includes("英国") && regions.includes("欧陆")
+        ? ["欧洲", ...regions.filter(r => r !== "英国" && r !== "欧陆")] : regions;
     }
-    if (/欧|英|法|德|荷|瑞/.test(cleaned)) regs.push("欧洲");
-    if (/港|HK/i.test(cleaned)) regs.push("香港");
-    if (/新加坡|NUS|NTU|SMU/i.test(slots.regions_pref)) regs.push("新加坡");
-    if (/澳|悉尼|墨尔本|UNSW/i.test(cleaned)) regs.push("澳洲");
-    if (/大陆|国内|清北|中大/.test(cleaned)) regs.push("大陆");
-    if (regs.length > 0) next.preferences.targetRegions = regs;
   }
 
   if (slots.budget) {
