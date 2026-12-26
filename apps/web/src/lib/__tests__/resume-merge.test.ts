@@ -1,6 +1,6 @@
 import { expect, it } from "vitest";
 import { createEmptyProfile } from "../client-profile";
-import { mergeExtractedProfile, profileAnswers } from "../profile-sync";
+import { mergeExtractedProfile, profileAnswers, resumeSlots } from "../profile-sync";
 
 it("merges original scores without inventing a school or reusing an unrelated scale", () => {
   const base = createEmptyProfile();
@@ -26,4 +26,16 @@ it("returns original scores and unknown fields for the next question", () => {
   expect(profileAnswers(p).school).toBeUndefined();
   p.eligibility.englishTest = "未考";
   expect(profileAnswers(p).language_score).toBeUndefined();
+});
+
+it("asks for the scale again when the next resume only supplies the numerator", () => {
+  const previous = { gpa: "88/100", gpa_scale: "100分制" };
+  const next = createEmptyProfile();
+  expect(resumeSlots(previous, {})).toEqual(previous);
+  next.competitiveness.gpa = 3.5;
+  next.competitiveness.gpaScale = null;
+  expect(resumeSlots(previous, profileAnswers(next))).toMatchObject({ gpa: "3.5" });
+  expect(resumeSlots(previous, profileAnswers(next)).gpa_scale).toBeUndefined();
+  next.competitiveness.gpaScale = 5;
+  expect(resumeSlots(previous, profileAnswers(next))).toMatchObject({ gpa: "3.5/5", gpa_scale: "5分制" });
 });

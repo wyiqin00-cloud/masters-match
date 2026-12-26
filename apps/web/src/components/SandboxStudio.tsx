@@ -50,6 +50,7 @@ import {
 } from "@/lib/agent/diary-profile";
 import {
   profileAnswers,
+  resumeSlots,
   mergeExtractedProfile,
   mergeAgentSlotsIntoProfile,
   mergeSandboxChanges,
@@ -605,10 +606,10 @@ export function SandboxStudio({ initialEvaluation, atlasSchools, toolsAvailable 
       setShowCustomSchool(next.school === "其他");
       setProfile(imported);
       const recognized = profileAnswers(p);
-      const slots = { ...profileAnswers(imported), ...agentState.slots, ...recognized };
+      const slots = resumeSlots({ ...profileAnswers(imported), ...agentState.slots }, recognized);
       const resumeState: AgentProfileState = {
         ...agentState, slots, stage: "core", askedIds: [],
-        skipped: agentState.skipped.filter(key => !slots[key]),
+        skipped: agentState.skipped.filter(key => !slots[key] && !(recognized.gpa && key === "gpa_scale")),
       };
       const pick = selectCandidateQuestions(resumeState, "", 1);
       const question = pick.questions[0] ?? null;
@@ -617,7 +618,7 @@ export function SandboxStudio({ initialEvaluation, atlasSchools, toolsAvailable 
         recognized.language_score ?? recognized.language, recognized.gmat_gre, recognized.internships,
       ].filter(Boolean);
       const pending = [
-        !slots.school && "院校", !slots.major && "本科专业", !slots.gpa && "GPA",
+        !slots.school && "院校", !slots.major && "本科专业", !slots.gpa && "GPA", slots.gpa && !slots.gpa_scale && "满分制",
         !slots.language && "语言成绩", !slots.internships && "实习经历",
       ].filter(Boolean);
       const recap = [
