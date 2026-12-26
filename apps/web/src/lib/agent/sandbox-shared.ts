@@ -327,6 +327,24 @@ export function detectTimelineConflicts(
         "申请时必须提交语言成绩的项目需要网申前出分；若目标项目允许后补，请核实官网的补交截止、最低分数及是否影响审理。政策未知时以官网为准，不能默认可以后补或时间充足。",
     });
   }
+  const essayOrder = slotOrder[placement.essay];
+  if (essayOrder !== undefined && applyOrder !== undefined && essayOrder > applyOrder) {
+    conflicts.push({
+      severity: "high",
+      title: "文书准备晚于首轮网申，需提前完成",
+      advice:
+        "文书必须在递交网申前定稿，建议把打磨文书提前到首轮网申之前。推荐信也请提前联系推荐人，并核对目标项目官网是否允许网申后补交推荐信及补交截止时间；文书本身不可默认后补。",
+    });
+  }
+  const gmatOrder = slotOrder[placement.gmat];
+  if (gmatOrder !== undefined && applyOrder !== undefined && gmatOrder > applyOrder) {
+    conflicts.push({
+      severity: "mid",
+      title: "GMAT / GRE 晚于首轮网申，请核对成绩提交要求",
+      advice:
+        "要求网申时必交 GMAT/GRE 的项目，考试晚于递交会导致首轮无有效标化成绩；若目标项目标化为可选/可豁免或官网明确允许后补，可保留该安排，但须核对补交截止、送分要求及是否影响审理，政策未知时不要默认可以后补。",
+    });
+  }
   if (
     placement.gmat === placement.intern &&
     Boolean(placement.gmat) &&
