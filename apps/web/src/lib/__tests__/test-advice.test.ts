@@ -40,7 +40,9 @@ describe("standardized test acceptance drives gate status, missing items and adv
         profile
       );
       const gate = result.hardRequirements.find((g) => g.id === "test-gate")!;
-      expect(gate.nextStep).toBe(`该项目要求提交 ${exam}，需尽早安排备考与出分`);
+      expect(gate.nextStep).toBe(
+        `该项目要求提交 ${exam}，当前未填写（信息待补而非已不达标）；正式申请前必须补交，请尽早安排备考与出分`
+      );
       expect(gate.status).toBe("待核");
       expect(result.studentMissing).toContain(`${exam} 成绩`);
     }
