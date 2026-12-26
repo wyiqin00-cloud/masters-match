@@ -1,4 +1,10 @@
-import type { StudentProfile } from "./types";
+import type { InternshipItem, StudentProfile } from "./types";
+
+export function isSubstantiveInternship(
+  item: Pick<InternshipItem, "org" | "role" | "highlight">
+): boolean {
+  return Boolean(item.org?.trim() || item.role?.trim() || item.highlight?.trim());
+}
 
 export function createEmptyProfile(): StudentProfile {
   return {
@@ -20,6 +26,7 @@ export function createEmptyProfile(): StudentProfile {
       toeflListening: null,
       toeflWriting: null,
       toeflSpeaking: null,
+      toeflScale: "legacy",
       cet6Score: null,
       standardizedTest: null,
       gmatScore: null,
@@ -139,6 +146,17 @@ GPA: 3.74 / 4.00（专业排名前 15%，有望获得推免资格）
 申请意向:
 目标方向为券商行研/资产管理，优先考虑欧洲、香港及北美授课型金融/经济硕士，学费预算约 45 万元以内。`;
 
+export function normalizeProfile(profile: StudentProfile): StudentProfile {
+  const scale = profile.eligibility?.toeflScale;
+  return {
+    ...profile,
+    eligibility: {
+      ...profile.eligibility,
+      toeflScale: scale === "new" || scale === "legacy" ? scale : "legacy",
+    },
+  };
+}
+
 export function countProfileFilled(profile: StudentProfile | null): {
   filled: number;
   total: number;
@@ -152,7 +170,7 @@ export function countProfileFilled(profile: StudentProfile | null): {
     profile.eligibility.gmatScore !== null || profile.eligibility.greScore !== null || profile.eligibility.standardizedTest === "未考",
     profile.eligibility.prerequisites.length > 0,
     profile.competitiveness.gpa !== null,
-    profile.competitiveness.internships.length > 0,
+    profile.competitiveness.internships.some(isSubstantiveInternship),
     profile.competitiveness.research.length > 0 || profile.competitiveness.competitions.length > 0,
     profile.preferences.targetRegions.length > 0 || profile.preferences.budgetMaxWan !== null || profile.preferences.careerDirections.length > 0,
   ];

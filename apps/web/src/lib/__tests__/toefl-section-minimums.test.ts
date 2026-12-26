@@ -129,4 +129,49 @@ describe("TOEFL profile defaults and persistence merge", () => {
       toeflSpeaking: 21,
     });
   });
+  it("does not turn class-average or Policy subscore targets into hard minima", () => {
+    const { programById, rulesByProgram } = getData();
+    const profile = createEmptyProfile();
+    profile.eligibility.englishTest = "TOEFL";
+    profile.eligibility.toeflOverall = 110;
+    profile.eligibility.toeflReading = 26;
+    profile.eligibility.toeflListening = 26;
+    profile.eligibility.toeflWriting = 25;
+    profile.eligibility.toeflSpeaking = 25;
+    for (const id of ["phd.reczz28mcLX3HJoL", "phd.reczz28mcLZPEdgi", "phd.reczz28mcLcXOy6z"]) {
+      const res = evaluateRulesDeterministic(programById.get(id)!, rulesByProgram[id] ?? [], profile);
+      const gate = res.hardRequirements.find((g) => g.id === "english-gate")!;
+      expect(gate.status, id).not.toBe("不符合");
+      expect(gate.nextStep ?? "").not.toContain("单项未达标");
+    }
+
+    const base = programById.get("phd.reczz28mcLX3HJoL")!;
+    for (const english of [
+      "官网未设最低分数；2026年秋季入学博士生平均TOEFL总分110（阅读28.2/听力27.4/口语26.6/写作27.8）",
+      "TOEFL 90 且单项最低 阅读28.2，听力27.4",
+    ]) {
+      const program = { ...base, admissions: { ...base.admissions, english, toeflMin: 90, ieltsMin: null } };
+      const res = evaluateRulesDeterministic(program, [], profile);
+      const gate = res.hardRequirements.find((g) => g.id === "english-gate")!;
+      expect(gate.nextStep ?? "", english).not.toContain("单项未达标");
+    }
+  });
+
+  it("full-library invariant: no-min programs never emit section-min failure", () => {
+    const { programs } = getData();
+    const profile = createEmptyProfile();
+    profile.eligibility.englishTest = "TOEFL";
+    profile.eligibility.toeflOverall = 110;
+    profile.eligibility.toeflReading = 26;
+    profile.eligibility.toeflListening = 26;
+    profile.eligibility.toeflWriting = 25;
+    profile.eligibility.toeflSpeaking = 25;
+    for (const program of programs) {
+      const text = program.admissions.english || "";
+      if (!/未设最低|无最低分|不设最低|无硬性最低/.test(text)) continue;
+      const res = evaluateRulesDeterministic(program, [], profile);
+      const gate = res.hardRequirements.find((g) => g.id === "english-gate");
+      if (gate) expect(gate.nextStep ?? "").not.toContain("单项未达标");
+    }
+  });
 });
