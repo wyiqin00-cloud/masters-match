@@ -82,6 +82,7 @@ export function SandboxStudio({ initialEvaluation, atlasSchools, toolsAvailable 
   const [state, setState] = useState<SandboxState>(DEFAULT_SANDBOX_STATE);
   const [evaluation, setEvaluation] = useState<SandboxEvaluation>(initialEvaluation);
   const [evaluationError, setEvaluationError] = useState<{ retry: () => void } | null>(null);
+  const [changedFilters, setChangedFilters] = useState<string[]>([]);
   const [prevCount, setPrevCount] = useState<number>(initialEvaluation.matchedCount);
   const [insightText, setInsightText] = useState<string>(initialEvaluation.insight);
   const [insightBusy, setInsightBusy] = useState(false);
@@ -259,6 +260,13 @@ export function SandboxStudio({ initialEvaluation, atlasSchools, toolsAvailable 
           ? mergeAgentSlotsIntoProfile(baseProfile, options.profileSlots)
           : baseProfile
       );
+      const labels: Partial<Record<keyof SandboxState, string>> = {
+        regionFilter: "地区", discipline: "方向", rankingFloor: "排名", budgetWan: "预算",
+        includeLiving: "费用口径", careerGoal: "学位路径", language: "语言",
+        rejectedIds: "排除项目", rejectedSchoolIds: "排除院校", dislikedTags: "偏好",
+      };
+      setChangedFilters(options?.resetPrevCount ? [] : Object.entries(labels).flatMap(([key, label]) =>
+        JSON.stringify(state[key as keyof SandboxState]) === JSON.stringify(nextState[key as keyof SandboxState]) ? [] : [label]));
       setPrevCount(options?.resetPrevCount ? data.matchedCount : oldMatched);
       setEvaluation(data);
       setInsightText(options?.overrideInsight ?? data.insight);
@@ -1458,6 +1466,7 @@ export function SandboxStudio({ initialEvaluation, atlasSchools, toolsAvailable 
             setMapFilteredOnly={setMapFilteredOnly}
             openDrawer={openDrawer}
             removePick={removePick}
+            changedFilters={changedFilters}
             previousMatchedCount={prevCount}
           />
         )}

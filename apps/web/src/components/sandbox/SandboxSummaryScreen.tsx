@@ -29,6 +29,7 @@ interface SandboxSummaryScreenProps {
   setMapFilteredOnly: (v: boolean) => void;
   openDrawer: (tab: DrawerTab) => void;
   removePick: (index: number) => void;
+  changedFilters?: string[];
   previousMatchedCount?: number;
 }
 
@@ -123,6 +124,7 @@ export function SandboxSummaryScreen({
   setMapFilteredOnly,
   openDrawer,
   removePick,
+  changedFilters = [],
   previousMatchedCount,
 }: SandboxSummaryScreenProps) {
   const [showBudgetExits, setShowBudgetExits] = useState(false);
@@ -192,32 +194,19 @@ export function SandboxSummaryScreen({
             ))}
           </div>
           <div className="mt-3 flex flex-wrap items-center gap-3 text-[13.5px]">
-            {delta < 0 ? (
-              canShowBudgetExits ? (
-                <button
-                  aria-expanded={showBudgetExits}
-                  onClick={() => setShowBudgetExits((v) => !v)}
-                  className="inline-flex items-center gap-1 text-oxford hover:underline"
-                >
-                  <span>这次少了 {-delta} 项</span>
-                  {showBudgetExits ? (
-                    <ChevronDown className="w-3.5 h-3.5" />
-                  ) : (
-                    <ChevronRight className="w-3.5 h-3.5" />
-                  )}
-                </button>
-              ) : (
-                <span className="text-ink-secondary">这次少了 {-delta} 项</span>
-              )
-            ) : delta > 0 ? (
-              <span className="text-ink-secondary">这次多了 {delta} 项</span>
-            ) : evaluation.overBudgetCount > 0 && canShowBudgetExits ? (
+            {delta !== 0 && (
+              <span className="text-ink-secondary">
+                {changedFilters.length ? "调整" + changedFilters.join("、") + "后，" : ""}
+                这次{delta < 0 ? "少" : "多"}了 {Math.abs(delta)} 项
+              </span>
+            )}
+            {evaluation.overBudgetCount > 0 && canShowBudgetExits ? (
               <button
                 aria-expanded={showBudgetExits}
                 onClick={() => setShowBudgetExits((v) => !v)}
                 className="inline-flex items-center gap-1 text-oxford hover:underline"
               >
-                <span>预算挡住 {evaluation.overBudgetCount} 项</span>
+                <span>当前超预算 {evaluation.overBudgetCount} 项（单独统计）</span>
                 {showBudgetExits ? (
                   <ChevronDown className="w-3.5 h-3.5" />
                 ) : (
