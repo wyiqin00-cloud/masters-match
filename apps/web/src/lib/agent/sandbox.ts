@@ -102,7 +102,7 @@ function toCard(item: ProgramListItem, state: SandboxState): SandboxProgramCard 
     durationMonths: item.durationMonths,
     tuitionDisplay: fee.displayText,
     tuitionWan,
-    tuitionUnknown: tuitionWan === null || fee.kind === "pending" || fee.kind === "not_published",
+    tuitionUnknown: (state.budgetWan < 999 && tuitionWan === null) || fee.kind === "pending" || fee.kind === "not_published",
     feeStatus: fee.kind,
     feeBadgeLabel: fee.badgeLabel,
     estimatedTotalWan,
