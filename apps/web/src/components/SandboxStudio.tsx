@@ -32,6 +32,8 @@ import {
   REGIONS,
   SCHOOL_ORIGIN_OPTIONS,
   tierDotColor,
+  competitivenessColor,
+  eligibilityBadgeClass,
   type DrawerTab,
   type Screen,
   type ToolKind,
@@ -1389,8 +1391,23 @@ export function SandboxStudio({ initialEvaluation, atlasSchools, toolsAvailable 
                                 <span>
                                   {card.country.replace("中国", "")} · {card.qsRank}
                                 </span>
-                                <span className={cn("font-semibold", tierDotColor(card.tier))}>
-                                  {card.tier}
+                                <span className="flex items-center gap-1.5">
+                                  <span
+                                    className={cn(
+                                      "px-1.5 py-0.5 rounded-full border font-mono text-[10px]",
+                                      eligibilityBadgeClass(card.eligibility.status)
+                                    )}
+                                  >
+                                    资格 {card.eligibility.status}
+                                  </span>
+                                  <span
+                                    className={cn(
+                                      "font-semibold",
+                                      competitivenessColor(card.competitiveness)
+                                    )}
+                                  >
+                                    竞争力 {card.competitiveness}
+                                  </span>
                                 </span>
                               </div>
                               <div className="font-display text-[18px] font-bold text-ink mt-0.5 leading-snug">

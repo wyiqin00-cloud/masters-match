@@ -19,7 +19,14 @@ import {
   type SandboxState,
 } from "@/lib/agent/sandbox-shared";
 import { cn, extractSourceUrls } from "@/lib/utils";
-import { EASE, tierDotColor, type DrawerTab, type Screen } from "./shared";
+import {
+  EASE,
+  competitivenessColor,
+  eligibilityBadgeClass,
+  tierDotColor,
+  type DrawerTab,
+  type Screen,
+} from "./shared";
 
 interface SandboxSummaryScreenProps {
   evaluation: SandboxEvaluation;
@@ -66,6 +73,35 @@ function SummaryProgramRow({
           <span>·</span>
           <span>{item.durationText}</span>
         </div>
+      </div>
+
+      <div className="mt-1.5 flex flex-wrap items-center gap-1.5 text-[11px]">
+        <span
+          className={cn(
+            "px-1.5 py-0.5 rounded-full border font-mono",
+            eligibilityBadgeClass(item.eligibility.status)
+          )}
+        >
+          申请资格 {item.eligibility.status}
+        </span>
+        <span
+          className={cn(
+            "px-1.5 py-0.5 rounded-full border font-mono bg-paper border-rule",
+            competitivenessColor(item.competitiveness)
+          )}
+        >
+          背景竞争力 {item.competitiveness}
+        </span>
+        {item.eligibility.unmet.length > 0 && (
+          <span className="text-status-fail">
+            未满足：{item.eligibility.unmet.join("、")}
+          </span>
+        )}
+        {item.eligibility.pending.length > 0 && (
+          <span className="text-status-pending">
+            待核验：{item.eligibility.pending.join("、")}
+          </span>
+        )}
       </div>
 
       <div className="mt-1.5 text-[12.5px]">
