@@ -18,7 +18,7 @@ it.each([33, 100, 999])("only admits projects within the exact %i 万 ceiling", 
   for (const includeLiving of [false, true]) {
     const budget = budgetWan === 999 ? "不限" : budgetWan + "万";
     const actual = computePersona({ budget, budget_scope: includeLiving ? "含生活费" : "仅学费", ranking_floor: "不限" }, 1);
-    const result = evaluateSandbox({ ...DEFAULT_SANDBOX_STATE, discipline: "全部", regionFilter: "全球",
+    const result = evaluateSandbox({ ...DEFAULT_SANDBOX_STATE, regionFilter: "全球",
       budgetWan, includeLiving, rankingFloor: 999 });
     expect(actual.poolCount).toBe(result.matchedCount);
     const items = result.buckets.flatMap(b => b.items);
