@@ -1,6 +1,6 @@
 import { expect, it } from "vitest";
 import { createEmptyProfile } from "../client-profile";
-import { mergeExtractedProfile } from "../profile-sync";
+import { mergeExtractedProfile, profileAnswers } from "../profile-sync";
 
 it("merges original scores without inventing a school or erasing a verified scale", () => {
   const base = createEmptyProfile();
@@ -13,4 +13,14 @@ it("merges original scores without inventing a school or erasing a verified scal
   expect(result.eligibility.ieltsOverall).toBe(6);
   expect(result.eligibility.undergradSchool).toBeFalsy();
   expect(result.confirmed).toBe(false);
+});
+
+it("returns original scores and unknown fields for the next question", () => {
+  const p = createEmptyProfile();
+  Object.assign(p.competitiveness, { gpa: 3.5, gpaScale: 5 });
+  Object.assign(p.eligibility, { englishTest: "IELTS", ieltsOverall: 6, ieltsWriting: 5.5 });
+  expect(profileAnswers(p)).toMatchObject({ gpa: "3.5/5", gpa_scale: "5分制", language_score: "雅思 6.0 W5.5" });
+  expect(profileAnswers(p).school).toBeUndefined();
+  p.eligibility.englishTest = "未考";
+  expect(profileAnswers(p).language_score).toBeUndefined();
 });
