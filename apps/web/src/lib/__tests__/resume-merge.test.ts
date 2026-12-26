@@ -7,6 +7,7 @@ it("merges original scores without inventing a school or erasing a verified scal
   const draft = createEmptyProfile();
   base.competitiveness.gpaScale = 5;
   draft.competitiveness.gpa = 3.5;
+  draft.competitiveness.gpaScale = null;
   draft.eligibility.ieltsOverall = 6;
   const result = mergeExtractedProfile(base, draft);
   expect(result.competitiveness).toMatchObject({ gpa: 3.5, gpaScale: 5 });
