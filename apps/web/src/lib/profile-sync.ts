@@ -123,8 +123,8 @@ export function mergeExtractedProfile(base: StudentProfile, extracted: StudentPr
     if (key === "gpaScale") continue;
     if (recognized(value) && Object.hasOwn(competitiveness, key)) Object.assign(competitiveness, { [key]: value });
   }
-  if (extracted.competitiveness.gpa != null && extracted.competitiveness.gpaScale != null) {
-    competitiveness.gpaScale = extracted.competitiveness.gpaScale;
+  if (extracted.competitiveness.gpa != null) {
+    competitiveness.gpaScale = extracted.competitiveness.gpaScale ?? null;
   }
   if (extracted.eligibility.ieltsOverall != null) eligibility.englishTest = "IELTS";
   else if (extracted.eligibility.toeflOverall != null) eligibility.englishTest = "TOEFL";
