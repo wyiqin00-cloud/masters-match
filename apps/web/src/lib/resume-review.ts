@@ -174,6 +174,6 @@ export function useResumeReview(): {
   const ref = useRef<ResumeReviewSession | null>(null);
   if (!ref.current) ref.current = createResumeReviewSession();
   const session = ref.current;
-  const state = useSyncExternalStore(session.subscribe, session.getState);
+  const state = useSyncExternalStore(session.subscribe, session.getState, () => IDLE);
   return { session, state };
 }
