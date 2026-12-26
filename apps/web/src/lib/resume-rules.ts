@@ -1,0 +1,74 @@
+import type { StudentProfile } from "./types";
+
+function examResult(text: string, exam: RegExp, low: number, high: number): number | null {
+  for (const clause of text.split(/[，,；;。\n]/)) {
+    const clean = clause.replace(/[（(]?\s*(?:19|20)\d{2}(?:[.年/-]\s*\d{1,2}月?)?\s*[）)]?/g, " ");
+    if (/计划|报考|备考|准备考|未考|预计|目标|待出分|未出分|打算/.test(clean)) continue;
+    const match = clean.match(exam);
+    if (!match) continue;
+    const token = clean.slice(match.index! + match[0].length)
+      .match(/^\s*(?:总分|成绩|得分|分数)?\s*[:：为]?\s*(\d+(?:\.\d+)?)(?![\d.]|\s*[月年日])/);
+    if (!token) continue;
+    const value = Number(token[1]);
+    if (value >= low && value <= high && Number.isInteger(value * (high === 9 ? 2 : 1))) return value;
+  }
+  return null;
+}
+
+export function fallbackRegexExtract(text: string): StudentProfile {
+  const ielts = examResult(text, /IELTS|雅思/i, 1, 9);
+  const toefl = examResult(text, /TOEFL|托福/i, 1, 120);
+  const gre = examResult(text, /\bGRE\b/i, 260, 340);
+  const gmat = examResult(text, /\bGMAT\b/i, 200, 805);
+  const gpaMatch = text.match(/GPA[^\d]{0,8}(\d\.\d{1,2})\s*(?:\/\s*(\d(?:\.\d)?))?/i);
+
+  const prereqCandidates = ["微积分", "线性代数", "概率论", "统计学", "计量经济学", "Python", "SQL", "R语言", "会计学", "公司金融"];
+  const prereqs = prereqCandidates.filter((k) => text.toLowerCase().includes(k.toLowerCase()));
+
+  return {
+    confirmed: false,
+    updatedAt: new Date().toISOString(),
+    eligibility: {
+      undergradSchool: text.includes("中山大学") ? "中山大学" : null,
+      major: null,
+      rankScope: null,
+      rankPercent: null,
+      baoyanStatus: null,
+      englishTest: ielts != null ? "IELTS" : toefl != null ? "TOEFL" : null,
+      ieltsOverall: ielts,
+      ieltsListening: null,
+      ieltsReading: null,
+      ieltsWriting: null,
+      ieltsSpeaking: null,
+      toeflOverall: toefl,
+      cet6Score: null,
+      standardizedTest: gmat != null ? "GMAT" : gre != null ? "GRE" : null,
+      gmatScore: gmat,
+      greScore: gre,
+      greQuant: null,
+      prerequisites: prereqs,
+    },
+    competitiveness: {
+      gpa: gpaMatch ? parseFloat(gpaMatch[1]) : null,
+      gpaScale: gpaMatch?.[2] ? parseFloat(gpaMatch[2]) : gpaMatch ? 4.0 : null,
+      internships: [],
+      research: [],
+      competitions: [],
+      overseasExperience: null,
+    },
+    preferences: {
+      careerDirections: [],
+      targetRegions: [],
+      budgetMaxWan: null,
+      preferredDurationMaxMonths: null,
+      degreePreference: null,
+    },
+    extractionMeta: {
+      sourceType: "resume_text",
+      provider: "local-regex",
+      extractedAt: new Date().toISOString(),
+      snippets: {},
+      unknownFields: ["本科专业", "排名口径", "推免状态", "雅思/托福单项", "实习经历明细"],
+    },
+  };
+}
