@@ -1,4 +1,10 @@
-import type { StudentProfile } from "./types";
+import type { InternshipItem, StudentProfile } from "./types";
+
+export function isSubstantiveInternship(
+  item: Pick<InternshipItem, "org" | "role" | "highlight">
+): boolean {
+  return Boolean(item.org?.trim() || item.role?.trim() || item.highlight?.trim());
+}
 
 export function createEmptyProfile(): StudentProfile {
   return {
@@ -131,7 +137,7 @@ export function countProfileFilled(profile: StudentProfile | null): {
     profile.eligibility.gmatScore !== null || profile.eligibility.greScore !== null || profile.eligibility.standardizedTest === "未考",
     profile.eligibility.prerequisites.length > 0,
     profile.competitiveness.gpa !== null,
-    profile.competitiveness.internships.length > 0,
+    profile.competitiveness.internships.some(isSubstantiveInternship),
     profile.competitiveness.research.length > 0 || profile.competitiveness.competitions.length > 0,
     profile.preferences.targetRegions.length > 0 || profile.preferences.budgetMaxWan !== null || profile.preferences.careerDirections.length > 0,
   ];
