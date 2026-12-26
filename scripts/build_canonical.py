@@ -151,8 +151,17 @@ _ZH_YEAR = re.compile(r"([一二两三四五六七八])\s*年\s*(半)?(?!级)")
 # Lower bound of "两到三年" / "两年到三年": like "2–3年" above, a range keeps the bound next to 年.
 _ZH_RANGE_START = re.compile(r"[一二两三四五六七八]\s*年?\s*(?:到|至|[~～–—－-])\s*(?=[一二两三四五六七八]\s*年)")
 
+def source_urls(raw: str) -> list[str]:
+    return list(dict.fromkeys(u.rstrip(";,；，。") for u in
+        re.findall(r"https?://(?:(?!https?://)[^\s<>|；，])+",
+                   raw or "")))
+
+
 def parse_duration_months(text: str) -> int | None:
     if not text:
+        return None
+    text = re.split(r"最长|最迟|上限|maximum|must be completed within", text, flags=re.I)[0]
+    if re.search(r"(?:\d+|[一二两三四])\s*学年", text) and not re.search(r"\d\s*(?:年|个月)", text):
         return None
     m = re.search(r"(\d+(?:\.\d+)?)\s*个月", text)
     if m:
@@ -336,6 +345,9 @@ def main() -> None:
     cases_list: list[dict[str, Any]] = []
     sources_map: dict[str, dict[str, Any]] = {}
 
+    def register_sources(raw: str, title: str, checked: str, usage: str) -> list[str]:
+        return [register_source(u, title, checked, usage) for u in source_urls(raw)]
+
     def register_source(url: str, title: str = "", checked: str = "", evidence_class: str = "official") -> str:
         u = url.strip()
         if not u or not u.startswith("http"):
@@ -349,10 +361,27 @@ def main() -> None:
                 "host": host,
                 "title": title or host,
                 "checkedAt": checked or "",
-                "evidenceClass": evidence_class,
+                "uses": [],
+                "evidenceClass": "unknown",
             }
         elif not sources_map[sid]["checkedAt"] and checked:
             sources_map[sid]["checkedAt"] = checked
+        record = sources_map[sid]
+        record["uses"] = sorted(set(record["uses"]) | {evidence_class})
+        # A catalog entry alone says nothing about authority.
+        host = record["host"].lower()
+        if "case" in record["uses"]:
+            record["evidenceClass"] = "case"
+        elif "official" in record["uses"]:
+            record["evidenceClass"] = "official"
+        if host == "login.microsoftonline.com":
+            record["evidenceClass"] = "unknown"
+        if any(host == d or host.endswith("." + d) for d in (
+            "reddit.com", "compassedu.hk", "xdf.cn", "chasedream.com", "jjl.cn",
+            "quantnet.com", "sohu.com", "middlebury.cn", "beehiiv.com", "igo.cn",
+            "gmatclub.com", "study-in-europe.net",
+        )):
+            record["evidenceClass"] = "third_party"
         return sid
 
     # ─────────────────────────────────────────────────────────
@@ -361,7 +390,7 @@ def main() -> None:
     na_root = RAW_BASE / "north-america"
     na_sources = json.load(open(na_root / "sources.json", encoding="utf-8"))
     for s in na_sources:
-        register_source(s.get("url", ""), s.get("host", ""), "2026-12", "official")
+        register_sources(s.get("url", ""), s.get("host", ""), "2026-12", "official")
 
     na_schools = json.load(open(na_root / "schools.json", encoding="utf-8"))
     for s in na_schools:
@@ -403,17 +432,11 @@ def main() -> None:
         checked = prov.get("fieldsVerifiedAt") or prov.get("pageVerifiedAt") or ""
         sids = []
         for u in adm.get("sources") or []:
-            x = register_source(u, "", checked, "official")
-            if x:
-                sids.append(x)
+            sids.extend(register_sources(u, "", checked, "official"))
         if prov.get("sourceUrl"):
-            x = register_source(prov["sourceUrl"], "", checked, "official")
-            if x and x not in sids:
-                sids.append(x)
+            sids.extend(register_sources(prov["sourceUrl"], "", checked, "official"))
         for u in outc.get("sources") or []:
-            x = register_source(u, "", checked, "official")
-            if x and x not in sids:
-                sids.append(x)
+            sids.extend(register_sources(u, "", checked, "official"))
 
         tuition_raw = clean_text(deliv.get("tuitionAndCosts2027"))
         ielts_min, ielts_sub = infer_ielts_min(clean_text(adm.get("englishProficiency")))
@@ -494,7 +517,7 @@ def main() -> None:
             "provenance": {
                 "checkedAt": checked,
                 "sourceUrl": prov.get("sourceUrl") or "",
-                "sourceIds": list(dict.fromkeys(sids))[:8],
+                "sourceIds": sids,
                 "ruleCount": 0,
                 "caseCount": 0,
             },
@@ -512,9 +535,7 @@ def main() -> None:
         checked = prov.get("fieldsVerifiedAt") or prov.get("pageVerifiedAt") or ""
         sids = []
         if prov.get("sourceUrl"):
-            x = register_source(prov["sourceUrl"], "", checked, "official")
-            if x:
-                sids.append(x)
+            sids.extend(register_sources(prov["sourceUrl"], "", checked, "official"))
         disp_raw = clean_text(p.get("discipline"))
         elig = clean_text(adm.get("directBachelorEligibility"))
         ver_status = "待核验" if "待核" in elig else "已核验"
@@ -591,7 +612,7 @@ def main() -> None:
             "provenance": {
                 "checkedAt": checked,
                 "sourceUrl": prov.get("sourceUrl") or "",
-                "sourceIds": sids[:8],
+                "sourceIds": sids,
                 "ruleCount": 0,
                 "caseCount": 0,
             },
@@ -605,7 +626,7 @@ def main() -> None:
     eu_root = RAW_BASE / "europe"
     eu_sources = json.load(open(eu_root / "sources.json", encoding="utf-8"))
     for s in eu_sources:
-        register_source(s.get("url", ""), s.get("host", ""), "2026-12-14", "official")
+        register_sources(s.get("url", ""), s.get("host", ""), "2026-12-14", "catalog")
 
     eu_schools = json.load(open(eu_root / "schools.json", encoding="utf-8"))
     for s in eu_schools:
@@ -642,9 +663,7 @@ def main() -> None:
             continue
         r_sids = []
         for u in r.get("sources") or []:
-            x = register_source(u, r.get("sourceTitle", ""), r.get("checkedOn", ""), "official")
-            if x:
-                r_sids.append(x)
+            r_sids.extend(register_sources(u, r.get("sourceTitle", ""), r.get("checkedOn", ""), "official"))
         rules_by_program[pid].append({
             "id": r["id"],
             "programId": pid,
@@ -671,16 +690,20 @@ def main() -> None:
     eu_cases = json.load(open(eu_root / "cases_and_partnerships.json", encoding="utf-8"))
     case_count_by_prog: Counter[str] = Counter()
     for c in eu_cases:
-        pid = c.get("programId") or c.get("candidateProgramId") or ""
+        pid = c.get("programId") or ""
+        confirmed = bool(pid and c.get("evidenceType") in {"案例", "第三方机构录取案例"}
+                         and c.get("verificationStatus") in {"已核实", "已核对公开自报", "已核对公开披露"})
         c_sids = []
         for u in c.get("sources") or []:
-            x = register_source(u, "岭院公开升学/合作资料", c.get("verifiedAt", ""), "case")
-            if x:
-                c_sids.append(x)
+            c_sids.extend(register_sources(u, "公开案例或合作参考", c.get("verifiedAt", ""), "case"))
         cases_list.append({
             "id": c["id"],
             "schoolId": c.get("schoolId") or "",
             "programId": pid,
+            "candidateProgramId": c.get("candidateProgramId") or "",
+            "isProgramCase": confirmed,
+            "thirdParty": "第三方" in (c.get("evidenceClass") or "")
+                          or any(sources_map[sid]["evidenceClass"] == "third_party" for sid in c_sids),
             "evidenceType": c.get("evidenceType") or "案例",
             "verificationStatus": c.get("verificationStatus") or "待核",
             "relationshipType": c.get("relationshipType") or "",
@@ -695,7 +718,7 @@ def main() -> None:
             "sourceIds": c_sids,
             "anonymized": True,
         })
-        if pid:
+        if confirmed:
             case_count_by_prog[pid] += 1
 
     eu_programs = json.load(open(eu_root / "programs.json", encoding="utf-8"))
@@ -712,13 +735,9 @@ def main() -> None:
         checked = prov.get("fieldsVerifiedAt") or prov.get("pageVerifiedAt") or ""
         sids = []
         for u in adm.get("sources") or []:
-            x = register_source(u, "", checked, "official")
-            if x:
-                sids.append(x)
+            sids.extend(register_sources(u, "", checked, "official"))
         if prov.get("sourceUrl"):
-            x = register_source(prov["sourceUrl"], "", checked, "official")
-            if x and x not in sids:
-                sids.append(x)
+            sids.extend(register_sources(prov["sourceUrl"], "", checked, "official"))
         tuition_raw = clean_text(deliv.get("tuitionAndCosts2027"))
         ielts_min, ielts_sub = infer_ielts_min(clean_text(adm.get("englishProficiency")))
         toefl_min = infer_toefl_min(clean_text(adm.get("englishProficiency")))
@@ -732,6 +751,9 @@ def main() -> None:
         lingnan_obj = None
         if ln and any(clean_text(ln.get(k)) for k in ["relationshipSummary", "caseSummary", "fitAnalysis"]):
             lingnan_obj = {
+                "supported": any("lingnan.sysu.edu.cn/" in clean_text(ln.get(k))
+                                 for k in ("relationshipSummary", "evidenceStatus"))
+                             and not clean_text(ln.get("evidenceStatus")).startswith("未核实"),
                 "relationship": clean_text(ln.get("relationshipSummary")),
                 "caseSummary": clean_text(ln.get("caseSummary")),
                 "fitAnalysis": clean_text(ln.get("fitAnalysis")),
@@ -808,7 +830,7 @@ def main() -> None:
             "provenance": {
                 "checkedAt": checked,
                 "sourceUrl": prov.get("sourceUrl") or "",
-                "sourceIds": list(dict.fromkeys(sids))[:8],
+                "sourceIds": sids,
                 "ruleCount": len(rules_by_program.get(pid, [])),
                 "caseCount": case_count_by_prog.get(pid, 0),
             },
@@ -826,9 +848,7 @@ def main() -> None:
         checked = prov.get("fieldsVerifiedAt") or prov.get("pageVerifiedAt") or ""
         sids = []
         if prov.get("sourceUrl"):
-            x = register_source(prov["sourceUrl"], "", checked, "official")
-            if x:
-                sids.append(x)
+            sids.extend(register_sources(prov["sourceUrl"], "", checked, "official"))
         disp_raw = clean_text(p.get("discipline"))
         elig = clean_text(adm.get("directBachelorEligibility"))
         ver_status = "待核验" if "待核" in elig else "已核验"
@@ -905,7 +925,7 @@ def main() -> None:
             "provenance": {
                 "checkedAt": checked,
                 "sourceUrl": prov.get("sourceUrl") or "",
-                "sourceIds": sids[:8],
+                "sourceIds": sids,
                 "ruleCount": len(rules_by_program.get(pid, [])),
                 "caseCount": case_count_by_prog.get(pid, 0),
             },
@@ -1011,9 +1031,7 @@ def main() -> None:
         checked = clean_text(r.get("查阅日"))
         base_url = clean_text(r.get("来源"))
         if base_url:
-            x = register_source(base_url, f"{sch.get('nameZh','')} {prog_name}", checked, "official")
-            if x:
-                sids.append(x)
+            sids.extend(register_sources(base_url, f"{sch.get('nameZh','')} {prog_name}", checked, "official"))
 
         sections = []
         if scoped_path(route):
@@ -1030,9 +1048,7 @@ def main() -> None:
             ev_url = clean_text(ev.get("source"))
             ev_chk = clean_text(ev.get("checked")) or checked
             if ev_url:
-                x = register_source(ev_url, ev.get("section", ""), ev_chk, "official")
-                if x and x not in sids:
-                    sids.append(x)
+                sids.extend(register_sources(ev_url, ev.get("section", ""), ev_chk, "official"))
             for fk, fv in (ev.get("fields") or {}).items():
                 if sections and fk not in {"学费", "学制", "学位类型", "校区", "修读", "授课语言"}:
                     continue
@@ -1060,12 +1076,36 @@ def main() -> None:
         if "/项目" in tuition_raw and "待" not in tuition_raw:
             tuition = parse_cny_tuition_wan(tuition_raw, region)
             tuition["note"] = tuition_raw
-        lang_raw = mf("语言")
+        # School-wide options and conditional routes are display evidence only.
+        lang_raw = "；".join(dict.fromkeys(
+            clean_text(ev["fields"]["语言"]) for ev in evs
+            if "语言" in merged_fields and "语言" in ev["fields"]
+            and not re.search("校级|学院|通用|特殊项目|项目可加严|国际申请人|限非英语", ev["scope"])
+        ))
         ielts_min, ielts_sub = infer_ielts_min(lang_raw)
         toefl_min = infer_toefl_min(lang_raw)
+        sids = list(dict.fromkeys(sids))
+        # Keep scoped alternatives out of numeric eligibility thresholds.
+        def scoped_notes(pattern: str) -> str:
+            notes = []
+            for ev in evs:
+                for key, value in ev["fields"].items():
+                    if key not in merged_fields or not re.search(pattern, key):
+                        continue
+                    status = "已核验" if evidence_status(ev) == "verified" else "待核验"
+                    refs = [str(sids.index(src_id_for_url(u)) + 1) for u in source_urls(ev.get("source"))]
+                    citation = "来源 " + "、".join(refs) if refs else "来源待核"
+                    notes.append(f"【{ev['scope']} · {status} · {key} · {citation}】{value}")
+            return "；".join(dict.fromkeys(notes))
+
+        english_notes = scoped_notes("英语|截止与语言|^语言|标化和语言")
         dur_raw = mf("学制")
         is_doc = "直博" in route or "硕博" in route
-        dl_text = "；".join(f"{e['label']} {e['date']} {e['time']}" for e in events) if events else mf("截止", "申请窗口", "时间", "申请轮次")
+        dl_text = "；".join(f"{e['label']} {e['date']} {e['time']}" for e in events)
+        # Display annotations must never change deadline eligibility.
+        status_text = dl_text or mf("截止", "申请窗口", "时间", "申请轮次")
+        extra_dates = scoped_notes("四轮申请截止|全日制轮次|学制与轮次|截止与语言|材料与截止|资格与申请窗口")
+        dl_text = "；".join(filter(None, [status_text, extra_dates]))
         reviewed = evs and all(evidence_status(ev) == "verified" for ev in evs)
         ver_status = "已核验" if reviewed else "待核验"
         display_title = f"{name_en} ({name_zh})" if name_en and name_en != name_zh else name_zh
@@ -1094,7 +1134,7 @@ def main() -> None:
             "focusLevel": "重点关注" if (sc_code in AO_FOCUS_SCHOOLS and evs) else ("有条件关注" if evs else "待核验"),
             "riskNotes": mf("截止冲突"),
             "intake": clean_text(r.get("适用期")) + (" " + mf("入学季") if mf("入学季") else ""),
-            "deadlineStatus": infer_deadline_status(clean_text(r.get("适用期")), dl_text),
+            "deadlineStatus": infer_deadline_status(clean_text(r.get("适用期")), status_text),
             "durationText": dur_raw or "待核",
             "durationMonths": parse_duration_months(dur_raw),
             "campus": mf("校区") or region,
@@ -1110,7 +1150,7 @@ def main() -> None:
                 "gpaCompetitive": "",
                 "majorRestriction": mf("背景", "范围", "限报") or ("" if sections else clean_text(r.get("说明"))),
                 "prerequisites": "",
-                "english": lang_raw,
+                "english": english_notes,
                 "ieltsMin": ielts_min,
                 "ieltsSubMin": ielts_sub,
                 "toeflMin": toefl_min,
@@ -1126,7 +1166,9 @@ def main() -> None:
                 "evidenceExcerpt": "" if sections else clean_text(r.get("说明")),
             },
             "curriculum": {
-                "overview": mf("开课", "学分", "联合培养", "方向规则", "版本"),
+                "overview": "；".join(filter(None, [
+                    mf("开课", "学分", "联合培养", "方向规则", "版本"), scoped_notes("^课程"),
+                ])),
                 "practicum": mf("后续选拔", "复试"),
                 "classProfile": "",
             },
@@ -1142,13 +1184,21 @@ def main() -> None:
             "provenance": {
                 "checkedAt": checked,
                 "sourceUrl": base_url,
-                "sourceIds": list(dict.fromkeys(sids))[:8],
+                "sourceIds": sids,
                 "ruleCount": 0,
                 "caseCount": 0,
             },
             "events": events,
-            "lingnan": {"relationship": "岭南学院本院/同校路径", "caseSummary": "", "fitAnalysis": clean_text(r.get("说明")), "evidenceStatus": "官方通知"} if sc_code == "S34" else None,
+            "lingnan": {"supported": True, "relationship": "岭南学院本院/同校路径", "caseSummary": "", "fitAnalysis": clean_text(r.get("说明")), "evidenceStatus": "官方通知"} if sc_code == "S34" else None,
         })
+
+    for program in programs_list:
+        prov = program["provenance"]
+        urls = source_urls(prov["sourceUrl"])
+        prov["sourceUrl"] = urls[0] if urls else ""
+        prov["sourceIds"] = list(dict.fromkeys(
+            [src_id_for_url(u) for u in urls] + prov["sourceIds"]
+        ))
 
     # Write canonical files
     schools_out = sorted(schools_map.values(), key=lambda x: (x["region"], x["nameEn"]))
@@ -1160,7 +1210,7 @@ def main() -> None:
         "doctoralCount": sum(1 for p in programs_list if p["kind"] == "doctoral"),
         "verifiedCount": sum(1 for p in programs_list if p["verificationStatus"] == "已核验"),
         "ruleCount": sum(len(v) for v in rules_by_program.values()),
-        "caseCount": len(cases_list),
+        "caseCount": sum(case_count_by_prog.values()),
         "sourceCount": len(sources_map),
         "byRegion": dict(Counter(p["region"] for p in programs_list)),
         "byCountry": dict(Counter(p["country"] for p in programs_list)),
