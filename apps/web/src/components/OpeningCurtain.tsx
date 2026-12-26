@@ -38,7 +38,19 @@ function shouldPlay(): boolean {
   const forced = new URLSearchParams(window.location.search).get("intro");
   if (forced === "1") return true;
   if (forced === "0") return false;
-  return !sessionStorage.getItem(STORAGE_KEY);
+  try {
+    return !sessionStorage.getItem(STORAGE_KEY);
+  } catch {
+    return false;
+  }
+}
+
+function rememberOpening() {
+  try {
+    sessionStorage.setItem(STORAGE_KEY, "1");
+  } catch {
+    // Storage can be blocked or full. Always let the visitor through.
+  }
 }
 
 /** 0 → 实际院校数 的档案计数器 */
@@ -69,11 +81,7 @@ export function OpeningCurtain() {
   const [phase, setPhase] = useState<Phase>("cover");
 
   const skipCurtain = useCallback(() => {
-    try {
-      sessionStorage.setItem(STORAGE_KEY, "1");
-    } catch {
-      // ignore
-    }
+    rememberOpening();
     document.body.style.overflow = "";
     markRevealed(false);
     setPhase("done");
@@ -91,7 +99,7 @@ export function OpeningCurtain() {
     }
     document.body.style.overflow = "hidden";
     const timer = window.setTimeout(() => {
-      sessionStorage.setItem(STORAGE_KEY, "1");
+      rememberOpening();
       markRevealed(true); // 掀起的瞬间，首页播「衔接版」入场
       setPhase("lift");
     }, LIFT_AT * 1000);
