@@ -130,3 +130,54 @@ class ApacWebTests(unittest.TestCase):
             if "香港中文大学（深圳）" in p["schoolNameZh"] and p["name"] == "MSc in Financial Engineering"
         )
         self.assertEqual(cuhk_fe["durationMonths"], 24)
+
+    def test_apac_test_policy_prefers_optional_exam_clause(self):
+        policy = build_canonical.infer_apac_test_policy
+        lang = "本科非英语授课须雅思6.5或托福iBT 100，托福新量表另核"
+        self.assertEqual(policy("GMAT或GRE可选", lang), "可选/可豁免")
+        self.assertEqual(
+            policy("GMAT或GRE可选；2024年1月1日起参加的GMAT、GRE、托福及雅思须线下考试", lang),
+            "可选/可豁免",
+        )
+        for fallback_lang in ("", lang, "GMAT不强制", "GRE无需提交"):
+            self.assertEqual(policy("", fallback_lang), build_canonical.infer_test_policy(fallback_lang))
+        mfe_exam = "岭院申请人须GMAT或GRE普通考试，申请时五年内。南洋理工SPMS特定豁免不适用"
+        self.assertEqual(policy(mfe_exam, lang), build_canonical.infer_test_policy(lang))
+        self.assertEqual(policy("GMAT或GRE可选，限单学位", lang), "可选/可豁免")
+
+    def test_ntu_optional_gmat_policies_in_canonical(self):
+        ev_list = json.loads((ROOT / "data" / "details" / "evidence.json").read_text(encoding="utf-8"))
+        optional_keys = {
+            tuple(ev["key"])
+            for ev in ev_list
+            if not ev.get("reviewOnly")
+            and len(ev.get("key") or []) == 4
+            and ev["key"][0] == "S15"
+            and ev.get("fields", {}).get("考试") == "GMAT或GRE可选"
+        }
+        self.assertEqual(len(optional_keys), 4)
+
+        canonical = self.pages[0]
+        by_id = {p["id"]: p for p in canonical}
+        expected_ids = {
+            "ao.6a859d95cb92",
+            "ao.4655b8405d85",
+            "ao.95a1c309ec19",
+            "ao.47e15c1e0af9",
+        }
+        matched = [
+            p for p in canonical
+            if p["schoolId"] == "s15" and any(
+                k[1] == p["unit"] and k[2] == p["disciplineRaw"] and k[3] == p["route"]
+                for k in optional_keys
+            )
+        ]
+        self.assertEqual({p["id"] for p in matched}, expected_ids)
+        for pid in expected_ids:
+            self.assertEqual(by_id[pid]["admissions"]["testPolicy"], "可选/可豁免")
+            self.assertIn("GMAT或GRE可选", by_id[pid]["admissions"]["standardizedTests"])
+
+        nus_fin = by_id["ao.89f006538485"]
+        self.assertEqual(nus_fin["admissions"]["standardizedTests"], "GMAT/GRE可选，限单学位")
+        self.assertEqual(nus_fin["admissions"]["testPolicy"], "可选/可豁免")
+        self.assertEqual(by_id["ao.9a0821156109"]["admissions"]["testPolicy"], "待核")

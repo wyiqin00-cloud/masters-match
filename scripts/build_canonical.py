@@ -300,6 +300,11 @@ def infer_test_policy(text: str) -> str:
         return "待核"
     return "待核"
 
+def infer_apac_test_policy(exam_text: str, lang_text: str) -> str:
+    if exam_text and infer_test_policy(exam_text) == "可选/可豁免":
+        return "可选/可豁免"
+    return infer_test_policy(lang_text)
+
 def infer_deadline_status(intake_text: str, deadline_text: str, eu_availability: str | None = None) -> str:
     if eu_availability == "closed":
         return "已截止"
@@ -1061,6 +1066,7 @@ def main() -> None:
             tuition = parse_cny_tuition_wan(tuition_raw, region)
             tuition["note"] = tuition_raw
         lang_raw = mf("语言")
+        exam_raw = mf("统考初试", "考试", "考核", "考试方式")
         ielts_min, ielts_sub = infer_ielts_min(lang_raw)
         toefl_min = infer_toefl_min(lang_raw)
         dur_raw = mf("学制")
@@ -1114,8 +1120,8 @@ def main() -> None:
                 "ieltsMin": ielts_min,
                 "ieltsSubMin": ielts_sub,
                 "toeflMin": toefl_min,
-                "standardizedTests": mf("统考初试", "考试", "考核", "考试方式"),
-                "testPolicy": "按路径核对" if sections else infer_test_policy(lang_raw),
+                "standardizedTests": exam_raw,
+                "testPolicy": "按路径核对" if sections else infer_apac_test_policy(exam_raw, lang_raw),
                 "research": "",
                 "internship": "",
                 "recommendations": mf("推荐"),
