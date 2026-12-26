@@ -3,6 +3,7 @@ import type { StudentProfile } from "./types";
 export function createEmptyProfile(): StudentProfile {
   return {
     confirmed: false,
+    nickname: null,
     eligibility: {
       undergradSchool: null,
       major: null,
