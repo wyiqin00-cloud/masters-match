@@ -150,3 +150,14 @@ describe("model-settings store (#63)", () => {
     expect(ms.hasRelayConsent(ms.getModelSettings())).toBe(false);
   });
 });
+
+it("does not persist credential-bearing addresses or reuse a key for another endpoint", async () => {
+  installWindow("school.example.com");
+  const ms = await freshStores();
+  ms.saveModelSettings({ mode: "personal", baseUrl: "https://a.example.com/v1" });
+  ms.setModelKey("test-only");
+  ms.saveModelSettings({ baseUrl: "https://b.example.com/v1" });
+  expect(ms.getModelKey()).toBe("");
+  ms.saveModelSettings({ baseUrl: "https://example.com/?key=never-store" });
+  expect(ms.getModelSettings().baseUrl).toBe("");
+});

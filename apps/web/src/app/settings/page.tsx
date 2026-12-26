@@ -63,7 +63,7 @@ export default function SettingsPage() {
     () => normalizeBYOKBaseUrl(baseUrlDraft),
     [baseUrlDraft]
   );
-  const effectiveKey = getModelKey() || keyDraft.trim();
+  const effectiveKey = normalizedBase === settings.baseUrl ? getModelKey() : "";
 
   useEffect(() => {
     let alive = true;
@@ -130,6 +130,7 @@ export default function SettingsPage() {
           max_tokens: 5,
           stream: false,
         }),
+        redirect: "error", cache: "no-store", credentials: "omit",
         signal: AbortSignal.timeout(12_000),
       });
       if (res.ok) {
@@ -152,8 +153,12 @@ export default function SettingsPage() {
             : `服务商返回 ${status}。请核对模型 ID 与地址后重试。`,
       });
       return;
-    } catch {
-      // Direct failed (usually CORS or unreachable network) → relay path below.
+    } catch (error) {
+      if (error instanceof Error && ["TimeoutError", "AbortError"].includes(error.name)) {
+        setTestResult({ ok: false, via: "error", message: "连接超时，请核对服务地址后重试。" });
+        return;
+      }
+      // Only connection failures can use an explicitly approved relay.
     }
 
     // 2) Relay through this site — only with the user's explicit consent.
@@ -203,10 +208,11 @@ export default function SettingsPage() {
     try {
       const direct = await fetch(`${normalizedBase}/models`, {
         headers: { Authorization: `Bearer ${effectiveKey}` },
+        redirect: "error", cache: "no-store", credentials: "omit",
         signal: AbortSignal.timeout(10_000),
       })
-        .then((r) => (r.ok ? r.json() : null))
-        .catch(() => null);
+        .then((r) => (r.ok ? r.json() : { data: [] }))
+        .catch((error) => error instanceof TypeError ? null : { data: [] });
       const parseIds = (data: unknown): string[] => {
         const arr = (data as { data?: Array<{ id?: string }> })?.data;
         return Array.isArray(arr)
@@ -214,7 +220,7 @@ export default function SettingsPage() {
           : [];
       };
       let ids = parseIds(direct);
-      if (ids.length === 0 && hasRelayConsent(getModelSettings())) {
+      if (direct === null && hasRelayConsent(getModelSettings())) {
         const res = await fetch("/api/byok/models", {
           method: "POST",
           headers: { "Content-Type": "application/json" },
@@ -311,6 +317,8 @@ export default function SettingsPage() {
                   key={preset.id}
                   type="button"
                   onClick={() => {
+                    clearModelKey();
+                    setKeyDraft("");
                     setProviderDraft(preset.id);
                     if (preset.baseUrl) setBaseUrlDraft(preset.baseUrl);
                     if (preset.recommendedModel) setModelDraft(preset.recommendedModel);
@@ -347,6 +355,11 @@ export default function SettingsPage() {
               id="byok-base-url"
               value={baseUrlDraft}
               onChange={(e) => {
+                if (normalizeBYOKBaseUrl(e.target.value) !== settings.baseUrl) {
+                  clearModelKey();
+                  setKeyDraft("");
+                  setTestResult(null);
+                }
                 setBaseUrlDraft(e.target.value);
                 setModelList(null);
               }}
