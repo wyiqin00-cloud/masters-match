@@ -71,6 +71,12 @@ export function languageCheck(item: ProgramListItem, state: SandboxState) {
   const exception = /可后补|允许后补|可补交|后补语言|可后交|可在录取后|可豁免|可申请豁免|免交语言|waiver|may be waived/i.test(policy)
     ? "，请核对后补或豁免的适用条件" : "";
   const actual = score?.overall ?? (state.language === "6.5" ? 6.5 : null);
+  if (ielts && score?.lowestBand != null) {
+    const sub = getData().programById.get(item.id)?.admissions.ieltsSubMin;
+    if (sub != null && score.lowestBand < sub) return {
+      languageGap: true, languageNote: `雅思最低单项 ${score.lowestBand}，要求 ${sub}，还差 ${(sub - score.lowestBand).toFixed(1)} 分${exception}`,
+    };
+  }
   if (min == null) return {};
   const exam = ielts ? "雅思" : "托福";
   const required = min.toFixed(ielts ? 1 : 0);
@@ -82,12 +88,6 @@ export function languageCheck(item: ProgramListItem, state: SandboxState) {
   if (actual < min) {
     return { languageGap: true, languageNote:
       `${exam} ${actual.toFixed(ielts ? 1 : 0)}，要求 ${required}，还差 ${(min - actual).toFixed(ielts ? 1 : 0)} 分${exception}` };
-  }
-  if (ielts && score?.lowestBand != null) {
-    const sub = getData().programById.get(item.id)?.admissions.ieltsSubMin;
-    if (sub != null && score.lowestBand < sub) return {
-      languageGap: true, languageNote: `雅思最低单项 ${score.lowestBand}，要求 ${sub}，还差 ${(sub - score.lowestBand).toFixed(1)} 分${exception}`,
-    };
   }
   return {};
 }

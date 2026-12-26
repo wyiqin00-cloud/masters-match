@@ -16,4 +16,9 @@ it("keeps IELTS deficits out of safety, with conditional waiver instructions", (
   const exact = applyAgentSlotsToSandbox(defaults, { language: "雅思 7.5，写作5.5" }).state;
   const withSub = getData().listItems.find(i => i.ieltsMin === 7 && getData().programById.get(i.id)?.admissions.ieltsSubMin === 6)!;
   expect(languageCheck(withSub, exact).languageGap).toBe(true);
+  const subOnly = getData().listItems.find(i => getData().programById.get(i.id)?.admissions.ieltsSubMin === 6.5)!;
+  const lowBand = applyAgentSlotsToSandbox(defaults, { language: "雅思 7.5，写作6.0" }).state;
+  expect(languageCheck({ ...subOnly, ieltsMin: null }, lowBand)).toMatchObject({
+    languageGap: true, languageNote: expect.stringContaining("最低单项 6，要求 6.5"),
+  });
 });
