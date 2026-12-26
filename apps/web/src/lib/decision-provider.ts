@@ -227,7 +227,7 @@ export function computeLocalHeuristic(
   const isQuant = /量化|分析|统计|数据|quant|analytics|econometric/.test(
     `${program.discipline} ${program.name}`.toLowerCase()
   );
-  const studentQuant = /python|sql|r|计量|统计|微积分|线性代数|量化|数据|行研|建模/.test(expText);
+  const studentQuant = /python|sql|(?<![a-z])r(?![a-z])|计量|统计|微积分|线性代数|量化|数据|行研|建模/.test(expText);
   if (isQuant && studentQuant) expScore += 0.14;
   if (program.kind === "doctoral" && profile.competitiveness.research.length > 0) expScore += 0.12;
   if (program.kind === "doctoral" && profile.competitiveness.research.length === 0) expScore -= 0.15;
