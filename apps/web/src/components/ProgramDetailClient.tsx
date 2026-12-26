@@ -198,7 +198,7 @@ export function ProgramDetailClient({
             : `${program.degreeType} · ${program.cultivationType}`,
         ],
         ["学科", program.disciplineRaw || program.discipline],
-        ["细分方向", program.tracks.length ? program.tracks.slice(0, 8).join(" / ") : ""],
+        ["细分方向", program.tracks.length ? program.tracks.join(" / ") : ""],
       ]),
     },
     {

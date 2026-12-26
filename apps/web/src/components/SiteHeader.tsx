@@ -27,6 +27,7 @@ export function SiteHeader() {
         <div className="flex items-center gap-4 shrink-0">
           <Link
             href="/atlas"
+            prefetch={false}
             className={cn(
               "text-[13px] whitespace-nowrap transition-colors",
               pathname === "/atlas"

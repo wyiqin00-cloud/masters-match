@@ -773,6 +773,7 @@ export function SandboxStudio({ initialEvaluation, atlasSchools, toolsAvailable 
                   <span className="text-rule-strong">·</span>
                   <Link
                     href="/atlas"
+                    prefetch={false}
                     className="hover:text-oxford underline underline-offset-4 decoration-rule-strong hover:decoration-oxford transition-colors"
                   >
                     世界地图
