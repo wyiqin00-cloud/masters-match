@@ -89,7 +89,7 @@ export function applyAgentSlotsToSandbox(
   if (slots.budget) {
     const wan = /以上|灵活|不限/.test(slots.budget) ? 999 : parseBudgetWan(slots.budget);
     if (wan !== null) {
-      next.budgetWan = toSandboxBudgetWan(wan);
+      next.budgetWan = wan;
       changed = true;
     }
   }
