@@ -1,5 +1,7 @@
 "use client";
 
+import { regionLabel, selectedRegions, toggleRegion } from "@/lib/agent/sandbox-shared";
+
 import React, { useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
 import { AnimatePresence, motion } from "framer-motion";
@@ -306,7 +308,7 @@ export function SandboxStudio({ initialEvaluation, atlasSchools, toolsAvailable 
       s.language === "未考" ? "未考" : s.language === "中文项目" ? "看中文项目" : `雅思 ${s.language}`;
     if (s.hasInternship) slots.internships = "有相关实习";
     if (s.discipline !== "全部") slots.target_major = s.discipline;
-    if (s.regionFilter !== "全球") slots.regions_pref = s.regionFilter;
+    if (s.regionFilter !== "全球") slots.regions_pref = regionLabel(s);
     if (s.rankingFloor < 999) slots.ranking_floor = `QS 前 ${s.rankingFloor}`;
     if (s.budgetWan < 999) {
       slots.budget = `${s.budgetWan} 万（${s.includeLiving ? "含参考生活费" : "仅学费"}）`;
@@ -596,7 +598,7 @@ export function SandboxStudio({ initialEvaluation, atlasSchools, toolsAvailable 
         language: state.language,
         internships: state.hasInternship ? "有相关实习" : "暂无",
         target_major: state.discipline,
-        regions_pref: state.regionFilter,
+        regions_pref: regionLabel(state),
         budget: state.budgetWan === 999 ? "不限" : `${state.budgetWan} 万`,
         career_goal:
           state.careerGoal === "return"
@@ -980,14 +982,15 @@ export function SandboxStudio({ initialEvaluation, atlasSchools, toolsAvailable 
                         ))}
                       </div>
                       <div className="flex flex-wrap items-center gap-1">
-                        <span className="text-ink-muted mr-1">地区</span>
+                        <span className="text-ink-muted mr-1">地区（可多选）</span>
                         {REGIONS.map((r) => (
                           <button
                             key={r.value}
-                            onClick={() => reEvaluate({ ...state, regionFilter: r.value })}
+                            aria-pressed={r.value === "全球" ? !selectedRegions(state).length : selectedRegions(state).includes(r.value)}
+                            onClick={() => reEvaluate(toggleRegion(state, r.value))}
                             className={cn(
                               "px-2.5 py-1 rounded-full transition-colors",
-                              state.regionFilter === r.value
+                              (r.value === "全球" ? !selectedRegions(state).length : selectedRegions(state).includes(r.value))
                                 ? "bg-brass text-white"
                                 : "text-ink-secondary hover:bg-paper-well"
                             )}

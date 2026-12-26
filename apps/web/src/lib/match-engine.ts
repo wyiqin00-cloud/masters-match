@@ -1,3 +1,4 @@
+import { matchesRegions } from "./regions";
 import { getData } from "./data";
 import { computeLocalHeuristic, evaluateSystemOne } from "./decision-provider";
 import { generateStructuredExplanation } from "./llm-service";
@@ -87,7 +88,7 @@ export async function diagnoseProgram(
     });
   } else {
     if (pref.targetRegions.length > 0) {
-      const hit = pref.targetRegions.includes(program.region);
+      const hit = matchesRegions(pref.targetRegions, program);
       dimensions.push({
         label: "目标地区",
         status: hit ? "契合" : "冲突",

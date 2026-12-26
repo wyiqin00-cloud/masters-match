@@ -1,3 +1,4 @@
+import { matchesRegions } from "./regions";
 import type { CanonicalProgram, DecisionSignals, GateCheckItem, StudentProfile } from "./types";
 
 /**
@@ -253,7 +254,7 @@ export function computeLocalHeuristic(
     let pTotal = 0;
     if (pref.targetRegions.length > 0) {
       pTotal++;
-      if (pref.targetRegions.includes(program.region)) pHits++;
+      if (matchesRegions(pref.targetRegions, program)) pHits++;
     }
     if (pref.budgetMaxWan !== null && program.tuition.minWan !== null) {
       pTotal++;

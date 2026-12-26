@@ -80,7 +80,7 @@ const GRADE_OPTIONS = ["大一 / 大二", "大三", "大四", "已毕业 / 工�
 const SCHOOL_QUICK = ["中山大学", "985", "211", "双非", "海本"];
 const MAJOR_QUICK = ["金融 / 经济 / 会计", "管理 / 商科交叉", "数学 / 统计 / CS", "人文 / 理工 / 其他"];
 const LANGUAGE_OPTIONS = ["雅思已出分", "托福已出分", "还没考", "看中文项目"];
-const REGION_OPTIONS = ["英国 / 欧洲", "北美", "香港", "新加坡", "澳洲", "大陆", "都看看"];
+const REGION_OPTIONS = ["英国", "欧陆", "北美", "香港", "新加坡", "澳洲", "大陆", "都看看"];
 const TARGET_MAJOR_OPTIONS = [
   "金融 / 量化 / 风险",
   "经济学",

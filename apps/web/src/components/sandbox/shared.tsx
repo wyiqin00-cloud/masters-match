@@ -40,7 +40,8 @@ export const RANKING_STEPS = [
 
 export const REGIONS: { value: RegionFilter; label: string }[] = [
   { value: "全球", label: "全球" },
-  { value: "欧洲", label: "英国·欧陆" },
+  { value: "英国", label: "英国" },
+  { value: "欧陆", label: "欧陆" },
   { value: "北美", label: "北美" },
   { value: "香港", label: "香港" },
   { value: "新加坡", label: "新加坡" },

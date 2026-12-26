@@ -13,6 +13,7 @@ import {
 } from "lucide-react";
 import { FeeStatusBadge } from "@/components/FeeStatusBadge";
 import {
+  regionLabel,
   programKeyNote,
   type SandboxEvaluation,
   type SandboxProgramCard,
@@ -140,7 +141,7 @@ export function SandboxSummaryScreen({
   const conditions = [
     budgetLabel,
     state.rankingFloor >= 999 ? "排名不限" : `QS 前 ${state.rankingFloor}`,
-    state.regionFilter === "全球" ? "全球" : state.regionFilter,
+    regionLabel(state),
     state.discipline === "全部" ? "全部专业" : state.discipline,
     `语言 ${state.language}`,
   ];

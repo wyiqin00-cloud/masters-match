@@ -1,7 +1,10 @@
+import { matchesRegions } from "../regions";
 import { getData } from "../data";
 import { classifyFeeStatus } from "../fee-status";
 import { findCityForSchool } from "./cities";
 import {
+  selectedRegions,
+  onlyMainland,
   durationBucket,
   estimateAnnualLivingWan,
   estimateLivingCostWan,
@@ -241,6 +244,7 @@ export function evaluateSandbox(
   let closedCount = 0;
 
   // 1. Base filter: degree kind (phd -> doctoral or research, else master) + discipline + region + rejected
+  const regions = selectedRegions(state);
   const baseEligible = listItems.filter((item) => {
     if (rejectedSet.has(item.id) || rejectedSchoolSet.has(item.schoolId)) return false;
     if (state.careerGoal === "phd") {
@@ -250,7 +254,7 @@ export function evaluateSandbox(
     }
     if (state.discipline !== "全部" && item.discipline !== state.discipline) return false;
     if (state.language === "中文项目" && !item.teachingLanguage.includes("中文")) return false;
-    if (state.regionFilter !== "全球" && item.region !== state.regionFilter) return false;
+    if (!matchesRegions(regions, item)) return false;
     if (
       state.dislikedTags.includes("需开车") &&
       findCityForSchool(item.schoolId, item.country)?.carNeeded === "建议或需要开车"
@@ -346,7 +350,7 @@ export function evaluateSandbox(
 
   // Real, honest Hard Gaps computed from baseline + pool
   const hardGaps: HardGap[] = [];
-  if (state.language === "未考" && state.regionFilter !== "大陆") {
+  if (state.language === "未考" && !onlyMainland(state)) {
     hardGaps.push({
       id: "lang",
       label: "语言未考",

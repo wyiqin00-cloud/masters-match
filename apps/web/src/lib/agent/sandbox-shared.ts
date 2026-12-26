@@ -6,7 +6,7 @@ export type GpaBand = "<80" | "80-85" | "85-90" | "90+";
 export type LangStatus = "未考" | "6.5" | "7.0+" | "中文项目";
 export type CareerGoal = "return" | "stay" | "phd";
 export type FeedbackKind = "too_hard" | "too_expensive" | "dislike" | "wrong_track";
-export type RegionFilter = "全球" | "欧洲" | "北美" | "香港" | "新加坡" | "澳洲" | "大陆";
+export type RegionFilter = "英国" | "欧陆" | "全球" | "欧洲" | "北美" | "香港" | "新加坡" | "澳洲" | "大陆";
 
 export interface SandboxState {
   // Zero-typing baseline bar
@@ -23,6 +23,7 @@ export interface SandboxState {
   includeLiving: boolean;
   careerGoal: CareerGoal;
   regionFilter: RegionFilter;
+  regionFilters?: RegionFilter[];
 
   // Action history (non-Q&A!)
   rejectedIds: string[];
@@ -347,7 +348,7 @@ export function detectTimelineConflicts(
   }
   if (
     placement.apply === "winter" &&
-    (state.regionFilter === "香港" || state.regionFilter === "欧洲")
+    selectedRegions(state).some(r => r === "香港" || r === "英国")
   ) {
     conflicts.push({
       severity: "mid",
@@ -355,7 +356,7 @@ export function detectTimelineConflicts(
       advice: "若目标包含港三或英国头部，建议尽量在 9–11 月前把主申单先递出去。",
     });
   }
-  if (state.language === "未考" && !placement.ielts && state.regionFilter !== "大陆") {
+  if (state.language === "未考" && !placement.ielts && !onlyMainland(state)) {
     conflicts.push({
       severity: "mid",
       title: "语言成绩还没放进时间轴",
@@ -363,4 +364,25 @@ export function detectTimelineConflicts(
     });
   }
   return conflicts;
+}
+
+export function selectedRegions(s: Pick<SandboxState, "regionFilter" | "regionFilters">): RegionFilter[] {
+  const raw = s.regionFilters?.length ? s.regionFilters : [s.regionFilter];
+  return raw.flatMap<RegionFilter>(r => r === "欧洲" ? ["英国", "欧陆"] : r === "全球" ? [] : [r]);
+}
+
+export function onlyMainland(s: SandboxState) {
+  const selected = selectedRegions(s);
+  return selected.length === 1 && selected[0] === "大陆";
+}
+
+export function toggleRegion(s: SandboxState, region: RegionFilter): SandboxState {
+  const old = selectedRegions(s);
+  const regionFilters = region === "全球" ? [] : old.includes(region)
+    ? old.filter(r => r !== region) : [...old, region];
+  return { ...s, regionFilters, regionFilter: regionFilters[0] ?? "全球" };
+}
+
+export function regionLabel(s: SandboxState) {
+  return selectedRegions(s).join("、") || "全球";
 }
