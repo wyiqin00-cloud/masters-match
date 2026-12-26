@@ -31,7 +31,7 @@ export function extractDeterministicSlots(message: string, asked?: SlotKey): Ext
   );
   if (major) updated.target_major = major[1];
   const regions = positive.flatMap(part => {
-    const plan = part.match(/(?:想去|打算去|希望去|申请|目标地区|考虑|只看|限定|计划去)(.*)/);
+    const plan = part.match(/(?:想去|打算去|希望去|准备去|计划去|申请|目标地区|考虑|只看|限定|(?:想|要|打算|准备|计划|希望)申)(.*)/);
     if (plan) return parseTargetRegions(plan[1]);
     if (/本科|就读|毕业|工作|交换|实习|曾经|目前在/.test(part)) return [];
     return asked === "regions_pref" || /^(?:英国|美国|北美|欧洲|香港|新加坡|澳洲|大陆)$/.test(part)
@@ -39,7 +39,7 @@ export function extractDeterministicSlots(message: string, asked?: SlotKey): Ext
   });
   if (regions.length) updated.regions_pref = [...new Set(regions)].join("、");
 
-  const amount = text.match(/预算\s*(?:上限|最多|不超过|是|为|[:：])?\s*(\d+(?:\.\d+)?(?:\s*[-–到至]\s*\d+(?:\.\d+)?)?\s*万?)(?![\d.万])/)
+  const amount = text.match(/预算\s*(?:上限|最多|不超过|是|为|大概|大约|约|就|[:：])?\s*(\d+(?:\.\d+)?(?:\s*[-–到至]\s*\d+(?:\.\d+)?)?\s*万?)(?![\d.万])/)
     ?? (asked === "budget" ? text.match(/^(\d+(?:\.\d+)?\s*万?)(?:以内|以下)?$/) : null);
   if (amount && !/^\s*(?:以上|起|到不了|或更多)/.test(text.slice((amount.index ?? 0) + amount[0].length))) {
     const budget = parseBudgetWan(amount[1]);
