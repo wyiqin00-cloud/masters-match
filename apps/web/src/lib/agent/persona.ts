@@ -132,7 +132,7 @@ export function computePersona(
   if (/不开车|地铁|公交/.test(slots.car_need ?? "")) tags.push("不开车");
   if (budgetMax !== null) tags.push(`${budgetMax}万内`);
   if (/头部|券商|投行|咨询/.test(slots.internships ?? "")) tags.push("实习加分");
-  else if (!slots.internships || /没有|无/.test(slots.internships)) {
+  else if (slots.internships && /没有|无/.test(slots.internships)) {
     if (Object.keys(slots).length >= 3) tags.push("实习待补");
   }
   if (/量化|分析|数/.test(`${slots.target_major ?? ""} ${slots.major ?? ""}`)) tags.push("量化路线");

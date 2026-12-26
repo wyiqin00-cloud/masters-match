@@ -23,7 +23,7 @@ export function mergeSandboxIntoProfile(
         : state.customSchool?.trim() || `${state.school}高校`;
 
   const englishTest: StudentProfile["eligibility"]["englishTest"] =
-    state.language === "中文项目"
+    state.language === "中文项目" || state.language === "未知"
       ? base.eligibility.englishTest
       : state.language === "未考"
         ? "未考"
@@ -50,14 +50,14 @@ export function mergeSandboxIntoProfile(
     updatedAt: new Date().toISOString(),
     eligibility: {
       ...base.eligibility,
-      undergradSchool: schoolLabel,
+      undergradSchool: state.school === "未知" ? base.eligibility.undergradSchool : schoolLabel,
       englishTest,
       ieltsOverall: ieltsOverall ?? base.eligibility.ieltsOverall,
     },
     competitiveness: {
       ...base.competitiveness,
-      gpa: GPA_BAND_MIDPOINTS[state.gpaBand],
-      gpaScale: 100,
+      gpa: state.gpaBand === "未知" ? base.competitiveness.gpa : GPA_BAND_MIDPOINTS[state.gpaBand],
+      gpaScale: state.gpaBand === "未知" ? base.competitiveness.gpaScale : 100,
       internships,
     },
     preferences: {
@@ -165,4 +165,8 @@ export function resumeSlots(
   const slots = { ...previous, ...answers };
   if (answers.gpa && !answers.gpa_scale) delete slots.gpa_scale;
   return slots;
+}
+
+export function internshipAnswers(value: boolean | null): Partial<Record<SlotKey, string>> {
+  return value == null ? {} : { internships: value ? "有相关实习" : "无实习" };
 }

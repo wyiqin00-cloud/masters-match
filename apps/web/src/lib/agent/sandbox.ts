@@ -36,7 +36,7 @@ function computeTier(
     testPolicy: item.testPolicy,
     student: {
       strongSchool,
-      gpaBand: state.gpaBand,
+      gpaBand: state.gpaBand === "未知" ? "unknown" : state.gpaBand,
       strongLanguage: state.language === "7.0+",
       hasInternship: state.hasInternship,
     },
@@ -375,7 +375,7 @@ export function evaluateSandbox(
         })),
     });
   }
-  if (!state.hasInternship && state.discipline !== "经济学" && state.careerGoal !== "phd") {
+  if (state.hasInternship === false && state.discipline !== "经济学" && state.careerGoal !== "phd") {
     hardGaps.push({
       id: "intern",
       label: "缺核心实习",

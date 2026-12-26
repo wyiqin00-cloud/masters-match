@@ -18,7 +18,7 @@ export interface StudentStrengthSignals {
   strongSchool: boolean;
   gpaBand: "<80" | "80-85" | "85-90" | "90+" | "unknown";
   strongLanguage: boolean;
-  hasInternship: boolean;
+  hasInternship: boolean | null;
 }
 
 export function parseQsNum(qsRank: string): number | null {
