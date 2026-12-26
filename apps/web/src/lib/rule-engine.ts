@@ -374,7 +374,7 @@ export function evaluateRulesDeterministic(
         ? "核对成绩有效期及官方送分要求"
         : hasAnyScore
           ? `已填写的考试不能替代该项目接受的 ${examTypes.label}，需补交合格成绩并核对官方送分要求`
-          : `该项目要求提交 ${examTypes.label}，需尽早安排备考与出分`,
+          : `该项目要求提交 ${examTypes.label}，当前未填写（信息待补而非已不达标）；正式申请前必须补交，请尽早安排备考与出分`,
     });
   } else if (policy === "统考初试") {
     gates.push({
