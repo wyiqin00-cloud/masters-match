@@ -1,5 +1,10 @@
 import { describe, expect, it } from "vitest";
-import { getData, resolveDeadlineStatus } from "../data";
+import {
+  getData,
+  isShellProgram,
+  queryPrograms,
+  resolveDeadlineStatus,
+} from "../data";
 
 describe("deadlineStatus derived from route requirement windows", () => {
   const pkuId = "ao.a56457fd3b40";
@@ -41,6 +46,30 @@ describe("deadlineStatus derived from route requirement windows", () => {
     expect(resolveDeadlineStatus(raw, new Date("2026-12-24T12:00:00"))).toBe(
       "滚动招生"
     );
+  });
+
+  it("keeps conditional-early-close and future-close programs in openOnly results", () => {
+    const ids = [
+      "masters.eu-090bfbc46a81",
+      "masters.reczz28lQgITsVY7",
+    ];
+    const { programById } = getData();
+    for (const id of ids) {
+      expect(programById.get(id)?.deadlineStatus).not.toBe("已截止");
+    }
+    const openIds = new Set(
+      queryPrograms({ openOnly: true, limit: 5000 }).items.map((i) => i.id)
+    );
+    for (const id of ids) {
+      expect(openIds.has(id)).toBe(true);
+    }
+
+    const explicitlyClosed = programById.get("phd.reczz28mcL14ADt4");
+    expect(explicitlyClosed?.deadlineStatus).toBe("已截止");
+    const allOpen = queryPrograms({ openOnly: true, limit: 5000 }).items;
+    if (explicitlyClosed && !isShellProgram(explicitlyClosed)) {
+      expect(allOpen.some((i) => i.id === explicitlyClosed.id)).toBe(false);
+    }
   });
 
   it("parses window end times explicitly as UTC+8 (China time) boundaries", () => {

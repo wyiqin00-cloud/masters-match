@@ -304,7 +304,7 @@ def infer_deadline_status(intake_text: str, deadline_text: str, eu_availability:
     if eu_availability == "closed":
         return "已截止"
     joined = f"{intake_text} {deadline_text}"
-    if "已截止" in joined or "关闭" in joined and "满额后可能关闭" not in joined:
+    if "已截止" in joined or "已关闭" in joined:
         return "已截止"
     if "滚动" in joined or "rolling" in joined.lower():
         return "滚动招生"
