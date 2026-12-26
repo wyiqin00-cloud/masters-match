@@ -180,6 +180,18 @@ _CNY_UNIT_AFTER = re.compile(
 )
 _CNY_UNIT_BEFORE = re.compile(r"每\s*(?:学年|年|学期|学分|门|课程)\s*[:：]?\s*$")
 _CNY_NOT_TUITION = re.compile(r"生活费|预算|总费用")
+_FUNDING_CONTEXT_RE = re.compile(
+    r"奖学金|助教|助研|助管|津贴|学费奖|奖助|fellowship|scholarship|stipend|award|funding|\bTA\b|\bRA\b",
+    re.I,
+)
+_TERM_UNIT_AFTER_RE = re.compile(
+    r"\s*(?:[/／]\s*(?:期|学期|学分|credit|term|semester)(?![A-Za-z])|per\s+(?:term|semester|credit)\b)",
+    re.I,
+)
+_MIN_TERMS_RE = re.compile(
+    r"(?:最低|至少|最少)\s*(\d+)\s*(?:个\s*)?(?:期|学期)|minimum\s+(?:of\s+)?(\d+)\s*(?:terms?|semesters?)",
+    re.I,
+)
 
 def is_program_total_cny(text: str, m: re.Match[str]) -> bool:
     """Whether a matched CNY amount is the program total, not a unit price or a budget line."""
@@ -213,9 +225,13 @@ def parse_cny_tuition_wan(text: str, region: str) -> dict[str, Any]:
         if yuan >= 1000:
             wan = round(yuan / 10000, 1)
             return {"minWan": wan, "maxWan": wan, "display": f"约 ¥{wan}万", "note": "原币"}
-    # USD approximate (1 USD ≈ 7.2 CNY)
+    # USD approximate (1 USD ≈ 7.2 CNY); North America also uses "$" for CAD and needs context checks.
+    if region == "北美":
+        na_usd = _parse_na_dollar_tuition_wan(text)
+        if na_usd is not None:
+            return na_usd
     usd_matches = re.findall(r"\$\s*([\d,]+(?:\.\d+)?)", text)
-    if usd_matches:
+    if usd_matches and region != "北美":
         vals = [float(x.replace(",", "")) for x in usd_matches if float(x.replace(",", "")) >= 8000]
         if vals:
             v = vals[0]
@@ -257,6 +273,83 @@ def parse_cny_tuition_wan(text: str, region: str) -> dict[str, Any]:
             wan = round(v * 4.7 / 10000, 1)
             return {"minWan": wan, "maxWan": wan, "display": f"约 ¥{wan}万 (按A${int(v):,})", "note": "汇率参考 1 AUD≈4.7 CNY"}
     return {"minWan": None, "maxWan": None, "display": "待核", "note": ""}
+
+def _is_term_unit_price(text: str, m: re.Match[str]) -> bool:
+    if _TERM_UNIT_AFTER_RE.match(text, m.end()):
+        return True
+    before = text[max(0, m.start() - 12):m.start()]
+    return bool(re.search(r"(?:每\s*(?:期|学期|学分)|单期|每期|每学期)\s*[:：]?\s*(?:CAD|USD)?\s*$", before, re.I))
+
+def _is_funding_amount(text: str, m: re.Match[str]) -> bool:
+    before_seg = re.split(r"[，,；;。\n]|以及", text[max(0, m.start() - 60):m.start()])[-1]
+    if _FUNDING_CONTEXT_RE.search(before_seg):
+        return True
+    after_seg = text[m.end():m.end() + 24]
+    return bool(
+        re.match(
+            r"\s*(?:/[^\s（(]{1,8}\s*)?[（(]?\s*(?:stipend|scholarship|fellowship|award|funding)\b",
+            after_seg,
+            re.I,
+        )
+    )
+
+def _parse_na_dollar_tuition_wan(text: str) -> dict[str, Any] | None:
+    matches = list(re.finditer(r"(?:(CAD|USD)\s*)?\$\s*([\d,]+(?:\.\d+)?)", text, re.I))
+    if not matches:
+        return None
+    pending = {"minWan": None, "maxWan": None, "display": "待核", "note": ""}
+    rates = [
+        m for m in matches
+        if _is_term_unit_price(text, m) and not _is_funding_amount(text, m)
+    ]
+
+    min_terms_m = _MIN_TERMS_RE.search(text)
+    if min_terms_m:
+        min_terms = int(min_terms_m.group(1) or min_terms_m.group(2))
+        if min_terms > 0 and rates:
+            def is_intl(m: re.Match[str]) -> bool:
+                seg = re.split(r"[、，,；;（）()]", text[:m.start()])[-1]
+                return bool(re.search(r"国际|international", seg, re.I))
+
+            intl_rates = [m for m in rates if is_intl(m)]
+            chosen = intl_rates[0] if intl_rates else rates[0]
+            scope_label = "国际生" if intl_rates else "标准费率"
+            cur = (chosen.group(1) or "USD").upper()
+            rate = float(chosen.group(2).replace(",", ""))
+            total = rate * min_terms
+            wan = round(total * 7.2 / 10000, 1)
+            fx_note = (
+                "汇率参考 1 CAD≈7.2 CNY（沿用原记录 7.2 粗估口径）"
+                if cur == "CAD" else "汇率参考 1 USD≈7.2 CNY"
+            )
+            return {
+                "minWan": wan,
+                "maxWan": wan,
+                "display": f"约 ¥{wan}万 (按 {min_terms} 期核算（{cur} 单价 × 期数）)",
+                "note": (
+                    f"期数假设：按最少 {min_terms} 期核算（{scope_label}{cur} ${rate:,.2f}/期 × {min_terms}"
+                    f" = {cur} ${total:,.2f}，未含杂费，延长学制另计）；{fx_note}"
+                ),
+            }
+        return pending
+
+    vals = [
+        float(m.group(2).replace(",", ""))
+        for m in matches
+        if float(m.group(2).replace(",", "")) >= 8000
+        and not _is_term_unit_price(text, m)
+        and not _is_funding_amount(text, m)
+    ]
+    if vals:
+        v = vals[0]
+        wan = round(v * 7.2 / 10000, 1)
+        return {
+            "minWan": wan,
+            "maxWan": wan,
+            "display": f"约 ¥{wan}万 (按${int(v):,})",
+            "note": "汇率参考 1 USD≈7.2 CNY",
+        }
+    return pending
 
 def infer_ielts_min(text: str) -> tuple[float | None, float | None]:
     if not text:
