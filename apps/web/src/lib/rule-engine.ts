@@ -210,7 +210,7 @@ export function evaluateRulesDeterministic(
       const minSub = subScores.length > 0 ? Math.min(...subScores) : null;
       if (ev.ieltsOverall >= ieltsMin) {
         if (ieltsSubMin !== null) {
-          if (minSub === null) {
+          if (minSub === null || (minSub >= ieltsSubMin && subScores.length < 4)) {
             status = "待核";
             studentMissing.add("雅思四个单项成绩");
             nextStep = `总分已达 ${ieltsMin}，请补填听/说/读/写单项确认是否均 ≥ ${ieltsSubMin}`;
