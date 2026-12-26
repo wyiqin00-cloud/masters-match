@@ -62,3 +62,10 @@ class ExamAttributionTests(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+def test_advisory_toefl_conversion_not_hard_min():
+    from scripts.build_canonical import infer_toefl_min, infer_ielts_min
+    raw = "需TOEFL/IELTS/Duolingo/PTE。建议最低：TOEFL iBT至少5.0（新分制，相当于2026-01-21前旧分制100）、IELTS至少7.0。"
+    assert infer_toefl_min(raw) is None
+    assert infer_ielts_min(raw) == (None, None)

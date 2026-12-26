@@ -264,7 +264,7 @@ EXAM_KEYWORD_RE = re.compile(
 )
 
 
-def exam_segments(text: str, exam_pattern: str) -> list[tuple[str, str, str]]:
+def exam_segments(text: str, exam_pattern: str) -> list[tuple[str, str, str, int]]:
     matches = list(EXAM_KEYWORD_RE.finditer(text))
     segments: list[tuple[str, str, str]] = []
     for i, m in enumerate(matches):
@@ -277,7 +277,7 @@ def exam_segments(text: str, exam_pattern: str) -> list[tuple[str, str, str]]:
         if clause_stop:
             overall_end = start + clause_stop.start()
         prefix = text[max(0, m.start() - 24):m.start()]
-        segments.append((text[start:overall_end], text[start:end], prefix))
+        segments.append((text[start:overall_end], text[start:end], prefix, m.start()))
     return segments
 
 
@@ -285,13 +285,26 @@ def _is_ielts_band(val: float) -> bool:
     return 4.5 <= val <= 9.0 and abs(val * 2 - round(val * 2)) < 1e-9
 
 
+def _is_advisory_segment(text: str, start_pos: int, overall_seg: str) -> bool:
+    if re.search(r"建议|指导线|指导性", overall_seg[:16]):
+        return True
+    clause_start = max(
+        text.rfind("。", 0, start_pos),
+        text.rfind("；", 0, start_pos),
+        text.rfind("\n", 0, start_pos),
+    ) + 1
+    return bool(re.search(r"建议最低|建议分|指导线|指导性", text[clause_start:start_pos]))
+
+
 def infer_ielts_min(text: str) -> tuple[float | None, float | None]:
     if not text:
         return None, None
     overall = None
     sub = None
-    for overall_seg, full_seg, prefix in exam_segments(text, r"IELTS|雅思"):
+    for overall_seg, full_seg, prefix, pos in exam_segments(text, r"IELTS|雅思"):
         if re.search(r"(?:平均|均分)[^；;。]{0,20}$", prefix):
+            continue
+        if _is_advisory_segment(text, pos, overall_seg):
             continue
         if overall is None:
             for m in re.finditer(r"(?<!\d)(\d(?:\.\d)?)(?![\d.年月日])", overall_seg):
@@ -312,8 +325,10 @@ def infer_ielts_min(text: str) -> tuple[float | None, float | None]:
 def infer_toefl_min(text: str) -> int | None:
     if not text:
         return None
-    for overall_seg, _, prefix in exam_segments(text, r"TOEFL|托福"):
+    for overall_seg, _, prefix, pos in exam_segments(text, r"TOEFL|托福"):
         if re.search(r"(?:平均|均分)[^；;。]{0,20}$", prefix):
+            continue
+        if _is_advisory_segment(text, pos, overall_seg):
             continue
         for m in re.finditer(r"(?<![\d.])(\d{2,3})(?!\d)", overall_seg):
             before = overall_seg[:m.start()]

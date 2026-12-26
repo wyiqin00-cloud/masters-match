@@ -53,4 +53,19 @@ describe("per-exam language score attribution (#136)", () => {
       expect(gate.nextStep ?? "").not.toContain("< 9");
     }
   });
+  it("advisory TOEFL 100 conversion is not treated as hard minimum", () => {
+    const { programById, rulesByProgram } = getData();
+    for (const id of ["masters.reczz28lQgITshGs", "masters.reczz28lQgITshIc"]) {
+      const program = programById.get(id)!;
+      expect(program.admissions.toeflMin).toBeNull();
+      const profile = createDemoLingnanProfile();
+      profile.eligibility.ieltsOverall = null;
+      profile.eligibility.englishTest = "TOEFL";
+      profile.eligibility.toeflOverall = 95;
+      const res = evaluateRulesDeterministic(program, rulesByProgram[id] ?? [], profile);
+      const gate = res.hardRequirements.find((g) => g.id === "english-gate")!;
+      expect(gate.status).not.toBe("不符合");
+    }
+  });
+
 });
