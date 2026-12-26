@@ -12,7 +12,11 @@ import {
   AlertCircle,
 } from "lucide-react";
 import { useApp } from "@/components/AppContext";
-import { countProfileFilled, createDemoLingnanProfile } from "@/lib/client-profile";
+import {
+  countProfileFilled,
+  createDemoLingnanProfile,
+  toOutboundProfile,
+} from "@/lib/client-profile";
 import type { DiscoverResultItem } from "@/lib/types";
 import { cn } from "@/lib/utils";
 
@@ -47,7 +51,7 @@ export default function DiscoverPage() {
     fetch("/api/discover", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ profile, limit: 100 }),
+      body: JSON.stringify({ profile: toOutboundProfile(profile), limit: 100 }),
     })
       .then((r) => r.json())
       .then((d) => setData(d))

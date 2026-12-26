@@ -12,7 +12,54 @@ import {
 import { DEFAULT_SANDBOX_STATE } from "../agent/sandbox-shared";
 import type { StudentProfile } from "../types";
 
+import { describe, it, expect } from "vitest";
+import {
+  createDemoLingnanProfile,
+  createEmptyProfile,
+  countProfileFilled,
+  toOutboundProfile,
+} from "../client-profile";
+import { diagnoseProgram } from "../match-engine";
+import {
+  mergeAgentSlotsIntoProfile,
+  mergeSandboxIntoProfile,
+} from "../profile-sync";
+import { DEFAULT_SANDBOX_STATE } from "../agent/sandbox-shared";
+import type { StudentProfile } from "../types";
+
 describe("nickname is a display-only field (#156)", () => {
+  it("never leaves the browser: outbound request bodies exclude it", () => {
+    const local: StudentProfile = {
+      ...createDemoLingnanProfile(),
+      nickname: "小林",
+    };
+
+    // The exact serialization shape used by /api/discover (评审样本)…
+    const discoverBody = JSON.stringify({
+      profile: toOutboundProfile(local),
+      limit: 100,
+    });
+    // …and the /api/diagnose payload.
+    const diagnoseBody = JSON.stringify({
+      programId: "masters.eu-dfb273a7094d",
+      profile: toOutboundProfile(local),
+      useRemoteAI: false,
+    });
+
+    for (const body of [discoverBody, diagnoseBody]) {
+      expect(body).not.toContain("nickname");
+      expect(body).not.toContain("小林");
+    }
+
+    // Everything the server legitimately needs still travels.
+    const outbound = toOutboundProfile(local);
+    expect(outbound.eligibility.undergradSchool).toBe(
+      local.eligibility.undergradSchool
+    );
+    expect(outbound.competitiveness.gpa).toBe(3.72);
+    expect(outbound.preferences.budgetMaxWan).toBe(50);
+    expect(JSON.parse(discoverBody).profile.competitiveness.internships).toHaveLength(2);
+  });
   it("starts as null and is not counted by profile completeness", () => {
     const empty = createEmptyProfile();
     expect(empty.nickname).toBeNull();

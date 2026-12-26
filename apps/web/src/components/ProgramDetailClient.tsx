@@ -17,7 +17,10 @@ import {
 } from "lucide-react";
 import { useApp } from "./AppContext";
 import { EvidenceStamp } from "./EvidenceStamp";
-import { createDemoLingnanProfile } from "@/lib/client-profile";
+import {
+  createDemoLingnanProfile,
+  toOutboundProfile,
+} from "@/lib/client-profile";
 import type {
   AlumniCase,
   AtomicRule,
@@ -114,7 +117,7 @@ export function ProgramDetailClient({
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
           programId: program.id,
-          profile: targetProfile,
+          profile: toOutboundProfile(targetProfile),
           useRemoteAI,
         }),
       });
@@ -134,7 +137,7 @@ export function ProgramDetailClient({
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({
         programId: program.id,
-        profile,
+        profile: toOutboundProfile(profile),
         useRemoteAI: false,
       }),
       signal: ctrl.signal,
