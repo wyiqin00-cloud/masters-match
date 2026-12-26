@@ -441,5 +441,102 @@ class CostParsingTest(unittest.TestCase):
             shutil.rmtree(tmp, ignore_errors=True)
 
 
+class NorthAmericaTuitionParsingTest(unittest.TestCase):
+    def setUp(self):
+        from scripts import build_canonical
+
+        self.parse_na = lambda text: build_canonical.parse_cny_tuition_wan(text, "北美")
+
+    def test_term_rate_prorated_by_explicit_minimum_terms(self):
+        text = (
+            "本地生 CAD $1,912.84/期、国际生 CAD $10,797.91/期"
+            "（每年3期，最低3期）；另有学生杂费；奖学金与TA岗位另计"
+        )
+        res = self.parse_na(text)
+        self.assertEqual(res["minWan"], 15.1)
+        self.assertEqual(res["maxWan"], 15.1)
+        self.assertIn("按 3 期核算", res["display"])
+        self.assertIn("CAD", res["display"])
+        self.assertIn("3", res["note"])
+        self.assertIn("期", res["note"])
+        self.assertIn("汇率", res["note"])
+        self.assertIn("4.67", res["note"])
+
+        usd_res = self.parse_na("本地生 $10,000/学期、国际生 $20,000/学期（最低4学期）；TA stipend $30,000/年")
+        self.assertEqual((usd_res["minWan"], usd_res["maxWan"]), (57.6, 57.6))
+
+    def test_scholarship_and_stipend_amounts_excluded(self):
+        res = self.parse_na("奖学金 CAD $25,000；全项目学费 CAD $50,000")
+        self.assertEqual((res["minWan"], res["maxWan"]), (round(50000 * 4.67 / 10000, 1), round(50000 * 4.67 / 10000, 1)))
+
+        res2 = self.parse_na("学费与TA stipend 合计约 $45,000，未公布学费分摊明细")
+        self.assertIsNone(res2["minWan"])
+        self.assertIsNone(res2["maxWan"])
+        self.assertEqual(res2["display"], "待核")
+
+    def test_term_unit_price_without_minimum_terms_returns_pending(self):
+        for text in (
+            "学费 $20,000/学期，具体修读期数未明确",
+            "国际生 CAD $3,360.55/期，每年3期；另有奖学金（CAD $25,000/年）",
+            "学费 $1,949/credit，总学分要求以培养方案为准",
+        ):
+            res = self.parse_na(text)
+            self.assertIsNone(res["minWan"], text)
+            self.assertIsNone(res["maxWan"], text)
+            self.assertEqual(res["display"], "待核", text)
+
+    def test_other_regions_keep_existing_usd_handling(self):
+        from scripts import build_canonical
+
+        eu = build_canonical.parse_cny_tuition_wan("学费 USD $25,000", "欧洲")
+        self.assertEqual((eu["minWan"], eu["maxWan"]), (18.0, 18.0))
+
+    def test_real_ubc_samples_tuition(self):
+        import json
+        from pathlib import Path
+
+        rows = json.loads(
+            (Path(__file__).resolve().parents[1] / "data/north-america/programs.json").read_text(encoding="utf-8")
+        )
+        by_id = {row["id"]: row for row in rows}
+        ma_raw = by_id["masters.reczz28mcDEnOnoE"]["delivery"]["tuitionAndCosts2027"]
+        ma = self.parse_na(ma_raw)
+        self.assertEqual((ma["minWan"], ma["maxWan"]), (round(10797.91 * 3 * 4.67 / 10000, 1), round(10797.91 * 3 * 4.67 / 10000, 1)))
+        self.assertIn("按 3 期核算", ma["display"])
+        self.assertIn("期", ma["note"])
+
+        mscb_raw = by_id["masters.reczz28mcDGxArLw"]["delivery"]["tuitionAndCosts2027"]
+        mscb = self.parse_na(mscb_raw)
+        self.assertIsNone(mscb["minWan"])
+        self.assertIsNone(mscb["maxWan"])
+        self.assertEqual(mscb["display"], "待核")
+
+        mscb_with_min = self.parse_na(mscb_raw.replace("每年3期", "每年3期，最低3期"))
+        self.assertEqual(
+            (mscb_with_min["minWan"], mscb_with_min["maxWan"]),
+            (round(3360.55 * 3 * 4.67 / 10000, 1), round(3360.55 * 3 * 4.67 / 10000, 1)),
+        )
+
+
 if __name__ == "__main__":
     unittest.main()
+
+
+class TuitionReviewRegressionTest(unittest.TestCase):
+    def test_aim_total_and_ubc_international_parity_in_snapshot(self):
+        from pathlib import Path
+        import json
+        root = Path(__file__).resolve().parents[1]
+        from scripts.build_canonical import parse_cny_tuition_wan
+        na_rows = json.loads((root / "data/north-america/programs.json").read_text(encoding="utf-8"))
+        by_id = {r["id"]: r for r in na_rows}
+        aim_raw = by_id["masters.reczz28lQgITsVSM"]["delivery"]["tuitionAndCosts2027"]
+        aim = parse_cny_tuition_wan(aim_raw, "北美")
+        self.assertEqual((aim["minWan"], aim["maxWan"]), (63.9, 63.9))
+        self.assertIn("合计", aim["display"])
+
+        snap = json.loads((root / "apps/web/src/data/canonical/programs.json").read_text(encoding="utf-8"))
+        sby = {r["id"]: r["tuition"] for r in snap}
+        self.assertEqual(sby["masters.reczz28mcDEnP4Ky"]["minWan"], 35.2)
+        self.assertEqual(sby["masters.reczz28mcDEnPcjJ"]["minWan"], 27.2)
+        self.assertEqual(sby["masters.reczz28mcDEnOlY3"]["minWan"], 29.6)
