@@ -224,7 +224,7 @@ export function evaluateSandbox(
   const baseEligible = listItems.filter((item) => {
     if (rejectedSet.has(item.id) || rejectedSchoolSet.has(item.schoolId)) return false;
     if (state.careerGoal === "phd") {
-      if (item.kind !== "doctoral") return false;
+      if (item.kind !== "doctoral" && !/\bmres\b|research master|研究型硕士/i.test([item.name, item.nameZh, item.route].join(" "))) return false;
     } else if (item.kind !== "master") {
       return false;
     }
@@ -438,7 +438,27 @@ export function evaluateSandbox(
 
   budgetExits.sort((a, b) => a.overByWan - b.overByWan);
 
+  const itemById = new Map(listItems.map((it) => [it.id, it]));
+  const citedPrograms: NonNullable<SandboxEvaluation["citedPrograms"]> = [];
+  const seenCitedSchools = new Set<string>();
+  for (const c of strictMatched) {
+    if (seenCitedSchools.has(c.schoolId)) continue;
+    seenCitedSchools.add(c.schoolId);
+    const rawItem = itemById.get(c.id);
+    citedPrograms.push({
+      id: c.id,
+      schoolName: c.schoolName,
+      name: c.name,
+      tuitionDisplay: c.tuitionDisplay,
+      qsRank: c.qsRank,
+      verificationStatus: c.verificationStatus,
+      sourceUrl: rawItem?.sourceUrl || undefined,
+    });
+    if (citedPrograms.length >= 3) break;
+  }
+
   return {
+    citedPrograms,
     totalBase,
     matchedCount: strictMatched.length,
     closedCount,

@@ -144,7 +144,7 @@ export const AgentTurnRequestSchema = z.object({
   turnCount: integer(0, 200, 1),
   lastUserMessage: text(MAX_MESSAGE_CHARS),
   lastAskedSlot: oneOf(SLOT_KEYS),
-  action: oneOf(["ask_lifestyle"] as const),
+  action: oneOf(["ask_lifestyle", "skip_slot"] as const),
   history: AgentHistorySchema,
 });
 export type AgentTurnRequest = z.infer<typeof AgentTurnRequestSchema>;

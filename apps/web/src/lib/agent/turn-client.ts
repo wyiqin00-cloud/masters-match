@@ -12,7 +12,7 @@ export interface AgentTurnRequest {
   lastAskedSlot?: string;
   lastUserMessage: string;
   history: { role: "user" | "assistant"; content: string }[];
-  action?: "ask_lifestyle";
+  action?: "ask_lifestyle" | "skip_slot";
 }
 
 /** A /api/agent/turn call that did not produce a turn: non-2xx, network drop, or a malformed body. */
