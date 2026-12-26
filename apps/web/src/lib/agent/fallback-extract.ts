@@ -5,7 +5,13 @@ import type { SlotKey } from "./types";
 type Extraction = {
   updated_slots: Partial<Record<SlotKey, string>>;
   skipped_slots: SlotKey[];
+  /** Targeted follow-up when a stated value cannot be recorded as-is (#52 评审). */
+  pendingNote?: string;
 };
+
+function hasScoreWord(text: string): boolean {
+  return /GPA|绩点|均分/i.test(text);
+}
 
 export function extractDeterministicSlots(message: string, asked?: SlotKey, previous: Extraction["updated_slots"] = {}): Extraction {
   const text = message.trim().replace(/[。！!]+$/, "");
@@ -45,7 +51,14 @@ export function extractDeterministicSlots(message: string, asked?: SlotKey, prev
   if (parsed.gpa !== null) {
     updated.gpa = resultText;
     if (scale || /[/／]/.test(resultText)) updated.gpa_scale = `${parsed.gpaScale}分制`;
-  } else if (asked === "gpa_scale" && scale) updated.gpa_scale = scale;
+  } else if (asked === "gpa_scale" && scale) {
+    updated.gpa_scale = scale;
+  } else if (/\d/.test(resultText) && (resultText !== text || hasScoreWord(text) || asked === "gpa")) {
+    // 非法分数不落档也不静默：原样引用并请用户确认满分制（#52 评审）。
+    result.pendingNote =
+      `「${resultText}」读不出有效成绩（分数不应超过你写的满分制）。` +
+      `请确认写法，如「88/100」「3.6/4.0」「3.6，满分5」。`;
+  }
 
   const exam = text.match(/(?:雅思|托福|IELTS|TOEFL)[^，,。；;]*(?:[，,、]\s*(?:小分|单项|最低|听力|阅读|写作|口语|[LRWS])\s*[:：]?\s*[\d.]+)*/i);
   const raw = exam && !/(?:目标|想考|计划考)\s*$/.test(text.slice(0, exam.index))
@@ -68,7 +81,7 @@ export function extractDeterministicSlots(message: string, asked?: SlotKey, prev
   );
   if (major) updated.target_major = major[1];
   const regions = positive.flatMap(part => {
-    const plan = part.match(/(?:想去|打算去|希望去|申请|目标地区|考虑|只看|限定|计划去)(.*)/);
+    const plan = part.match(/(?:想去|打算去|希望去|准备去|计划去|申请|目标地区|考虑|只看|限定|(?:想|要|打算|准备|计划|希望)申)(.*)/);
     if (plan) return parseTargetRegions(plan[1]);
     if (/本科|就读|毕业|工作|交换|实习|曾经|目前在/.test(part)) return [];
     return asked === "regions_pref" || /^(?:英国|美国|北美|欧洲|香港|新加坡|澳洲|大陆)$/.test(part)
@@ -76,7 +89,7 @@ export function extractDeterministicSlots(message: string, asked?: SlotKey, prev
   });
   if (regions.length) updated.regions_pref = [...new Set(regions)].join("、");
 
-  const amount = text.match(/预算\s*(?:上限|最多|不超过|是|为|[:：])?\s*(\d+(?:\.\d+)?(?:\s*[-–到至]\s*\d+(?:\.\d+)?)?\s*万?)(?![\d.万])/)
+  const amount = text.match(/预算\s*(?:上限|最多|不超过|是|为|大概|大约|约|就|[:：])?\s*(\d+(?:\.\d+)?(?:\s*[-–到至]\s*\d+(?:\.\d+)?)?\s*万?)(?![\d.万])/)
     ?? (asked === "budget" ? text.match(/^(\d+(?:\.\d+)?\s*万?)(?:以内|以下)?$/) : null);
   if (amount && !/^\s*(?:以上|起|到不了|或更多)/.test(text.slice((amount.index ?? 0) + amount[0].length))) {
     const budget = parseBudgetWan(amount[1]);
@@ -90,6 +103,7 @@ export function extractDeterministicSlots(message: string, asked?: SlotKey, prev
 
 export function buildFallbackAck(result: Extraction, message: string): string {
   if (!message.trim()) return "跟我说说你的情况就行。";
+  if (result.pendingNote) return result.pendingNote;
   if (result.skipped_slots.length) return "好，这项先跳过。";
   const labels = Object.keys(result.updated_slots).map(k => SLOT_LABELS[k as SlotKey]);
   return labels.length ? `记下「${labels.join("、")}」。` : "这句没记下新条件。换个说法或直接点选项告诉我。";
