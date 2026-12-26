@@ -2,7 +2,7 @@
 
 import React, { createContext, useCallback, useContext, useEffect, useState } from "react";
 import { COMPARE_STORAGE_KEY, DEFAULT_PROFILE_STORAGE_KEY } from "@/lib/config";
-import { createEmptyProfile } from "@/lib/client-profile";
+import { createEmptyProfile, normalizeProfile } from "@/lib/client-profile";
 import type { EvidenceKind, SourceRecord, StudentProfile } from "@/lib/types";
 
 export interface EvidencePayload {
@@ -47,7 +47,7 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
     try {
       const savedP = localStorage.getItem(DEFAULT_PROFILE_STORAGE_KEY);
       if (savedP) {
-        setProfileState(JSON.parse(savedP));
+        setProfileState(normalizeProfile(JSON.parse(savedP)));
         setHasSavedProfile(true);
       }
       const savedC = localStorage.getItem(COMPARE_STORAGE_KEY);
@@ -78,7 +78,7 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
   }, []);
 
   const setProfile = useCallback((p: StudentProfile) => {
-    const next = { ...p, updatedAt: new Date().toISOString() };
+    const next = normalizeProfile({ ...p, updatedAt: new Date().toISOString() });
     setProfileState(next);
     setHasSavedProfile(true);
     try {

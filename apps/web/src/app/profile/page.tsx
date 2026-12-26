@@ -485,20 +485,43 @@ function ProfileEditor() {
                   </div>
                 </Field>
                 <Field label="托福总分 (TOEFL)">
-                  <input
-                    type="number"
-                    min={0}
-                    max={120}
-                    value={draft.eligibility.toeflOverall ?? ""}
-                    onChange={(e) =>
-                      updateElig({
-                        englishTest: e.target.value ? "TOEFL" : draft.eligibility.englishTest,
-                        toeflOverall: e.target.value ? Number(e.target.value) : null,
-                      })
-                    }
-                    placeholder="未知（如 105）"
-                    className={inputCls(draft.eligibility.toeflOverall !== null)}
-                  />
+                  <div className="flex gap-2">
+                    <select
+                      value={draft.eligibility.toeflScale ?? "legacy"}
+                      onChange={(e) =>
+                        updateElig({
+                          toeflScale: e.target.value as "legacy" | "new",
+                          toeflOverall: null,
+                        })
+                      }
+                      className={cn(
+                        inputCls(true),
+                        "w-32 shrink-0"
+                      )}
+                    >
+                      <option value="legacy">旧制 0–120</option>
+                      <option value="new">新制 1–6</option>
+                    </select>
+                    <input
+                      type="number"
+                      min={draft.eligibility.toeflScale === "new" ? 1 : 0}
+                      max={draft.eligibility.toeflScale === "new" ? 6 : 120}
+                      step={draft.eligibility.toeflScale === "new" ? 0.5 : 1}
+                      value={draft.eligibility.toeflOverall ?? ""}
+                      onChange={(e) =>
+                        updateElig({
+                          englishTest: e.target.value ? "TOEFL" : draft.eligibility.englishTest,
+                          toeflOverall: e.target.value ? Number(e.target.value) : null,
+                        })
+                      }
+                      placeholder={
+                        draft.eligibility.toeflScale === "new"
+                          ? "未知（如 5.0）"
+                          : "未知（如 105）"
+                      }
+                      className={inputCls(draft.eligibility.toeflOverall !== null)}
+                    />
+                  </div>
                 </Field>
                 <Field label="GMAT 成绩">
                   <input

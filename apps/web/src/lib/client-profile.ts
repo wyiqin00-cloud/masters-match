@@ -22,6 +22,7 @@ export function createEmptyProfile(): StudentProfile {
       ieltsWriting: null,
       ieltsSpeaking: null,
       toeflOverall: null,
+      toeflScale: "legacy",
       cet6Score: null,
       standardizedTest: null,
       gmatScore: null,
@@ -123,6 +124,17 @@ GPA: 3.74 / 4.00（专业排名前 15%，有望获得推免资格）
 
 申请意向:
 目标方向为券商行研/资产管理，优先考虑欧洲、香港及北美授课型金融/经济硕士，学费预算约 45 万元以内。`;
+
+export function normalizeProfile(profile: StudentProfile): StudentProfile {
+  const scale = profile.eligibility?.toeflScale;
+  return {
+    ...profile,
+    eligibility: {
+      ...profile.eligibility,
+      toeflScale: scale === "new" || scale === "legacy" ? scale : "legacy",
+    },
+  };
+}
 
 export function countProfileFilled(profile: StudentProfile | null): {
   filled: number;
