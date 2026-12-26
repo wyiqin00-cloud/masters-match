@@ -49,6 +49,8 @@ import {
   type DiaryProfileForm,
 } from "@/lib/agent/diary-profile";
 import {
+  profileAnswers,
+  resumeSlots,
   mergeExtractedProfile,
   mergeAgentSlotsIntoProfile,
   mergeSandboxChanges,
@@ -59,6 +61,7 @@ import {
   applyAgentSlotsToSandbox,
 } from "@/lib/agent/sandbox-sync";
 import { DEFAULT_PROFILE_STORAGE_KEY } from "@/lib/config";
+import { selectCandidateQuestions } from "@/lib/agent/state-machine";
 import { streamAgentTool } from "@/lib/agent/stream-tool";
 import {
   agentTurnErrorMessage,
@@ -602,6 +605,33 @@ export function SandboxStudio({ initialEvaluation, atlasSchools, toolsAvailable 
       }
       setShowCustomSchool(next.school === "其他");
       setProfile(imported);
+      const recognized = profileAnswers(p);
+      const slots = resumeSlots({ ...profileAnswers(imported), ...agentState.slots }, recognized);
+      const resumeState: AgentProfileState = {
+        ...agentState, slots, stage: "core", askedIds: [],
+        skipped: agentState.skipped.filter(key => !slots[key] && !(recognized.gpa && key === "gpa_scale")),
+      };
+      const pick = selectCandidateQuestions(resumeState, "", 1);
+      const question = pick.questions[0] ?? null;
+      const facts = [
+        recognized.school, recognized.major, recognized.gpa && `GPA ${recognized.gpa}`,
+        recognized.language_score ?? recognized.language, recognized.gmat_gre, recognized.internships,
+      ].filter(Boolean);
+      const pending = [
+        !slots.school && "院校", !slots.major && "本科专业", !slots.gpa && "GPA", slots.gpa && !slots.gpa_scale && "满分制",
+        !slots.language && "语言成绩", !slots.internships && "实习经历",
+      ].filter(Boolean);
+      const recap = [
+        facts.length ? `简历中读到 ${facts.join("、")}。请核对原值。` : "暂未识别到可用的学业信息。",
+        pending.length ? `待补充或确认的有${pending.join("、")}。` : "",
+        question?.text ?? "可以查看初筛清单了。",
+      ].filter(Boolean).join("\n");
+      setAgentState({ ...resumeState, stage: pick.stage, askedIds: question ? [question.id] : [] });
+      setActiveQuestion(question);
+      setShowInlinePair(false);
+      setChatError(null);
+      setChatRetry(null);
+      setMessages(prev => [...prev, { id: `resume-${Date.now()}`, role: "agent", text: recap, createdAt: Date.now() }]);
       setResumeNote(imported.eligibility.undergradSchool ? "已读取简历，请核对原值" : "学校未识别，请补充校名");
       setBaselineOpen(false);
       setScreen("levers");

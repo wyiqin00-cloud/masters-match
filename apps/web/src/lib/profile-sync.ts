@@ -130,3 +130,39 @@ export function mergeExtractedProfile(base: StudentProfile, extracted: StudentPr
   else if (extracted.eligibility.toeflOverall != null) eligibility.englishTest = "TOEFL";
   return { ...base, eligibility, competitiveness, confirmed: false, updatedAt: new Date().toISOString() };
 }
+
+export function profileAnswers(profile: StudentProfile): Partial<Record<SlotKey, string>> {
+  const e = profile.eligibility;
+  const c = profile.competitiveness;
+  const slots: Partial<Record<SlotKey, string>> = {};
+  if (e.undergradSchool) slots.school = e.undergradSchool;
+  if (e.major) slots.major = e.major;
+  if (c.gpa != null) {
+    slots.gpa = c.gpaScale ? `${c.gpa}/${c.gpaScale}` : String(c.gpa);
+    if (c.gpaScale) slots.gpa_scale = `${c.gpaScale}分制`;
+  }
+  if (e.englishTest === "未考") slots.language = "未考";
+  else if (e.toeflOverall != null && (e.englishTest === "TOEFL" || e.ieltsOverall == null)) {
+    slots.language = slots.language_score = `托福 ${e.toeflOverall}`;
+  } else if (e.ieltsOverall != null) {
+    slots.language = `雅思 ${e.ieltsOverall.toFixed(1)}`;
+    const bands = [e.ieltsListening, e.ieltsReading, e.ieltsWriting, e.ieltsSpeaking]
+      .flatMap((v, i) => v == null ? [] : [`${"LRWS"[i]}${v}`]);
+    slots.language_score = [slots.language, ...bands].join(" ");
+  }
+  if (c.internships.length) slots.internships = `${c.internships.length} 段实习`;
+  if (e.prerequisites.length) slots.courses = e.prerequisites.join("、");
+  if (e.greScore != null) slots.gmat_gre = `GRE ${e.greScore}`;
+  else if (e.gmatScore != null) slots.gmat_gre = `GMAT ${e.gmatScore}`;
+  return slots;
+}
+
+/** A new score invalidates the old denominator, even if it came from chat. */
+export function resumeSlots(
+  previous: Partial<Record<SlotKey, string>>,
+  answers: Partial<Record<SlotKey, string>>,
+) {
+  const slots = { ...previous, ...answers };
+  if (answers.gpa && !answers.gpa_scale) delete slots.gpa_scale;
+  return slots;
+}
