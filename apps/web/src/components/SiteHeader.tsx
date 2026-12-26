@@ -47,6 +47,17 @@ export function SiteHeader() {
           >
             项目库
           </Link>
+          <Link
+            href="/settings"
+            className={cn(
+              "text-[13px] whitespace-nowrap transition-colors",
+              pathname === "/settings"
+                ? "text-oxford font-semibold"
+                : "text-ink-muted hover:text-oxford"
+            )}
+          >
+            设置
+          </Link>
           <button
             onClick={() => setPaletteOpen(true)}
             className="h-8 px-3 rounded-full bg-paper-card border border-rule text-[12px] text-ink-secondary hover:border-oxford flex items-center gap-1.5 transition-colors"

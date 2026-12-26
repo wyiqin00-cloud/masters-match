@@ -29,6 +29,12 @@ import type {
   StudentProfile,
 } from "@/lib/types";
 import { cn } from "@/lib/utils";
+import {
+  aiBlockedMessage,
+  isAIBlockedRequest,
+  buildAIRequestBase,
+  useModelSettings,
+} from "@/lib/model-settings";
 
 interface Props {
   program: CanonicalProgram;
@@ -90,6 +96,8 @@ export function ProgramDetailClient({
   const [tab, setTab] = useState<"official" | "cases" | "rules">("official");
   const [report, setReport] = useState<DiagnosisReport | null>(null);
   const [diagLoading, setDiagLoading] = useState(false);
+  const [diagError, setDiagError] = useState<string | null>(null);
+  const { settings: modelSettings } = useModelSettings();
 
   // What-If Sandbox state (cloned from user profile when adjusted)
   const [sandboxOpen, setSandboxOpen] = useState(false);
@@ -112,6 +120,17 @@ export function ProgramDetailClient({
     targetProfile: StudentProfile,
     useRemoteAI: boolean
   ) => {
+    // Deep diagnosis ("运行深度诊断") follows the user's model choice:
+    // rules mode stays deterministic, personal mode attaches the BYOK
+    // config, and a blocked personal config surfaces a clear message (#63).
+    const aiParams: ReturnType<typeof buildAIRequestBase> = useRemoteAI
+      ? buildAIRequestBase()
+      : { useRemoteAI: false };
+    if (isAIBlockedRequest(aiParams)) {
+      setDiagError(aiBlockedMessage(aiParams.blocked));
+      return;
+    }
+    setDiagError(null);
     setDiagLoading(true);
     try {
       const res = await fetch("/api/diagnose", {
@@ -120,7 +139,7 @@ export function ProgramDetailClient({
         body: JSON.stringify({
           programId: program.id,
           profile: targetProfile,
-          useRemoteAI,
+          ...aiParams,
         }),
       });
       if (res.ok) {
@@ -637,10 +656,17 @@ export function ProgramDetailClient({
                   : "未配置默认模型，将返回规则决策与模板解释"
               }
             >
-              {aiStatus?.available && aiStatus.displayName
-                ? `默认模型：${aiStatus.displayName}`
-                : "未配置默认模型 · 规则/模板模式"}
+              {modelSettings.mode === "rules"
+                ? "当前模式：仅使用规则匹配"
+                : modelSettings.mode === "personal"
+                  ? `当前模式：个人模型 ${modelSettings.model}`
+                  : aiStatus?.available && aiStatus.displayName
+                    ? `默认模型：${aiStatus.displayName}`
+                    : "未配置默认模型 · 规则/模板模式"}
             </span>
+            {diagError && (
+              <span className="text-[11.5px] text-status-fail">{diagError}</span>
+            )}
             <button
               onClick={() => runDiagnosis(profile, true)}
               disabled={diagLoading}

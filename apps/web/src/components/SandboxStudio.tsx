@@ -54,6 +54,12 @@ import {
   mergeSandboxIntoProfile,
   SANDBOX_STORAGE_KEY,
 } from "@/lib/profile-sync";
+import {
+  aiBlockedMessage,
+  isAIBlockedRequest,
+  buildAIRequestBase,
+  useModelSettings,
+} from "@/lib/model-settings";
 import type {
   AgentProfileState,
   AgentTurnQuestion,
@@ -74,6 +80,18 @@ interface Props {
 
 export function SandboxStudio({ initialEvaluation, atlasSchools, toolsAvailable, aiDisplayName }: Props) {
   const { profile, setProfile } = useApp();
+  const { settings: modelSettings } = useModelSettings();
+  // The user's model choice (#63) decides whether model-backed tools can run:
+  // rules mode never calls a model; personal mode is ready whenever its config
+  // is complete (a missing key surfaces guidance inside the tool instead).
+  const effectiveToolsAvailable =
+    modelSettings.mode === "rules"
+      ? false
+      : toolsAvailable || modelSettings.mode === "personal";
+  const toolsUnavailableNote =
+    modelSettings.mode === "rules"
+      ? "已在「设置 → AI 模型」选择「仅使用规则匹配」，依赖模型的申请工具不发起调用。可到设置页更换模式。"
+      : undefined;
   const [screen, setScreen] = useState<Screen>("intro");
   const hydratedRef = useRef(false);
   // 开场幕布（OpeningCurtain）掀起时才开始播放首页入场动画，形成无缝交接。
@@ -270,6 +288,7 @@ export function SandboxStudio({ initialEvaluation, atlasSchools, toolsAvailable,
             state: nextState,
             evaluation: data,
             actionSummary: options.askInsight,
+            ...buildAIRequestBase(),
           }),
         })
           .then((r) => r.json())
@@ -344,6 +363,20 @@ export function SandboxStudio({ initialEvaluation, atlasSchools, toolsAvailable,
     try {
       const nextTurn = turnCount + (shown ? 1 : 0);
       setTurnCount(nextTurn);
+      const aiParams = buildAIRequestBase();
+      if (isAIBlockedRequest(aiParams)) {
+        setMessages((prev) => [
+          ...prev,
+          {
+            id: `a-${Date.now()}-blocked`,
+            role: "agent",
+            text: aiBlockedMessage(aiParams.blocked),
+            createdAt: Date.now(),
+          },
+        ]);
+        setChatBusy(false);
+        return;
+      }
       const res = await fetch("/api/agent/turn", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
@@ -352,9 +385,23 @@ export function SandboxStudio({ initialEvaluation, atlasSchools, toolsAvailable,
           turnCount: nextTurn,
           lastAskedSlot: activeQuestion?.slot,
           lastUserMessage: text.trim(),
+          ...aiParams,
         }),
       });
-      const data: AgentTurnResponse = await res.json();
+      const data: (AgentTurnResponse & { error?: string }) = await res.json();
+      if (!res.ok) {
+        setMessages((prev) => [
+          ...prev,
+          {
+            id: `a-${Date.now()}-err`,
+            role: "agent",
+            text: data.error ?? "本轮对话失败，请稍后重试。",
+            createdAt: Date.now(),
+          },
+        ]);
+        setChatBusy(false);
+        return;
+      }
       const nextSlots = { ...baseState.slots, ...data.updated_slots };
       const nextSkipped = Array.from(
         new Set([...baseState.skipped, ...(data.skipped_slots ?? [])])
@@ -523,10 +570,19 @@ export function SandboxStudio({ initialEvaluation, atlasSchools, toolsAvailable,
   };
 
   const handleResumeUpload = async (file: File) => {
+    const aiParams = buildAIRequestBase();
+    if (isAIBlockedRequest(aiParams)) {
+      setResumeNote(aiBlockedMessage(aiParams.blocked));
+      return;
+    }
     setResumeNote("读取中...");
     try {
       const fd = new FormData();
       fd.append("file", file);
+      fd.set("useRemoteAI", String(aiParams.useRemoteAI));
+      if ("byok" in aiParams && aiParams.byok) {
+        fd.append("byok", JSON.stringify(aiParams.byok));
+      }
       const res = await fetch("/api/extract-profile", { method: "POST", body: fd });
       const data = await res.json();
       if (!res.ok) throw new Error(data.error || "解析失败");
@@ -578,7 +634,7 @@ export function SandboxStudio({ initialEvaluation, atlasSchools, toolsAvailable,
   };
 
   const runTool = async (kind: ToolKind) => {
-    if (!toolsAvailable) return;
+    if (!effectiveToolsAvailable) return;
     const reqId = toolReqId.current + 1;
     toolReqId.current = reqId;
     toolKindRef.current = kind;
@@ -606,6 +662,13 @@ export function SandboxStudio({ initialEvaluation, atlasSchools, toolsAvailable,
               ? "留当地"
               : "读博",
       };
+      const toolAIParams = buildAIRequestBase();
+      if (isAIBlockedRequest(toolAIParams)) {
+        if (reqId !== toolReqId.current) return;
+        setToolError(aiBlockedMessage(toolAIParams.blocked));
+        setToolBusy(false);
+        return;
+      }
       const res = await fetch("/api/agent/tool", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
@@ -614,6 +677,7 @@ export function SandboxStudio({ initialEvaluation, atlasSchools, toolsAvailable,
           input: toolDrafts[kind],
           targetProgram: toolTarget,
           profile: profileSlots,
+          ...toolAIParams,
         }),
       });
       const data = await res.json().catch(() => ({}));
@@ -1484,8 +1548,13 @@ export function SandboxStudio({ initialEvaluation, atlasSchools, toolsAvailable,
         setToolOutput={setToolOutput}
         toolError={toolError}
         setToolError={setToolError}
-        toolsAvailable={toolsAvailable}
-        aiDisplayName={aiDisplayName}
+        toolsAvailable={effectiveToolsAvailable}
+        aiDisplayName={
+          modelSettings.mode === "personal"
+            ? `个人模型 ${modelSettings.model}`
+            : aiDisplayName
+        }
+        toolsUnavailableNote={toolsUnavailableNote}
         toolBusy={toolBusy}
         runTool={runTool}
       />

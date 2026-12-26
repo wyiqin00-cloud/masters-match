@@ -39,6 +39,8 @@ interface SandboxDrawerProps {
   setToolError: (error: string) => void;
   toolsAvailable: boolean;
   aiDisplayName?: string | null;
+  /** Mode-specific explanation shown when tools are unavailable (#63). */
+  toolsUnavailableNote?: string;
   toolBusy: boolean;
   runTool: (kind: ToolKind) => void;
 }
@@ -64,6 +66,7 @@ export function SandboxDrawer({
   setToolError,
   toolsAvailable,
   aiDisplayName,
+  toolsUnavailableNote,
   toolBusy,
   runTool,
 }: SandboxDrawerProps) {
@@ -182,8 +185,8 @@ export function SandboxDrawer({
                     <div className="p-4 rounded-xl border border-brass-border bg-brass-soft/60 text-[13px] leading-relaxed text-ink-secondary">
                       <div className="font-semibold text-ink">申请工具暂不可用</div>
                       <p className="mt-1">
-                        当前环境未配置默认模型，无需粘贴材料尝试。请由部署者设置
-                        AI_PROVIDER、AI_MODEL、AI_API_KEY（自定义接口再设置 AI_BASE_URL）并重启服务后再使用。
+                        {toolsUnavailableNote ??
+                          "当前环境未配置默认模型，无需粘贴材料尝试。请由部署者设置 AI_PROVIDER、AI_MODEL、AI_API_KEY（自定义接口再设置 AI_BASE_URL）并重启服务后再使用。"}
                       </p>
                     </div>
                   )}

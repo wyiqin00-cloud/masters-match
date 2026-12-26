@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
+import { resolveBYOKOverride } from "@/lib/ai";
 import { diagnoseProgram } from "@/lib/match-engine";
 import type { StudentProfile } from "@/lib/types";
 
@@ -8,6 +9,7 @@ export async function POST(req: NextRequest) {
     const programId = String(body?.programId ?? "");
     const profile = body?.profile as StudentProfile | undefined;
     const useRemoteAI = body?.useRemoteAI !== false;
+    const byok = resolveBYOKOverride(body?.byok);
 
     if (!programId || !profile) {
       return NextResponse.json(
@@ -16,7 +18,7 @@ export async function POST(req: NextRequest) {
       );
     }
 
-    const report = await diagnoseProgram(programId, profile, { useRemoteAI });
+    const report = await diagnoseProgram(programId, profile, { useRemoteAI, byok: byok ?? undefined });
     if (!report) {
       return NextResponse.json({ error: "未找到对应项目" }, { status: 404 });
     }

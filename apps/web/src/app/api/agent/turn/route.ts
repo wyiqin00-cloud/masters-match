@@ -1,6 +1,12 @@
 import { NextRequest, NextResponse } from "next/server";
 import { z } from "zod";
-import { generateAIObject, isAIConfigured } from "@/lib/ai";
+import {
+  classifyAIError,
+  generateAIObject,
+  generateAIObjectWith,
+  isAIConfigured,
+  resolveBYOKOverride,
+} from "@/lib/ai";
 import { detectUserPath, selectCandidateQuestions } from "@/lib/agent/state-machine";
 import { SLOT_LABELS } from "@/lib/agent/question-bank";
 import { computePersona } from "@/lib/agent/persona";
@@ -108,12 +114,13 @@ export async function POST(req: NextRequest) {
       ...state,
       userPath: detectUserPath(state.slots),
     };
-    const aiConfigured = isAIConfigured();
+    const byok = resolveBYOKOverride(body?.byok);
+    const aiConfigured = isAIConfigured() || byok !== null;
 
     if (aiConfigured && lastMessage.length > 0) {
       try {
         const prePick = selectCandidateQuestions(preSlots, lastMessage, 5);
-        const { object: parsed, provider, model } = await generateAIObject({
+        const turnCommon = {
           schema: turnSchema,
           system: PERSONAL_SYSTEM,
           prompt: JSON.stringify({
@@ -149,7 +156,10 @@ export async function POST(req: NextRequest) {
                 }),
           temperature: 0.35,
           timeoutMs: 12000,
-        });
+        };
+        const { object: parsed, provider, model } = byok
+          ? await generateAIObjectWith(byok, turnCommon)
+          : await generateAIObject(turnCommon);
 
         const updated: Partial<Record<SlotKey, string>> = {};
         if (parsed.updated_slots && typeof parsed.updated_slots === "object") {
@@ -261,6 +271,17 @@ export async function POST(req: NextRequest) {
           persona,
         });
       } catch (err) {
+        if (byok) {
+          // Personal-model failures never silently downgrade to the
+          // deployment model or the state machine (#63).
+          console.warn("[/api/agent/turn] BYOK call failed:", err);
+          return NextResponse.json(
+            {
+              error: `个人模型调用失败：${classifyAIError(err).label}。不会自动改用其他模型，请到「设置 → AI 模型」核对配置或更换模式。`,
+            },
+            { status: 502 }
+          );
+        }
         console.warn("[/api/agent/turn] AI fallback:", err);
       }
     }

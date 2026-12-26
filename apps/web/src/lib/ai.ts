@@ -2,6 +2,7 @@ import { generateText, Output, type LanguageModel } from "ai";
 import { createDeepSeek } from "@ai-sdk/deepseek";
 import { createOpenAICompatible } from "@ai-sdk/openai-compatible";
 import type { z } from "zod";
+import { validateBYOKConfig, type BYOKConfig } from "./ai-byok";
 
 export type AIProvider = "deepseek" | "openai-compatible";
 
@@ -135,14 +136,18 @@ export function getAIPublicStatus(): AIPublicStatus {
 }
 
 function createModel(config: AIConfig): LanguageModel {
+  const request: typeof fetch = (input, init) =>
+    fetch(input, { ...init, redirect: "error", cache: "no-store" });
   if (config.provider === "deepseek") {
     const provider = createDeepSeek({
+      fetch: request,
       apiKey: config.apiKey,
       baseURL: config.baseUrl,
     });
     return provider(config.model);
   }
   const provider = createOpenAICompatible({
+    fetch: request,
     name: "openai-compatible",
     apiKey: config.apiKey,
     baseURL: config.baseUrl!,
@@ -168,7 +173,49 @@ export async function generateAIText(
 ): Promise<AICallMeta & { text: string }> {
   const config = getAIConfig();
   if (!config) throw new AIUnavailableError();
+  return generateAITextWith(config, options);
+}
 
+export interface AIObjectOptions<S extends z.ZodTypeAny> extends AITextOptions {
+  schema: S;
+}
+
+export async function generateAIObject<S extends z.ZodTypeAny>(
+  options: AIObjectOptions<S>
+): Promise<AICallMeta & { object: z.infer<S> }> {
+  const config = getAIConfig();
+  if (!config) throw new AIUnavailableError();
+  return generateAIObjectWith(config, options);
+}
+
+// ──────────────────────────────────────────────────────────
+// BYOK（自带密钥，#63）：调用方显式传入当次使用的模型配置。
+// 服务商配置来自请求体而非环境变量；密钥只在当次请求的内存中出现，
+// 不落盘、不打日志。失败绝不回退到部署默认模型。
+// ──────────────────────────────────────────────────────────
+
+/**
+ * Turn a request-body `byok` payload into a validated AIConfig.
+ * Returns null when absent/invalid — callers then fall back to the
+ * deployment default, EXCEPT in explicit BYOK mode where the request
+ * must be refused instead (never silently swap credentials).
+ */
+export function resolveBYOKOverride(input: unknown): AIConfig | null {
+  const cfg: BYOKConfig | null = validateBYOKConfig(input);
+  if (!cfg) return null;
+  return {
+    provider: cfg.provider,
+    model: cfg.model,
+    apiKey: cfg.apiKey,
+    baseUrl: cfg.baseUrl,
+    displayName: `个人模型 · ${cfg.model}`,
+  };
+}
+
+export async function generateAITextWith(
+  config: AIConfig,
+  options: AITextOptions
+): Promise<AICallMeta & { text: string }> {
   const result = await generateText({
     model: createModel(config),
     system: options.system,
@@ -187,16 +234,10 @@ export async function generateAIText(
   };
 }
 
-export interface AIObjectOptions<S extends z.ZodTypeAny> extends AITextOptions {
-  schema: S;
-}
-
-export async function generateAIObject<S extends z.ZodTypeAny>(
+export async function generateAIObjectWith<S extends z.ZodTypeAny>(
+  config: AIConfig,
   options: AIObjectOptions<S>
 ): Promise<AICallMeta & { object: z.infer<S> }> {
-  const config = getAIConfig();
-  if (!config) throw new AIUnavailableError();
-
   const result = await generateText({
     model: createModel(config),
     system: options.system,

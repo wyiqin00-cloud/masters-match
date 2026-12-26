@@ -15,6 +15,11 @@ import {
 } from "lucide-react";
 import { useApp } from "@/components/AppContext";
 import {
+  aiBlockedMessage,
+  isAIBlockedRequest,
+  buildAIRequestBase,
+} from "@/lib/model-settings";
+import {
   DEMO_RESUME_SAMPLE,
   countProfileFilled,
   createDemoLingnanProfile,
@@ -58,6 +63,11 @@ export default function ProfilePage() {
 
   const handleExtractText = async () => {
     if (!resumeText.trim()) return;
+    const aiParams = buildAIRequestBase();
+    if (isAIBlockedRequest(aiParams)) {
+      setError(aiBlockedMessage(aiParams.blocked));
+      return;
+    }
     setExtracting(true);
     setError(null);
     setExtractNote(null);
@@ -65,7 +75,7 @@ export default function ProfilePage() {
       const res = await fetch("/api/extract-profile", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ text: resumeText }),
+        body: JSON.stringify({ text: resumeText, ...aiParams }),
       });
       const data = await res.json();
       if (!res.ok) throw new Error(data.error || "解析失败");
@@ -83,12 +93,21 @@ export default function ProfilePage() {
   };
 
   const handlePdfUpload = async (file: File) => {
+    const aiParams = buildAIRequestBase();
+    if (isAIBlockedRequest(aiParams)) {
+      setError(aiBlockedMessage(aiParams.blocked));
+      return;
+    }
     setExtracting(true);
     setError(null);
     setExtractNote(null);
     try {
       const fd = new FormData();
       fd.append("file", file);
+      fd.set("useRemoteAI", String(aiParams.useRemoteAI));
+      if ("byok" in aiParams && aiParams.byok) {
+        fd.append("byok", JSON.stringify(aiParams.byok));
+      }
       const res = await fetch("/api/extract-profile", {
         method: "POST",
         body: fd,
