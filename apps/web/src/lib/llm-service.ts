@@ -112,13 +112,13 @@ const explainerSchema = z.object({
  */
 export async function extractProfileFromText(
   rawText: string,
-  options?: { byok?: AIConfig }
+  options?: { useRemoteAI?: boolean; byok?: AIConfig }
 ): Promise<{
   profile: StudentProfile;
   provider: string;
 }> {
   const cleaned = rawText.trim().slice(0, 12000);
-  if (!options?.byok && !isAIConfigured()) {
+  if (options?.useRemoteAI === false || (!options?.byok && !isAIConfigured())) {
     return { profile: fallbackRegexExtract(cleaned), provider: "local-regex" };
   }
 

@@ -8,11 +8,13 @@ export async function POST(req: NextRequest) {
     let rawText = "";
     let sourceType: "resume_pdf" | "resume_text" = "resume_text";
     let rawByok: unknown = null;
+    let useRemoteAI = true;
 
     if (contentType.includes("multipart/form-data")) {
       const formData = await req.formData();
       const file = formData.get("file");
       const textField = formData.get("text");
+      useRemoteAI = formData.get("useRemoteAI") !== "false";
       rawByok = formData.get("byok");
 
       if (file instanceof File && file.size > 0) {
@@ -38,6 +40,7 @@ export async function POST(req: NextRequest) {
     } else {
       const body = await req.json();
       rawText = String(body?.text ?? "");
+      useRemoteAI = body?.useRemoteAI !== false;
       rawByok = body?.byok;
     }
 
@@ -57,9 +60,12 @@ export async function POST(req: NextRequest) {
         byokParsed = null;
       }
     }
-    const byok = resolveBYOKOverride(byokParsed);
+    const byok = useRemoteAI ? resolveBYOKOverride(byokParsed) : null;
+    if (useRemoteAI && rawByok != null && !byok) {
+      return NextResponse.json({ error: "个人模型配置无效，请检查设置。" }, { status: 400 });
+    }
 
-    const { profile, provider } = await extractProfileFromText(rawText, { byok: byok ?? undefined });
+    const { profile, provider } = await extractProfileFromText(rawText, { useRemoteAI, byok: byok ?? undefined });
     if (profile.extractionMeta) {
       profile.extractionMeta.sourceType = sourceType;
     }
@@ -71,7 +77,6 @@ export async function POST(req: NextRequest) {
       privacyNotice: "原件仅在本次请求内存中解析，不写入服务器磁盘、数据库或代码仓库。",
     });
   } catch (err) {
-    console.error("[extract-profile]", err);
     return NextResponse.json(
       {
         error: `解析失败：${classifyAIError(err).label}。个人模型调用失败不会自动改用其他模型，请到「设置 → AI 模型」核对配置或更换模式。`,
