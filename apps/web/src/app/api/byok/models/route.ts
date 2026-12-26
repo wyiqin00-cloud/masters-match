@@ -40,6 +40,7 @@ export async function POST(req: NextRequest) {
 
   try {
     const res = await fetch(`${baseUrl}/models`, {
+      redirect: "error", cache: "no-store",
       method: "GET",
       headers: { Authorization: `Bearer ${apiKey}` },
       signal: AbortSignal.timeout(10_000),

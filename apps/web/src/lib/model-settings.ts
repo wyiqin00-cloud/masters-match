@@ -31,6 +31,7 @@ const MODEL_SETTINGS_EVENT = "xunjin-model-settings-changed";
 
 /** Tab-memory API key — deliberately outside React state and persistence. */
 let memoryKey: string | null = null;
+let keyTarget = "";
 
 function readPersisted(): ModelSettingsPersisted {
   if (typeof window === "undefined") return DEFAULT_MODEL_SETTINGS;
@@ -47,7 +48,7 @@ function readPersisted(): ModelSettingsPersisted {
           : DEFAULT_MODEL_SETTINGS.mode,
     };
     // Never persist or reuse a base URL that carries credentials or is invalid.
-    merged.baseUrl = normalizeBYOKBaseUrl(merged.baseUrl) ?? merged.baseUrl;
+    merged.baseUrl = normalizeBYOKBaseUrl(merged.baseUrl) ?? "";
     return merged;
   } catch {
     return DEFAULT_MODEL_SETTINGS;
@@ -72,18 +73,20 @@ export function saveModelSettings(patch: Partial<ModelSettingsPersisted>): void 
   const next: ModelSettingsPersisted = { ...readPersisted(), ...patch };
   if (next.baseUrl) {
     const normalized = normalizeBYOKBaseUrl(next.baseUrl);
-    if (normalized) next.baseUrl = normalized;
+    next.baseUrl = normalized ?? "";
   }
+  if (memoryKey && keyTarget !== next.baseUrl) clearModelKey();
   writePersisted(next);
 }
 
 export function getModelKey(): string {
-  return memoryKey ?? "";
+  return keyTarget === readPersisted().baseUrl ? memoryKey ?? "" : "";
 }
 
 /** Store the key in tab memory only. Never persisted, never logged. */
 export function setModelKey(key: string): void {
-  memoryKey = key ? key.trim() : null;
+  keyTarget = readPersisted().baseUrl;
+  memoryKey = key && keyTarget ? key.trim() : null;
   if (typeof window !== "undefined") {
     window.dispatchEvent(new CustomEvent(MODEL_SETTINGS_EVENT));
   }
@@ -182,13 +185,13 @@ export function useModelSettings(): {
 } {
   const [snapshot, setSnapshot] = useState(() => ({
     settings: readPersisted(),
-    keyPresent: Boolean(memoryKey),
+    keyPresent: Boolean(getModelKey()),
   }));
 
   const refresh = useCallback(() => {
     setSnapshot({
       settings: readPersisted(),
-      keyPresent: Boolean(memoryKey),
+      keyPresent: Boolean(getModelKey()),
     });
   }, []);
 
