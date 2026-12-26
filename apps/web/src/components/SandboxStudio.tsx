@@ -1,6 +1,6 @@
 "use client";
 
-import { EvaluationDraft } from "@/lib/agent/evaluation-draft";
+import { EvaluationDraft, changedFiltersFor } from "@/lib/agent/evaluation-draft";
 
 import React, { useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
@@ -256,6 +256,7 @@ export function SandboxStudio({ initialEvaluation, atlasSchools, toolsAvailable 
       const data: SandboxEvaluation = await res.json();
       if (!request.current()) return;
       if (!Array.isArray(data.buckets) || !Number.isFinite(data.matchedCount)) throw new Error("evaluation");
+      const previous = draft.current.committed;
       if (!request.commit()) return;
       setState(nextState);
       const baseProfile = mergeSandboxIntoProfile(profile, nextState);
@@ -264,13 +265,7 @@ export function SandboxStudio({ initialEvaluation, atlasSchools, toolsAvailable 
           ? mergeAgentSlotsIntoProfile(baseProfile, options.profileSlots)
           : baseProfile
       );
-      const labels: Partial<Record<keyof SandboxState, string>> = {
-        regionFilter: "地区", discipline: "方向", rankingFloor: "排名", budgetWan: "预算",
-        includeLiving: "费用口径", careerGoal: "学位路径", language: "语言",
-        rejectedIds: "排除项目", rejectedSchoolIds: "排除院校", dislikedTags: "偏好",
-      };
-      setChangedFilters(options?.resetPrevCount ? [] : Object.entries(labels).flatMap(([key, label]) =>
-        JSON.stringify(state[key as keyof SandboxState]) === JSON.stringify(nextState[key as keyof SandboxState]) ? [] : [label]));
+      setChangedFilters(options?.resetPrevCount ? [] : changedFiltersFor(previous, nextState));
       setPrevCount(options?.resetPrevCount ? data.matchedCount : oldMatched);
       setEvaluation(data);
       setInsightText(options?.overrideInsight ?? data.insight);
