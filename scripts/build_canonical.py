@@ -258,31 +258,73 @@ def parse_cny_tuition_wan(text: str, region: str) -> dict[str, Any]:
             return {"minWan": wan, "maxWan": wan, "display": f"约 ¥{wan}万 (按A${int(v):,})", "note": "汇率参考 1 AUD≈4.7 CNY"}
     return {"minWan": None, "maxWan": None, "display": "待核", "note": ""}
 
+EXAM_KEYWORD_RE = re.compile(
+    r"(?<![A-Za-z])(?:IELTS|TOEFL|PTE)(?![A-Za-z])|雅思|托福|Duolingo|多邻国",
+    re.I,
+)
+
+
+def exam_segments(text: str, exam_pattern: str) -> list[tuple[str, str, str]]:
+    matches = list(EXAM_KEYWORD_RE.finditer(text))
+    segments: list[tuple[str, str, str]] = []
+    for i, m in enumerate(matches):
+        if not re.fullmatch(exam_pattern, m.group(0), re.I):
+            continue
+        start = m.end()
+        end = matches[i + 1].start() if i + 1 < len(matches) else len(text)
+        overall_end = end
+        clause_stop = re.search(r"[；;。\n]", text[start:end])
+        if clause_stop:
+            overall_end = start + clause_stop.start()
+        prefix = text[max(0, m.start() - 24):m.start()]
+        segments.append((text[start:overall_end], text[start:end], prefix))
+    return segments
+
+
+def _is_ielts_band(val: float) -> bool:
+    return 4.5 <= val <= 9.0 and abs(val * 2 - round(val * 2)) < 1e-9
+
+
 def infer_ielts_min(text: str) -> tuple[float | None, float | None]:
     if not text:
         return None, None
     overall = None
     sub = None
-    m = re.search(r"(?:IELTS|雅思)[^\n；。]{0,24}?(\d(?:\.\d)?)", text, re.I)
-    if m:
-        val = float(m.group(1))
-        if 4.5 <= val <= 9.0:
-            overall = val
-    m2 = re.search(r"(?:单项|各项|四项)[^\d]{0,8}(\d(?:\.\d)?)", text)
-    if m2:
-        val = float(m2.group(1))
-        if 4.5 <= val <= 9.0:
-            sub = val
+    for overall_seg, full_seg, prefix in exam_segments(text, r"IELTS|雅思"):
+        if re.search(r"(?:平均|均分)[^；;。]{0,20}$", prefix):
+            continue
+        if overall is None:
+            for m in re.finditer(r"(?<!\d)(\d(?:\.\d)?)(?![\d.年月日])", overall_seg):
+                if re.search(r"(?:单项|各项|四项)[^\d]{0,8}$", overall_seg[:m.start()]):
+                    continue
+                val = float(m.group(1))
+                if _is_ielts_band(val):
+                    overall = val
+                    break
+        if sub is None:
+            m2 = re.search(r"(?:单项|各项|四项)[^\d]{0,8}(\d(?:\.\d)?)(?![\d.])", full_seg)
+            if m2:
+                val = float(m2.group(1))
+                if _is_ielts_band(val):
+                    sub = val
     return overall, sub
 
 def infer_toefl_min(text: str) -> int | None:
     if not text:
         return None
-    m = re.search(r"(?:TOEFL|托福)[^\d]{0,20}(\d{2,3})", text, re.I)
-    if m:
-        val = int(m.group(1))
-        if 60 <= val <= 120:
-            return val
+    for overall_seg, _, prefix in exam_segments(text, r"TOEFL|托福"):
+        if re.search(r"(?:平均|均分)[^；;。]{0,20}$", prefix):
+            continue
+        for m in re.finditer(r"(?<![\d.])(\d{2,3})(?!\d)", overall_seg):
+            before = overall_seg[:m.start()]
+            after = overall_seg[m.end():]
+            if before and before[-1] in "-–—":
+                continue
+            if re.match(r"\s*分制", after) or re.search(r"(?:代码|送分码|系码|机构码)[^，。；、]{0,12}$", before) or re.search(r"满分\s*$", before):
+                continue
+            val = int(m.group(1))
+            if 60 <= val <= 120:
+                return val
     return None
 
 def infer_test_policy(text: str) -> str:

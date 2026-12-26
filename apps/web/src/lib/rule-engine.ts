@@ -218,7 +218,20 @@ export function evaluateRulesDeterministic(
             status = "符合";
           } else {
             status = "不符合";
-            nextStep = `总分达标但单项最低 ${minSub} < ${ieltsSubMin}，建议重考或单项重考`;
+            const weakSubs = (
+              [
+                ["听力", ev.ieltsListening],
+                ["阅读", ev.ieltsReading],
+                ["写作", ev.ieltsWriting],
+                ["口语", ev.ieltsSpeaking],
+              ] as Array<[string, number | null]>
+            ).filter((x): x is [string, number] => x[1] !== null && x[1] < ieltsSubMin);
+            const detail = weakSubs.length
+              ? weakSubs
+                  .map(([label, s]) => `${label} ${s} < ${ieltsSubMin}（低 ${+(ieltsSubMin - s).toFixed(1)}）`)
+                  .join("、")
+              : `单项最低 ${minSub} < ${ieltsSubMin}`;
+            nextStep = `总分达标但${detail}，建议重考或单项重考`;
           }
         } else {
           status = "符合";
