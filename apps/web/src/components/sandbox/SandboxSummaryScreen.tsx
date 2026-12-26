@@ -18,7 +18,7 @@ import {
   type SandboxProgramCard,
   type SandboxState,
 } from "@/lib/agent/sandbox-shared";
-import { cn } from "@/lib/utils";
+import { cn, extractSourceUrls } from "@/lib/utils";
 import { EASE, tierDotColor, type DrawerTab, type Screen } from "./shared";
 
 interface SandboxSummaryScreenProps {
@@ -100,7 +100,7 @@ function SummaryProgramRow({
             </Link>
             {item.sourceUrl && (
               <a
-                href={item.sourceUrl}
+                href={extractSourceUrls(item.sourceUrl)[0]}
                 target="_blank"
                 rel="noopener noreferrer"
                 className="underline hover:text-oxford"
@@ -108,6 +108,21 @@ function SummaryProgramRow({
                 官方来源
               </a>
             )}
+            {item.sourceUrl &&
+              extractSourceUrls(item.sourceUrl)
+                .slice(1)
+                .map((url, idx) => (
+                  <a
+                    key={`${url}-${idx}`}
+                    href={url}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    title={url}
+                    className="underline hover:text-oxford"
+                  >
+                    来源 {idx + 2}
+                  </a>
+                ))}
           </div>
         </div>
       </details>

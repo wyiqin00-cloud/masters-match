@@ -21,7 +21,7 @@ import {
 import { DISCIPLINES, REGIONS } from "@/lib/config";
 import type { DatasetStats, ProgramListItem } from "@/lib/types";
 import { useApp } from "./AppContext";
-import { cn } from "@/lib/utils";
+import { cn, extractSourceUrls } from "@/lib/utils";
 
 interface CompactSchool {
   id: string;
@@ -614,7 +614,7 @@ export function MapClient({
                   </Link>
                   {selected.sourceUrl ? (
                     <a
-                      href={selected.sourceUrl}
+                      href={extractSourceUrls(selected.sourceUrl)[0]}
                       target="_blank"
                       rel="noopener noreferrer"
                       className="h-9 bg-paper-card border border-rule rounded-full flex items-center justify-center gap-1.5 text-[12.5px] text-ink-secondary hover:border-rule-strong hover:text-ink transition-colors"
@@ -632,6 +632,26 @@ export function MapClient({
                     </button>
                   )}
                 </div>
+                {selected.sourceUrl &&
+                  extractSourceUrls(selected.sourceUrl).length > 1 && (
+                    <div className="flex flex-wrap items-center gap-1.5 pt-0.5">
+                      {extractSourceUrls(selected.sourceUrl)
+                        .slice(1)
+                        .map((url, idx) => (
+                          <a
+                            key={`${url}-${idx}`}
+                            href={url}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            title={url}
+                            className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full border border-rule bg-paper-card text-[11.5px] text-ink-secondary hover:border-oxford hover:text-oxford transition-colors"
+                          >
+                            <ExternalLink className="w-3 h-3" />
+                            <span>来源 {idx + 2}</span>
+                          </a>
+                        ))}
+                    </div>
+                  )}
               </div>
             </div>
           ) : (

@@ -28,7 +28,7 @@ import type {
   SourceRecord,
   StudentProfile,
 } from "@/lib/types";
-import { cn } from "@/lib/utils";
+import { cn, extractSourceUrls } from "@/lib/utils";
 
 interface Props {
   program: CanonicalProgram;
@@ -302,7 +302,7 @@ export function ProgramDetailClient({
           </button>
           {program.provenance.sourceUrl && (
             <a
-              href={program.provenance.sourceUrl}
+              href={extractSourceUrls(program.provenance.sourceUrl)[0]}
               target="_blank"
               rel="noopener noreferrer"
               className="h-8 px-3 rounded-full border border-rule bg-paper-card text-[12px] text-ink-secondary hover:border-oxford hover:text-oxford flex items-center gap-1.5"
@@ -311,6 +311,22 @@ export function ProgramDetailClient({
               <span>官方原页</span>
             </a>
           )}
+          {program.provenance.sourceUrl &&
+            extractSourceUrls(program.provenance.sourceUrl)
+              .slice(1)
+              .map((url, idx) => (
+                <a
+                  key={`${url}-${idx}`}
+                  href={url}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  title={url}
+                  className="h-8 px-3 rounded-full border border-rule bg-paper-card text-[12px] text-ink-secondary hover:border-oxford hover:text-oxford flex items-center gap-1.5"
+                >
+                  <ExternalLink className="w-3.5 h-3.5" />
+                  <span>来源 {idx + 2}</span>
+                </a>
+              ))}
         </div>
       </div>
 
