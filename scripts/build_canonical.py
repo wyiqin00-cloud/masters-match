@@ -258,8 +258,20 @@ def parse_cny_tuition_wan(text: str, region: str) -> dict[str, Any]:
             return {"minWan": wan, "maxWan": wan, "display": f"约 ¥{wan}万 (按A${int(v):,})", "note": "汇率参考 1 AUD≈4.7 CNY"}
     return {"minWan": None, "maxWan": None, "display": "待核", "note": ""}
 
-def infer_ielts_min(text: str) -> tuple[float | None, float | None]:
+def has_no_hard_language_min(text: str) -> bool:
     if not text:
+        return False
+    return bool(
+        re.search(
+            r"无硬性最低|无最低分要求|不设(?:全校)?最低分|没有最低分要求|no\s+(?:hard\s+|official\s+)?minimum\b",
+            text,
+            re.I,
+        )
+    )
+
+
+def infer_ielts_min(text: str) -> tuple[float | None, float | None]:
+    if not text or has_no_hard_language_min(text):
         return None, None
     overall = None
     sub = None
@@ -276,7 +288,7 @@ def infer_ielts_min(text: str) -> tuple[float | None, float | None]:
     return overall, sub
 
 def infer_toefl_min(text: str) -> int | None:
-    if not text:
+    if not text or has_no_hard_language_min(text):
         return None
     m = re.search(r"(?:TOEFL|托福)[^\d]{0,20}(\d{2,3})", text, re.I)
     if m:

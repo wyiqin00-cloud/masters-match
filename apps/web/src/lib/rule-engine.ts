@@ -192,6 +192,49 @@ export function evaluateRulesDeterministic(
       changeable: true,
       nextStep: "待项目侧核实当年语言最低要求与豁免条件",
     });
+  } else if (ieltsMin === null && toeflMin === null && hasNoHardEnglishMinimum(engText)) {
+    const advisory = parseAdvisoryEnglishScores(engText);
+    const advisoryParts: string[] = [];
+    if (advisory.ielts !== null) advisoryParts.push(`IELTS ${advisory.ielts.toFixed(1)}`);
+    if (advisory.toefl !== null) advisoryParts.push(`TOEFL ${advisory.toefl}`);
+    const advisoryText = advisoryParts.length ? advisoryParts.join(" / ") : "见项目说明";
+    const gapNotes: string[] = [];
+    if (ev.ieltsOverall !== null && advisory.ielts !== null) {
+      if (ev.ieltsOverall < advisory.ielts) {
+        const gap = Math.round((advisory.ielts - ev.ieltsOverall) * 10) / 10;
+        gapNotes.push(`当前雅思 ${ev.ieltsOverall} 低于建议 ${advisory.ielts.toFixed(1)}（差 ${gap} 分，仅作参考，非硬线缺口）`);
+      } else {
+        gapNotes.push(`当前雅思 ${ev.ieltsOverall} 已达建议参考 ${advisory.ielts.toFixed(1)}`);
+      }
+    }
+    if (ev.toeflOverall !== null && advisory.toefl !== null) {
+      if (ev.toeflOverall < advisory.toefl) {
+        gapNotes.push(`当前托福 ${ev.toeflOverall} 低于建议 ${advisory.toefl}（仅作参考，非硬线缺口）`);
+      } else {
+        gapNotes.push(`当前托福 ${ev.toeflOverall} 已达建议参考 ${advisory.toefl}`);
+      }
+    }
+    const hasScore = ev.ieltsOverall !== null || ev.toeflOverall !== null;
+    if (!hasScore) studentMissing.add("语言成绩或豁免证明");
+    // 无硬性最低分但文本仍区分提交义务与豁免资格，分数项与提交要求分开说明，
+    // 已填成绩也保守判“待核”（待核对证明提交/豁免资格），不因建议分差距判“不符合”。
+    const submissionNote = engText.includes("豁免")
+      ? "提交要求：需提交语言成绩证明，或核对是否符合英语授课等豁免条件（无分数硬线）"
+      : "提交要求：按项目要求提交语言证明（无分数硬线）";
+    gates.push({
+      id: "english-gate",
+      label: "语言要求 · 雅思 / 托福",
+      studentFact: formatEnglishFact(ev),
+      projectBasis: engText.slice(0, 150),
+      status: "待核",
+      alternativeNote: `无硬性最低分；建议参考 ${advisoryText}（非硬门槛）${gapNotes.length ? `；${gapNotes.join("；")}` : ""}`,
+      evidenceKind: atomicRules.some((r) => r.category === "语言") ? "规则" : "官网",
+      sourceIds: sids,
+      changeable: true,
+      nextStep: hasScore
+        ? `${submissionNote}${gapNotes.length ? `；${gapNotes.join("；")}` : `；建议参考 ${advisoryText}`}`
+        : `${submissionNote}；建议参考 ${advisoryText}（非硬门槛）`,
+    });
   } else {
     let status: GateStatus = "待核";
     let nextStep: string | null = null;
@@ -432,6 +475,26 @@ export function evaluateRulesDeterministic(
     studentMissing: Array.from(studentMissing),
     programMissing: Array.from(programMissing),
   };
+}
+
+function hasNoHardEnglishMinimum(text: string): boolean {
+  return /无硬性最低|无最低分要求|不设(?:全校)?最低分|没有最低分要求|no\s+(?:hard\s+|official\s+)?minimum\b/i.test(text);
+}
+
+function parseAdvisoryEnglishScores(text: string): { ielts: number | null; toefl: number | null } {
+  let ielts: number | null = null;
+  let toefl: number | null = null;
+  const mi = text.match(/(?:IELTS|雅思)[^\d]{0,12}?(\d(?:\.\d)?)(?![\d.])/i);
+  if (mi) {
+    const v = parseFloat(mi[1]);
+    if (v >= 4.5 && v <= 9) ielts = v;
+  }
+  const mt = text.match(/(?:TOEFL|托福)[^\d]{0,12}?(\d{2,3})(?!\d)/i);
+  if (mt) {
+    const v = parseInt(mt[1], 10);
+    if (v >= 60 && v <= 120) toefl = v;
+  }
+  return { ielts, toefl };
 }
 
 function formatEnglishFact(ev: StudentProfile["eligibility"]): string {
