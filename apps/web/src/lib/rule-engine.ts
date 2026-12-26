@@ -34,19 +34,11 @@ interface ExamAcceptance {
 }
 
 export function parseAcceptedExamTypes(testText: string): ExamAcceptance {
-  const segments = testText.split(/[，,；;。（）()\n]/);
+  const segments = testText.split(/[，,；;。\n.]/);
   const pos = new Set<string>();
   const neg = new Set<string>();
   let genericGrePos = false;
-
   for (const seg of segments) {
-    const kws: { idx: number; sign: "pos" | "neg" }[] = [];
-    for (const m of seg.matchAll(/不接受|不认可|不可替代|不可代替|不能替代|不可用|not\s+accepted|接受|认可/gi)) {
-      kws.push({
-        idx: m.index!,
-        sign: m[0].startsWith("不") || /^not/i.test(m[0]) ? "neg" : "pos",
-      });
-    }
     for (const m of seg.matchAll(/GRE\s+General|GRE\s+Subject|(?<!Subject\s)GRE|GMAT(?:\s+Focus)?/gi)) {
       const raw = m[0].replace(/\s+/g, " ");
       const tok = raw.startsWith("GMAT")
@@ -56,13 +48,24 @@ export function parseAcceptedExamTypes(testText: string): ExamAcceptance {
           : raw === "GRE"
             ? "GRE_GENERIC"
             : "GRE_GENERAL";
-      const after = seg.slice(m.index! + m[0].length, m.index! + m[0].length + 10);
-      const postNeg = /^\s*(?:不可替代|不可代替|不能替代)/.test(after);
-      let lastSign: "pos" | "neg" | null = null;
-      for (const kw of kws) {
-        if (kw.idx < m.index!) lastSign = kw.sign;
+      const start = m.index!;
+      const after = seg.slice(start + m[0].length, start + m[0].length + 32);
+      const before = seg.slice(Math.max(0, start - 24), start);
+
+      const unbracketedAfter = after.split(/[（(]/)[0];
+      const postNeg =
+        /^\s*(?:(?:scores?|成绩)\s*)?(?:(?:is|are)\s+)?(?:not\s+accepted|n\/a\b)/i.test(unbracketedAfter) ||
+        /^\s*(?:不接受|不认可|不可替代|不可代替|不能替代)/.test(unbracketedAfter) ||
+        /^\s*\(\s*(?:not accepted|n\/a)\s*\)/i.test(after) ||
+        /^\s*（\s*(?:不接受|不认可)\s*）/.test(after);
+
+      let lastKw: string | null = null;
+      for (const km of before.matchAll(/不接受|不认可|未列|没有列出|接受|认可|必须提交|须提交|需提交|要求提交|提交|required/gi)) {
+        lastKw = km[0];
       }
-      const sign = postNeg ? "neg" : lastSign;
+      const preSign = lastKw && /^(?:不接受|不认可|未列|没有列出)$/.test(lastKw) ? "neg" : null;
+
+      const sign = postNeg || preSign === "neg" ? "neg" : "pos";
       if (sign === "neg") neg.add(tok);
       else if (tok === "GRE_GENERIC") genericGrePos = true;
       else pos.add(tok);

@@ -111,4 +111,57 @@ describe("standardized test acceptance drives gate status, missing items and adv
     expect(dukeGmatOnly.gate.status).toBe("待核");
     expect(dukeGmatOnly.studentMissing).toContain("GRE General 成绩");
   });
+  it("does not accept exams marked 未列 or n/a in real canonical texts", () => {
+    const { programById } = getData();
+    const uw = programById.get("phd.reczz28mcRoXXKPP")!;
+    expect(uw.admissions.testPolicy).toBe("必需");
+    const p1 = parseAcceptedExamTypes(uw.admissions.standardizedTests);
+    expect(p1.gmat).toBe(false);
+    const g1 = evaluateRulesDeterministic(uw, getData().rulesByProgram[uw.id] ?? [], (() => {
+      const prof = createEmptyProfile();
+      prof.eligibility.gmatScore = 650;
+      prof.eligibility.greScore = null;
+      return prof;
+    })()).hardRequirements.find((g) => g.id === "test-gate")!;
+    expect(g1.status).not.toBe("符合");
+
+    const scqs = programById.get("masters.reczz28lQgITscqs")!;
+    expect(scqs.admissions.standardizedTests).toMatch(/GMAT\s*n\/a/i);
+    expect(parseAcceptedExamTypes(scqs.admissions.standardizedTests).gmat).toBe(false);
+  });
+
+  it("handles English post-negation and period-separated clauses", () => {
+    for (const text of [
+      "GRE General required; GMAT not accepted",
+      "GRE General required; GMAT scores are not accepted",
+      "GMAT (not accepted); GRE General required",
+    ]) {
+      const p = parseAcceptedExamTypes(text);
+      expect(p.greGeneral).toBe(true);
+      expect(p.gmat).toBe(false);
+      expect(gateFor(text, { gmatScore: 650, greScore: null }).gate.status).not.toBe("符合");
+    }
+    const gmatOnly = parseAcceptedExamTypes("GMAT required. GRE not accepted.");
+    expect(gmatOnly.gmat).toBe(true);
+    expect(gmatOnly.greGeneral).toBe(false);
+    expect(gateFor("GMAT required. GRE not accepted.", { greScore: 325, gmatScore: null }).gate.status).not.toBe("符合");
+  });
+
+  it("invariant: clearly excluded GMAT/GRE never satisfies required gate", () => {
+    const { programs } = getData();
+    const gmatExcl = /GMAT\s+(?:scores?\s+)?(?:is\s+|are\s+)?not\s+accepted|未列\s*GMAT|GMAT\s*n\/a/i;
+    let checkedGmat = 0;
+    for (const prog of programs) {
+      if (prog.admissions.testPolicy !== "必需") continue;
+      const text = prog.admissions.standardizedTests || "";
+      if (gmatExcl.test(text)) {
+        const parsed = parseAcceptedExamTypes(text);
+        if (!parsed.gmat) {
+          checkedGmat += 1;
+          expect(gateFor(text, { gmatScore: 650, greScore: null }).gate.status).not.toBe("符合");
+        }
+      }
+    }
+    expect(checkedGmat).toBeGreaterThan(0);
+  });
 });
