@@ -19,6 +19,7 @@ import {
   countProfileFilled,
   createDemoLingnanProfile,
   createEmptyProfile,
+  isSubstantiveInternship,
 } from "@/lib/client-profile";
 import type { StudentProfile } from "@/lib/types";
 import { cn } from "@/lib/utils";
@@ -113,6 +114,10 @@ export default function ProfilePage() {
       ...draft,
       confirmed: true,
       updatedAt: new Date().toISOString(),
+      competitiveness: {
+        ...draft.competitiveness,
+        internships: draft.competitiveness.internships.filter(isSubstantiveInternship),
+      },
     };
     setProfile(confirmed);
     setDraft(confirmed);
@@ -650,7 +655,7 @@ export default function ProfilePage() {
                             {
                               org: "",
                               role: "",
-                              durationMonths: 3,
+                              durationMonths: null,
                               highlight: "",
                               quality: "待评估",
                             },
