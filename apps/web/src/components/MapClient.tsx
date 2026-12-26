@@ -234,6 +234,8 @@ export function MapClient({
               {item.durationMonths ? `${item.durationMonths}个月` : item.durationText.slice(0, 8)}
             </div>
             <button
+              aria-label={`${inCompare ? "取消对比" : "加入对比"} ${item.schoolNameZh || item.schoolNameEn} ${item.name}`}
+              aria-pressed={inCompare}
               onClick={(e) => {
                 e.stopPropagation();
                 toggleCompare(item.id);
