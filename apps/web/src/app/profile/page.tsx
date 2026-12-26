@@ -19,6 +19,7 @@ import {
   countProfileFilled,
   createDemoLingnanProfile,
   createEmptyProfile,
+  mergeProfileWithDefaults,
 } from "@/lib/client-profile";
 import type { StudentProfile } from "@/lib/types";
 import { cn } from "@/lib/utils";
@@ -69,7 +70,7 @@ export default function ProfilePage() {
       });
       const data = await res.json();
       if (!res.ok) throw new Error(data.error || "解析失败");
-      setDraft(data.profile);
+      setDraft(mergeProfileWithDefaults(data.profile));
       setRawPreview(data.rawPreview || resumeText);
       setExtractNote(
         `已完成结构化拆分（引擎：${data.provider}）。未提及的字段已留空标为「未知」，请你逐项核对纠错后再点击确认。`
@@ -95,7 +96,7 @@ export default function ProfilePage() {
       });
       const data = await res.json();
       if (!res.ok) throw new Error(data.error || "PDF 解析失败");
-      setDraft(data.profile);
+      setDraft(mergeProfileWithDefaults(data.profile));
       setRawPreview(data.rawPreview || "");
       setExtractNote(
         `已从 PDF 内存解析（引擎：${data.provider}）。${data.privacyNotice}`
@@ -505,7 +506,7 @@ export default function ProfilePage() {
                     className={inputCls(draft.eligibility.gmatScore !== null)}
                   />
                 </Field>
-                <Field label="GRE 总分 / Quant">
+                <Field label="GRE 总分 / Q / V">
                   <div className="flex gap-2">
                     <input
                       type="number"
@@ -533,6 +534,19 @@ export default function ProfilePage() {
                       }
                       placeholder="Q"
                       className={cn(inputCls(draft.eligibility.greQuant !== null), "w-20 shrink-0")}
+                    />
+                    <input
+                      type="number"
+                      min={130}
+                      max={170}
+                      value={draft.eligibility.greVerbal ?? ""}
+                      onChange={(e) =>
+                        updateElig({
+                          greVerbal: e.target.value ? Number(e.target.value) : null,
+                        })
+                      }
+                      placeholder="V"
+                      className={cn(inputCls(draft.eligibility.greVerbal !== null), "w-20 shrink-0")}
                     />
                   </div>
                 </Field>

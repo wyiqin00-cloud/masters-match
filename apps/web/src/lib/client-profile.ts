@@ -21,6 +21,7 @@ export function createEmptyProfile(): StudentProfile {
       gmatScore: null,
       greScore: null,
       greQuant: null,
+      greVerbal: null,
       prerequisites: [],
     },
     competitiveness: {
@@ -38,6 +39,19 @@ export function createEmptyProfile(): StudentProfile {
       preferredDurationMaxMonths: null,
       degreePreference: null,
     },
+  };
+}
+
+export function mergeProfileWithDefaults(
+  saved: Partial<StudentProfile> | null | undefined
+): StudentProfile {
+  const defaults = createEmptyProfile();
+  return {
+    ...defaults,
+    ...saved,
+    eligibility: { ...defaults.eligibility, ...(saved?.eligibility ?? {}) },
+    competitiveness: { ...defaults.competitiveness, ...(saved?.competitiveness ?? {}) },
+    preferences: { ...defaults.preferences, ...(saved?.preferences ?? {}) },
   };
 }
 
@@ -64,6 +78,7 @@ export function createDemoLingnanProfile(): StudentProfile {
       gmatScore: null,
       greScore: 325,
       greQuant: 168,
+      greVerbal: null,
       prerequisites: ["微积分", "线性代数", "概率统计", "计量经济学", "公司金融", "Python"],
     },
     competitiveness: {
