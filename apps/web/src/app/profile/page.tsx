@@ -131,10 +131,11 @@ function ProfileEditor() {
 
   const loadDemo = () => {
     const demo = createDemoLingnanProfile();
-    setDraft(demo);
-    setProfile(demo);
+    setDraft({ ...demo, confirmed: false });
+    setRawPreview(null);
+    setSavedToast(false);
     setMode("manual");
-    setExtractNote("已载入岭南学院示例档案，你可以随时修改任意字段或重新上传简历。");
+    setExtractNote("正在预览岭南学院示例。只有点击保存才会替换本机档案。");
   };
 
   const updateElig = (patch: Partial<StudentProfile["eligibility"]>) =>
