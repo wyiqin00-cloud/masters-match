@@ -19,6 +19,7 @@ interface AppContextValue {
   setProfile: (p: StudentProfile) => void;
   resetProfile: () => void;
   hasSavedProfile: boolean;
+  profileReady: boolean;
   compareIds: string[];
   toggleCompare: (id: string) => void;
   clearCompare: () => void;
@@ -35,6 +36,7 @@ const AppContext = createContext<AppContextValue | null>(null);
 
 export function AppProvider({ children }: { children: React.ReactNode }) {
   const [profile, setProfileState] = useState<StudentProfile>(createEmptyProfile());
+  const [profileReady, setProfileReady] = useState(false);
   const [hasSavedProfile, setHasSavedProfile] = useState(false);
   const [compareIds, setCompareIds] = useState<string[]>([]);
   const [compareOpen, setCompareOpen] = useState(false);
@@ -54,6 +56,8 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
       }
     } catch {
       // ignore storage errors
+    } finally {
+      setProfileReady(true);
     }
   }, []);
 
@@ -131,6 +135,7 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
         setProfile,
         resetProfile,
         hasSavedProfile,
+        profileReady,
         compareIds,
         toggleCompare,
         clearCompare,

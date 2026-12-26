@@ -313,3 +313,22 @@ export function discoverPrograms(
     totalEvaluated: programs.length,
   };
 }
+
+/** Compare the complete active set, with unresolved gates distinct from known failures. */
+export function simulationChanges(before: StudentProfile, after: StudentProfile) {
+  const limit = getData().programs.length;
+  const previous = discoverPrograms(before, { limit }).active;
+  const current = discoverPrograms(after, { limit }).active;
+  const old = new Map(previous.map(row => [row.program.id, row]));
+  return current.flatMap(row => {
+    const prior = old.get(row.program.id);
+    if (!prior || (prior.failedGates === 0) === (row.failedGates === 0)) return [];
+    const entered = row.failedGates === 0;
+    const blocker = (entered ? prior : row).keyBlocker ?? "硬性要求";
+    return [{
+      name: (row.program.schoolNameZh || row.program.schoolNameEn) + " · " + row.program.name,
+      direction: entered ? "新增" : "移出",
+      reason: entered ? blocker + "不再明确不符" : blocker + "不符合",
+    }];
+  });
+}

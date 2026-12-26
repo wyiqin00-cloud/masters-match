@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import {
@@ -18,6 +18,7 @@ import {
   Archive,
 } from "lucide-react";
 import { DISCIPLINES, REGIONS } from "@/lib/config";
+import { shouldFallbackToShell, type Pool } from "@/lib/program-pool";
 import type { DatasetStats, ProgramListItem } from "@/lib/types";
 import { useApp } from "./AppContext";
 import { cn } from "@/lib/utils";
@@ -36,8 +37,6 @@ interface QueryResult {
   shellTotal: number;
   items: ProgramListItem[];
 }
-
-type Pool = "full" | "shell";
 
 /** How much of the record upstream has actually collected, in words a reader can act on. */
 function recordBadge(item: ProgramListItem) {
@@ -78,6 +77,8 @@ export function MapClient({
   const [lingnanOnly, setLingnanOnly] = useState(false);
   /** "full" lists records with collected details; "shell" the entries upstream has not filled in yet. */
   const [pool, setPool] = useState<Pool>("full");
+  /** School the list was last entered through; allows one fallback to the shell pool, spent on the first response. */
+  const shellFallbackSchool = useRef<string | null>(null);
 
   const [items, setItems] = useState<ProgramListItem[]>([]);
   const [total, setTotal] = useState(0);
@@ -99,6 +100,19 @@ export function MapClient({
     (s) => region === "全部" || s.region === region
   );
 
+  /** Entering a school (URL, dropdown, region tab) starts from the full pool and re-arms the shell fallback. */
+  const enterSchool = (next: string) => {
+    setSchoolId(next);
+    setPool("full");
+    shellFallbackSchool.current = next || null;
+  };
+
+  // Sync URL query params when navigating between schools from WorldAtlas or links
+  useEffect(() => {
+    setRegion(searchParams.get("region") ?? "全部");
+    enterSchool(searchParams.get("schoolId") ?? "");
+  }, [searchParams]);
+
   useEffect(() => {
     if (page.key !== queryKey) setPage({ key: queryKey, offset: 0 });
     setLoadError(false);
@@ -119,6 +133,7 @@ export function MapClient({
       sp.set("pool", pool);
       sp.set("limit", "100");
       sp.set("offset", String(offset));
+      let switchingPool = false;
       try {
         const res = await fetch(`/api/programs?${sp.toString()}`, {
           signal: ctrl.signal,
@@ -126,18 +141,40 @@ export function MapClient({
         if (!res.ok) throw new Error();
         const data: QueryResult = await res.json();
         if (ctrl.signal.aborted) return;
+        const fTotal = data.fullTotal ?? 0;
+        const sTotal = data.shellTotal ?? 0;
+        // Whatever it says, this is the one response of the current school entry allowed to switch pools.
+        const entrySchoolId = shellFallbackSchool.current;
+        shellFallbackSchool.current = null;
+        // Clicking a school from WorldAtlas whose records are all in the shell pool
+        // (e.g. pending verification) should show them instead of an empty screen.
+        if (
+          shouldFallbackToShell({
+            pool,
+            schoolId,
+            entrySchoolId,
+            fullTotal: fTotal,
+            shellTotal: sTotal,
+          })
+        ) {
+          // The pool change re-runs this effect and that run owns loading; clearing it here would
+          // flash the empty state before the shell list arrives.
+          switchingPool = true;
+          setPool("shell");
+          return;
+        }
         const list: ProgramListItem[] = data.items ?? [];
         setItems(list);
         setTotal(data.total ?? 0);
-        setFullTotal(data.fullTotal ?? 0);
-        setShellTotal(data.shellTotal ?? 0);
+        setFullTotal(fTotal);
+        setShellTotal(sTotal);
         setSelected((prev) =>
           prev && list.some((x) => x.id === prev.id) ? prev : list[0] ?? null
         );
       } catch {
         if (!ctrl.signal.aborted) setLoadError(true);
       } finally {
-        if (!ctrl.signal.aborted) setLoading(false);
+        if (!ctrl.signal.aborted && !switchingPool) setLoading(false);
       }
     }, 100);
     return () => {
@@ -266,13 +303,12 @@ export function MapClient({
     setRegion("全部");
     setDiscipline("全部");
     setKind("全部");
-    setSchoolId("");
     setQ("");
     setVerifiedOnly(false);
     setTestWaivedOnly(false);
     setHasCasesOnly(false);
     setLingnanOnly(false);
-    setPool("full");
+    enterSchool("");
   };
 
   return (
@@ -339,7 +375,7 @@ export function MapClient({
                 key={r}
                 onClick={() => {
                   setRegion(r);
-                  setSchoolId("");
+                  enterSchool("");
                 }}
                 className={cn(
                   "px-3.5 py-1 text-[12.5px] rounded-full transition-all",
@@ -369,7 +405,7 @@ export function MapClient({
 
         <select
           value={schoolId}
-          onChange={(e) => setSchoolId(e.target.value)}
+          onChange={(e) => enterSchool(e.target.value)}
           className="h-9 px-3 bg-white/85 border border-rule rounded-full text-[12.5px] text-ink focus:outline-none focus:border-oxford max-w-[220px] truncate"
         >
           <option value="">全部院校（{visibleSchools.length}）</option>
@@ -461,6 +497,29 @@ export function MapClient({
                     </button>
                   </div>
                 </>
+              ) : pool === "shell" && fullTotal > 0 ? (
+                <>
+                  <p className="font-display text-[20px] font-bold text-ink-secondary mb-2">
+                    当前条件下没有匹配的待核验条目
+                  </p>
+                  <p className="text-[13px] text-ink-muted mb-4">
+                    可尝试放宽搜索或筛选条件，或回到资料较全的项目。
+                  </p>
+                  <div className="flex flex-wrap justify-center gap-2">
+                    <button
+                      onClick={() => setPool("full")}
+                      className="px-4 py-1.5 text-[12.5px] rounded-full bg-oxford text-paper-light hover:bg-oxford-hover"
+                    >
+                      回到资料较全的项目
+                    </button>
+                    <button
+                      onClick={resetAll}
+                      className="px-4 py-1.5 text-[12.5px] border border-oxford text-oxford rounded-full hover:bg-oxford-soft"
+                    >
+                      重置全部筛选
+                    </button>
+                  </div>
+                </>
               ) : (
                 <>
                   <p className="font-display text-[20px] font-bold text-ink-secondary mb-2">
@@ -486,12 +545,16 @@ export function MapClient({
                     <Archive className="w-4 h-4 text-brass shrink-0" />
                     待核验补充池：这些条目上游还没收集到学费、语言等明细
                   </span>
-                  <button
-                    onClick={() => setPool("full")}
-                    className="shrink-0 text-oxford hover:underline underline-offset-4"
-                  >
-                    收起
-                  </button>
+                  {fullTotal > 0 ? (
+                    <button
+                      onClick={() => setPool("full")}
+                      className="shrink-0 text-oxford hover:underline underline-offset-4"
+                    >
+                      收起
+                    </button>
+                  ) : (
+                    <span className="shrink-0 text-ink-faint">当前条件下没有资料较全的项目</span>
+                  )}
                 </div>
               )}
               {items.map((item) => renderRow(item, pool === "shell"))}
