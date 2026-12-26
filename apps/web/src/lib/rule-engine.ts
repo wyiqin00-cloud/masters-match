@@ -133,8 +133,74 @@ export function evaluateRulesDeterministic(
     } else if (/无官方最低|整体评估|不设/.test(gpaHard)) {
       status = "符合";
     } else {
+      const scoreMatches = Array.from(
+        gpaHard.matchAll(/(\d\.\d{1,2})\s*(?:\/|\s*out of\s*)\s*4(?:\.0)?/gi)
+      );
+      const firstNumIdx = scoreMatches[0]?.index ?? -1;
+      const gradIdx = gpaHard.search(/毕业|graduation|degree requirement/i);
+      const noAdmissionMin =
+        /未列最低|无官方.{0,4}最低|无申请.{0,4}最低|未设.{0,4}最低/.test(gpaHard);
+      const isGraduationScore =
+        gradIdx !== -1 &&
+        ((firstNumIdx !== -1 && gradIdx < firstNumIdx) || noAdmissionMin);
+      const isPreferredRef =
+        /优先|建议|推荐|preferred|competitive/i.test(gpaHard);
+
+      const connector =
+        scoreMatches.length >= 2
+          ? gpaHard.slice(
+              (scoreMatches[0].index ?? 0) + scoreMatches[0][0].length,
+              scoreMatches[1].index
+            )
+          : "";
+      const isAndMulti = scoreMatches.length >= 2 && /且|\band\b/i.test(connector);
+      const isOrMulti = scoreMatches.length >= 2 && /或|\bor\b/i.test(connector);
       const m = gpaHard.match(/(\d\.\d{1,2})\s*(?:\/|\s*out of\s*)?\s*4/i);
-      if (m && gpa4 !== null) {
+
+      if (isGraduationScore) {
+        status = "待核";
+        nextStep = "该分数为毕业要求，入学线需核对官网";
+      } else if (isPreferredRef) {
+        if (m && gpa4 !== null) {
+          const req = parseFloat(m[1]);
+          status = gpa4 >= req ? "符合" : "待核";
+          nextStep =
+            status === "待核"
+              ? `约 ${req}/4.0 为优先/建议参考分而非硬性淘汰线，低于参考分仍可申请，需结合整体背景与竞争情况评估`
+              : null;
+        } else {
+          status = "待核";
+          nextStep = "需人工核对具体学校/院系换算口径";
+        }
+      } else if (isAndMulti && m && gpa4 !== null) {
+        const req = parseFloat(m[1]);
+        const subReq = parseFloat(scoreMatches[1][1]);
+        if (gpa4 < req) {
+          status = "不符合";
+          nextStep = `官网要求约 ${req}/4.0，需评估后续提分或替代条件`;
+        } else {
+          const termLabel = /最近三个学期|三个学期/.test(gpaHard)
+            ? "最近三个学期"
+            : "最近学期";
+          status = "待核";
+          nextStep = `累计 GPA 已达 ${req}/4.0，仍需补充最近学期成绩（${termLabel}要求 ≥ ${subReq}/4.0）后再判断`;
+          studentMissing.add(`${termLabel} GPA 成绩`);
+        }
+      } else if (isOrMulti && m && gpa4 !== null) {
+        const req = parseFloat(m[1]);
+        const altReq = parseFloat(scoreMatches[1][1]);
+        if (gpa4 >= req) {
+          status = "符合";
+          nextStep = null;
+        } else {
+          const hasLastTwoYears = /最后两年|last two years/i.test(gpaHard);
+          status = "待核";
+          nextStep = hasLastTwoYears
+            ? `累计 GPA 未达 ${req}/4.0，可补充最后两年成绩（要求 ≥ ${altReq}/4.0）后再判断`
+            : `当前 GPA 未达 ${req}/4.0，可补充另一项 GPA 条件成绩（参考线 ${altReq}/4.0）后再判断`;
+          if (hasLastTwoYears) studentMissing.add("最后两年 GPA 成绩");
+        }
+      } else if (m && gpa4 !== null) {
         const req = parseFloat(m[1]);
         status = gpa4 >= req ? "符合" : "不符合";
         nextStep = status === "不符合" ? `官网要求约 ${req}/4.0，需评估后续提分或替代条件` : null;
