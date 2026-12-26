@@ -428,8 +428,8 @@ export function MapClient({
           {[
             { label: "仅已核验", active: verifiedOnly, toggle: () => setVerifiedOnly(!verifiedOnly) },
             { label: "免/可选标化", active: testWaivedOnly, toggle: () => setTestWaivedOnly(!testWaivedOnly) },
-            { label: "含真实案例", active: hasCasesOnly, toggle: () => setHasCasesOnly(!hasCasesOnly) },
-            { label: "岭院关联", active: lingnanOnly, toggle: () => setLingnanOnly(!lingnanOnly) },
+            { label: "含公开项目案例", active: hasCasesOnly, toggle: () => setHasCasesOnly(!hasCasesOnly) },
+            { label: "岭院校级或项目关联", active: lingnanOnly, toggle: () => setLingnanOnly(!lingnanOnly) },
           ].map((chip) => (
             <button
               key={chip.label}
@@ -509,7 +509,7 @@ export function MapClient({
                     当前条件下暂无匹配项目
                   </p>
                   <p className="text-[13px] text-ink-muted mb-4">
-                    可尝试放宽地区、学科或取消「仅已核验 / 含真实案例」筛选条件。
+                    可尝试放宽地区、学科或取消「仅已核验 / 含公开项目案例」筛选条件。
                   </p>
                   <button
                     onClick={resetAll}

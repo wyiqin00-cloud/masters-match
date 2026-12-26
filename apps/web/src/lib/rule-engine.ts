@@ -178,7 +178,7 @@ export function evaluateRulesDeterministic(
       changeable: true,
       nextStep: engText ? "核对六级/雅思/托福是否满足当年豁免线" : null,
     });
-  } else if (!engText || isUnknownText(engText)) {
+  } else if (!engText || isUnknownText(engText) || (program.hasApacDetails && !ieltsMin && !toeflMin)) {
     programMissing.add("官方英语成绩门槛（雅思/托福总分及单项）");
     gates.push({
       id: "english-gate",

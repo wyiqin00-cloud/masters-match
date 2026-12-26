@@ -105,7 +105,7 @@ function toCard(item: ProgramListItem, state: SandboxState): SandboxProgramCard 
   if (qsNum !== null && qsNum <= 50) tags.push(qs.label);
   if (cityInfo?.carNeeded === "不需要（地铁/公交便利）") tags.push("免开车");
   if (cityInfo?.carNeeded === "建议或需要开车") tags.push("需开车");
-  if (item.hasLingnan) tags.push("有岭南关联");
+  if (item.hasLingnan) tags.push("岭院记录仅供参考");
 
   return {
     id: item.id,

@@ -60,6 +60,7 @@ interface DataCache {
 }
 
 let cache: DataCache | null = null;
+let snapshotTime = 0;
 
 function readJson<T>(filename: string): T {
   const dir = path.join(process.cwd(), "src", "data", "canonical");
@@ -110,6 +111,12 @@ export function resolveDeadlineStatus(
 }
 
 export function getData(): DataCache {
+  // The generator writes stats last. Next dev does not track JSON read via fs.
+  if (process.env.NODE_ENV === "development") {
+    const stamp = fs.statSync(path.join(process.cwd(), "src/data/canonical/stats.json")).mtimeMs;
+    if (stamp !== snapshotTime) cache = null;
+    snapshotTime = stamp;
+  }
   if (cache) return cache;
   const schools = readJson<School[]>("schools.json");
   const schoolById = new Map(schools.map((s) => [s.id, s]));
@@ -126,7 +133,7 @@ export function getData(): DataCache {
   const casesByProgram = new Map<string, AlumniCase[]>();
   const casesBySchool = new Map<string, AlumniCase[]>();
   for (const c of cases) {
-    if (c.programId) {
+    if (c.programId && c.isProgramCase) {
       const arr = casesByProgram.get(c.programId) ?? [];
       arr.push(c);
       casesByProgram.set(c.programId, arr);
@@ -170,7 +177,7 @@ export function getData(): DataCache {
       testPolicy: p.admissions.testPolicy,
       ruleCount,
       caseCount: (casesByProgram.get(p.id) ?? []).length,
-      hasLingnan: Boolean(p.lingnan),
+      hasLingnan: p.lingnan?.supported === true,
       checkedAt: p.provenance.checkedAt,
       sourceUrl: p.provenance.sourceUrl,
       sourceIds: p.provenance.sourceIds,
@@ -206,10 +213,11 @@ export function getProgramDetail(id: string) {
   const school = data.schoolById.get(program.schoolId) ?? null;
   const rules = data.rulesByProgram[id] ?? [];
   const programCases = data.casesByProgram.get(id) ?? [];
-  const schoolCases =
-    programCases.length > 0
-      ? []
-      : (data.casesBySchool.get(program.schoolId) ?? []).slice(0, 6);
+  // Candidate links can point across institutions. Keep them out of case counts.
+  const schoolCases = data.cases.filter((c) =>
+    !c.isProgramCase && (c.candidateProgramId === id || c.programId === id ||
+      (!c.candidateProgramId && !c.programId && c.schoolId === program.schoolId))
+  );
 
   const sourceIdSet = new Set<string>(program.provenance.sourceIds);
   for (const r of rules) for (const sid of r.sourceIds) sourceIdSet.add(sid);
@@ -298,7 +306,7 @@ export function queryPrograms(params: ProgramQueryParams) {
     return true;
   });
 
-  // Sort: most complete records first, then Lingnan links, rules, cases, focus level
+  // School partnerships are reference material only and never affect ranking.
   const focusScore: Record<string, number> = {
     重点关注: 3,
     有条件关注: 2,
@@ -306,7 +314,6 @@ export function queryPrograms(params: ProgramQueryParams) {
   };
   const rank = (i: ProgramListItem) =>
     i.completeness * 1000 +
-    (i.hasLingnan ? 400 : 0) +
     (i.caseCount > 0 ? 200 : 0) +
     (i.ruleCount > 0 ? 200 : 0) +
     (focusScore[i.focusLevel] ?? 0);
