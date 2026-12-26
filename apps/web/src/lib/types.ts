@@ -262,6 +262,7 @@ export interface StudentProfile {
     ieltsWriting: number | null;
     ieltsSpeaking: number | null;
     toeflOverall: number | null;
+    toeflScale?: "legacy" | "new"; // default "legacy" (0–120); "new" = 1–6 scale since 2026-01-21
     cet6Score: number | null;
     standardizedTest: "GMAT" | "GRE" | "未考" | null;
     gmatScore: number | null;
