@@ -1,5 +1,8 @@
 import { NextRequest, NextResponse } from "next/server";
-import type { SandboxEvaluation, SandboxState } from "@/lib/agent/sandbox";
+import { sanitizeAgentText } from "@/lib/agent/guardrails";
+import { checkRateLimit } from "@/lib/agent/rate-limit";
+import { parseRequest } from "@/lib/agent/request";
+import { SandboxInsightRequestSchema } from "@/lib/agent/schemas";
 
 const SYSTEM_PROMPT = `你是「寻津」的沙盘解说员（说话直白、犀利、真能“指点迷津”的岭南红灰小狮子）。
 场景：用户刚在选校沙盘里做了一个动作（选了 A 还是 B、点了太贵/太冲/不喜欢、或拉动滑杆），你**绝对不要向用户提问**，只输出 **1 句锐评/点拨**（28–68字）：
@@ -8,15 +11,26 @@ const SYSTEM_PROMPT = `你是「寻津」的沙盘解说员（说话直白、犀
 - 只返回严格 JSON：{ "insight": "...", "inferred_pref": "4-10字简短偏好结论（可选）" }`;
 
 export async function POST(req: NextRequest) {
+  const rl = checkRateLimit(req, { scope: "sandbox-insight", limit: 40, windowMs: 60_000 });
+  if (!rl.allowed) {
+    return NextResponse.json(
+      { error: "请求过于频繁，请稍后再试" },
+      { status: 429, headers: { "Retry-After": String(rl.retryAfterSec) } }
+    );
+  }
+
   try {
-    const body = await req.json();
-    const state = body?.state as SandboxState | undefined;
-    const evalData = body?.evaluation as Partial<SandboxEvaluation> | undefined;
-    const actionSummary = String(body?.actionSummary ?? "").trim();
+    // Levers and the evaluation snapshot are bounded here before anything reaches the model.
+    const parsedReq = await parseRequest(req, SandboxInsightRequestSchema, "请求参数无效");
+    if (!parsedReq.ok) return parsedReq.response;
+    const { state, evaluation: evalData, actionSummary } = parsedReq.data;
+    const fallbackInsight =
+      evalData.insight || "候选池已按你的动作重算，可以继续下一组对比。";
+    const hasBaseline = Object.keys(state).length > 0;
 
     if (!process.env.DEEPSEEK_API_KEY?.trim() || !actionSummary) {
       return NextResponse.json({
-        insight: evalData?.insight ?? "候选池已按你的动作重算，可以继续下一组对比。",
+        insight: fallbackInsight,
         provider: "heuristic",
       });
     }
@@ -41,9 +55,11 @@ export async function POST(req: NextRequest) {
           {
             role: "user",
             content: JSON.stringify({
-              baseline: state
+              baseline: hasBaseline
                 ? {
-                    school: state.school === "其他" ? state.customSchool || "其他本科" : "中山大学",
+                    school:
+                      state.customSchool?.trim() ||
+                      (state.school === "其他" ? "其他本科" : state.school || "中山大学"),
                     gpaBand: state.gpaBand,
                     language: state.language,
                     hasInternship: state.hasInternship,
@@ -56,17 +72,15 @@ export async function POST(req: NextRequest) {
                   }
                 : null,
               action: actionSummary,
-              pool_snapshot: evalData
-                ? {
-                    matched: evalData.matchedCount,
-                    unknownFee: evalData.unknownFeeCount,
-                    overBudget: evalData.overBudgetCount,
-                    tiers: evalData.tiers,
-                    gmatRequired: evalData.gmatRequiredInPool,
-                    topCountries: evalData.topCountries,
-                  }
-                : null,
-              past_preferences: state?.preferences?.slice(-4) ?? [],
+              pool_snapshot: {
+                matched: evalData.matchedCount,
+                unknownFee: evalData.unknownFeeCount,
+                overBudget: evalData.overBudgetCount,
+                tiers: evalData.tiers,
+                gmatRequired: evalData.gmatRequiredInPool,
+                topCountries: evalData.topCountries,
+              },
+              past_preferences: (state.preferences ?? []).slice(-4),
             }),
           },
         ],
@@ -77,18 +91,21 @@ export async function POST(req: NextRequest) {
     if (res.ok) {
       const data = await res.json();
       const parsed = JSON.parse(data?.choices?.[0]?.message?.content ?? "{}");
-      if (typeof parsed.insight === "string" && parsed.insight.trim()) {
-        return NextResponse.json({
-          insight: parsed.insight.trim(),
-          inferred_pref:
-            typeof parsed.inferred_pref === "string" ? parsed.inferred_pref.trim() : undefined,
-          provider: "deepseek",
-        });
-      }
+      const safeInsight = sanitizeAgentText(parsed.insight, fallbackInsight, {
+        maxChars: 110,
+      });
+      return NextResponse.json({
+        insight: safeInsight,
+        inferred_pref:
+          typeof parsed.inferred_pref === "string"
+            ? sanitizeAgentText(parsed.inferred_pref, "", { maxChars: 24 }) || undefined
+            : undefined,
+        provider: "deepseek",
+      });
     }
 
     return NextResponse.json({
-      insight: evalData?.insight ?? "已按你的取舍更新候选池。",
+      insight: fallbackInsight,
       provider: "fallback",
     });
   } catch (err) {

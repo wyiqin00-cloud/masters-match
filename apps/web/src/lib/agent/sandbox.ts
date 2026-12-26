@@ -1,5 +1,6 @@
-import { getData } from "../data";
-import { classifyFeeStatus } from "../fee-status";
+import { getData } from "@/lib/data";
+import { classifyFeeStatus } from "@/lib/fee-status";
+import { classifyProgramTier } from "@/lib/tiering";
 import { findCityForSchool } from "./cities";
 import {
   durationBucket,
@@ -21,46 +22,25 @@ import type {
 
 export * from "./sandbox-shared";
 
-const ELITE_RE =
-  /oxford|cambridge|lse|london-school-of-economics|imperial|mit|massachusetts-institute|harvard|stanford|princeton|yale|columbia|chicago|upenn|pennsylvania|hec-paris|eth-zurich|london-business-school|pku|s01|s02|s27|s26/i;
-const STRONG_RE =
-  /university-of-warwick|university-of-edinburgh|erasmus|bocconi|essec|escp|nyu|cornell|duke|michigan|carnegie-mellon|uc-berkeley|ucla|northwestern|johns-hopkins|hku|cuhk|hkust/i;
 
 function computeTier(
   item: ProgramListItem,
-  qsNum: number | null,
+  _qsNum: number | null,
   state: SandboxState
 ): "冲刺" | "匹配" | "保底" {
-  let selectivity = 1;
-  if (ELITE_RE.test(item.schoolId) || (qsNum !== null && qsNum <= 35)) {
-    selectivity = 3;
-  } else if (
-    STRONG_RE.test(item.schoolId) ||
-    (qsNum !== null && qsNum <= 100) ||
-    item.testPolicy === "必需"
-  ) {
-    selectivity = 2;
-  }
-
-  // Adjust relative to student's baseline tier (honest heuristic, NOT acceptance probability!)
-  const strongSchool = state.school === "中山大学" || state.school === "985" || state.school === "海本";
-  const strongBg = strongSchool && (state.gpaBand === "85-90" || state.gpaBand === "90+");
-  const weakerGpa = state.gpaBand === "<80";
-  const topGpa = state.gpaBand === "90+";
-
-  if (selectivity === 3) {
-    if (topGpa && strongBg && state.language === "7.0+" && item.testPolicy !== "必需") {
-      return "匹配";
-    }
-    return "冲刺";
-  }
-  if (selectivity === 2) {
-    if (weakerGpa || (!strongSchool && state.gpaBand === "80-85")) return "冲刺";
-    if (topGpa && strongBg && state.hasInternship) return "保底";
-    return "匹配";
-  }
-  if (weakerGpa) return "匹配";
-  return "保底";
+  const strongSchool =
+    state.school === "中山大学" || state.school === "985" || state.school === "海本";
+  return classifyProgramTier({
+    schoolId: item.schoolId,
+    qsRank: item.qsRank,
+    testPolicy: item.testPolicy,
+    student: {
+      strongSchool,
+      gpaBand: state.gpaBand,
+      strongLanguage: state.language === "7.0+",
+      hasInternship: state.hasInternship,
+    },
+  }).tier;
 }
 
 function cleanTuitionDisplay(item: ProgramListItem): string {

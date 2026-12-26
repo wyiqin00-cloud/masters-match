@@ -2,124 +2,32 @@ import { NextRequest, NextResponse } from "next/server";
 import { getData } from "@/lib/data";
 import { classifyFeeStatus } from "@/lib/fee-status";
 import { findCityForSchool } from "@/lib/agent/cities";
-import { parseQsRank } from "@/lib/agent/sandbox-shared";
 import { discoverPrograms } from "@/lib/match-engine";
-import { createEmptyProfile } from "@/lib/client-profile";
-import type { StudentProfile } from "@/lib/types";
-import type { AgentDiagnosisPayload, SlotKey } from "@/lib/agent/types";
-
-function slotsToStudentProfile(slots: Partial<Record<SlotKey, string>>): StudentProfile {
-  const p = createEmptyProfile();
-  p.confirmed = true;
-  p.eligibility.undergradSchool = slots.school ?? null;
-  p.eligibility.major = slots.major ?? null;
-
-  const gpaStr = slots.gpa ?? "";
-  const numM = gpaStr.match(/(\d+(?:\.\d+)?)/);
-  if (numM) {
-    const val = parseFloat(numM[1]);
-    p.competitiveness.gpa = val;
-    if ((slots.gpa_scale ?? "").includes("100") || val > 5) {
-      p.competitiveness.gpaScale = 100;
-    } else if ((slots.gpa_scale ?? "").includes("5")) {
-      p.competitiveness.gpaScale = 5;
-    } else {
-      p.competitiveness.gpaScale = 4;
-    }
-  }
-
-  const langStr = `${slots.language ?? ""} ${slots.language_score ?? ""}`;
-  const ieltsM = langStr.match(/(\d(?:\.\d)?)/);
-  if (/雅思|IELTS/i.test(langStr) && ieltsM) {
-    const v = parseFloat(ieltsM[1]);
-    if (v >= 4 && v <= 9) {
-      p.eligibility.englishTest = "IELTS";
-      p.eligibility.ieltsOverall = v;
-    }
-  } else if (/托福|TOEFL/i.test(langStr)) {
-    const tm = langStr.match(/(\d{2,3})/);
-    if (tm) {
-      p.eligibility.englishTest = "TOEFL";
-      p.eligibility.toeflOverall = parseInt(tm[1], 10);
-    }
-  } else if (/还没考|未考/.test(langStr)) {
-    p.eligibility.englishTest = "未考";
-  }
-
-  const testStr = slots.gmat_gre ?? "";
-  const gm = testStr.match(/(\d{3})/);
-  if (/GMAT/i.test(testStr) && gm) {
-    p.eligibility.standardizedTest = "GMAT";
-    p.eligibility.gmatScore = parseInt(gm[1], 10);
-  } else if (/GRE/i.test(testStr) && gm) {
-    p.eligibility.standardizedTest = "GRE";
-    p.eligibility.greScore = parseInt(gm[1], 10);
-  }
-
-  if (slots.courses && !/没修|暂无/.test(slots.courses)) {
-    p.eligibility.prerequisites = slots.courses
-      .split(/[、,，/+\s]+/)
-      .map((x) => x.trim())
-      .filter((x) => x.length >= 1)
-      .slice(0, 10);
-  }
-
-  if (slots.internships && !/暂时没有|没有|无|跳过/.test(slots.internships)) {
-    p.competitiveness.internships = [
-      {
-        org: slots.internships.slice(0, 24),
-        role: "实习经历",
-        durationMonths: 3,
-        highlight: slots.internships,
-        quality: /头部|券商|投行|咨询|MBB|四大/.test(slots.internships)
-          ? "头部机构"
-          : "知名企业",
-      },
-    ];
-  }
-
-  if (slots.research && !/暂时没有|没有|无/.test(slots.research)) {
-    p.competitiveness.research = [slots.research];
-  }
-  if (slots.awards && !/没有|无|跳过/.test(slots.awards)) {
-    p.competitiveness.competitions = [slots.awards];
-  }
-  if (slots.overseas && !/没有|无/.test(slots.overseas)) {
-    p.competitiveness.overseasExperience = slots.overseas;
-  }
-
-  // Preferences
-  const regStr = slots.regions_pref ?? "";
-  const regNoSg = regStr.replace(/新加坡/g, "");
-  const regs: string[] = [];
-  if (/北美|美国|美硕|美博|加拿大|加国/.test(regNoSg) || (/(?<![新])美(?![国])/.test(regNoSg) && !/拉美|南美/.test(regNoSg))) regs.push("北美");
-  if (/欧|英|法|德|荷|瑞/.test(regNoSg)) regs.push("欧洲");
-  if (/港|HK/i.test(regNoSg)) regs.push("香港");
-  if (/新加坡|新国立|南洋|NUS|NTU|SMU/i.test(regStr)) regs.push("新加坡");
-  if (/澳|悉尼|墨尔本|莫纳什|蒙纳什|昆士兰|UNSW|澳国立/i.test(regNoSg)) regs.push("澳洲");
-  if (/大陆|国内|清北|中大/.test(regNoSg)) regs.push("大陆");
-  p.preferences.targetRegions = regs;
-
-  const bStr = slots.budget ?? "";
-  if (/30\s*万以内|30万内/.test(bStr)) p.preferences.budgetMaxWan = 30;
-  else if (/30[–-]50/.test(bStr)) p.preferences.budgetMaxWan = 50;
-  else if (/50[–-]80/.test(bStr)) p.preferences.budgetMaxWan = 80;
-  else {
-    const bm = bStr.match(/(\d{2,3})/);
-    if (bm) p.preferences.budgetMaxWan = parseInt(bm[1], 10);
-  }
-
-  if (/一年/.test(slots.duration ?? "")) p.preferences.preferredDurationMaxMonths = 15;
-  else if (/两年/.test(slots.duration ?? "")) p.preferences.preferredDurationMaxMonths = 28;
-
-  if (slots.target_major) p.preferences.careerDirections = [slots.target_major];
-  return p;
-}
+import { slotsToStudentProfile } from "@/lib/agent/profile-parser";
+import { sanitizeAgentText } from "@/lib/agent/guardrails";
+import { checkRateLimit } from "@/lib/agent/rate-limit";
+import { parseRequest } from "@/lib/agent/request";
+import { AgentDiagnoseRequestSchema } from "@/lib/agent/schemas";
+import { pickTierBuckets } from "@/lib/agent/tier-buckets";
+import {
+  classifyProgramTier,
+  deriveStudentStrengthSignals,
+} from "@/lib/tiering";
+import type { AgentDiagnosisPayload } from "@/lib/agent/types";
 
 export async function POST(req: NextRequest) {
+  const rl = checkRateLimit(req, { scope: "agent-diagnose", limit: 15, windowMs: 60_000 });
+  if (!rl.allowed) {
+    return NextResponse.json(
+      { error: "诊断请求过于频繁，请稍后再试" },
+      { status: 429, headers: { "Retry-After": String(rl.retryAfterSec) } }
+    );
+  }
+
   try {
-    const body = await req.json();
-    const slots = (body?.slots ?? {}) as Partial<Record<SlotKey, string>>;
+    const parsedReq = await parseRequest(req, AgentDiagnoseRequestSchema, "请求参数无效");
+    if (!parsedReq.ok) return parsedReq.response;
+    const slots = parsedReq.data.slots;
     const profile = slotsToStudentProfile(slots);
     const { cases, schoolById, programById } = getData();
 
@@ -156,54 +64,47 @@ export async function POST(req: NextRequest) {
     const working = preferred.length >= 9 ? preferred : enriched.filter((e) => e.regionMatch);
     const finalPool = working.length >= 6 ? working : enriched;
 
-    // Bucket into 冲刺 / 匹配 / 保底 accurately by selectivity + QS + gates (NO acceptance rate!)
-    const ELITE_RE =
-      /oxford|cambridge|lse|london-school-of-economics|imperial|mit|massachusetts-institute|harvard|stanford|princeton|yale|columbia|chicago|upenn|pennsylvania|hec-paris|eth-zurich|london-business-school|pku|s01|s02|s27|s26/i;
+    // Shared tiering model separates hard-gate blockage from competition tier (NO acceptance rate!)
+    const studentStrength = deriveStudentStrengthSignals({
+      undergradSchool: profile.eligibility.undergradSchool,
+      gpa: profile.competitiveness.gpa,
+      gpaScale: profile.competitiveness.gpaScale,
+      ieltsOverall: profile.eligibility.ieltsOverall,
+      toeflOverall: profile.eligibility.toeflOverall,
+      internshipCount: profile.competitiveness.internships.length,
+    });
 
-    const getSelectivity = (e: (typeof enriched)[number]) => {
-      const qsNum = parseQsRank(e.r.program.qsRank).num;
-      const isElite = ELITE_RE.test(e.r.program.schoolId) || (qsNum !== null && qsNum <= 35);
-      const isTop80 = qsNum !== null && qsNum <= 80;
-      if (isElite) return 3;
-      if (e.r.failedGates > 0 || e.r.program.testPolicy === "必需") return 3;
-      if (isTop80 || /university-of-warwick|university-of-edinburgh|erasmus|bocconi|essec|escp|nyu|cornell|duke|michigan/i.test(e.r.program.schoolId)) return 2;
-      return 1;
-    };
+    const tierOf = (e: (typeof enriched)[number]) =>
+      classifyProgramTier({
+        schoolId: e.r.program.schoolId,
+        qsRank: e.r.program.qsRank,
+        testPolicy: e.r.program.testPolicy,
+        failedGates: e.r.failedGates,
+        student: studentStrength,
+      });
 
     const sortedPool = [...finalPool].sort((a, b) => {
-      const sa = getSelectivity(a);
-      const sb = getSelectivity(b);
-      if (sb !== sa) return sb - sa;
+      const ta = tierOf(a);
+      const tb = tierOf(b);
+      if (tb.selectivity !== ta.selectivity) return tb.selectivity - ta.selectivity;
       return b.r.signals.eligibilityCertainty - a.r.signals.eligibilityCertainty;
     });
 
-    const reach = sortedPool.filter((e) => getSelectivity(e) === 3).slice(0, 3);
-    const usedIds = new Set(reach.map((e) => e.r.program.id));
-    const match = sortedPool
-      .filter((e) => !usedIds.has(e.r.program.id) && getSelectivity(e) === 2)
-      .slice(0, 3);
-    match.forEach((e) => usedIds.add(e.r.program.id));
-    const safety = sortedPool
-      .filter((e) => !usedIds.has(e.r.program.id) && getSelectivity(e) === 1)
-      .slice(0, 3);
-    // If a narrow region filter has < 3 low-tier schools, backfill safety from remaining lowest selectivity
-    if (safety.length < 3) {
-      const extra = [...sortedPool]
-        .reverse()
-        .filter((e) => !usedIds.has(e.r.program.id) && !safety.includes(e))
-        .slice(0, 3 - safety.length);
-      safety.push(...extra);
-    }
+    // 保底 is never padded with programs that fail a hard gate: those stay in 冲刺 as 补齐后申.
+    const picked = pickTierBuckets(sortedPool, tierOf);
+    const { reach, match, safety } = picked;
 
     const toCard = (
       entry: (typeof finalPool)[number],
-      tierLabel: "冲刺" | "匹配" | "保底"
+      tierLabel: "冲刺" | "匹配" | "保底",
+      backfilled = false
     ) => {
       const fee = classifyFeeStatus({
         display: entry.r.program.tuitionDisplay,
         tuitionWan: entry.r.program.tuitionWan,
         kind: entry.r.program.kind,
       });
+      const blocked = tierOf(entry).hardGateBlocked;
       return {
       id: entry.r.program.id,
       name: entry.r.program.name,
@@ -222,14 +123,15 @@ export async function POST(req: NextRequest) {
       verificationStatus: entry.r.program.verificationStatus,
       whyTier:
         tierLabel === "冲刺"
-          ? entry.r.keyBlocker
+          ? blocked && entry.r.keyBlocker
             ? `存在待补硬项：${entry.r.keyBlocker}`
             : `院校/标化要求较高，建议按高标准准备`
           : tierLabel === "匹配"
             ? `${entry.r.summaryReason}${entry.cityInfo ? ` · ${entry.cityInfo.city}` : ""}`
-            : `标化要求相对友好或条件核对较清晰，可作缓冲`,
-      advice:
-        entry.r.failedGates > 0
+            : backfilled
+              ? "当前条件下保底项不足，以门槛相对友好的可选项目补位"
+              : "标化要求相对友好或条件核对较清晰，可作缓冲",
+      advice: blocked
           ? ("补齐后申" as const)
           : entry.r.program.verificationStatus !== "已核验"
             ? ("谨慎考虑" as const)
@@ -364,10 +266,10 @@ export async function POST(req: NextRequest) {
         if (res.ok) {
           const d = await res.json();
           const parsed = JSON.parse(d?.choices?.[0]?.message?.content ?? "{}");
-          if (parsed.biggestGap) biggestGap = String(parsed.biggestGap);
-          if (parsed.gapAction) gapAction = String(parsed.gapAction);
-          if (parsed.firstPriority) firstPriority = String(parsed.firstPriority);
-          if (parsed.priorityReason) priorityReason = String(parsed.priorityReason);
+          biggestGap = sanitizeAgentText(parsed.biggestGap, biggestGap, { maxChars: 36 });
+          gapAction = sanitizeAgentText(parsed.gapAction, gapAction, { maxChars: 90 });
+          firstPriority = sanitizeAgentText(parsed.firstPriority, firstPriority, { maxChars: 30 });
+          priorityReason = sanitizeAgentText(parsed.priorityReason, priorityReason, { maxChars: 72 });
           providerUsed = "deepseek";
         }
       } catch {
@@ -386,7 +288,10 @@ export async function POST(req: NextRequest) {
       buckets: [
         { label: "冲刺", items: reach.map((e) => toCard(e, "冲刺")) },
         { label: "匹配", items: match.map((e) => toCard(e, "匹配")) },
-        { label: "保底", items: safety.map((e) => toCard(e, "保底")) },
+        {
+          label: "保底",
+          items: safety.map((e) => toCard(e, "保底", picked.backfilled.has(e))),
+        },
       ],
       avoidList,
       conflictOptions: [
