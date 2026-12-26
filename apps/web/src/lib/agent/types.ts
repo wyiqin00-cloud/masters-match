@@ -142,7 +142,7 @@ export interface ChatMessage {
   questions?: AgentTurnQuestion[];
   hint?: string;
   createdAt: number;
-  kind?: "normal" | "results_banner" | "tool_result";
+  kind?: "normal" | "results_banner" | "tool_result" | "resume_followup";
 }
 
 export interface CityLifestyle {

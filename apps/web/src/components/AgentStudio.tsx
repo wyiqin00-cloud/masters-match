@@ -26,6 +26,8 @@ import {
   isAIBlockedRequest,
   buildAIRequestBase,
 } from "@/lib/model-settings";
+import { useResumeReview } from "@/lib/resume-review";
+import { ResumeReviewPanel } from "./ResumeReviewPanel";
 import {
   AGENT_STORAGE_KEY,
   mergeAgentSlotsIntoProfile,
@@ -123,6 +125,7 @@ export function AgentStudio({ stats, atlasSchools }: Props) {
   };
 
   const fileRef = useRef<HTMLInputElement>(null);
+  const resumeReview = useResumeReview();
   const inputRef = useRef<HTMLInputElement>(null);
   const endRef = useRef<HTMLDivElement>(null);
   const toolKindRef = useRef<ToolKind>("timeline");
@@ -369,106 +372,97 @@ export function AgentStudio({ stats, atlasSchools }: Props) {
     callTurn(`这项先跳过`, merged);
   };
 
+  // #72 (评审补充)：选文件只做浏览器本地读取，正文进入可编辑预览；
+  // 用户确认后才按当前模式发送，取消则零请求。
   const handleResumeUpload = async (file: File) => {
     setStarted(true);
-    setBusy(true);
     setMessages((prev) => [
       ...prev,
       {
         id: `u-file-${Date.now()}`,
         role: "user",
-        text: `已上传简历：${file.name}`,
+        text: `已选择简历文件：${file.name}`,
         createdAt: Date.now(),
       },
     ]);
-    const aiParams = buildAIRequestBase();
-    if (isAIBlockedRequest(aiParams)) {
-      setMessages((prev) => [
-        ...prev,
-        {
-          id: `a-file-${Date.now()}-blocked`,
-          role: "agent",
-          text: aiBlockedMessage(aiParams.blocked),
-          createdAt: Date.now(),
-        },
-      ]);
-      return;
-    }
-    try {
-      const fd = new FormData();
-      fd.append("file", file);
-      fd.set("useRemoteAI", String(aiParams.useRemoteAI));
-      if ("byok" in aiParams && aiParams.byok) {
-        fd.append("byok", JSON.stringify(aiParams.byok));
-      }
-      const res = await fetch("/api/extract-profile", { method: "POST", body: fd });
-      const data = await res.json();
-      if (!res.ok) throw new Error(data.error || "解析失败");
-      const p = data.profile;
-      const extracted: Partial<Record<SlotKey, string>> = {};
-      if (p.eligibility.undergradSchool) extracted.school = p.eligibility.undergradSchool;
-      if (p.eligibility.major) extracted.major = p.eligibility.major;
-      if (p.eligibility.baoyanStatus) extracted.path = p.eligibility.baoyanStatus;
-      if (p.eligibility.rankPercent) extracted.rank = `前 ${p.eligibility.rankPercent}%`;
-      if (p.eligibility.prerequisites?.length)
-        extracted.courses = p.eligibility.prerequisites.join("、");
-      if (p.eligibility.ieltsOverall) {
-        extracted.language = "雅思已出分";
-        extracted.language_score = `IELTS ${p.eligibility.ieltsOverall}`;
-      } else if (p.eligibility.toeflOverall) {
-        extracted.language = "托福已出分";
-        extracted.language_score = `TOEFL ${p.eligibility.toeflOverall}`;
-      }
-      if (p.eligibility.gmatScore) extracted.gmat_gre = `GMAT ${p.eligibility.gmatScore}`;
-      else if (p.eligibility.greScore) extracted.gmat_gre = `GRE ${p.eligibility.greScore}`;
-      if (p.competitiveness.gpa !== null) {
-        extracted.gpa = String(p.competitiveness.gpa);
-        extracted.gpa_scale = `${p.competitiveness.gpaScale ?? 4} 制`;
-      }
-      if (p.competitiveness.internships?.length) {
-        extracted.internships = p.competitiveness.internships
-          .map((i: { org: string; role: string }) => `${i.org} ${i.role}`)
-          .join("；");
-      }
-      if (p.competitiveness.research?.length)
-        extracted.research = p.competitiveness.research.join("；");
-      if (p.competitiveness.competitions?.length)
-        extracted.awards = p.competitiveness.competitions.join("；");
-      if (p.competitiveness.overseasExperience)
-        extracted.overseas = p.competitiveness.overseasExperience;
-      if (p.preferences.targetRegions?.length)
-        extracted.regions_pref = p.preferences.targetRegions.join("、");
-      if (p.preferences.budgetMaxWan)
-        extracted.budget = `${p.preferences.budgetMaxWan} 万`;
-
-      const nextState: AgentProfileState = {
-        ...agentState,
-        slots: { ...agentState.slots, ...extracted },
-        stage: "goals",
-      };
-      setAgentState(nextState);
-      setMessages((prev) => [
-        ...prev,
-        {
-          id: `a-resume-${Date.now()}`,
-          role: "agent",
-          text: `读完了，已提取 ${Object.keys(extracted).length} 项信息（右上角「档案」里可改）。`,
-          createdAt: Date.now(),
-        },
-      ]);
-      await callTurn("根据简历继续问我还缺的最关键一项", nextState);
-    } catch (err) {
+    await resumeReview.session.selectFile(file);
+    const st = resumeReview.session.getState();
+    if (st.status === "idle" && st.error) {
+      // Read failed locally — nothing was sent; tell the user in-chat.
       setMessages((prev) => [
         ...prev,
         {
           id: `a-err-${Date.now()}`,
           role: "agent",
-          text: err instanceof Error ? err.message : "简历没读取成功，直接打字说说也行。",
+          text: st.error ?? "简历没读取成功，直接打字说说也行。",
           createdAt: Date.now(),
         },
       ]);
-      setBusy(false);
     }
+  };
+
+  /** Slot extraction from an already-parsed profile (runs only after the
+   * user confirms the reviewed text — never automatically on file select). */
+  const applyExtractedProfile = (p: import("@/lib/types").StudentProfile) => {
+    const extracted: Partial<Record<SlotKey, string>> = {};
+    if (p.eligibility.undergradSchool) extracted.school = p.eligibility.undergradSchool;
+    if (p.eligibility.major) extracted.major = p.eligibility.major;
+    if (p.eligibility.baoyanStatus) extracted.path = p.eligibility.baoyanStatus;
+    if (p.eligibility.rankPercent) extracted.rank = `前 ${p.eligibility.rankPercent}%`;
+    if (p.eligibility.prerequisites?.length)
+      extracted.courses = p.eligibility.prerequisites.join("、");
+    if (p.eligibility.ieltsOverall) {
+      extracted.language = "雅思已出分";
+      extracted.language_score = `IELTS ${p.eligibility.ieltsOverall}`;
+    } else if (p.eligibility.toeflOverall) {
+      extracted.language = "托福已出分";
+      extracted.language_score = `TOEFL ${p.eligibility.toeflOverall}`;
+    }
+    if (p.eligibility.gmatScore) extracted.gmat_gre = `GMAT ${p.eligibility.gmatScore}`;
+    else if (p.eligibility.greScore) extracted.gmat_gre = `GRE ${p.eligibility.greScore}`;
+    if (p.competitiveness.gpa !== null) {
+      extracted.gpa = String(p.competitiveness.gpa);
+      extracted.gpa_scale = `${p.competitiveness.gpaScale ?? 4} 制`;
+    }
+    if (p.competitiveness.internships?.length) {
+      extracted.internships = p.competitiveness.internships
+        .map((i) => `${i.org} ${i.role}`)
+        .join("；");
+    }
+    if (p.competitiveness.research?.length)
+      extracted.research = p.competitiveness.research.join("；");
+    if (p.competitiveness.competitions?.length)
+      extracted.awards = p.competitiveness.competitions.join("；");
+    if (p.competitiveness.overseasExperience)
+      extracted.overseas = p.competitiveness.overseasExperience;
+    if (p.preferences.targetRegions?.length)
+      extracted.regions_pref = p.preferences.targetRegions.join("、");
+    if (p.preferences.budgetMaxWan)
+      extracted.budget = `${p.preferences.budgetMaxWan} 万`;
+
+    const nextState: AgentProfileState = {
+      ...agentState,
+      slots: { ...agentState.slots, ...extracted },
+      stage: "goals",
+    };
+    setAgentState(nextState);
+    // #72: the follow-up turn is user-triggered, not automatic — the
+    // extracted fields stay in this tab until the user sends them onward.
+    setMessages((prev) => [
+      ...prev,
+      {
+        id: `a-resume-${Date.now()}`,
+        role: "agent",
+        text: `读完了，已提取 ${Object.keys(extracted).length} 项信息（右上角「档案」里可改）。需要我基于档案继续问缺的信息吗？`,
+        kind: "resume_followup",
+        createdAt: Date.now(),
+      },
+    ]);
+  };
+
+  const confirmResumeReview = async () => {
+    const profile = await resumeReview.session.confirm();
+    if (profile) applyExtractedProfile(profile);
   };
 
   const changeToolKind = (kind: ToolKind) => {
@@ -631,7 +625,7 @@ export function AgentStudio({ stats, atlasSchools }: Props) {
                   <button
                     onClick={() => fileRef.current?.click()}
                     className="w-11 h-11 rounded-full flex items-center justify-center text-ink-muted hover:text-vermilion hover:bg-paper-well transition-colors shrink-0"
-                    title="上传简历 PDF"
+                    title="选择简历文件（浏览器本地读取，不上传）"
                   >
                     <Paperclip className="w-5 h-5" />
                   </button>
@@ -807,6 +801,20 @@ export function AgentStudio({ stats, atlasSchools }: Props) {
                         </div>
                       )}
                       <div>{m.text}</div>
+                      {m.kind === "resume_followup" && (
+                        <div className="pt-1">
+                          <button
+                            type="button"
+                            disabled={busy}
+                            onClick={() =>
+                              callTurn("根据简历继续问我还缺的最关键一项")
+                            }
+                            className="px-4 py-2 rounded-full bg-oxford text-paper-light text-[14px] hover:bg-oxford-hover disabled:opacity-50 transition-colors"
+                          >
+                            基于档案继续提问
+                          </button>
+                        </div>
+                      )}
                     </div>
                   </motion.div>
                 ))}
@@ -945,13 +953,25 @@ export function AgentStudio({ stats, atlasSchools }: Props) {
               </div>
             </div>
 
+            {/* Pre-send resume review (#72): nothing is sent before 确认. */}
+            {resumeReview.state.status !== "idle" && (
+              <div className="px-5 pb-2">
+                <ResumeReviewPanel
+                  state={resumeReview.state}
+                  onTextChange={resumeReview.session.setText.bind(resumeReview.session)}
+                  onConfirm={() => void confirmResumeReview()}
+                  onCancel={() => resumeReview.session.cancel()}
+                />
+              </div>
+            )}
+
             {/* Big Comfortable Centered Composer */}
             <div className="border-t border-rule/80 bg-paper/95 backdrop-blur-md px-5 py-4">
               <div className="max-w-[780px] mx-auto flex items-center gap-2.5 p-2 pl-3 rounded-full bg-paper-card border-2 border-rule-strong shadow-paper focus-within:border-oxford transition-colors">
                 <button
                   onClick={() => fileRef.current?.click()}
                   className="w-10 h-10 rounded-full flex items-center justify-center text-ink-muted hover:text-vermilion hover:bg-paper-well shrink-0"
-                  title="上传简历 PDF"
+                  title="选择简历文件（浏览器本地读取，不上传）"
                 >
                   <Paperclip className="w-5 h-5" />
                 </button>
