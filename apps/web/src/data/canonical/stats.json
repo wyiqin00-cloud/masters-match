@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-22",
+  "generatedAt": "2026-12-23",
   "schoolCount": 146,
   "programCount": 1051,
   "masterCount": 841,
@@ -7,7 +7,7 @@
   "verifiedCount": 414,
   "ruleCount": 885,
   "caseCount": 213,
-  "sourceCount": 2769,
+  "sourceCount": 3020,
   "byRegion": {
     "北美": 438,
     "欧洲": 250,

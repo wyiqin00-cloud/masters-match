@@ -35,8 +35,7 @@ export function parseTargetRegions(raw: string): string[] {
 }
 
 function normalizeScale(scale: number): number | null {
-  // A 4.3 max scale is evaluated on the 4.0 track, same as the inline "x/4.3" fraction.
-  if (scale === 4.3) return 4;
+  if (scale === 4.3) return 4.3;
   return scale === 4 || scale === 5 || scale === 100 ? scale : null;
 }
 
@@ -67,7 +66,7 @@ function inferScaleByMagnitude(val: number): number {
 /** A stated scale only wins when the score can actually live on it ("88 + 100 制", "3.6 + 5分制"). */
 function isPlausibleOnScale(val: number, scale: number): boolean {
   if (scale === 100) return val > 5;
-  return scale === 5 ? val <= 5 : val <= 4.3;
+  return val <= scale;
 }
 
 export function parseGpa(
@@ -91,19 +90,18 @@ export function parseGpa(
   if (hasRank && !hasScoreWord) return { gpa: null, gpaScale: null };
   const afterScoreWord = hasRank
     ? cleaned.match(
-        /(GPA|绩点|均分)\s*[:：]?\s*(\d+(?:\.\d+)?(?:\s*[/／]\s*(?:4(?:\.0)?|4\.3|5(?:\.0)?|100))?)/i
+        /(GPA|绩点|均分)\s*[:：]?\s*(\d+(?:\.\d+)?(?:\s*[/／]\s*(?:\d+(?:\.\d+)?))?)/i
       )
     : null;
   const text = afterScoreWord ? afterScoreWord[2] : cleaned;
 
   // Prefer explicit inline fraction like "4.5/5", "3.7 / 4.0", "87/100".
-  const fracMatch = text.match(/(\d+(?:\.\d+)?)\s*[/／]\s*(4(?:\.0)?|4\.3|5(?:\.0)?|100)/);
+  const fracMatch = text.match(/(?<![\d.–—-])(\d+(?:\.\d+)?)\s*[/／]\s*(\d+(?:\.\d+)?)(?![\d.–—-])/);
   if (fracMatch) {
     const val = parseFloat(fracMatch[1]);
     const scale = parseFloat(fracMatch[2]);
-    if (val > 0 && val <= scale) {
-      return { gpa: val, gpaScale: scale === 4.3 ? 4 : scale };
-    }
+    if (val > 0 && val <= scale && normalizeScale(scale)) return { gpa: val, gpaScale: scale };
+    return { gpa: null, gpaScale: null };
   }
 
   const numMatch = text.match(/(\d+(?:\.\d+)?)/);
@@ -116,6 +114,7 @@ export function parseGpa(
   if (declared !== null && isPlausibleOnScale(val, declared)) {
     return { gpa: val, gpaScale: declared };
   }
+  if (declared !== null && declared < 100 && val <= 5) return { gpa: null, gpaScale: null };
   return { gpa: val, gpaScale: inferScaleByMagnitude(val) };
 }
 
@@ -350,8 +349,8 @@ export function slotsToStudentProfile(
   }
 
   if (slots.budget) {
-    const b = parseBudgetWan(slots.budget);
-    if (b !== null) p.preferences.budgetMaxWan = b;
+    const b = /以上|灵活|不限/.test(slots.budget) ? 999 : parseBudgetWan(slots.budget);
+    if (b !== null) p.preferences.budgetMaxWan = b === 999 ? null : b;
   }
 
   if (/一年/.test(slots.duration ?? "")) p.preferences.preferredDurationMaxMonths = 15;

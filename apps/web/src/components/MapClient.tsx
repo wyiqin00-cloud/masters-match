@@ -53,7 +53,7 @@ function recordBadge(item: ProgramListItem) {
 
 function FieldLabel({ children }: { children: React.ReactNode }) {
   return (
-    <div className="text-[11px] tracking-[0.08em] text-ink-faint mb-1">{children}</div>
+    <div className="text-[11px] tracking-[0.08em] text-ink-secondary mb-1">{children}</div>
   );
 }
 
