@@ -90,6 +90,7 @@ export function MapClient({
 
   const [preview, setPreview] = useState<string | null>(null);
   const [returnId, setReturnId] = useState<string | null>(null);
+  const restoredQuery = useRef<string | null>(null);
   const saveOrigin = (id: string) => {
     const hash = "#map-row-" + encodeURIComponent(id);
     try {
@@ -109,6 +110,8 @@ export function MapClient({
         || ![saved.region, saved.discipline, saved.schoolId, saved.q].every(v => typeof v === "string")
         || ![saved.verifiedOnly, saved.testWaivedOnly, saved.hasCasesOnly, saved.lingnanOnly]
           .every(v => typeof v === "boolean")) return;
+      restoredQuery.current = window.location.search;
+      shellFallbackSchool.current = null;
       setReturnId(decodeURIComponent(location.hash.slice("#map-row-".length)));
       setRegion(saved.region);
       setDiscipline(saved.discipline);
@@ -150,6 +153,10 @@ export function MapClient({
 
   // Sync URL query params when navigating between schools from WorldAtlas or links
   useEffect(() => {
+    // The detail link only returns a row hash. A second effect must not reset
+    // the restored school or shell pool to the empty query on the same mount.
+    if (restoredQuery.current === window.location.search && location.hash.startsWith("#map-row-")) return;
+    restoredQuery.current = null;
     setRegion(searchParams.get("region") ?? "全部");
     enterSchool(searchParams.get("schoolId") ?? "");
   }, [searchParams]);
@@ -177,6 +184,7 @@ export function MapClient({
           signal: ctrl.signal,
         });
         const data: QueryResult = await res.json();
+        if (ctrl.signal.aborted) return;
         const fTotal = data.fullTotal ?? 0;
         const sTotal = data.shellTotal ?? 0;
         // Whatever it says, this is the one response of the current school entry allowed to switch pools.
