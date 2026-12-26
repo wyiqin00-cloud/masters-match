@@ -124,7 +124,7 @@ export async function POST(req: NextRequest) {
     const { cases, schoolById, programById } = getData();
 
     // Run our shared deterministic discovery engine across all 1,051 programs!
-    const disc = discoverPrograms(profile, { limit: 120 });
+    const disc = discoverPrograms(profile, { limit: getData().programs.length });
     const pool = disc.active;
 
     // Filter softly by lifestyle preferences if filled (keep city tags attached!)
