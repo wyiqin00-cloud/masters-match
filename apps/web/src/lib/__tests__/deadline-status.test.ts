@@ -69,6 +69,7 @@ describe("deadlineStatus derived from route requirement windows", () => {
     const allOpen = queryPrograms({ openOnly: true, limit: 5000 }).items;
     if (explicitlyClosed && !isShellProgram(explicitlyClosed)) {
       expect(allOpen.some((i) => i.id === explicitlyClosed.id)).toBe(false);
+    }
   });
 
   it("parses window end times explicitly as UTC+8 (China time) boundaries", () => {
