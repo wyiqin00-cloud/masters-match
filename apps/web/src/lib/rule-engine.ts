@@ -210,7 +210,7 @@ export function evaluateRulesDeterministic(
       const minSub = subScores.length > 0 ? Math.min(...subScores) : null;
       if (ev.ieltsOverall >= ieltsMin) {
         if (ieltsSubMin !== null) {
-          if (minSub === null) {
+          if (minSub === null || (minSub >= ieltsSubMin && subScores.length < 4)) {
             status = "待核";
             studentMissing.add("雅思四个单项成绩");
             nextStep = `总分已达 ${ieltsMin}，请补填听/说/读/写单项确认是否均 ≥ ${ieltsSubMin}`;
@@ -294,14 +294,14 @@ export function evaluateRulesDeterministic(
       label: "标化考试 · GMAT / GRE",
       studentFact: formatTestFact(ev),
       projectBasis: testText.slice(0, 140),
-      status: hasScore ? "符合" : "不符合",
+      status: hasScore ? "符合" : "待核",
       alternativeNote: null,
       evidenceKind: atomicRules.some((r) => r.category === "标化") ? "规则" : "官网",
       sourceIds: sids,
       changeable: true,
       nextStep: hasScore
         ? "核对成绩有效期及官方送分要求"
-        : "该项目要求提交 GMAT 或 GRE，需尽早安排备考与出分",
+        : "该项目要求提交标化成绩，当前未填写（信息待补而非已不达标）；正式申请前必须补交，请尽早安排备考与出分",
     });
   } else if (policy === "统考初试") {
     gates.push({
