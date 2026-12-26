@@ -98,8 +98,8 @@
     {
       "path": "doctoral_programs.json",
       "records": 132,
-      "bytes": 866644,
-      "sha256": "e8f09461eb209d7ac8a238e1318d3ef94b527f9a1b6f01dabdd002654f8ce0e5"
+      "bytes": 866580,
+      "sha256": "5a15023c02d47bb3075640e8989bdeff549ed8063cb4a271a449531e8e75e43c"
     },
     {
       "path": "archived_programs.json",
@@ -164,8 +164,8 @@
     {
       "path": "north_america_benchmark_alignment.json",
       "records": 438,
-      "bytes": 8993758,
-      "sha256": "4888be472e034efa998d6777f7909682f367780d6c9c98190bb4bfc692979140"
+      "bytes": 8993694,
+      "sha256": "38af34d2e54ec2e388cd97ca2340bd047e687703ff30efff3162e7ea2658ddf4"
     },
     {
       "path": "north_america_application_rules.json",
