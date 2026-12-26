@@ -44,6 +44,17 @@ export function evaluateRulesDeterministic(
   const studentMissing = new Set<string>();
   const programMissing = new Set<string>();
   const sids = program.provenance.sourceIds.slice(0, 3);
+  const gateSourceIds = (categories: string[]): string[] => {
+    const matched: string[] = [];
+    for (const rule of atomicRules) {
+      if (!categories.includes(rule.category)) continue;
+      for (const sid of rule.sourceIds) {
+        if (!matched.includes(sid)) matched.push(sid);
+      }
+    }
+    if (matched.length === 0) return sids;
+    return Array.from(new Set([...matched, ...sids])).slice(0, 3);
+  };
   const ev = profile.eligibility;
   const comp = profile.competitiveness;
   const pref = profile.preferences;
@@ -98,7 +109,7 @@ export function evaluateRulesDeterministic(
       status: "待核",
       alternativeNote: null,
       evidenceKind: "待核",
-      sourceIds: sids,
+      sourceIds: gateSourceIds(["学历"]),
       changeable: true,
       nextStep: "查阅官网最新录取细则；不可将往年均分当成硬线",
     });
@@ -153,7 +164,7 @@ export function evaluateRulesDeterministic(
         ? `竞争参考（非硬线）：${program.admissions.gpaCompetitive.slice(0, 60)}`
         : null,
       evidenceKind: atomicRules.some((r) => r.category === "学历") ? "规则" : "官网",
-      sourceIds: sids,
+      sourceIds: gateSourceIds(["学历"]),
       changeable: true,
       nextStep,
     });
@@ -174,7 +185,7 @@ export function evaluateRulesDeterministic(
       status: engText ? "待核" : "不适用",
       alternativeNote: null,
       evidenceKind: engText ? "官网" : "待核",
-      sourceIds: sids,
+      sourceIds: gateSourceIds(["语言"]),
       changeable: true,
       nextStep: engText ? "核对六级/雅思/托福是否满足当年豁免线" : null,
     });
@@ -188,7 +199,7 @@ export function evaluateRulesDeterministic(
       status: "待核",
       alternativeNote: null,
       evidenceKind: "待核",
-      sourceIds: sids,
+      sourceIds: gateSourceIds(["语言"]),
       changeable: true,
       nextStep: "待项目侧核实当年语言最低要求与豁免条件",
     });
@@ -248,7 +259,7 @@ export function evaluateRulesDeterministic(
       status,
       alternativeNote: altNote,
       evidenceKind: atomicRules.some((r) => r.category === "语言") ? "规则" : "官网",
-      sourceIds: sids,
+      sourceIds: gateSourceIds(["语言"]),
       changeable: true,
       nextStep,
     });
@@ -266,7 +277,7 @@ export function evaluateRulesDeterministic(
       status: "不适用",
       alternativeNote: null,
       evidenceKind: "官网",
-      sourceIds: sids,
+      sourceIds: gateSourceIds(["标化"]),
       changeable: true,
       nextStep: null,
     });
@@ -280,7 +291,7 @@ export function evaluateRulesDeterministic(
       status: hasScore ? "符合" : "待核",
       alternativeNote: "非硬性必交（可选提交或符合条件可豁免）",
       evidenceKind: "官网",
-      sourceIds: sids,
+      sourceIds: gateSourceIds(["标化"]),
       changeable: true,
       nextStep: hasScore ? null : "可按竞争情况决定是否补充高分标化以增强竞争力",
     });
@@ -297,7 +308,7 @@ export function evaluateRulesDeterministic(
       status: hasScore ? "符合" : "不符合",
       alternativeNote: null,
       evidenceKind: atomicRules.some((r) => r.category === "标化") ? "规则" : "官网",
-      sourceIds: sids,
+      sourceIds: gateSourceIds(["标化"]),
       changeable: true,
       nextStep: hasScore
         ? "核对成绩有效期及官方送分要求"
@@ -327,7 +338,7 @@ export function evaluateRulesDeterministic(
       status: "待核",
       alternativeNote: null,
       evidenceKind: "待核",
-      sourceIds: sids,
+      sourceIds: gateSourceIds(["标化"]),
       changeable: true,
       nextStep: "核实项目官网对标化考试的最新要求",
     });
@@ -352,7 +363,7 @@ export function evaluateRulesDeterministic(
           : "待核",
       alternativeNote: anyMajor ? "官网明确不限本科专业" : null,
       evidenceKind: "官网",
-      sourceIds: sids,
+      sourceIds: gateSourceIds(["先修"]),
       changeable: anyMajor || Boolean(preText),
       nextStep: anyMajor
         ? null
@@ -408,7 +419,7 @@ export function evaluateRulesDeterministic(
         status: "待核",
         alternativeNote: r.alternativeGroup ? `存在替代选项（组 ${r.alternativeGroup}）` : null,
         evidenceKind: "规则",
-        sourceIds: r.sourceIds.length ? r.sourceIds : sids,
+        sourceIds: r.sourceIds.length ? r.sourceIds.slice(0, 3) : sids,
         changeable: true,
         nextStep: r.applicability ? `适用范围：${r.applicability}` : null,
       });
