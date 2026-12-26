@@ -258,15 +258,10 @@ export function parseBudgetWan(raw: string): number | null {
   // Calendar years are not budgets ("2027入学，预算 60 万").
   const cleaned = text.replace(/\b20[2-3]\d\b/g, " ");
 
-  // "30万以内" states the ceiling directly.
-  const ceiling = cleaned.match(/(\d{2,3})\s*万?\s*(?:以内|以下|之内|内)/);
-  if (ceiling) return parseInt(ceiling[1], 10);
-
-  const range = cleaned.match(/(\d{2,3})\s*(?:[-–—~～至到])\s*(\d{2,3})/);
-  if (range) return parseInt(range[2], 10);
-
-  const single = cleaned.match(/(\d{2,3})\s*万?/);
-  if (single) return parseInt(single[1], 10);
+  const range = cleaned.match(/(\d{1,3}(?:\.\d+)?)\s*万?\s*(?:[-–—~～至到])\s*(\d{1,3}(?:\.\d+)?)/);
+  if (range) return Number(range[2]);
+  const single = cleaned.match(/(?<![\d.])(\d{1,3}(?:\.\d+)?)(?![\d.])\s*万?/);
+  if (single) return Number(single[1]);
   // "不限" only means unlimited when no figure is given at all.
   return null;
 }

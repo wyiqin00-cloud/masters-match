@@ -22,20 +22,32 @@ export function extractDeterministicSlots(message: string, asked?: SlotKey): Ext
     updated[asked] = text;
     return result;
   }
-  const major = text.match(
+  // Only affirmative plans are preferences. A place in an education or work history
+  // and a negated destination must not restrict the next search.
+  const clauses = text.split(/[，。；,;、]/).map(c => c.trim());
+  const positive = clauses.filter(c => !/不要|不想|不考虑|不去|不读|不申请|不打算|排除|不希望/.test(c));
+  const major = positive.join("，").match(
     /(?:目标专业|申请方向|(?:想|要|打算|计划|准备|希望)(?:申请|读|学|申|报|念|转))\s*(?:是|：|:|一个?)?\s*(商业分析|数据分析|金融(?:学)?|经济(?:学)?|会计|税务|管理|量化|BA\b|MiM\b|MiF\b)/i
   );
   if (major) updated.target_major = major[1];
-  const regions = text.split(/[，。；,;、]/).flatMap(part =>
-    (asked === "regions_pref" || /想去|申请|目标地区|考虑|只看|限定|英国|美国|北美|欧洲|香港|新加坡|澳洲|大陆/.test(part))
-      && !/不去|不想去|排除/.test(part) ? parseTargetRegions(part) : []
-  );
+  const regions = positive.flatMap(part => {
+    const plan = part.match(/(?:想去|打算去|希望去|申请|目标地区|考虑|只看|限定|计划去)(.*)/);
+    if (plan) return parseTargetRegions(plan[1]);
+    if (/本科|就读|毕业|工作|交换|实习|曾经|目前在/.test(part)) return [];
+    return asked === "regions_pref" || /^(?:英国|美国|北美|欧洲|香港|新加坡|澳洲|大陆)$/.test(part)
+      ? parseTargetRegions(part) : [];
+  });
   if (regions.length) updated.regions_pref = [...new Set(regions)].join("、");
-  const amount = text.match(/(?:预算\s*(?:是|为|[:：])?\s*)?(\d+(?:\.\d+)?(?:\s*[-–到至]\s*\d+(?:\.\d+)?)?\s*万)/);
-  const budget = parseBudgetWan(amount?.[1] ?? (asked === "budget" && /^\d+$/.test(text) ? text : ""));
-  if (budget !== null) updated.budget = `${budget}万以内`;
-  if (/仅学费|只算学费/.test(text)) updated.budget_scope = "只算学费";
-  else if (/含生活费|含食宿/.test(text)) updated.budget_scope = "含生活费总计";
+
+  const amount = text.match(/预算\s*(?:上限|最多|不超过|是|为|[:：])?\s*(\d+(?:\.\d+)?(?:\s*[-–到至]\s*\d+(?:\.\d+)?)?\s*万?)(?![\d.万])/)
+    ?? (asked === "budget" ? text.match(/^(\d+(?:\.\d+)?\s*万?)(?:以内|以下)?$/) : null);
+  if (amount && !/^\s*(?:以上|起|到不了|或更多)/.test(text.slice((amount.index ?? 0) + amount[0].length))) {
+    const budget = parseBudgetWan(amount[1]);
+    if (budget !== null) updated.budget = `${budget}万以内`;
+  }
+  if (/(?:不含|不算)生活费/.test(text)) updated.budget_scope = "只算学费";
+  else if (/含生活费|含食宿|不只算学费/.test(text)) updated.budget_scope = "含生活费总计";
+  else if (/仅学费|只算学费/.test(text)) updated.budget_scope = "只算学费";
   return result;
 }
 
