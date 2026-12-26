@@ -27,7 +27,6 @@ import {
   getModelKey,
   getModelSettings,
   grantRelayConsent,
-  hasRelayConsent,
   revokeRelayConsent,
   saveModelSettings,
   setModelKey,
@@ -105,7 +104,7 @@ export default function SettingsPage() {
     [refresh]
   );
 
-  /** Connection test: browser-direct first; relay only after explicit consent. */
+  /** Connection test: browser-direct only. */
   const runTest = useCallback(async () => {
     if (!normalizedBase || !modelDraft.trim() || !effectiveKey) {
       setTestResult({
@@ -159,50 +158,14 @@ export default function SettingsPage() {
         setTestResult({ ok: false, via: "error", message: "连接超时，请核对服务地址后重试。" });
         return;
       }
-      // Only connection failures can use an explicitly approved relay.
-    }
-
-    // 2) Relay through this site — only with the user's explicit consent.
-    const consentOk = hasRelayConsent(getModelSettings());
-    if (!consentOk) {
       setTestResult({
-        ok: false,
-        via: "error",
-        message: `浏览器无法直连 ${byokHost(normalizedBase)}（服务商未开放网页直连）。如需通过当前站点 ${window.location.hostname} 转发，请先勾选下方「通过当前站点连接」。`,
-      });
-      return;
-    }
-    try {
-      const res = await fetch("/api/byok/test", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          byok: {
-            provider: providerDraft,
-            model: modelDraft.trim(),
-            baseUrl: normalizedBase,
-            apiKey: effectiveKey,
-          },
-        }),
-      });
-      const data = await res.json();
-      setTestResult({
-        ok: Boolean(data.ok),
-        via: "relay",
-        message: data.ok
-          ? `转发连接成功：${data.model} @ ${data.host}（${data.latencyMs}ms）。密钥仅用于当次请求，不在服务器留存。`
-          : String(data.error ?? "连接测试失败。"),
-      });
-    } catch {
-      setTestResult({
-        ok: false,
-        via: "error",
-        message: "连接测试请求失败，请稍后重试。",
+        ok: false, via: "error",
+        message: "浏览器无法直连，请检查地址和跨域设置，或更换服务商。密钥不会自动转发。",
       });
     }
   }, [effectiveKey, modelDraft, normalizedBase, providerDraft]);
 
-  /** Model list: browser-direct first, relay fallback with consent. */
+  /** Model list: browser-direct only. */
   const fetchModels = useCallback(async () => {
     if (!normalizedBase || !effectiveKey) return;
     setListBusy(true);
@@ -220,15 +183,10 @@ export default function SettingsPage() {
           ? arr.map((m) => (typeof m?.id === "string" ? m.id : "")).filter(Boolean)
           : [];
       };
-      let ids = parseIds(direct);
-      if (direct === null && hasRelayConsent(getModelSettings())) {
-        const res = await fetch("/api/byok/models", {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ baseUrl: normalizedBase, apiKey: effectiveKey }),
-        });
-        const data = await res.json();
-        ids = Array.isArray(data?.models) ? data.models : [];
+      const ids = parseIds(direct);
+      if (ids.length === 1) {
+        setModelDraft(ids[0]);
+        patchPersonal({ model: ids[0] });
       }
       setModelList(ids.slice(0, 200));
     } finally {
@@ -513,7 +471,7 @@ export default function SettingsPage() {
                       <div>
                         你已同意通过当前站点
                         <strong className="mx-1 text-ink">{window.location.hostname}</strong>
-                        转发个人密钥（仅当次请求内存使用，不落盘）。浏览器直连可用时优先直连。
+                        转发顾问及工具请求。模型列表、连接测试和简历导入只走浏览器直连。
                       </div>
                       <button
                         type="button"
@@ -529,7 +487,7 @@ export default function SettingsPage() {
                   ) : (
                     <>
                       <div>
-                        部分服务商不允许浏览器直连。若测试显示无法直连，可同意
+                        模型列表、连接测试和简历导入只走浏览器直连。使用顾问及工具服务可另行同意
                         「通过当前站点
                         <strong className="mx-1 text-ink">{window.location.hostname}</strong>
                         连接」：密钥仅用于当次请求的内存转发，本站不保存、不重复追加路径。拒绝时不会转发。

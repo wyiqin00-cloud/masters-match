@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useState } from "react";
 import { useRouter } from "next/navigation";
 import {
   Upload,
@@ -14,13 +14,11 @@ import {
   ShieldAlert,
 } from "lucide-react";
 import { useApp } from "@/components/AppContext";
-import { byokHost } from "@/lib/ai-byok";
+import { currentReceiverNotice } from "@/lib/resume-review";
 import {
   extractProfileModeAware,
-  extractionReceiverNotice,
   readResumeFileInBrowser,
 } from "@/lib/resume-client";
-import { useModelSettings } from "@/lib/model-settings";
 import {
   DEMO_RESUME_SAMPLE,
   countProfileFilled,
@@ -48,7 +46,6 @@ const REGION_OPTIONS = ["北美", "欧洲", "香港", "新加坡", "澳洲", "�
 export default function ProfilePage() {
   const router = useRouter();
   const { profile, setProfile, resetProfile } = useApp();
-  const { settings: modelSettings } = useModelSettings();
   const [draft, setDraft] = useState<StudentProfile>(profile);
   const [mode, setMode] = useState<"resume" | "manual">("resume");
   const [resumeText, setResumeText] = useState("");
@@ -64,23 +61,16 @@ export default function ProfilePage() {
 
   const { filled, total } = countProfileFilled(draft);
 
-  // Receiver disclosure for the active mode (#72) — shown above the action.
-  const receiverNotice = useMemo(() => {
-    if (modelSettings.mode === "rules") {
-      return extractionReceiverNotice("local-regex", null);
-    }
-    if (modelSettings.mode === "personal") {
-      const host = modelSettings.baseUrl ? byokHost(modelSettings.baseUrl) : null;
-      return extractionReceiverNotice("browser-direct", host);
-    }
-    return extractionReceiverNotice(
-      "site-api",
-      typeof window !== "undefined" ? window.location.hostname : null
-    );
-  }, [modelSettings]);
+  const [receiverNotice, setReceiverNotice] = useState(currentReceiverNotice);
 
   const handleExtractText = async () => {
     if (!resumeText.trim()) return;
+    const destination = currentReceiverNotice();
+    if (destination !== receiverNotice) {
+      setReceiverNotice(destination);
+      setError("接收方或模型已变化，请核对说明后再次确认。");
+      return;
+    }
     setExtracting(true);
     setError(null);
     setExtractNote(null);
@@ -113,6 +103,7 @@ export default function ProfilePage() {
           "未读取到足够的文字内容（扫描版 PDF 无法识别）。请直接粘贴文本，或改用文字版 PDF。"
         );
       }
+      setReceiverNotice(currentReceiverNotice());
       setResumeText(text);
       setExtractNote(
         `已在浏览器本地读取${kind === "pdf" ? "PDF 文字层" : "文件"}（原件未上传本站服务器）。请核对下方正文、删去不愿发送的内容，再点击「由 AI 按字段拆分」。`
@@ -629,13 +620,15 @@ export default function ProfilePage() {
                 </Field>
                 <Field label="满分制">
                   <select
-                    value={draft.competitiveness.gpaScale ?? 4.0}
+                    value={draft.competitiveness.gpaScale ?? ""}
                     onChange={(e) =>
-                      updateComp({ gpaScale: Number(e.target.value) })
+                      updateComp({ gpaScale: e.target.value ? Number(e.target.value) : null })
                     }
                     className={inputCls(true)}
                   >
+                    <option value="">满分制待补填</option>
                     <option value={4}>4.0 制</option>
+                    <option value={4.3}>4.3 制</option>
                     <option value={5}>5.0 制</option>
                     <option value={100}>百分制（100）</option>
                   </select>

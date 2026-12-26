@@ -639,9 +639,9 @@ export function SandboxStudio({ initialEvaluation, atlasSchools, toolsAvailable,
         next.customSchool = schoolStr;
       }
     }
-    if (p.competitiveness.gpa !== null) {
+    if (p.competitiveness.gpa !== null && p.competitiveness.gpaScale) {
       const g = p.competitiveness.gpa;
-      const pct = p.competitiveness.gpaScale === 100 ? g : g <= 4 ? (g / 4) * 100 : (g / 5) * 100;
+      const pct = (g / p.competitiveness.gpaScale) * 100;
       next.gpaBand = pct >= 90 ? "90+" : pct >= 85 ? "85-90" : pct >= 80 ? "80-85" : "<80";
     }
     if (p.eligibility.ieltsOverall) {
