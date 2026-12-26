@@ -612,13 +612,15 @@ export default function ProfilePage() {
                 </Field>
                 <Field label="满分制">
                   <select
-                    value={draft.competitiveness.gpaScale ?? 4.0}
+                    value={draft.competitiveness.gpaScale ?? ""}
                     onChange={(e) =>
-                      updateComp({ gpaScale: Number(e.target.value) })
+                      updateComp({ gpaScale: e.target.value ? Number(e.target.value) : null })
                     }
                     className={inputCls(true)}
                   >
+                    <option value="">满分制待补填</option>
                     <option value={4}>4.0 制</option>
+                    <option value={4.3}>4.3 制</option>
                     <option value={5}>5.0 制</option>
                     <option value={100}>百分制（100）</option>
                   </select>
