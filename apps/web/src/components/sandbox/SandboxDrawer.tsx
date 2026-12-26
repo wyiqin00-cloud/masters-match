@@ -186,7 +186,11 @@ export function SandboxDrawer({
                     </div>
                   )}
 
-                  <input
+                  <datalist id="recommended-programs">
+                    {evaluation.buckets.flatMap(b => b.items.slice(0, 3)).map(p =>
+                      <option key={p.id} value={p.schoolName + " · " + p.name} />)}
+                  </datalist>
+                  <input list="recommended-programs"
                     value={toolTarget}
                     onChange={(e) => setToolTarget(e.target.value)}
                     disabled={!toolsAvailable}
@@ -229,6 +233,12 @@ export function SandboxDrawer({
                     </div>
                   )}
 
+                  {toolOutput && !toolBusy && (
+                    <div className="flex gap-4 text-sm">
+                      <button onClick={() => navigator.clipboard.writeText(toolOutput).catch(() => setToolError("复制失败，请手动选择文字。"))}>复制</button>
+                      <a download={toolKind + ".md"} href={"data:text/markdown;charset=utf-8," + encodeURIComponent(toolOutput)}>导出 Markdown</a>
+                    </div>
+                  )}
                   {toolOutput && (
                     <div className="p-5 rounded-2xl bg-paper border border-rule text-[14.5px] leading-[1.85] text-ink space-y-2 overflow-x-auto [&_h1]:text-[19px] [&_h1]:font-bold [&_h1]:text-oxford [&_h1]:mt-2 [&_h1]:mb-2 [&_h2]:text-[16.5px] [&_h2]:font-bold [&_h2]:text-oxford [&_h2]:mt-4 [&_h2]:mb-1.5 [&_h3]:text-[15px] [&_h3]:font-bold [&_h3]:mt-3 [&_h3]:mb-1 [&_ul]:list-disc [&_ul]:pl-5 [&_ol]:list-decimal [&_ol]:pl-5 [&_strong]:font-bold [&_table]:w-full [&_table]:border-collapse [&_table]:my-3 [&_table]:text-[13px] [&_th]:border [&_th]:border-rule [&_th]:bg-paper-well [&_th]:px-3 [&_th]:py-2 [&_th]:text-left [&_td]:border [&_td]:border-rule [&_td]:px-3 [&_td]:py-2">
                       <ReactMarkdown remarkPlugins={[remarkGfm]}>

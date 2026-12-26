@@ -87,7 +87,7 @@ interface Props {
 }
 
 export function SandboxStudio({ initialEvaluation, atlasSchools, toolsAvailable }: Props) {
-  const { profile, setProfile } = useApp();
+  const { profile, setProfile, hasSavedProfile, resetProfile } = useApp();
   const [screen, setScreen] = useState<Screen>("intro");
   const hydratedRef = useRef(false);
   // 开场幕布（OpeningCurtain）掀起时才开始播放首页入场动画，形成无缝交接。
@@ -354,6 +354,28 @@ export function SandboxStudio({ initialEvaluation, atlasSchools, toolsAvailable 
     return slots;
   };
 
+  const [editableTurn, setEditableTurn] = useState<{
+    id: string; state: SandboxState; profile: StudentProfile; saved: boolean;
+    agent: AgentProfileState; question: AgentTurnQuestion | null; count: number;
+  } | null>(null);
+  const editTurn = (message: ChatMessage) => {
+    const old = editableTurn;
+    if (!old || old.id !== message.id || chatBusy) return;
+    if (budgetTimer.current) clearTimeout(budgetTimer.current);
+    setAgentState(old.agent);
+    setActiveQuestion(old.question);
+    setTurnCount(old.count);
+    setChatRetry(null);
+    setChatError(null);
+    setMessages(prev => prev.slice(0, prev.findIndex(m => m.id === message.id)));
+    setChatInput(message.text);
+    if (old.saved) setProfile(old.profile);
+    else resetProfile();
+    void reEvaluate(old.state, { viewOnly: true, resetPrevCount: true });
+    setEditableTurn(null);
+    chatInputRef.current?.focus();
+  };
+
   const callChatTurn = async (
     text: string,
     overrideState?: AgentProfileState,
@@ -365,6 +387,7 @@ export function SandboxStudio({ initialEvaluation, atlasSchools, toolsAvailable 
     const shown = Boolean(text.trim()) && !options?.hidden;
     const pendingQuestion = activeQuestion;
     const prevTurnCount = turnCount;
+    const before = stateRef.current;
     const userMsgId = `u-${Date.now()}`;
     setChatError(null);
     setChatRetry(null);
@@ -395,6 +418,10 @@ export function SandboxStudio({ initialEvaluation, atlasSchools, toolsAvailable 
         lastUserMessage: text.trim(),
         history: toAgentHistory(messages),
       });
+      setEditableTurn(shown ? {
+        id: userMsgId, state: before, profile, saved: hasSavedProfile,
+        agent: agentState, question: pendingQuestion, count: prevTurnCount,
+      } : null);
       const nextSlots = { ...baseState.slots, ...data.updated_slots };
       const nextSkipped = Array.from(
         new Set([...baseState.skipped, ...(data.skipped_slots ?? [])])
@@ -604,6 +631,7 @@ export function SandboxStudio({ initialEvaluation, atlasSchools, toolsAvailable 
         next.customSchool = "";
       }
       setShowCustomSchool(next.school === "其他");
+      setEditableTurn(null);
       setProfile(imported);
       const recognized = profileAnswers(p);
       const slots = resumeSlots({ ...profileAnswers(imported), ...agentState.slots }, recognized);
@@ -684,6 +712,7 @@ export function SandboxStudio({ initialEvaluation, atlasSchools, toolsAvailable 
   };
 
   const resetAll = () => {
+    setEditableTurn(null);
     setBaselineOpen(false);
     setResumeNote("");
     setShowCustomSchool(false);
@@ -1309,6 +1338,9 @@ export function SandboxStudio({ initialEvaluation, atlasSchools, toolsAvailable 
                         </div>
                       )}
                       <div>{m.text}</div>
+                      {editableTurn?.id === m.id && !chatBusy && (
+                        <button type="button" className="underline text-sm" onClick={() => editTurn(m)}>重新编辑</button>
+                      )}
                       {m.citedPrograms?.map(item => (
                         <Link key={item.id} href={"/programs/" + encodeURIComponent(item.id)} className="block underline text-sm">
                           {item.schoolName} · {item.name} · {item.verificationStatus}
@@ -1538,6 +1570,7 @@ export function SandboxStudio({ initialEvaluation, atlasSchools, toolsAvailable 
             setActiveTaskId={setActiveTaskId}
             timelinePlacement={timelinePlacement}
             setTimelinePlacement={setTimelinePlacement}
+            recommendedPrograms={evaluation.buckets.flatMap(b => b.items.slice(0, 3))}
             timelineConflicts={timelineConflicts}
             setScreen={setScreen}
           />

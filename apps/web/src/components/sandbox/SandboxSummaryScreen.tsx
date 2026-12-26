@@ -11,6 +11,7 @@ import {
   Globe,
   SlidersHorizontal,
 } from "lucide-react";
+import { useApp } from "../AppContext";
 import { FeeStatusBadge } from "@/components/FeeStatusBadge";
 import {
   programKeyNote,
@@ -39,6 +40,7 @@ function SummaryProgramRow({
   item: SandboxProgramCard;
   state: SandboxState;
 }) {
+  const { compareIds, toggleCompare } = useApp();
   const note = programKeyNote(item, state);
   const href = `/programs/${encodeURIComponent(item.id)}`;
   return (
@@ -65,6 +67,10 @@ function SummaryProgramRow({
           )}
           <span>·</span>
           <span>{item.durationText}</span>
+          <button onClick={() => toggleCompare(item.id)} aria-pressed={compareIds.includes(item.id)}
+            aria-label={"对比 " + item.schoolName + " " + item.name} className="underline">
+            {compareIds.includes(item.id) ? "已选" : "对比"}
+          </button>
         </div>
       </div>
 

@@ -58,9 +58,6 @@ export function FontSwitcher() {
     }
   }, []);
 
-  // Keep the homepage chat composer completely clear of floating buttons
-  if (isHome) return null;
-
   const choose = (next: FontPreset) => {
     setPreset(next);
     document.documentElement.dataset.fontPreset = next;
@@ -76,8 +73,8 @@ export function FontSwitcher() {
   return (
     <div
       className={cn(
-        "fixed right-5 z-30 flex flex-col items-end gap-2 transition-all",
-        isProfile ? "bottom-20" : "bottom-5"
+        "fixed right-4 sm:right-5 z-30 flex flex-col items-end gap-2 transition-all",
+        isProfile || isHome ? "bottom-20" : "bottom-5"
       )}
     >
       {open && (
