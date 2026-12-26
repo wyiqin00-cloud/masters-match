@@ -61,7 +61,7 @@ describe("profile sync helpers", () => {
     expect(next.competitiveness.gpa).toBe(88);
     expect(next.competitiveness.gpaScale).toBe(100);
     expect(next.eligibility.ieltsOverall).toBe(7.0);
-    expect(next.preferences.targetRegions).toEqual(["欧洲", "新加坡"]);
+    expect(next.preferences.targetRegions).toEqual(["英国", "新加坡"]);
     expect(next.preferences.budgetMaxWan).toBe(80);
   });
 });
