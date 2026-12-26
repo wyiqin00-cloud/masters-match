@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { getData, resolveDeadlineStatus } from "../data";
+import { getData, queryPrograms, resolveDeadlineStatus } from "../data";
 
 describe("deadlineStatus derived from route requirement windows", () => {
   const pkuId = "ao.a56457fd3b40";
@@ -41,5 +41,143 @@ describe("deadlineStatus derived from route requirement windows", () => {
     expect(resolveDeadlineStatus(raw, new Date("2026-12-24T12:00:00"))).toBe(
       "滚动招生"
     );
+  });
+});
+
+describe("deadlineStatus fallback for single-route admissions.deadlines (#146)", () => {
+  const cloneProgram = (id: string) =>
+    JSON.parse(JSON.stringify(getData().programById.get(id)));
+
+  it("marks all 44 expired mainland exam records 已截止 and hides them from openOnly", () => {
+    const { programs, listItems } = getData();
+    const targets = programs.filter(
+      (p) =>
+        !p.routeRequirements?.length &&
+        p.admissions.deadlines.includes("正式报名2026-10-15至10-24")
+    );
+    expect(targets).toHaveLength(44);
+    expect(targets.map((p) => p.id)).toEqual(
+      expect.arrayContaining(["ao.06bdece461cc", "ao.7b08c15069d8"])
+    );
+    for (const p of targets) {
+      expect(p.deadlineStatus).toBe("已截止");
+    }
+    const targetIds = new Set(targets.map((p) => p.id));
+    for (const item of listItems.filter((i) => targetIds.has(i.id))) {
+      expect(item.deadlineStatus).toBe("已截止");
+    }
+    const openFull = queryPrograms({ openOnly: true, limit: 10000 }).items;
+    const openShell = queryPrograms({
+      openOnly: true,
+      pool: "shell",
+      limit: 10000,
+    }).items;
+    for (const item of [...openFull, ...openShell]) {
+      expect(targetIds.has(item.id)).toBe(false);
+    }
+    const allFull = queryPrograms({ openOnly: false, limit: 10000 }).items;
+    expect(allFull.filter((i) => targetIds.has(i.id))).toHaveLength(44);
+  });
+
+  it("resolves single-route window boundaries in UTC+8 and keeps future windows open", () => {
+    for (const id of ["ao.06bdece461cc", "ao.7b08c15069d8"]) {
+      const raw = cloneProgram(id);
+      expect(raw.routeRequirements ?? []).toHaveLength(0);
+      raw.deadlineStatus = "当届有效";
+      expect(resolveDeadlineStatus(raw, new Date("2026-10-24T15:58:00Z"))).toBe(
+        "当届有效"
+      );
+      expect(resolveDeadlineStatus(raw, new Date("2026-10-24T16:00:00Z"))).toBe(
+        "已截止"
+      );
+    }
+
+    const explicit = cloneProgram("ao.06bdece461cc");
+    explicit.deadlineStatus = "当届有效";
+    explicit.admissions.deadlines = "统考报名 2026-12-24 10:00 至 12-24 18:00";
+    expect(resolveDeadlineStatus(explicit, new Date("2026-12-24T09:59:00Z"))).toBe(
+      "当届有效"
+    );
+    expect(resolveDeadlineStatus(explicit, new Date("2026-12-24T10:00:00Z"))).toBe(
+      "已截止"
+    );
+
+    explicit.admissions.deadlines = "正式报名 2027-01-05 至 2027-01-15";
+    expect(resolveDeadlineStatus(explicit, new Date("2026-12-26T00:00:00Z"))).toBe(
+      "当届有效"
+    );
+  });
+
+  it("leaves records without a date interval and rolling/closed statuses unchanged", () => {
+    const raw = cloneProgram("ao.06bdece461cc");
+    raw.deadlineStatus = "开放/待核具体截点";
+    raw.admissions.deadlines = "10月9日至12日预报名同样有效，后续安排待公布。";
+    expect(resolveDeadlineStatus(raw, new Date("2026-12-26T00:00:00Z"))).toBe(
+      "开放/待核具体截点"
+    );
+    raw.admissions.deadlines = "第一轮已结束，第二轮时间待定。";
+    expect(resolveDeadlineStatus(raw, new Date("2026-12-26T00:00:00Z"))).toBe(
+      "开放/待核具体截点"
+    );
+
+    raw.deadlineStatus = "滚动招生";
+    raw.admissions.deadlines = "正式报名2026-10-15至10-24，已结束。";
+    expect(resolveDeadlineStatus(raw, new Date("2026-12-26T00:00:00Z"))).toBe(
+      "滚动招生"
+    );
+    raw.deadlineStatus = "已截止";
+    raw.admissions.deadlines = "正式报名 2027-01-05 至 2027-01-15";
+    expect(resolveDeadlineStatus(raw, new Date("2026-12-26T00:00:00Z"))).toBe(
+      "已截止"
+    );
+  });
+
+  it("does not close early when later windows or full dates remain", () => {
+    const raw = cloneProgram("ao.06bdece461cc");
+    raw.deadlineStatus = "当届有效";
+    raw.routeRequirements = [];
+    raw.admissions.deadlines =
+      "优先轮 2026-10-01 至 2026-10-29；第二轮 2026-12-01 至 2027-01-15";
+    expect(resolveDeadlineStatus(raw, new Date("2026-12-26T00:00:00Z"))).toBe(
+      "当届有效"
+    );
+
+    const bocconi = getData().programById.get("masters.eu-a06cabf55758");
+    expect(bocconi).toBeDefined();
+    expect(bocconi?.routeRequirements ?? []).toHaveLength(0);
+    expect(
+      resolveDeadlineStatus(bocconi!, new Date("2026-12-26T04:00:00Z"))
+    ).toBe("开放/待核具体截点");
+  });
+
+  it("produces identical results under process.env.TZ = UTC and Asia/Shanghai", () => {
+    const raws = [
+      cloneProgram("ao.06bdece461cc"),
+      cloneProgram("ao.7b08c15069d8"),
+    ];
+    for (const raw of raws) raw.deadlineStatus = "当届有效";
+    const instants = [
+      "2026-10-24T15:58:00Z",
+      "2026-10-24T16:00:00Z",
+      "2026-12-24T12:00:00Z",
+    ];
+    const originalTz = process.env.TZ;
+    try {
+      process.env.TZ = "UTC";
+      const utcResults = raws.map((raw) =>
+        instants.map((iso) => resolveDeadlineStatus(raw, new Date(iso)))
+      );
+      process.env.TZ = "Asia/Shanghai";
+      const cnResults = raws.map((raw) =>
+        instants.map((iso) => resolveDeadlineStatus(raw, new Date(iso)))
+      );
+      expect(cnResults).toEqual(utcResults);
+      for (const row of cnResults) {
+        expect(row).toEqual(["当届有效", "已截止", "已截止"]);
+      }
+    } finally {
+      if (originalTz === undefined) delete process.env.TZ;
+      else process.env.TZ = originalTz;
+    }
   });
 });
