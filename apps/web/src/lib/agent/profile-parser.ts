@@ -86,13 +86,12 @@ export function parseGpa(
   // score next to it there is nothing to read; with one, read only the score that follows the
   // score word, never the rank.
   const hasRank = /前\s*\d+(?:\.\d+)?\s*%|排名/.test(cleaned);
-  const hasScoreWord = /GPA|绩点|均分/i.test(cleaned);
-  if (hasRank && !hasScoreWord) return { gpa: null, gpaScale: null };
   const afterScoreWord = hasRank
     ? cleaned.match(
         /(GPA|绩点|均分)\s*[:：]?\s*(\d+(?:\.\d+)?(?:\s*[/／]\s*(?:\d+(?:\.\d+)?))?)/i
       )
     : null;
+  if (hasRank && !afterScoreWord) return { gpa: null, gpaScale: null };
   const text = afterScoreWord ? afterScoreWord[2] : cleaned;
 
   // Prefer explicit inline fraction like "4.5/5", "3.7 / 4.0", "87/100".

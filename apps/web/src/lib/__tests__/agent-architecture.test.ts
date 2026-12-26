@@ -18,6 +18,8 @@ import { classifyProgramTier, deriveStudentStrengthSignals } from "../tiering";
 
 describe("agent profile parser (P0-2)", () => {
   it("preserves explicit inline GPA scale such as 4.5/5", () => {
+    expect(parseGpa("绩点排名前10%")).toEqual({ gpa: null, gpaScale: null });
+    expect(parseGpa("绩点排名前10%，GPA 3.7/4")).toEqual({ gpa: 3.7, gpaScale: 4 });
     expect(parseGpa("4.5/5")).toEqual({ gpa: 4.5, gpaScale: 5 });
     expect(parseGpa("3.7 / 4.0")).toEqual({ gpa: 3.7, gpaScale: 4 });
     expect(parseGpa("88分")).toEqual({ gpa: 88, gpaScale: 100 });
