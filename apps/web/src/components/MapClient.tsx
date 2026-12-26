@@ -210,7 +210,7 @@ export function MapClient({
       } catch {
         // aborted
       } finally {
-        if (!switchingPool) setLoading(false);
+        if (!ctrl.signal.aborted && !switchingPool) setLoading(false);
       }
     }, 100);
     return () => {
