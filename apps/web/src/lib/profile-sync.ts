@@ -166,3 +166,7 @@ export function resumeSlots(
   if (answers.gpa && !answers.gpa_scale) delete slots.gpa_scale;
   return slots;
 }
+
+export function internshipAnswers(value: boolean | null): Partial<Record<SlotKey, string>> {
+  return value == null ? {} : { internships: value ? "有相关实习" : "无实习" };
+}

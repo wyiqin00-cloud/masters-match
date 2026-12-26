@@ -50,6 +50,7 @@ import {
 } from "@/lib/agent/diary-profile";
 import {
   profileAnswers,
+  internshipAnswers,
   resumeSlots,
   mergeExtractedProfile,
   mergeAgentSlotsIntoProfile,
@@ -341,7 +342,7 @@ export function SandboxStudio({ initialEvaluation, atlasSchools, toolsAvailable 
     if (s.gpaBand !== "未知") slots.gpa = s.gpaBand;
     if (s.language !== "未知") slots.language =
       s.language === "未考" ? "未考" : s.language === "中文项目" ? "看中文项目" : `雅思 ${s.language}`;
-    if (s.hasInternship) slots.internships = "有相关实习";
+    Object.assign(slots, internshipAnswers(s.hasInternship));
     if (s.discipline !== "全部") slots.target_major = s.discipline;
     if (s.regionFilter !== "全球") slots.regions_pref = s.regionFilter;
     if (s.rankingFloor < 999) slots.ranking_floor = `QS 前 ${s.rankingFloor}`;
@@ -358,7 +359,8 @@ export function SandboxStudio({ initialEvaluation, atlasSchools, toolsAvailable 
     overrideState?: AgentProfileState,
     options?: { hidden?: boolean }
   ) => {
-    const baseState = overrideState ?? agentState;
+    const current = overrideState ?? agentState;
+    const baseState = { ...current, slots: { ...internshipAnswers(state.hasInternship), ...current.slots } };
     // hidden: the text is context for the agent only (e.g. a card pick) — no user bubble, no turn counted
     const shown = Boolean(text.trim()) && !options?.hidden;
     const pendingQuestion = activeQuestion;
@@ -1001,7 +1003,11 @@ export function SandboxStudio({ initialEvaluation, atlasSchools, toolsAvailable 
 
                       <button
                         onClick={() =>
-                          reEvaluate({ ...state, hasInternship: !state.hasInternship })
+                          {
+                            const hasInternship = !state.hasInternship;
+                            setAgentState(prev => ({ ...prev, slots: { ...prev.slots, ...internshipAnswers(hasInternship) } }));
+                            reEvaluate({ ...state, hasInternship });
+                          }
                         }
                         className={cn(
                           "px-3 py-1 rounded-full transition-colors inline-flex items-center gap-1",
