@@ -178,12 +178,19 @@ export function SandboxStudio({ initialEvaluation, atlasSchools, toolsAvailable 
     if (hydratedRef.current) return;
     hydratedRef.current = true;
     try {
-      const raw = localStorage.getItem(SANDBOX_STORAGE_KEY);
+      const returning = location.hash.startsWith("#shortlist-");
+      if (returning) setScreen("summary");
+      const raw = (returning && sessionStorage.getItem(location.hash)) || localStorage.getItem(SANDBOX_STORAGE_KEY);
       if (!raw) return;
       const saved = JSON.parse(raw) as {
         state?: SandboxState;
         timelinePlacement?: Record<string, string>;
       };
+      if (returning && !saved.timelinePlacement) {
+        try {
+          saved.timelinePlacement = JSON.parse(localStorage.getItem(SANDBOX_STORAGE_KEY) ?? "{}").timelinePlacement;
+        } catch { /* A damaged timeline should not discard the shortlist. */ }
+      }
       if (saved.timelinePlacement && typeof saved.timelinePlacement === "object") {
         setTimelinePlacement(saved.timelinePlacement);
       }
@@ -193,7 +200,7 @@ export function SandboxStudio({ initialEvaluation, atlasSchools, toolsAvailable 
         if (merged.school === "其他" && merged.customSchool) {
           setShowCustomSchool(true);
         }
-        reEvaluate(merged, { resetPrevCount: true });
+        reEvaluate(merged, { resetPrevCount: true, restoring: true });
       }
     } catch {
       // ignore corrupted storage
@@ -235,18 +242,21 @@ export function SandboxStudio({ initialEvaluation, atlasSchools, toolsAvailable 
       askInsight?: string;
       overrideInsight?: string;
       resetPrevCount?: boolean;
+      restoring?: boolean;
       profileSlots?: Partial<Record<SlotKey, string>>;
     }
   ) => {
     const reqId = ++evalReqId.current;
     const oldMatched = evaluation.matchedCount;
     setState(nextState);
-    const baseProfile = mergeSandboxIntoProfile(profile, nextState);
-    setProfile(
-      options?.profileSlots
-        ? mergeAgentSlotsIntoProfile(baseProfile, options.profileSlots)
-        : baseProfile
-    );
+    if (!options?.restoring) {
+      const baseProfile = mergeSandboxIntoProfile(profile, nextState);
+      setProfile(
+        options?.profileSlots
+          ? mergeAgentSlotsIntoProfile(baseProfile, options.profileSlots)
+          : baseProfile
+      );
+    }
     try {
       const res = await fetch("/api/sandbox/evaluate", {
         method: "POST",

@@ -34,9 +34,11 @@ interface SandboxSummaryScreenProps {
 
 function SummaryProgramRow({
   item,
+  rememberRow,
   state,
 }: {
   item: SandboxProgramCard;
+  rememberRow: (id: string) => void;
   state: SandboxState;
 }) {
   const note = programKeyNote(item, state);
@@ -44,7 +46,7 @@ function SummaryProgramRow({
   return (
     <div className="py-3.5 px-2 -mx-2 rounded-xl hover:bg-paper-well/40 transition-colors">
       <div className="flex flex-wrap items-baseline justify-between gap-3">
-        <Link href={href} className="min-w-0 group">
+        <Link href={href} id={"shortlist-" + encodeURIComponent(item.id)} onNavigate={() => rememberRow(item.id)} className="min-w-0 group">
           <span className="font-semibold text-[16px] text-ink group-hover:text-oxford">
             {item.schoolName}
           </span>
@@ -95,7 +97,7 @@ function SummaryProgramRow({
           <div>截止状态：{item.deadlineStatus || "待核"}</div>
           <div>核验状态：{item.verificationStatus}</div>
           <div className="pt-1 flex flex-wrap gap-3">
-            <Link href={href} className="underline hover:text-oxford">
+            <Link href={href} onNavigate={() => rememberRow(item.id)} className="underline hover:text-oxford">
               完整项目详情
             </Link>
             {item.sourceUrl && (
@@ -119,7 +121,7 @@ export function SandboxSummaryScreen({
   evaluation,
   insightText,
   state,
-  setScreen,
+  setScreen: navigate,
   setMapFilteredOnly,
   openDrawer,
   removePick,
@@ -145,12 +147,42 @@ export function SandboxSummaryScreen({
     `语言 ${state.language}`,
   ];
   const canShowBudgetExits = evaluation.budgetExits.length > 0;
+  const setScreen = (screen: Screen) => {
+    if (location.hash.startsWith("#shortlist-")) {
+      history.replaceState(history.state, "", location.pathname + location.search);
+    }
+    navigate(screen);
+  };
+  const rememberRow = (id: string) => {
+    const hash = "#shortlist-" + encodeURIComponent(id);
+    try {
+      sessionStorage.setItem(hash, JSON.stringify({ state, scroll: window.scrollY }));
+    } catch { /* The sandbox also persists its latest filters separately. */ }
+    history.replaceState(history.state, "", hash);
+  };
   const heading = useRef<HTMLHeadingElement>(null);
   useLayoutEffect(() => {
     if (window.location.hash.startsWith("#shortlist-")) return;
     heading.current?.focus({ preventScroll: true });
     window.scrollTo({ top: 0, behavior: "instant" });
   }, []);
+
+  const restored = useRef(false);
+  useLayoutEffect(() => {
+    if (restored.current || !location.hash.startsWith("#shortlist-")) return;
+    const row = document.getElementById(location.hash.slice(1));
+    if (!row) return;
+    const frame = requestAnimationFrame(() => {
+      restored.current = true;
+      row.focus({ preventScroll: true });
+      try {
+        const saved = JSON.parse(sessionStorage.getItem(location.hash) ?? "{}");
+        if (Number.isFinite(saved.scroll)) window.scrollTo({ top: saved.scroll, behavior: "instant" });
+      } catch { /* Fall back to the selected row. */ }
+      row.scrollIntoView({ block: "nearest", behavior: "instant" });
+    });
+    return () => cancelAnimationFrame(frame);
+  }, [evaluation]);
 
   return (
     <motion.section
@@ -406,7 +438,7 @@ export function SandboxSummaryScreen({
             ) : (
               <div className="divide-y divide-rule/70 border-t border-rule/70">
                 {b.items.map((item) => (
-                  <SummaryProgramRow key={item.id} item={item} state={state} />
+                  <SummaryProgramRow rememberRow={rememberRow} key={item.id} item={item} state={state} />
                 ))}
               </div>
             )}
