@@ -397,6 +397,7 @@ export function AgentStudio({ stats, atlasSchools }: Props) {
     try {
       const fd = new FormData();
       fd.append("file", file);
+      fd.set("useRemoteAI", String(aiParams.useRemoteAI));
       if ("byok" in aiParams && aiParams.byok) {
         fd.append("byok", JSON.stringify(aiParams.byok));
       }
