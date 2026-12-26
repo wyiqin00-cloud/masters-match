@@ -136,14 +136,18 @@ export function getAIPublicStatus(): AIPublicStatus {
 }
 
 function createModel(config: AIConfig): LanguageModel {
+  const request: typeof fetch = (input, init) =>
+    fetch(input, { ...init, redirect: "error", cache: "no-store" });
   if (config.provider === "deepseek") {
     const provider = createDeepSeek({
+      fetch: request,
       apiKey: config.apiKey,
       baseURL: config.baseUrl,
     });
     return provider(config.model);
   }
   const provider = createOpenAICompatible({
+    fetch: request,
     name: "openai-compatible",
     apiKey: config.apiKey,
     baseURL: config.baseUrl!,

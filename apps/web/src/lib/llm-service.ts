@@ -55,12 +55,12 @@ const explainerSchema = z.object({
  * Personal-model resume import is browser-direct (#72); this server path
  * serves the deployment-default mode with the user-confirmed text only.
  */
-export async function extractProfileFromText(rawText: string): Promise<{
+export async function extractProfileFromText(rawText: string, options?: { useRemoteAI?: boolean }): Promise<{
   profile: StudentProfile;
   provider: string;
 }> {
-  const cleaned = rawText.trim().slice(0, 12000);
-  if (!isAIConfigured()) {
+  const cleaned = rawText.trim();
+  if (options?.useRemoteAI === false || !isAIConfigured()) {
     return { profile: fallbackRegexExtract(cleaned), provider: "local-regex" };
   }
 
@@ -76,8 +76,7 @@ export async function extractProfileFromText(rawText: string): Promise<{
     const parsed = validated as unknown as Record<string, any>;
     const providerLabel = `${provider} (${model})`;
     return { profile: mapExtractedProfile(parsed, providerLabel), provider: providerLabel };
-  } catch (err) {
-    console.warn("[LLM Extractor] falling back to local regex:", err);
+  } catch {
     return { profile: fallbackRegexExtract(cleaned), provider: "local-regex" };
   }
 }
