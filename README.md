@@ -42,9 +42,11 @@
 
 统一构建目前得到 1046 个规范项目、539 条申请路径/本科直申范围记录、2720 个去重来源、209 个审核项和 132 个归档项。已有费用原文已解析为 1638 条费用记录，其中 1037 条含数值、601 条保留文本/待核状态。学位、费用和规则覆盖缺口见[对账报告](docs/data/reconciliation-report.md)。
 
-## 本地运行
+## 本地与服务器运行
 
-### 1. 配置环境变量
+同一版本即可在个人电脑或服务器运行：部署者只需决定在哪里启动、是否提供默认模型，无需连接项目方的中心服务。前端只读取「默认模型是否可用 + 展示名称」，部署密钥只留在后端环境变量中。
+
+### 1. 配置环境变量（默认模型可选）
 
 在 `apps/web/` 目录下复制示例配置（切勿将 `.env.local` 提交到仓库）：
 
@@ -52,9 +54,47 @@
 cp .env.example apps/web/.env.local
 ```
 
-按需在 `apps/web/.env.local` 中填入模型 API Key；未配置时系统会自动降级为离线启发式模式运行。
+不配置 `AI_API_KEY` 也能启动：规则匹配、发现页、背景沙盘和项目详情仍可用，申请工具会在输入前提示缺少模型，诊断会标明规则决策与模板解释。
 
-### 2. 启动 Web 应用
+| 变量 | 说明 |
+| --- | --- |
+| `AI_PROVIDER` | `deepseek` 或 `openai-compatible`（默认 `deepseek`） |
+| `AI_MODEL` | 默认模型名，例如 `deepseek-chat` 或兼容接口上的模型名 |
+| `AI_API_KEY` | 默认模型密钥；仅用于后端请求 |
+| `AI_BASE_URL` | 可选自定义接口地址；DeepSeek 默认 `https://api.deepseek.com`，OpenAI 兼容接口请填到 `/v1` |
+| `DECISION_PROVIDER` | 匹配阶段选择：`auto` / `jev` / `ai` / `heuristic` |
+| `JEV_API_KEY` / `JEV_BASE_URL` / `JEV_MODEL` | 可选 TypeSafe AI Jev（System One 决策）配置 |
+
+切换供应商只需修改运行配置并重启，不需要改源码或重新构建镜像。
+
+DeepSeek 示例：
+
+```bash
+AI_PROVIDER=deepseek
+AI_MODEL=deepseek-chat
+AI_API_KEY=sk-...
+# AI_BASE_URL 留空即使用 https://api.deepseek.com
+```
+
+OpenAI 兼容接口示例：
+
+```bash
+AI_PROVIDER=openai-compatible
+AI_MODEL=your-model-name
+AI_API_KEY=...
+AI_BASE_URL=https://your-provider.example/v1
+```
+
+**旧配置迁移**：原来的 `DEEPSEEK_API_KEY`、`DEEPSEEK_MODEL`、`DEEPSEEK_BASE_URL` 可分别替换为 `AI_API_KEY`、`AI_MODEL`、`AI_BASE_URL`，并设置 `AI_PROVIDER=deepseek`（或 `openai-compatible`）。为兼容迁移，旧变量在缺少对应 `AI_*` 时仍会被读取；两者同时存在时以 `AI_*` 为准。`DECISION_PROVIDER=deepseek` 旧值会自动按 `ai` 处理。
+
+**Jev 选择规则**：
+
+- `auto`（默认）：配置了 `JEV_API_KEY` 时匹配阶段优先调用 Jev；Jev 失败或未配置时使用默认 AI 模型；再失败回退本地规则。
+- `jev`：仅优先 Jev，失败回退本地规则；`ai`：匹配阶段仅使用默认 AI 模型，失败回退本地规则；`heuristic`：强制本地规则，不发起模型请求。
+- 诊断请求显式传入 `useRemoteAI: false` 时，覆盖上述所有配置（即使同时配置了默认模型与 Jev），不发起任何模型请求，报告标明规则决策与模板解释。
+- 用户个人密钥模式（#63）不会调用部署者的默认模型或 Jev。
+
+### 2. 本机启动
 
 ```bash
 cd apps/web
@@ -62,13 +102,32 @@ npm install
 npm run dev
 ```
 
-生产构建与单元测试：
+浏览器打开 `http://localhost:3000`。生产构建与单元测试：
 
 ```bash
 npm run build
-npm run start
+npm run start -- -H 127.0.0.1 -p 3000
 npm test
 ```
+
+### 3. Docker 服务器部署
+
+`apps/web/Dockerfile` 使用同一份源码构建可部署镜像，本地与服务器共用同一镜像。在仓库根目录执行：
+
+```bash
+docker build -t masters-match-web ./apps/web
+```
+
+服务器运行时按需提供环境变量文件（可选；不提供则自动使用规则与模板模式）：
+
+```bash
+cp .env.example ~/masters-match.env
+# 编辑 ~/masters-match.env（放在仓库外），按需填入 AI_PROVIDER / AI_MODEL / AI_API_KEY / AI_BASE_URL / DECISION_PROVIDER
+
+docker run -d --name masters-match   -p 3000:3000   --env-file ~/masters-match.env   masters-match-web
+```
+
+另一台设备访问 `http://<服务器 IP>:3000` 即可使用同一版本；密钥只存在该服务器后端环境变量中，不会下发到浏览器或接口响应。
 
 ## 设计与接口入口
 

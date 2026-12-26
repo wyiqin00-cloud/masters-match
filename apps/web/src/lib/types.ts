@@ -325,7 +325,8 @@ export interface DiagnosticBullet {
 }
 
 export interface DecisionSignals {
-  provider: "jev" | "deepseek-adapter" | "heuristic";
+  provider: "jev" | "deepseek-adapter" | "openai-compatible-adapter" | "heuristic";
+  model?: string | null;
   eligibilityCertainty: number; // 0-1 calibrated probability
   experienceFit: number; // 0-1
   preferenceFit: number | null; // null if preferences empty
@@ -346,7 +347,8 @@ export interface DiagnosisReport {
   providerUsed: {
     rules: "deterministic";
     systemOne: DecisionSignals["provider"];
-    explainer: "deepseek" | "template";
+    explainer: "deepseek" | "openai-compatible" | "template";
+    model?: string | null;
   };
   signals: DecisionSignals;
   // 6 Fixed Sections matching 产品讨论备忘.md

@@ -10,6 +10,9 @@
     "test": "vitest run"
   },
   "dependencies": {
+    "@ai-sdk/deepseek": "^3.0.104",
+    "@ai-sdk/openai-compatible": "^3.0.111",
+    "ai": "^7.1.18",
     "clsx": "^2.1.1",
     "d3-geo": "^3.1.2",
     "framer-motion": "^11.15.0",

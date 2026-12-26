@@ -1,6 +1,7 @@
 import { notFound } from "next/navigation";
 import { getProgramDetail } from "@/lib/data";
 import { ProgramDetailClient } from "@/components/ProgramDetailClient";
+import { getAIPublicStatus } from "@/lib/ai";
 
 export default async function ProgramDetailPage({
   params,
@@ -19,6 +20,7 @@ export default async function ProgramDetailPage({
       programCases={detail.programCases}
       schoolCases={detail.schoolCases}
       sources={detail.sources}
+      aiStatus={getAIPublicStatus()}
     />
   );
 }
