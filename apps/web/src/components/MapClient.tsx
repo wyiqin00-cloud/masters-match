@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import {
@@ -19,6 +19,7 @@ import {
   Archive,
 } from "lucide-react";
 import { DISCIPLINES, REGIONS } from "@/lib/config";
+import { shouldFallbackToShell, type Pool } from "@/lib/program-pool";
 import type { DatasetStats, ProgramListItem } from "@/lib/types";
 import { useApp } from "./AppContext";
 import { cn } from "@/lib/utils";
@@ -37,8 +38,6 @@ interface QueryResult {
   shellTotal: number;
   items: ProgramListItem[];
 }
-
-type Pool = "full" | "shell";
 
 /** How much of the record upstream has actually collected, in words a reader can act on. */
 function recordBadge(item: ProgramListItem) {
@@ -79,6 +78,8 @@ export function MapClient({
   const [lingnanOnly, setLingnanOnly] = useState(false);
   /** "full" lists records with collected details; "shell" the entries upstream has not filled in yet. */
   const [pool, setPool] = useState<Pool>("full");
+  /** School the list was last entered through; allows one fallback to the shell pool, spent on the first response. */
+  const shellFallbackSchool = useRef<string | null>(null);
 
   const [items, setItems] = useState<ProgramListItem[]>([]);
   const [total, setTotal] = useState(0);
@@ -87,11 +88,81 @@ export function MapClient({
   const [loading, setLoading] = useState(true);
   const [selected, setSelected] = useState<ProgramListItem | null>(null);
 
+  const [preview, setPreview] = useState<string | null>(null);
+  const [returnId, setReturnId] = useState<string | null>(null);
+  const restoredQuery = useRef<string | null>(null);
+  const saveOrigin = (id: string) => {
+    const hash = "#map-row-" + encodeURIComponent(id);
+    try {
+      sessionStorage.setItem(hash, JSON.stringify({
+        region, discipline, kind, schoolId, q, verifiedOnly, testWaivedOnly,
+        hasCasesOnly, lingnanOnly, pool, scroll: window.scrollY,
+      }));
+    } catch { /* Navigation is still available without storage. */ }
+    history.replaceState(history.state, "", hash);
+  };
+  useEffect(() => {
+    if (!location.hash.startsWith("#map-row-")) return;
+    try {
+      const saved = JSON.parse(sessionStorage.getItem(location.hash) ?? "null");
+      if (!saved || !["full", "shell"].includes(saved.pool)
+        || !["全部", "master", "doctoral"].includes(saved.kind)
+        || ![saved.region, saved.discipline, saved.schoolId, saved.q].every(v => typeof v === "string")
+        || ![saved.verifiedOnly, saved.testWaivedOnly, saved.hasCasesOnly, saved.lingnanOnly]
+          .every(v => typeof v === "boolean")) return;
+      restoredQuery.current = window.location.search;
+      shellFallbackSchool.current = null;
+      setReturnId(decodeURIComponent(location.hash.slice("#map-row-".length)));
+      setRegion(saved.region);
+      setDiscipline(saved.discipline);
+      setKind(saved.kind);
+      setSchoolId(saved.schoolId);
+      setQ(saved.q);
+      setVerifiedOnly(saved.verifiedOnly);
+      setTestWaivedOnly(saved.testWaivedOnly);
+      setHasCasesOnly(saved.hasCasesOnly);
+      setLingnanOnly(saved.lingnanOnly);
+      setPool(saved.pool);
+    } catch { /* Fall back to the URL filters. */ }
+  }, []);
+  useEffect(() => {
+    if (!returnId || loading) return;
+    const item = items.find((candidate) => candidate.id === returnId);
+    if (!item) return;
+    setSelected(item);
+    const trigger = document.getElementById("map-row-" + encodeURIComponent(item.id));
+    trigger?.focus({ preventScroll: true });
+    try {
+      const saved = JSON.parse(sessionStorage.getItem(location.hash) ?? "{}");
+      if (Number.isFinite(saved.scroll)) window.scrollTo({ top: saved.scroll, behavior: "instant" });
+    } catch { /* Restore by row when the saved position is unavailable. */ }
+    trigger?.scrollIntoView({ block: "nearest", behavior: "instant" });
+    setReturnId(null);
+  }, [returnId, items, loading]);
+
   const visibleSchools = schools.filter(
     (s) => region === "全部" || s.region === region
   );
 
+  /** Entering a school (URL, dropdown, region tab) starts from the full pool and re-arms the shell fallback. */
+  const enterSchool = (next: string) => {
+    setSchoolId(next);
+    setPool("full");
+    shellFallbackSchool.current = next || null;
+  };
+
+  // Sync URL query params when navigating between schools from WorldAtlas or links
   useEffect(() => {
+    // The detail link only returns a row hash. A second effect must not reset
+    // the restored school or shell pool to the empty query on the same mount.
+    if (restoredQuery.current === window.location.search && location.hash.startsWith("#map-row-")) return;
+    restoredQuery.current = null;
+    setRegion(searchParams.get("region") ?? "全部");
+    enterSchool(searchParams.get("schoolId") ?? "");
+  }, [searchParams]);
+
+  useEffect(() => {
+    setPreview(null);
     const ctrl = new AbortController();
     const timer = setTimeout(async () => {
       setLoading(true);
@@ -107,23 +178,47 @@ export function MapClient({
       if (lingnanOnly) sp.set("lingnanOnly", "1");
       sp.set("pool", pool);
       sp.set("limit", "100");
+      let switchingPool = false;
       try {
         const res = await fetch(`/api/programs?${sp.toString()}`, {
           signal: ctrl.signal,
         });
         const data: QueryResult = await res.json();
+        if (ctrl.signal.aborted) return;
+        const fTotal = data.fullTotal ?? 0;
+        const sTotal = data.shellTotal ?? 0;
+        // Whatever it says, this is the one response of the current school entry allowed to switch pools.
+        const entrySchoolId = shellFallbackSchool.current;
+        shellFallbackSchool.current = null;
+        // Clicking a school from WorldAtlas whose records are all in the shell pool
+        // (e.g. pending verification) should show them instead of an empty screen.
+        if (
+          shouldFallbackToShell({
+            pool,
+            schoolId,
+            entrySchoolId,
+            fullTotal: fTotal,
+            shellTotal: sTotal,
+          })
+        ) {
+          // The pool change re-runs this effect and that run owns loading; clearing it here would
+          // flash the empty state before the shell list arrives.
+          switchingPool = true;
+          setPool("shell");
+          return;
+        }
         const list: ProgramListItem[] = data.items ?? [];
         setItems(list);
         setTotal(data.total ?? 0);
-        setFullTotal(data.fullTotal ?? 0);
-        setShellTotal(data.shellTotal ?? 0);
+        setFullTotal(fTotal);
+        setShellTotal(sTotal);
         setSelected((prev) =>
           prev && list.some((x) => x.id === prev.id) ? prev : list[0] ?? null
         );
       } catch {
         // aborted
       } finally {
-        setLoading(false);
+        if (!ctrl.signal.aborted && !switchingPool) setLoading(false);
       }
     }, 100);
     return () => {
@@ -181,7 +276,16 @@ export function MapClient({
                 type="button"
                 aria-label={`速览 ${item.schoolNameZh || item.schoolNameEn} ${item.name}`}
                 aria-pressed={isSel}
-                onClick={() => setSelected(item)}
+                id={"map-row-" + encodeURIComponent(item.id)}
+                onClick={() => {
+                  setSelected(item);
+                  if (window.matchMedia("(max-width: 1023px)").matches) {
+                    setPreview(item.id);
+                    requestAnimationFrame(() => {
+                      document.getElementById("preview-" + item.id)?.scrollIntoView({ block: "nearest" });
+                    });
+                  }
+                }}
                 className="text-left after:absolute after:inset-0 after:rounded-[20px] focus-visible:outline-none focus-visible:after:ring-2 focus-visible:after:ring-oxford focus-visible:after:ring-offset-2"
               >
                 {item.name}
@@ -252,6 +356,24 @@ export function MapClient({
             </button>
           </div>
         </div>
+        {preview === item.id && (
+          <div id={"preview-" + item.id} role="region" aria-label="项目速览"
+            className="lg:hidden relative z-10 mt-3 pt-3 border-t border-rule space-y-2 text-sm text-ink-secondary">
+            <div className="flex justify-between items-center">
+              <strong>项目速览 · {item.deadlineStatus}</strong>
+              <button type="button" className="p-2 text-oxford" onClick={() => {
+                setPreview(null);
+                document.getElementById("map-row-" + encodeURIComponent(item.id))?.focus();
+              }}>收起速览</button>
+            </div>
+            <p>{item.durationText || "学制待核"} · {item.tuitionDisplay || "学费待核"}</p>
+            <p>{item.englishSummary || "语言要求待核"}</p>
+            <Link href={`/programs/${encodeURIComponent(item.id)}?from=map`} onNavigate={() => saveOrigin(item.id)}
+              className="inline-flex items-center rounded-full px-4 h-10 bg-oxford text-paper-light">
+              完整档案 <ArrowUpRight className="w-4 h-4" />
+            </Link>
+          </div>
+        )}
       </div>
     );
   };
@@ -260,13 +382,12 @@ export function MapClient({
     setRegion("全部");
     setDiscipline("全部");
     setKind("全部");
-    setSchoolId("");
     setQ("");
     setVerifiedOnly(false);
     setTestWaivedOnly(false);
     setHasCasesOnly(false);
     setLingnanOnly(false);
-    setPool("full");
+    enterSchool("");
   };
 
   return (
@@ -333,7 +454,7 @@ export function MapClient({
                 key={r}
                 onClick={() => {
                   setRegion(r);
-                  setSchoolId("");
+                  enterSchool("");
                 }}
                 className={cn(
                   "px-3.5 py-1 text-[12.5px] rounded-full transition-all",
@@ -363,7 +484,7 @@ export function MapClient({
 
         <select
           value={schoolId}
-          onChange={(e) => setSchoolId(e.target.value)}
+          onChange={(e) => enterSchool(e.target.value)}
           className="h-9 px-3 bg-white/85 border border-rule rounded-full text-[12.5px] text-ink focus:outline-none focus:border-oxford max-w-[220px] truncate"
         >
           <option value="">全部院校（{visibleSchools.length}）</option>
@@ -453,6 +574,29 @@ export function MapClient({
                     </button>
                   </div>
                 </>
+              ) : pool === "shell" && fullTotal > 0 ? (
+                <>
+                  <p className="font-display text-[20px] font-bold text-ink-secondary mb-2">
+                    当前条件下没有匹配的待核验条目
+                  </p>
+                  <p className="text-[13px] text-ink-muted mb-4">
+                    可尝试放宽搜索或筛选条件，或回到资料较全的项目。
+                  </p>
+                  <div className="flex flex-wrap justify-center gap-2">
+                    <button
+                      onClick={() => setPool("full")}
+                      className="px-4 py-1.5 text-[12.5px] rounded-full bg-oxford text-paper-light hover:bg-oxford-hover"
+                    >
+                      回到资料较全的项目
+                    </button>
+                    <button
+                      onClick={resetAll}
+                      className="px-4 py-1.5 text-[12.5px] border border-oxford text-oxford rounded-full hover:bg-oxford-soft"
+                    >
+                      重置全部筛选
+                    </button>
+                  </div>
+                </>
               ) : (
                 <>
                   <p className="font-display text-[20px] font-bold text-ink-secondary mb-2">
@@ -478,12 +622,16 @@ export function MapClient({
                     <Archive className="w-4 h-4 text-brass shrink-0" />
                     待核验补充池：这些条目上游还没收集到学费、语言等明细
                   </span>
-                  <button
-                    onClick={() => setPool("full")}
-                    className="shrink-0 text-oxford hover:underline underline-offset-4"
-                  >
-                    收起
-                  </button>
+                  {fullTotal > 0 ? (
+                    <button
+                      onClick={() => setPool("full")}
+                      className="shrink-0 text-oxford hover:underline underline-offset-4"
+                    >
+                      收起
+                    </button>
+                  ) : (
+                    <span className="shrink-0 text-ink-faint">当前条件下没有资料较全的项目</span>
+                  )}
                 </div>
               )}
               {items.map((item) => renderRow(item, pool === "shell"))}
@@ -503,13 +651,15 @@ export function MapClient({
               {pool === "shell" && total > items.length && (
                 <div className="py-4 text-center text-[12px] text-ink-muted">
                   待核验条目只展示前 {items.length} 条（共 {total} 条），可用搜索框或院校筛选缩小范围。
-                  <button
-                    onClick={() => setPool("full")}
-                    className="ml-2 text-oxford hover:underline underline-offset-4 inline-flex items-center gap-1"
-                  >
-                    回到资料较全的项目
-                    <ChevronUp className="w-3.5 h-3.5" />
-                  </button>
+                  {fullTotal > 0 && (
+                    <button
+                      onClick={() => setPool("full")}
+                      className="ml-2 text-oxford hover:underline underline-offset-4 inline-flex items-center gap-1"
+                    >
+                      回到资料较全的项目
+                      <ChevronUp className="w-3.5 h-3.5" />
+                    </button>
+                  )}
                 </div>
               )}
             </div>
@@ -517,7 +667,7 @@ export function MapClient({
         </div>
 
         {/* Right Sticky Quick-Look */}
-        <div className="lg:col-span-5 lg:sticky lg:top-[84px] mt-8 lg:mt-0">
+        <div className="hidden lg:block lg:col-span-5 lg:sticky lg:top-[84px] mt-8 lg:mt-0">
           {selected ? (
             <div className="vellum-card overflow-hidden">
               <div className="px-6 py-5 bg-paper-light border-b border-rule">
@@ -604,7 +754,8 @@ export function MapClient({
               {/* Action Dock */}
               <div className="px-6 py-4 bg-paper-light border-t border-rule flex flex-col gap-2.5">
                 <Link
-                  href={`/programs/${encodeURIComponent(selected.id)}#diagnosis`}
+                  onNavigate={() => saveOrigin(selected.id)}
+                  href={`/programs/${encodeURIComponent(selected.id)}?from=map#diagnosis`}
                   className="w-full h-10 bg-oxford text-paper-light rounded-full flex items-center justify-center gap-2 text-[13.5px] font-medium hover:bg-oxford-hover transition-colors"
                 >
                   <Sparkles className="w-3.5 h-3.5" />
@@ -614,7 +765,8 @@ export function MapClient({
                 </Link>
                 <div className="grid grid-cols-2 gap-2">
                   <Link
-                    href={`/programs/${encodeURIComponent(selected.id)}`}
+                    onNavigate={() => saveOrigin(selected.id)}
+                    href={`/programs/${encodeURIComponent(selected.id)}?from=map`}
                     className="h-9 bg-paper-card border border-rule rounded-full flex items-center justify-center gap-1.5 text-[12.5px] text-ink hover:border-oxford hover:text-oxford transition-colors"
                   >
                     <BookOpen className="w-3.5 h-3.5" />
