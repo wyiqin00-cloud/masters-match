@@ -60,7 +60,7 @@ function toCard(item: ProgramListItem, state: SandboxState): SandboxProgramCard 
     tuitionWan: item.tuitionWan,
     kind: item.kind,
   });
-  const tuitionWan = item.tuitionWan !== null && item.tuitionWan > 0 ? item.tuitionWan : null;
+  const tuitionWan = fee.kind === "free" ? 0 : item.tuitionWan !== null && item.tuitionWan > 0 ? item.tuitionWan : null;
   const livingWan = estimateLivingCostWan(
     estimateAnnualLivingWan(cityInfo, item.country),
     item.durationMonths
@@ -102,7 +102,7 @@ function toCard(item: ProgramListItem, state: SandboxState): SandboxProgramCard 
     durationMonths: item.durationMonths,
     tuitionDisplay: fee.displayText,
     tuitionWan,
-    tuitionUnknown: fee.kind === "pending" || fee.kind === "not_published",
+    tuitionUnknown: (state.budgetWan < 999 && tuitionWan === null) || fee.kind === "pending" || fee.kind === "not_published",
     feeStatus: fee.kind,
     feeBadgeLabel: fee.badgeLabel,
     estimatedTotalWan,

@@ -221,6 +221,11 @@ export function PersonaCard({
         </motion.span>
       </div>
 
+      {persona.unknownFeeCount != null && (
+        <div className="text-[12px] text-ink-muted">
+          另有费用待核 {persona.unknownFeeCount} 项、超预算 {persona.overBudgetCount ?? 0} 项，未计入匹配池。
+        </div>
+      )}
       {persona.topCities.length > 0 && (
         <div className="text-[12px] text-ink-muted truncate">
           高频国家：{persona.topCities.join(" · ")}

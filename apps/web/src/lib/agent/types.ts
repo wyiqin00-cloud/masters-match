@@ -109,6 +109,8 @@ export interface PersonaSnapshot {
     city: number | null; // 0 (小镇) .. 100 (都市)
     pace: number | null; // 0 (早规划) .. 100 (当届冲)
   };
+  unknownFeeCount?: number;
+  overBudgetCount?: number;
   poolCount: number; // Real DB matched count shrinking each turn!
   totalPool: number; // 1051
   topCities: string[];
