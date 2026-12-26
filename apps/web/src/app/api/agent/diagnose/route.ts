@@ -1,6 +1,12 @@
 import { NextRequest, NextResponse } from "next/server";
 import { z } from "zod";
-import { generateAIObject, isAIConfigured } from "@/lib/ai";
+import {
+  classifyAIError,
+  generateAIObject,
+  generateAIObjectWith,
+  isAIConfigured,
+  resolveBYOKOverride,
+} from "@/lib/ai";
 import { getData } from "@/lib/data";
 import { classifyFeeStatus } from "@/lib/fee-status";
 import { findCityForSchool } from "@/lib/agent/cities";
@@ -129,6 +135,7 @@ export async function POST(req: NextRequest) {
   try {
     const body = await req.json();
     const slots = (body?.slots ?? {}) as Partial<Record<SlotKey, string>>;
+    const byok = resolveBYOKOverride(body?.byok);
     const profile = slotsToStudentProfile(slots);
     const { cases, schoolById, programById } = getData();
 
@@ -342,9 +349,10 @@ export async function POST(req: NextRequest) {
 
     let providerUsed: AgentDiagnosisPayload["provider"] = "deterministic";
     let aiModel: string | null = null;
-    if (isAIConfigured()) {
+    let byokErrorNote: string | null = null;
+    if (byok || isAIConfigured()) {
       try {
-        const { object: parsed, provider, model } = await generateAIObject({
+        const gapCommon = {
           schema: gapSchema,
           system: `你是「寻津」的申请诊断引擎。严禁抒情套话（禁用别慌/太正常了/贴心/加油），严禁估算录取率。只基于给定槽位简明输出 JSON：
 {
@@ -356,15 +364,22 @@ export async function POST(req: NextRequest) {
           prompt: JSON.stringify({ slots, defaultGap: biggestGap }),
           temperature: 0.2,
           timeoutMs: 10000,
-        });
+        };
+        const { object: parsed, provider, model } = byok
+          ? await generateAIObjectWith(byok, gapCommon)
+          : await generateAIObject(gapCommon);
         biggestGap = parsed.biggestGap;
         gapAction = parsed.gapAction;
         firstPriority = parsed.firstPriority;
         priorityReason = parsed.priorityReason;
         providerUsed = provider;
         aiModel = model;
-      } catch {
-        // deterministic fallback
+      } catch (err) {
+        // The deterministic buckets stay valid; only the AI summary layer is
+        // skipped — never swapped to the deployment model (#63).
+        if (byok) {
+          byokErrorNote = `个人模型摘要生成失败：${classifyAIError(err).label}，已保留规则诊断结果。`;
+        }
       }
     }
 
@@ -414,6 +429,7 @@ export async function POST(req: NextRequest) {
       matchingCountries,
       provider: providerUsed,
       model: aiModel,
+      byokError: byokErrorNote ?? undefined,
     };
 
     return NextResponse.json(payload);

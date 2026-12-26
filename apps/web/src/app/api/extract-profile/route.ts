@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
+import { classifyAIError, resolveBYOKOverride } from "@/lib/ai";
 import { extractProfileFromText } from "@/lib/llm-service";
 
 export async function POST(req: NextRequest) {
@@ -6,11 +7,13 @@ export async function POST(req: NextRequest) {
     const contentType = req.headers.get("content-type") ?? "";
     let rawText = "";
     let sourceType: "resume_pdf" | "resume_text" = "resume_text";
+    let rawByok: unknown = null;
 
     if (contentType.includes("multipart/form-data")) {
       const formData = await req.formData();
       const file = formData.get("file");
       const textField = formData.get("text");
+      rawByok = formData.get("byok");
 
       if (file instanceof File && file.size > 0) {
         if (file.size > 8 * 1024 * 1024) {
@@ -35,6 +38,7 @@ export async function POST(req: NextRequest) {
     } else {
       const body = await req.json();
       rawText = String(body?.text ?? "");
+      rawByok = body?.byok;
     }
 
     if (!rawText.trim() || rawText.trim().length < 20) {
@@ -44,7 +48,18 @@ export async function POST(req: NextRequest) {
       );
     }
 
-    const { profile, provider } = await extractProfileFromText(rawText);
+    // The personal-model config travels as a JSON string inside form data.
+    let byokParsed: unknown = rawByok;
+    if (typeof byokParsed === "string" && byokParsed.trim()) {
+      try {
+        byokParsed = JSON.parse(byokParsed);
+      } catch {
+        byokParsed = null;
+      }
+    }
+    const byok = resolveBYOKOverride(byokParsed);
+
+    const { profile, provider } = await extractProfileFromText(rawText, { byok: byok ?? undefined });
     if (profile.extractionMeta) {
       profile.extractionMeta.sourceType = sourceType;
     }
@@ -58,8 +73,10 @@ export async function POST(req: NextRequest) {
   } catch (err) {
     console.error("[extract-profile]", err);
     return NextResponse.json(
-      { error: "解析失败，请稍后重试或改用手动填写" },
-      { status: 500 }
+      {
+        error: `解析失败：${classifyAIError(err).label}。个人模型调用失败不会自动改用其他模型，请到「设置 → AI 模型」核对配置或更换模式。`,
+      },
+      { status: 502 }
     );
   }
 }

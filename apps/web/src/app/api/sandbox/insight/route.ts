@@ -1,6 +1,12 @@
 import { NextRequest, NextResponse } from "next/server";
 import { z } from "zod";
-import { classifyAIError, generateAIObject, isAIConfigured } from "@/lib/ai";
+import {
+  classifyAIError,
+  generateAIObject,
+  generateAIObjectWith,
+  isAIConfigured,
+  resolveBYOKOverride,
+} from "@/lib/ai";
 import type { SandboxEvaluation, SandboxState } from "@/lib/agent/sandbox";
 
 const SYSTEM_PROMPT = `你是「寻津」的沙盘解说员（说话直白、犀利、真能“指点迷津”的岭南红灰小狮子）。
@@ -20,8 +26,9 @@ export async function POST(req: NextRequest) {
     const state = body?.state as SandboxState | undefined;
     const evalData = body?.evaluation as Partial<SandboxEvaluation> | undefined;
     const actionSummary = String(body?.actionSummary ?? "").trim();
+    const byok = resolveBYOKOverride(body?.byok);
 
-    if (!isAIConfigured() || !actionSummary) {
+    if ((!byok && !isAIConfigured()) || !actionSummary) {
       return NextResponse.json({
         insight: evalData?.insight ?? "候选池已按你的动作重算，可以继续下一组对比。",
         provider: "heuristic",
@@ -29,7 +36,7 @@ export async function POST(req: NextRequest) {
     }
 
     try {
-      const { object: parsed, provider, model } = await generateAIObject({
+      const insightCommon = {
         schema: insightSchema,
         system: SYSTEM_PROMPT,
         prompt: JSON.stringify({
@@ -66,7 +73,10 @@ export async function POST(req: NextRequest) {
         }),
         temperature: 0.35,
         timeoutMs: 9000,
-      });
+      };
+      const { object: parsed, provider, model } = byok
+        ? await generateAIObjectWith(byok, insightCommon)
+        : await generateAIObject(insightCommon);
 
       return NextResponse.json({
         insight: parsed.insight,
@@ -84,6 +94,9 @@ export async function POST(req: NextRequest) {
           evalData?.insight ?? "已按你的取舍更新候选池，可以继续下一组对比或看结论。",
         provider: "fallback",
         reason: classifyAIError(err).label,
+        byokError: byok
+          ? "个人模型锐评生成失败，已显示规则摘要；不会自动改用其他模型。"
+          : undefined,
       });
     }
   } catch (err) {
