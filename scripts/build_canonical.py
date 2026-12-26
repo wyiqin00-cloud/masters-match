@@ -146,6 +146,50 @@ def is_pending_text(text: str) -> bool:
     lower = text.strip()
     return bool(re.match(r"^(待核|待核验|官网未公开|未知|不适用|尚未公布)", lower)) and len(lower) < 40
 
+_PHD_FUNDING_NEGATIVE_RE = re.compile(
+    r"待核|待确认|未确认|未能|无法|"
+    r"竞争(?!力)|名额|未保证|不保证|非保证|非自动保证|非绝对|目标保证|不承诺|未承诺|"
+    r"goal is to provide|未公开统一保证|未公开[^。；\n]{0,20}保证年限|未列明[^。；\n]{0,12}保证|"
+    r"未公开学费减免|未公开[^。；\n]{0,20}学费减免|学费减免[^。；\n]{0,12}未公开|学费减免明细|"
+    r"申请后评定|择优|酌情|通常|典型|多数|大部分|高覆盖|部分学费|部分减免|merit-based",
+    re.I,
+)
+_PHD_TUITION_WAIVER_RE = re.compile(
+    r"学费全免|全免学费|免学费|全学费免除|全额学费减免|全额学费奖学金|全额学费覆盖|全额学费资助|"
+    r"全额学费(?=[＋+\s（(]|$)|全额学费支持|全额学费grant|覆盖全额学费|学费全额覆盖|学费与杂费全免|学费、杂费全免|"
+    r"100%学费减免|全额fellowship（含学费|"
+    r"tuition remission|full tuition (?:waiver|scholarship|remission|assistance|support|costs)|paid tuition",
+    re.I,
+)
+_PHD_GUARANTEE_RE = re.compile(
+    r"保证|所有录取|所有被录取|全部录取|所有获录|所有PhD|所有博士|所有学生|向所有|"
+    r"100%全额资助|100% Fully-funded|所有入学新生|All entering students|all admitted students",
+    re.I,
+)
+
+def phd_tuition_from_funding(fund: dict[str, Any]) -> dict[str, Any]:
+    guarantee_text = clean_text(fund.get("guaranteeAndDuration"))
+    waiver_text = clean_text(fund.get("tuitionWaiverAndStipend"))
+    combined = f"{guarantee_text}\n{waiver_text}"
+    guaranteed = (
+        not _PHD_FUNDING_NEGATIVE_RE.search(combined)
+        and bool(_PHD_TUITION_WAIVER_RE.search(combined))
+        and bool(_PHD_GUARANTEE_RE.search(combined))
+    )
+    if guaranteed:
+        return {
+            "minWan": 0,
+            "maxWan": 0,
+            "display": "全奖资助（学费全免，附条件）",
+            "note": guarantee_text[:60] or waiver_text[:60],
+        }
+    return {
+        "minWan": None,
+        "maxWan": None,
+        "display": "学费/资助待核",
+        "note": waiver_text[:60] or guarantee_text[:60],
+    }
+
 _ZH_DURATION_NUM = {"一": 1, "二": 2, "两": 2, "三": 3, "四": 4, "五": 5, "六": 6, "七": 7, "八": 8}
 _ZH_YEAR = re.compile(r"([一二两三四五六七八])\s*年\s*(半)?(?!级)")
 # Lower bound of "两到三年" / "两年到三年": like "2–3年" above, a range keeps the bound next to 年.
@@ -552,7 +596,7 @@ def main() -> None:
             "format": "全日制博士（直博）",
             "teachingLanguage": "英语",
             "stem": "",
-            "tuition": {"minWan": 0, "maxWan": 0, "display": "全奖资助/待核", "note": clean_text(fund.get("tuitionWaiverAndStipend"))[:60]},
+            "tuition": phd_tuition_from_funding(fund),
             "tuitionRaw": clean_text(fund.get("tuitionWaiverAndStipend")) or clean_text(fund.get("guaranteeAndDuration")),
             "admissions": {
                 "gpaHard": clean_text(adm.get("gpaRequirement")),
@@ -866,7 +910,7 @@ def main() -> None:
             "format": "全日制博士（直博）",
             "teachingLanguage": "英语",
             "stem": "",
-            "tuition": {"minWan": 0, "maxWan": 0, "display": "奖学金/免学费待核", "note": ""},
+            "tuition": phd_tuition_from_funding(fund),
             "tuitionRaw": clean_text(fund.get("tuitionWaiverAndStipend")) or clean_text(fund.get("guaranteeAndDuration")),
             "admissions": {
                 "gpaHard": clean_text(adm.get("gpaRequirement")),
