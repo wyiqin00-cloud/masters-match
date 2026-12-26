@@ -1,3 +1,5 @@
+import { findCityForSchool } from "./agent/cities";
+import { estimateAnnualLivingWan, estimateTotalCostWan } from "./agent/sandbox-shared";
 import type { CanonicalProgram, DecisionSignals, GateCheckItem, StudentProfile } from "./types";
 
 /**
@@ -248,6 +250,7 @@ export function computeLocalHeuristic(
     (pref.degreePreference && pref.degreePreference.length > 0);
 
   let preferenceFit: number | null = null;
+  let budgetPendingReason: string | null = null;
   if (hasPrefs) {
     let pHits = 0;
     let pTotal = 0;
@@ -255,9 +258,29 @@ export function computeLocalHeuristic(
       pTotal++;
       if (pref.targetRegions.includes(program.region)) pHits++;
     }
-    if (pref.budgetMaxWan !== null && program.tuition.minWan !== null) {
-      pTotal++;
-      if (program.tuition.minWan <= pref.budgetMaxWan) pHits++;
+    if (pref.budgetMaxWan !== null) {
+      const costWan =
+        program.tuition.minWan !== null
+          ? pref.budgetIncludeLiving
+            ? estimateTotalCostWan(
+                program.tuition.minWan,
+                estimateAnnualLivingWan(
+                  findCityForSchool(program.schoolId, program.country),
+                  program.country
+                ),
+                program.durationMonths
+              ).totalWan
+            : program.tuition.minWan
+          : null;
+      if (costWan !== null) {
+        pTotal++;
+        if (costWan <= pref.budgetMaxWan) pHits++;
+      } else {
+        budgetPendingReason =
+          program.tuition.minWan !== null && program.durationMonths === null
+            ? "预算总价待核（学制未知）"
+            : "预算金额待核（学费未确认）";
+      }
     }
     if (pref.preferredDurationMaxMonths !== null && program.durationMonths !== null) {
       pTotal++;
@@ -276,6 +299,9 @@ export function computeLocalHeuristic(
       }
     }
     preferenceFit = pTotal > 0 ? +(pHits / pTotal).toFixed(2) : null;
+    if (budgetPendingReason && preferenceFit !== null) {
+      preferenceFit = Math.min(preferenceFit, 0.5);
+    }
   }
 
   // Evidence completeness (program verification + key fields)
@@ -295,6 +321,7 @@ export function computeLocalHeuristic(
   if (studentFin && isFin) parts.push("经管/金融经历方向相关");
   if (isQuant && studentQuant) parts.push("数理/量化背景契合");
   if (program.provenance.caseCount > 0) parts.push(`含 ${program.provenance.caseCount} 条去标识案例`);
+  if (budgetPendingReason) parts.push(`${budgetPendingReason}，不计入完全命中`);
 
   return {
     provider: "heuristic",

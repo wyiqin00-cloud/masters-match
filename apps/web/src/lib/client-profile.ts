@@ -35,6 +35,7 @@ export function createEmptyProfile(): StudentProfile {
       careerDirections: [],
       targetRegions: [],
       budgetMaxWan: null,
+      budgetIncludeLiving: false,
       preferredDurationMaxMonths: null,
       degreePreference: null,
     },

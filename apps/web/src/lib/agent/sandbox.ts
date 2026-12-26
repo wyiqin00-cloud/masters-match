@@ -4,7 +4,7 @@ import { findCityForSchool } from "./cities";
 import {
   durationBucket,
   estimateAnnualLivingWan,
-  estimateLivingCostWan,
+  estimateTotalCostWan,
   ieltsShortfall,
   parseQsRank,
 } from "./sandbox-shared";
@@ -80,17 +80,18 @@ function toCard(item: ProgramListItem, state: SandboxState): SandboxProgramCard 
     tuitionWan: item.tuitionWan,
     kind: item.kind,
   });
-  const tuitionWan = item.tuitionWan !== null && item.tuitionWan > 0 ? item.tuitionWan : null;
-  const livingWan = estimateLivingCostWan(
+  const tuitionWan =
+    fee.kind === "free"
+      ? 0
+      : item.tuitionWan !== null && item.tuitionWan > 0
+        ? item.tuitionWan
+        : null;
+  const cost = estimateTotalCostWan(
+    fee.kind === "free" ? 0 : tuitionWan,
     estimateAnnualLivingWan(cityInfo, item.country),
     item.durationMonths
   );
-  const estimatedTotalWan =
-    fee.kind === "free"
-      ? Math.round(livingWan * 10) / 10
-      : tuitionWan !== null
-        ? Math.round((tuitionWan + livingWan) * 10) / 10
-        : null;
+  const estimatedTotalWan = cost.totalWan;
   const tier = computeTier(item, qsNum, state);
 
   const tags: string[] = [];
@@ -295,20 +296,24 @@ export function evaluateSandbox(
       unknownFeePool.push(card);
       continue;
     }
-    const costToCheck = state.includeLiving
-      ? (card.estimatedTotalWan ?? card.tuitionWan!)
-      : card.tuitionWan!;
-    if (state.budgetWan < 999 && costToCheck > state.budgetWan) {
-      overBudgetCount += 1;
-      budgetExits.push({
-        id: card.id,
-        schoolName: card.schoolName,
-        name: card.name,
-        costWan: Math.round(costToCheck * 10) / 10,
-        overByWan: Math.round((costToCheck - state.budgetWan) * 10) / 10,
-      });
-      if (card.cityInfo?.city === "伦敦") londonCutCount += 1;
-      continue;
+    const costToCheck = state.includeLiving ? card.estimatedTotalWan : card.tuitionWan;
+    if (state.budgetWan < 999) {
+      if (costToCheck === null) {
+        unknownFeePool.push(card);
+        continue;
+      }
+      if (costToCheck > state.budgetWan) {
+        overBudgetCount += 1;
+        budgetExits.push({
+          id: card.id,
+          schoolName: card.schoolName,
+          name: card.name,
+          costWan: Math.round(costToCheck * 10) / 10,
+          overByWan: Math.round((costToCheck - state.budgetWan) * 10) / 10,
+        });
+        if (card.cityInfo?.city === "伦敦") londonCutCount += 1;
+        continue;
+      }
     }
 
     strictMatched.push(card);
