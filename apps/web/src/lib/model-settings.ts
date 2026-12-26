@@ -123,6 +123,26 @@ export function revokeRelayConsent(): void {
 
 export type AIBlockedReason = "key" | "consent";
 
+/** Everything a feature route needs to know about the active AI mode (#63). */
+export type AIRequestParams =
+  | { useRemoteAI: false }
+  | { useRemoteAI: true; byok?: BYOKConfig }
+  | { useRemoteAI: false; blocked: AIBlockedReason };
+
+/** Type guard for the blocked member — TS `in` narrowing misses it here. */
+export function isAIBlockedRequest(
+  p: AIRequestParams
+): p is { useRemoteAI: false; blocked: AIBlockedReason } {
+  return typeof (p as { blocked?: unknown }).blocked === "string";
+}
+
+/** User-facing explanation when personal mode cannot run (#63). */
+export function aiBlockedMessage(reason: AIBlockedReason): string {
+  return reason === "key"
+    ? "当前是「使用自己的模型」模式，但本标签页缺少可用的密钥或配置：请到「设置 → AI 模型」补填后再试。"
+    : "浏览器无法直连你的模型服务：请到「设置 → AI 模型」确认「通过当前站点连接」，或改用其他模式。";
+}
+
 /**
  * Per-request AI parameters derived from the active mode (#63):
  * - rules            → useRemoteAI:false, feature routes stay deterministic
@@ -131,10 +151,7 @@ export type AIBlockedReason = "key" | "consent";
  * - personal, blocked→ useRemoteAI:false + blocked reason so the caller can
  *   surface a prompt instead of silently downgrading to a different model.
  */
-export function buildAIRequestBase():
-  | { useRemoteAI: false }
-  | { useRemoteAI: true; byok?: BYOKConfig }
-  | { useRemoteAI: false; blocked: AIBlockedReason } {
+export function buildAIRequestBase(): AIRequestParams {
   const settings = readPersisted();
   if (settings.mode === "rules") return { useRemoteAI: false };
   if (settings.mode === "default") return { useRemoteAI: true };
