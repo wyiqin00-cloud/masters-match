@@ -119,7 +119,7 @@ export function selectCandidateQuestions(
     if (q.slot === "rank_scope" && !filled.rank) return false;
     if (
       q.slot === "language_score" &&
-      (!filled.language || /还没考|中文/.test(filled.language))
+      (!filled.language || /还没考|未考|中文/.test(filled.language))
     ) {
       return false;
     }

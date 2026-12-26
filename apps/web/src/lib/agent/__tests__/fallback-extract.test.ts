@@ -1,6 +1,6 @@
 import { describe, it, expect } from "vitest";
-import { extractDeterministicSlots } from "../fallback-extract";
-import { parseBudgetWan } from "../profile-parser";
+import { buildFallbackAck, extractDeterministicSlots } from "../fallback-extract";
+import { parseBudgetWan, parseLanguage } from "../profile-parser";
 
 /**
  * #48 评审反例回归：否定/经历与申请目标不得互相污染，预算只在明确
@@ -99,5 +99,62 @@ describe("parseBudgetWan lower-bound guard (#48 评审)", () => {
     expect(parseBudgetWan("60 万")).toBe(60);
     expect(parseBudgetWan("30-50万")).toBe(50);
     expect(parseBudgetWan("30")).toBe(30);
+  });
+});
+
+describe("explicit profile facts survive offline extraction (#52 评审)", () => {
+  it("future plans never overwrite the current grade or school/major", () => {
+    // 我希望大三去英国交换，目前大二 → 大二, not 大三
+    const r1 = extractDeterministicSlots("我希望大三去英国交换，目前大二");
+    expect(r1.updated_slots.grade).toBe("大二");
+
+    // 我想去清华大学金融 → nothing written as current school/major
+    const r2 = extractDeterministicSlots("我想去清华大学金融");
+    expect(r2.updated_slots.school).toBeUndefined();
+    expect(r2.updated_slots.major).toBeUndefined();
+    expect(r2.updated_slots.target_major).toBeUndefined();
+  });
+
+  it("keeps explicit scales and refuses impossible ones with a targeted reply", () => {
+    // GPA 3.6，满分5 → both score and scale
+    const b = extractDeterministicSlots("GPA 3.6，满分5");
+    expect(b.updated_slots.gpa).toBe("3.6");
+    expect(b.updated_slots.gpa_scale).toBe("5分制");
+
+    // GPA 4.2/4.3 → the original denominator is kept, not normalized to 4
+    const c = extractDeterministicSlots("GPA 4.2/4.3");
+    expect(c.updated_slots.gpa).toBe("4.2/4.3");
+    expect(c.updated_slots.gpa_scale).toBe("4.3分制");
+
+    // GPA 4.8/4 → invalid; nothing is written and the ack asks for confirmation
+    const a = extractDeterministicSlots("GPA 4.8/4");
+    expect(a.updated_slots.gpa).toBeUndefined();
+    expect(a.updated_slots.gpa_scale).toBeUndefined();
+    const ack = buildFallbackAck(a, "GPA 4.8/4");
+    expect(ack).toContain("4.8/4");
+    expect(ack).toContain("请确认");
+    expect(ack).not.toContain("没记下新条件");
+  });
+
+  it("keeps all sub-scores of one exam in one sentence and reads bare TOEFL totals", () => {
+    const r = extractDeterministicSlots("雅思7.5，听力8，阅读7，写作6，口语6.5");
+    expect(r.updated_slots.language).toBe("雅思 7.5");
+    expect(r.updated_slots.language_score).toContain("听力8");
+    expect(r.updated_slots.language_score).toContain("阅读7");
+    expect(r.updated_slots.language_score).toContain("写作6");
+    expect(r.updated_slots.language_score).toContain("口语6.5");
+    const parsed = parseLanguage("雅思 7.5", String(r.updated_slots.language_score));
+    expect(parsed.ieltsOverall).toBe(7.5);
+    expect(parsed.ieltsListening).toBe(8);
+    expect(parsed.ieltsReading).toBe(7);
+    expect(parsed.ieltsWriting).toBe(6);
+    expect(parsed.ieltsSpeaking).toBe(6.5);
+
+    // Bare "100" while TOEFL was chosen and the total is being asked
+    const t = extractDeterministicSlots("100", "language_score", {
+      language: "托福已出分",
+    });
+    expect(t.updated_slots.language).toBe("托福 100");
+    expect(t.updated_slots.language_score).toBe("托福 100");
   });
 });
