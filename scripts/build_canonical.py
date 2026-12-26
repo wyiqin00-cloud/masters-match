@@ -313,6 +313,17 @@ def infer_deadline_status(intake_text: str, deadline_text: str, eu_availability:
     return "待核"
 
 def infer_discipline_tag(raw: str, name: str) -> str:
+    # A named degree takes priority over incidental skills and career tracks in raw tags.
+    # "stat" in "estate" and analytics coursework in retailing are not BA degrees.
+    title = name.strip().lower()
+    if re.search(r"^(?:master (?:in|of) management|mim)\s*(?:[（(](?:mim|mm|mmgt)[）)]|$)", title):
+        return "管理与商业"
+    if re.search(r"\bmanagement in retailing\b", title):
+        return "管理与商业"
+    if re.search(r"\b(?:mps|master of professional studies) in real estate\b", title):
+        return "交叉商科/其他"
+    if re.search(r"\b(?:ms|msc|master of science) in computer science\s*(?:[（(]m?s?cs[）)])?$", title):
+        return "信息与科技管理"
     s = f"{raw} {name}".lower()
     if any(k in s for k in ["fin", "金融", "mif", "risk", "asset", "wealth", "fintech"]):
         return "金融与投资"
