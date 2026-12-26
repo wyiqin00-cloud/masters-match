@@ -22,6 +22,10 @@ export function createEmptyProfile(): StudentProfile {
       ieltsWriting: null,
       ieltsSpeaking: null,
       toeflOverall: null,
+      toeflReading: null,
+      toeflListening: null,
+      toeflWriting: null,
+      toeflSpeaking: null,
       toeflScale: "legacy",
       cet6Score: null,
       standardizedTest: null,
@@ -48,6 +52,19 @@ export function createEmptyProfile(): StudentProfile {
   };
 }
 
+export function mergeProfileWithDefaults(
+  saved: Partial<StudentProfile> | null | undefined
+): StudentProfile {
+  const defaults = createEmptyProfile();
+  return {
+    ...defaults,
+    ...saved,
+    eligibility: { ...defaults.eligibility, ...(saved?.eligibility ?? {}) },
+    competitiveness: { ...defaults.competitiveness, ...(saved?.competitiveness ?? {}) },
+    preferences: { ...defaults.preferences, ...(saved?.preferences ?? {}) },
+  };
+}
+
 /** Realistic Lingnan University demo profile for quick exploration */
 export function createDemoLingnanProfile(): StudentProfile {
   return {
@@ -66,6 +83,10 @@ export function createDemoLingnanProfile(): StudentProfile {
       ieltsWriting: 6.5,
       ieltsSpeaking: 6.5,
       toeflOverall: null,
+      toeflReading: null,
+      toeflListening: null,
+      toeflWriting: null,
+      toeflSpeaking: null,
       cet6Score: 604,
       standardizedTest: "GRE",
       gmatScore: null,
