@@ -15,6 +15,7 @@ export function computePersona(
   // Use exactly the shortlist filters. Never add a budget cushion or a minimum count.
   const { state } = applyAgentSlotsToSandbox(DEFAULT_SANDBOX_STATE, slots);
   const pool = evaluateSandbox(state);
+  const regStr = slots.regions_pref ?? "";
   const { matchedCount: poolCount, totalBase: totalPool } = pool;
   const budgetMax = slots.budget && state.budgetWan < 999 ? state.budgetWan : null;
   const topCities = pool.topCountries.slice(0, 3).map(({ country }) => country.replace("中国", ""));
