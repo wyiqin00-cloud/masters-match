@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import {
   Upload,
@@ -57,6 +57,7 @@ function ProfileEditor() {
   const [draft, setDraft] = useState<StudentProfile>(profile);
   const [mode, setMode] = useState<"resume" | "manual">("resume");
   const [resumeText, setResumeText] = useState("");
+  const generation = useRef(0);
   const [extracting, setExtracting] = useState(false);
   const [extractNote, setExtractNote] = useState<string | null>(null);
   const [rawPreview, setRawPreview] = useState<string | null>(null);
@@ -76,6 +77,7 @@ function ProfileEditor() {
       setError(aiBlockedMessage(aiParams.blocked));
       return;
     }
+    const attempt = ++generation.current;
     setExtracting(true);
     setError(null);
     setExtractNote(null);
@@ -86,6 +88,7 @@ function ProfileEditor() {
         body: JSON.stringify({ text: resumeText, ...aiParams }),
       });
       const data = await res.json();
+      if (attempt !== generation.current) return;
       if (!res.ok) throw new Error(data.error || "解析失败");
       setDraft({ ...mergeProfileWithDefaults(data.profile), nickname: draft.nickname ?? null });
       setRawPreview(data.rawPreview || resumeText);
@@ -94,9 +97,10 @@ function ProfileEditor() {
       );
       setMode("manual");
     } catch (err) {
+      if (attempt !== generation.current) return;
       setError(err instanceof Error ? err.message : "解析失败");
     } finally {
-      setExtracting(false);
+      if (attempt === generation.current) setExtracting(false);
     }
   };
 
@@ -106,6 +110,7 @@ function ProfileEditor() {
       setError(aiBlockedMessage(aiParams.blocked));
       return;
     }
+    const attempt = ++generation.current;
     setExtracting(true);
     setError(null);
     setExtractNote(null);
@@ -121,6 +126,7 @@ function ProfileEditor() {
         body: fd,
       });
       const data = await res.json();
+      if (attempt !== generation.current) return;
       if (!res.ok) throw new Error(data.error || "PDF 解析失败");
       setDraft({ ...mergeProfileWithDefaults(data.profile), nickname: draft.nickname ?? null });
       setRawPreview(data.rawPreview || "");
@@ -129,9 +135,10 @@ function ProfileEditor() {
       );
       setMode("manual");
     } catch (err) {
+      if (attempt !== generation.current) return;
       setError(err instanceof Error ? err.message : "PDF 解析失败");
     } finally {
-      setExtracting(false);
+      if (attempt === generation.current) setExtracting(false);
     }
   };
 
@@ -174,6 +181,8 @@ function ProfileEditor() {
   };
 
   const loadDemo = () => {
+    generation.current++;
+    setExtracting(false);
     const demo = createDemoLingnanProfile();
     setDraft({ ...demo, confirmed: false });
     setRawPreview(null);
@@ -235,6 +244,15 @@ function ProfileEditor() {
           </button>
           <button
             onClick={() => {
+              generation.current++;
+              setExtracting(false);
+              setError(null);
+              setResumeText("");
+              setSavedToast(false);
+              setNewPrereq("");
+              setNewResearch("");
+              setNewComp("");
+              setNewCareer("");
               resetProfile();
               setDraft(createEmptyProfile());
               setRawPreview(null);
