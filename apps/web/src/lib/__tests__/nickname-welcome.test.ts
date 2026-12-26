@@ -3,20 +3,6 @@ import {
   createDemoLingnanProfile,
   createEmptyProfile,
   countProfileFilled,
-} from "../client-profile";
-import { diagnoseProgram } from "../match-engine";
-import {
-  mergeAgentSlotsIntoProfile,
-  mergeSandboxIntoProfile,
-} from "../profile-sync";
-import { DEFAULT_SANDBOX_STATE } from "../agent/sandbox-shared";
-import type { StudentProfile } from "../types";
-
-import { describe, it, expect } from "vitest";
-import {
-  createDemoLingnanProfile,
-  createEmptyProfile,
-  countProfileFilled,
   toOutboundProfile,
 } from "../client-profile";
 import { diagnoseProgram } from "../match-engine";
