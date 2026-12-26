@@ -310,7 +310,7 @@ export function queryPrograms(params: ProgramQueryParams) {
     (i.caseCount > 0 ? 200 : 0) +
     (i.ruleCount > 0 ? 200 : 0) +
     (focusScore[i.focusLevel] ?? 0);
-  filtered.sort((a, b) => rank(b) - rank(a) || a.schoolNameEn.localeCompare(b.schoolNameEn));
+  filtered.sort((a, b) => rank(b) - rank(a) || a.schoolNameEn.localeCompare(b.schoolNameEn) || a.id.localeCompare(b.id));
 
   // Records with nothing collected yet sit in a separate pool so they never bury complete ones.
   const full = filtered.filter((i) => !i.isShell);

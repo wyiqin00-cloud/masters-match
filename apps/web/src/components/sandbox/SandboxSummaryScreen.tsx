@@ -146,6 +146,7 @@ export function SandboxSummaryScreen({
   ];
   const canShowBudgetExits = evaluation.budgetExits.length > 0;
 
+  const [limits, setLimits] = React.useState<Record<string, number>>({});
   return (
     <motion.section
       key="summary"
@@ -399,9 +400,17 @@ export function SandboxSummaryScreen({
               </div>
             ) : (
               <div className="divide-y divide-rule/70 border-t border-rule/70">
-                {b.items.map((item) => (
+                {b.items.slice(0, limits[b.label] ?? 3).map((item) => (
                   <SummaryProgramRow key={item.id} item={item} state={state} />
                 ))}
+                {b.items.length > (limits[b.label] ?? 3) && (
+                  <button type="button" className="py-3 text-sm text-oxford hover:underline"
+                    onClick={() => setLimits((current) => ({
+                      ...current, [b.label]: (current[b.label] ?? 3) + 20,
+                    }))}>
+                    继续查看{b.label}项目（还剩 {b.items.length - (limits[b.label] ?? 3)} 项）
+                  </button>
+                )}
               </div>
             )}
           </div>
