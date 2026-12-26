@@ -2,7 +2,7 @@
 
 import React, { createContext, useCallback, useContext, useEffect, useState } from "react";
 import { COMPARE_STORAGE_KEY, DEFAULT_PROFILE_STORAGE_KEY } from "@/lib/config";
-import { createEmptyProfile, mergeProfileWithDefaults } from "@/lib/client-profile";
+import { createEmptyProfile, mergeProfileWithDefaults, normalizeProfile } from "@/lib/client-profile";
 import type { EvidenceKind, SourceRecord, StudentProfile } from "@/lib/types";
 
 export interface EvidencePayload {
@@ -19,6 +19,7 @@ interface AppContextValue {
   setProfile: (p: StudentProfile) => void;
   resetProfile: () => void;
   hasSavedProfile: boolean;
+  profileReady: boolean;
   compareIds: string[];
   toggleCompare: (id: string) => void;
   clearCompare: () => void;
@@ -35,6 +36,7 @@ const AppContext = createContext<AppContextValue | null>(null);
 
 export function AppProvider({ children }: { children: React.ReactNode }) {
   const [profile, setProfileState] = useState<StudentProfile>(createEmptyProfile());
+  const [profileReady, setProfileReady] = useState(false);
   const [hasSavedProfile, setHasSavedProfile] = useState(false);
   const [compareIds, setCompareIds] = useState<string[]>([]);
   const [compareOpen, setCompareOpen] = useState(false);
@@ -54,6 +56,8 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
       }
     } catch {
       // ignore storage errors
+    } finally {
+      setProfileReady(true);
     }
   }, []);
 
@@ -74,7 +78,7 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
   }, []);
 
   const setProfile = useCallback((p: StudentProfile) => {
-    const next = { ...p, updatedAt: new Date().toISOString() };
+    const next = normalizeProfile({ ...p, updatedAt: new Date().toISOString() });
     setProfileState(next);
     setHasSavedProfile(true);
     try {
@@ -131,6 +135,7 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
         setProfile,
         resetProfile,
         hasSavedProfile,
+        profileReady,
         compareIds,
         toggleCompare,
         clearCompare,
