@@ -65,6 +65,7 @@ export async function extractProfileFromText(rawText: string): Promise<{
     "gmatScore": number|null,
     "greScore": number|null,
     "greQuant": number|null,
+    "greVerbal": number|null,
     "prerequisites": string[]
   },
   "competitiveness": {
@@ -120,6 +121,7 @@ export async function extractProfileFromText(rawText: string): Promise<{
       gmatScore: parsed?.eligibility?.gmatScore ?? null,
       greScore: parsed?.eligibility?.greScore ?? null,
       greQuant: parsed?.eligibility?.greQuant ?? null,
+      greVerbal: parsed?.eligibility?.greVerbal ?? null,
       prerequisites: Array.isArray(parsed?.eligibility?.prerequisites)
         ? parsed.eligibility.prerequisites
         : [],
@@ -416,6 +418,7 @@ function fallbackRegexExtract(text: string): StudentProfile {
       gmatScore: gmatMatch ? parseInt(gmatMatch[1], 10) : null,
       greScore: greMatch ? parseInt(greMatch[1], 10) : null,
       greQuant: null,
+      greVerbal: null,
       prerequisites: prereqs,
     },
     competitiveness: {
