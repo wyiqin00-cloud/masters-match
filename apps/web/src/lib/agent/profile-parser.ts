@@ -26,7 +26,7 @@ export function parseTargetRegions(raw: string): string[] {
   }
   // Single characters only where they really name a place: "英语授课", "没想法" and "完美"
   // must not read as 英国 / 法国 / 美国, while "英港联申" still does.
-  if (/欧|英(?!语|文)|法国|德(?!语)|荷|瑞/.test(withoutSg)) regs.push("欧洲");
+  if (/欧洲|欧陆|北欧|西欧|英国|英格兰|爱尔兰|法国|德国|荷兰|瑞士|瑞典|丹麦|意大利|西班牙|[英法德荷瑞][港新美澳加英法德荷瑞]+(?:联申|混申|同申)|[港新美澳加]+[英法德荷瑞](?:联申|混申|同申)/.test(withoutSg)) regs.push("欧洲");
   if (/港|HK/i.test(withoutSg)) regs.push("香港");
   if (/新加坡|新国立|南洋|NUS|NTU|SMU/i.test(raw)) regs.push("新加坡");
   if (/澳|悉尼|墨尔本|莫纳什|蒙纳什|昆士兰|UNSW|澳国立/i.test(withoutSg)) regs.push("澳洲");

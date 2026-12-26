@@ -46,6 +46,9 @@ describe("agent profile parser (P0-2)", () => {
   });
 
   it("does not misclassify Singapore as North America", () => {
+    expect(parseTargetRegions("考虑新加坡，想控制家庭负荷")).toEqual(["新加坡"]);
+    expect(parseTargetRegions("想去香港读金融精英班")).toEqual(["香港"]);
+    expect(parseTargetRegions("英港联申")).toEqual(["欧洲", "香港"]);
     expect(parseTargetRegions("英国/新加坡")).toEqual(["欧洲", "新加坡"]);
     expect(parseTargetRegions("香港、新加坡")).toEqual(["香港", "新加坡"]);
     expect(parseTargetRegions("美国/加拿大")).toEqual(["北美"]);
