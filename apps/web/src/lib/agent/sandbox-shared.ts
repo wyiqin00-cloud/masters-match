@@ -3,25 +3,25 @@ import type { FeeStatusKind } from "@/lib/fee-status";
 
 export type SchoolOrigin = "中山大学" | "985" | "211" | "双非" | "海本" | "其他";
 export type GpaBand = "<80" | "80-85" | "85-90" | "90+";
-export type LangStatus = "未考" | "6.5" | "7.0+" | "中文项目";
+export type LangStatus = "未知" | "未考" | "6.5" | "7.0+" | "中文项目";
 export type CareerGoal = "return" | "stay" | "phd";
 export type FeedbackKind = "too_hard" | "too_expensive" | "dislike" | "wrong_track";
 export type RegionFilter = "全球" | "欧洲" | "北美" | "香港" | "新加坡" | "澳洲" | "大陆";
 
 export interface SandboxState {
   // Zero-typing baseline bar
-  school: SchoolOrigin;
+  school: SchoolOrigin | "未知";
   customSchool?: string;
-  gpaBand: GpaBand;
+  gpaBand: GpaBand | "未知";
   language: LangStatus;
-  hasInternship: boolean;
+  hasInternship: boolean | null;
   discipline: string; // "全部" | canonical discipline name
 
   // 3 core sandbox levers
   rankingFloor: number; // 30 | 50 | 100 | 999 (unlimited)
   budgetWan: number; // 25..100 or 999 (unlimited)
   includeLiving: boolean;
-  careerGoal: CareerGoal;
+  careerGoal: CareerGoal | "unknown";
   regionFilter: RegionFilter;
 
   // Action history (non-Q&A!)
@@ -42,15 +42,15 @@ export interface SandboxState {
 }
 
 export const DEFAULT_SANDBOX_STATE: SandboxState = {
-  school: "中山大学",
-  gpaBand: "85-90",
-  language: "未考",
-  hasInternship: false,
-  discipline: "金融与投资",
-  rankingFloor: 100,
-  budgetWan: 55,
+  school: "未知",
+  gpaBand: "未知",
+  language: "未知",
+  hasInternship: null,
+  discipline: "全部",
+  rankingFloor: 999,
+  budgetWan: 999,
   includeLiving: false,
-  careerGoal: "return",
+  careerGoal: "unknown",
   regionFilter: "全球",
   rejectedIds: [],
   rejectedSchoolIds: [],

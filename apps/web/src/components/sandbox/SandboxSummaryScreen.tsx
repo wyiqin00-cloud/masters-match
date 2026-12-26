@@ -138,6 +138,8 @@ export function SandboxSummaryScreen({
       ? "预算不限"
       : `预算 ${state.budgetWan} 万${state.includeLiving ? "（含生活费）" : "（仅学费）"}`;
   const conditions = [
+    state.customSchool || (state.school === "未知" ? "学校待填" : state.school),
+    state.gpaBand === "未知" ? "成绩待填" : "均分 " + state.gpaBand,
     budgetLabel,
     state.rankingFloor >= 999 ? "排名不限" : `QS 前 ${state.rankingFloor}`,
     state.regionFilter === "全球" ? "全球" : state.regionFilter,
@@ -174,7 +176,7 @@ export function SandboxSummaryScreen({
       <div className="flex flex-wrap items-start justify-between gap-4">
         <div className="max-w-[600px]">
           <h2 className="font-display text-[32px] sm:text-[36px] font-bold text-oxford leading-tight">
-            你的初筛清单
+            {state.gpaBand === "未知" || state.school === "未知" ? "项目浏览清单（背景待补，分档仅供参考）" : "你的初筛清单"}
           </h2>
           <p className="text-[15.5px] text-ink-secondary mt-2 leading-relaxed">
             {insightText}

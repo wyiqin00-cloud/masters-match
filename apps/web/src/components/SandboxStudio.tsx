@@ -336,9 +336,9 @@ export function SandboxStudio({ initialEvaluation, atlasSchools, toolsAvailable 
     const slots: Partial<Record<SlotKey, string>> = {};
     if (s.school === "中山大学") slots.school = "中山大学";
     else if (s.customSchool?.trim()) slots.school = s.customSchool.trim();
-    else slots.school = s.school === "其他" ? "其他本科" : `${s.school}高校`;
-    slots.gpa = s.gpaBand;
-    slots.language =
+    else if (s.school !== "未知") slots.school = s.school === "其他" ? "其他本科" : `${s.school}高校`;
+    if (s.gpaBand !== "未知") slots.gpa = s.gpaBand;
+    if (s.language !== "未知") slots.language =
       s.language === "未考" ? "未考" : s.language === "中文项目" ? "看中文项目" : `雅思 ${s.language}`;
     if (s.hasInternship) slots.internships = "有相关实习";
     if (s.discipline !== "全部") slots.target_major = s.discipline;
@@ -347,7 +347,7 @@ export function SandboxStudio({ initialEvaluation, atlasSchools, toolsAvailable 
     if (s.budgetWan < 999) {
       slots.budget = `${s.budgetWan} 万（${s.includeLiving ? "含参考生活费" : "仅学费"}）`;
     }
-    slots.career_goal =
+    if (s.careerGoal !== "unknown") slots.career_goal =
       s.careerGoal === "return" ? "回国就业" : s.careerGoal === "stay" ? "留当地" : "读博";
     return slots;
   };
@@ -665,24 +665,7 @@ export function SandboxStudio({ initialEvaluation, atlasSchools, toolsAvailable 
     setToolOutput("");
     setToolError("");
     try {
-      const profileSlots: Record<string, string> = {
-        school:
-          state.school === "中山大学"
-            ? "中山大学"
-            : state.customSchool?.trim() || `${state.school}高校`,
-        gpa: state.gpaBand,
-        language: state.language,
-        internships: state.hasInternship ? "有相关实习" : "暂无",
-        target_major: state.discipline,
-        regions_pref: state.regionFilter,
-        budget: state.budgetWan === 999 ? "不限" : `${state.budgetWan} 万`,
-        career_goal:
-          state.careerGoal === "return"
-            ? "回国就业"
-            : state.careerGoal === "stay"
-              ? "留当地"
-              : "读博",
-      };
+      const profileSlots = { ...buildSlotsFromSandbox(state), ...agentState.slots };
       await streamAgentTool(
         {
           kind,
@@ -722,7 +705,7 @@ export function SandboxStudio({ initialEvaluation, atlasSchools, toolsAvailable 
   );
   const schoolLabel =
     state.customSchool?.trim() ||
-    (state.school === "中山大学"
+    (state.school === "未知" ? "学校待填" : state.school === "中山大学"
       ? "中山大学"
       : state.school === "其他"
         ? "其他本科"
@@ -894,7 +877,7 @@ export function SandboxStudio({ initialEvaluation, atlasSchools, toolsAvailable 
                 <span className="text-rule-strong">·</span>
                 <span>均分 {state.gpaBand}</span>
                 <span className="text-rule-strong">·</span>
-                <span>{state.language === "中文项目" ? "中文授课" : `雅思 ${state.language}`}</span>
+                <span>{state.language === "未知" ? "语言待填" : state.language === "中文项目" ? "中文授课" : `雅思 ${state.language}`}</span>
                 <span className="text-rule-strong">·</span>
                 <span>{discLabel}</span>
                 <span className="ml-1.5 text-oxford underline underline-offset-4 decoration-oxford/40 text-[13px]">
@@ -1027,7 +1010,7 @@ export function SandboxStudio({ initialEvaluation, atlasSchools, toolsAvailable 
                         )}
                       >
                         {state.hasInternship && <Check className="w-3 h-3" />}
-                        {state.hasInternship ? "有实习" : "无实习"}
+                        {state.hasInternship == null ? "实习待填" : state.hasInternship ? "有实习" : "无实习"}
                       </button>
                     </div>
 
