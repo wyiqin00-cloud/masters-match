@@ -243,3 +243,24 @@ describe("resume review session (#72 评审)", () => {
     );
   });
 });
+
+it.each(["rules", "host", "model", "path"])("requires fresh confirmation after a %s change", async scenario => {
+  const { settings, session } = await fresh();
+  settings.saveModelSettings({ mode: scenario === "rules" ? "rules" : "personal",
+    baseUrl: "https://a.example.com/team/v1", model: "first" });
+  await session.selectFile(new File([RESUME_TEXT], "local.txt"));
+  session.setText(RESUME_TEXT + " edited");
+  if (scenario === "rules") settings.saveModelSettings({ mode: "default" });
+  else if (scenario === "model") settings.saveModelSettings({ model: "second" });
+  else settings.saveModelSettings({ baseUrl: scenario === "host"
+    ? "https://b.example.com/team/v1" : "https://a.example.com/other/v1" });
+  settings.setModelKey("test-only");
+  expect(await session.confirm()).toBeNull();
+  expect(fetchCalls).toHaveLength(0);
+  expect(session.getState()).toMatchObject({ status: "reviewing", text: RESUME_TEXT + " edited",
+    error: expect.stringContaining("再次确认") });
+  await session.confirm();
+  expect(fetchCalls).toHaveLength(1);
+  expect(fetchCalls[0].url).toBe(scenario === "rules" ? "/api/extract-profile"
+    : settings.getModelSettings().baseUrl + "/chat/completions");
+});

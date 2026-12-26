@@ -69,7 +69,7 @@ export function currentReceiverNotice(): string {
   }
   if (settings.mode === "personal") {
     const host = settings.baseUrl ? byokHost(settings.baseUrl) : null;
-    return extractionReceiverNotice("browser-direct", host);
+    return extractionReceiverNotice("browser-direct", host) + " 模型 " + settings.model + " · " + settings.baseUrl;
   }
   return extractionReceiverNotice(
     "site-api",
@@ -79,6 +79,7 @@ export function currentReceiverNotice(): string {
 
 export function createResumeReviewSession(): ResumeReviewSession {
   let state: ResumeReviewState = { ...IDLE };
+  let revision = 0;
   const listeners = new Set<() => void>();
 
   const setState = (patch: Partial<ResumeReviewState>) => {
@@ -94,10 +95,12 @@ export function createResumeReviewSession(): ResumeReviewSession {
     },
 
     async selectFile(file: File) {
+      const current = ++revision;
       setState({ ...IDLE, status: "reading", fileName: file.name });
       try {
         // Local read only — no fetch happens here in any mode (#72).
         const { text, kind } = await readResumeFileInBrowser(file);
+        if (current !== revision) return;
         if (!text.trim() || text.trim().length < 20) {
           setState({
             ...IDLE,
@@ -115,6 +118,7 @@ export function createResumeReviewSession(): ResumeReviewSession {
           error: null,
         });
       } catch (err) {
+        if (current !== revision) return;
         setState({
           ...IDLE,
           error: err instanceof Error ? err.message : "文件读取失败",
@@ -123,6 +127,7 @@ export function createResumeReviewSession(): ResumeReviewSession {
     },
 
     cancel() {
+      revision++;
       setState({ ...IDLE });
     },
 
@@ -133,14 +138,22 @@ export function createResumeReviewSession(): ResumeReviewSession {
 
     async confirm(): Promise<StudentProfile | null> {
       if (state.status !== "reviewing") return null;
+      const receiverNotice = currentReceiverNotice();
+      if (receiverNotice !== state.receiverNotice) {
+        setState({ receiverNotice, error: "接收方或模型已变化，请核对上方说明后再次确认。" });
+        return null;
+      }
+      const current = ++revision;
       const text = state.text;
       setState({ status: "extracting" });
       try {
         const result = await extractProfileModeAware(text);
+        if (current !== revision) return null;
         const done = { ...IDLE };
         setState(done);
         return result.profile;
       } catch (err) {
+        if (current !== revision) return null;
         // Back to reviewing so the user can edit and retry (#72); the
         // receiver line stays visible with the error.
         setState({

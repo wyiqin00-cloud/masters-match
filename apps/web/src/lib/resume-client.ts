@@ -104,7 +104,7 @@ export async function extractProfileModeAware(
     );
   }
 
-  const aiParams = buildAIRequestBase();
+  const aiParams = buildAIRequestBase("browser-direct");
   if (isAIBlockedRequest(aiParams)) {
     throw new Error(aiBlockedMessage(aiParams.blocked));
   }
@@ -158,6 +158,7 @@ async function extractViaBrowserDirect(
   let res: Response;
   try {
     res = await fetch(url, {
+      redirect: "error", credentials: "omit", cache: "no-store",
       method: "POST",
       headers: {
         Authorization: `Bearer ${byok.apiKey}`,
@@ -175,7 +176,7 @@ async function extractViaBrowserDirect(
       signal: AbortSignal.timeout(30_000),
     });
   } catch {
-    // Network/CORS failure — the service never saw the request.
+    // A network failure is not permission to resend the text.
     return null;
   }
 
