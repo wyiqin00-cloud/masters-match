@@ -200,6 +200,12 @@ export function evaluateRulesDeterministic(
         ? `接受替代：IELTS ${ieltsMin}${ieltsSubMin ? ` (单项 ${ieltsSubMin})` : ""} 或 TOEFL ${toeflMin}`
         : null;
 
+    const routes: Array<{
+      status: GateStatus;
+      nextStep: string | null;
+      missing: string[];
+    }> = [];
+
     if (ev.ieltsOverall !== null && ieltsMin !== null) {
       const subScores = [
         ev.ieltsListening,
@@ -208,29 +214,56 @@ export function evaluateRulesDeterministic(
         ev.ieltsSpeaking,
       ].filter((x): x is number => x !== null);
       const minSub = subScores.length > 0 ? Math.min(...subScores) : null;
+      let routeStatus: GateStatus = "待核";
+      let routeNextStep: string | null = null;
+      const routeMissing: string[] = [];
       if (ev.ieltsOverall >= ieltsMin) {
         if (ieltsSubMin !== null) {
           if (minSub === null) {
-            status = "待核";
-            studentMissing.add("雅思四个单项成绩");
-            nextStep = `总分已达 ${ieltsMin}，请补填听/说/读/写单项确认是否均 ≥ ${ieltsSubMin}`;
+            routeStatus = "待核";
+            routeMissing.push("雅思四个单项成绩");
+            routeNextStep = `总分已达 ${ieltsMin}，请补填听/说/读/写单项确认是否均 ≥ ${ieltsSubMin}`;
           } else if (minSub >= ieltsSubMin) {
-            status = "符合";
+            routeStatus = "符合";
           } else {
-            status = "不符合";
-            nextStep = `总分达标但单项最低 ${minSub} < ${ieltsSubMin}，建议重考或单项重考`;
+            routeStatus = "不符合";
+            routeNextStep = `总分达标但单项最低 ${minSub} < ${ieltsSubMin}，建议重考或单项重考`;
           }
         } else {
-          status = "符合";
+          routeStatus = "符合";
         }
       } else {
-        status = "不符合";
-        nextStep = `雅思总分 ${ev.ieltsOverall} < ${ieltsMin}，需补考至目标线以上`;
+        routeStatus = "不符合";
+        routeNextStep = `雅思总分 ${ev.ieltsOverall} < ${ieltsMin}，需补考至目标线以上`;
       }
-    } else if (ev.toeflOverall !== null && toeflMin !== null) {
-      status = ev.toeflOverall >= toeflMin ? "符合" : "不符合";
-      nextStep =
-        status === "不符合" ? `托福 ${ev.toeflOverall} < ${toeflMin}，需继续刷分` : null;
+      routes.push({ status: routeStatus, nextStep: routeNextStep, missing: routeMissing });
+    }
+
+    if (ev.toeflOverall !== null && toeflMin !== null) {
+      const routeStatus = ev.toeflOverall >= toeflMin ? "符合" : "不符合";
+      routes.push({
+        status: routeStatus,
+        nextStep: routeStatus === "不符合" ? `托福 ${ev.toeflOverall} < ${toeflMin}，需继续刷分` : null,
+        missing: [],
+      });
+    }
+
+    if (routes.length > 0) {
+      if (routes.some((r) => r.status === "符合")) {
+        status = "符合";
+        nextStep = null;
+      } else {
+        const pendingRoutes = routes.filter((r) => r.status === "待核");
+        const relevantRoutes = pendingRoutes.length > 0 ? pendingRoutes : routes;
+        status = pendingRoutes.length > 0 ? "待核" : "不符合";
+        const steps = relevantRoutes
+          .map((r) => r.nextStep)
+          .filter((s): s is string => s !== null);
+        nextStep = steps.length > 0 ? Array.from(new Set(steps)).join("；") : null;
+        for (const route of relevantRoutes) {
+          for (const item of route.missing) studentMissing.add(item);
+        }
+      }
     } else if (ev.englishTest === "未考" || (ev.ieltsOverall === null && ev.toeflOverall === null)) {
       studentMissing.add("雅思/托福总分与单项成绩");
       status = "待核";
@@ -442,7 +475,8 @@ function formatEnglishFact(ev: StudentProfile["eligibility"]): string {
       ev.ieltsWriting !== null ? `W${ev.ieltsWriting}` : null,
       ev.ieltsSpeaking !== null ? `S${ev.ieltsSpeaking}` : null,
     ].filter(Boolean);
-    return `IELTS ${ev.ieltsOverall}${subs.length ? ` (${subs.join("/")})` : ""}`;
+    const ieltsFact = `IELTS ${ev.ieltsOverall}${subs.length ? ` (${subs.join("/")})` : ""}`;
+    return ev.toeflOverall !== null ? `${ieltsFact} / TOEFL ${ev.toeflOverall}` : ieltsFact;
   }
   if (ev.toeflOverall !== null) return `TOEFL ${ev.toeflOverall}`;
   if (ev.cet6Score !== null) return `CET-6 ${ev.cet6Score}`;
