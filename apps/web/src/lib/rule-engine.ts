@@ -338,28 +338,41 @@ export function evaluateRulesDeterministic(
   const preText = program.admissions.prerequisites;
   if (majText && !isUnknownText(majText)) {
     const anyMajor = /不限专业|任何专业|all disciplines|any major/i.test(majText);
+    const hasPreReq = hasPrerequisiteRequirement(preText);
+    const prereqSummary = hasPreReq ? summarizePrerequisiteRequirement(preText) : null;
+    const prereqDetail = prereqSummary ?? `原文要求：${preText}`;
     gates.push({
       id: "major-gate",
       label: "本科专业与先修背景",
       studentFact: ev.major
         ? `${ev.major}${ev.prerequisites.length ? `（已修：${ev.prerequisites.slice(0, 4).join("、")}）` : ""}`
         : "未填写本科专业",
-      projectBasis: `${majText}${preText ? `｜先修：${preText}` : ""}`.slice(0, 160),
-      status: anyMajor
-        ? "符合"
-        : ev.major
-          ? "待核"
-          : "待核",
-      alternativeNote: anyMajor ? "官网明确不限本科专业" : null,
+      projectBasis:
+        anyMajor && hasPreReq
+          ? `${majText}｜先修：${preText}`
+          : `${majText}${preText ? `｜先修：${preText}` : ""}`.slice(0, 160),
+      status: anyMajor && !hasPreReq ? "符合" : "待核",
+      alternativeNote: anyMajor
+        ? hasPreReq
+          ? `本科专业不限；${prereqDetail}`
+          : "官网明确不限本科专业"
+        : null,
       evidenceKind: "官网",
       sourceIds: sids,
       changeable: anyMajor || Boolean(preText),
       nextStep: anyMajor
-        ? null
+        ? hasPreReq
+          ? ev.prerequisites.length
+            ? `请人工核对已修先修课程与要求的相关性；${prereqDetail}`
+            : `请补填相关先修课程供人工核对；${prereqDetail}`
+          : null
         : ev.major
           ? "由语义层进一步核对专业相关性与先修学分"
           : "填写本科专业及已修数理/经管核心课",
     });
+    if (anyMajor && hasPreReq && ev.prerequisites.length === 0) {
+      studentMissing.add("相关先修课程");
+    }
     if (!ev.major) studentMissing.add("本科专业与先修课程清单");
   }
 
@@ -432,6 +445,46 @@ export function evaluateRulesDeterministic(
     studentMissing: Array.from(studentMissing),
     programMissing: Array.from(programMissing),
   };
+}
+
+function hasPrerequisiteRequirement(text: string): boolean {
+  const t = text.trim();
+  if (!t || isUnknownText(t)) return false;
+  return !/^(?:无|不要求|无需)[^；;，,]{0,12}(?:先修|前置课程)(?:要求|门槛)?\s*(?:[。；;]|$)/.test(t);
+}
+
+function parsePrerequisiteCount(raw: string): number | null {
+  if (/^\d+$/.test(raw)) return Number(raw);
+  const map: Record<string, number> = {
+    一: 1,
+    二: 2,
+    两: 2,
+    三: 3,
+    四: 4,
+    五: 5,
+    六: 6,
+    七: 7,
+    八: 8,
+    九: 9,
+    十: 10,
+  };
+  return map[raw] ?? null;
+}
+
+function summarizePrerequisiteRequirement(text: string): string | null {
+  const num = "(\\d+|[一二两三四五六七八九十]+)";
+  const minMatch =
+    text.match(new RegExp(`申请时至少完成\\s*${num}\\s*门`)) ??
+    text.match(new RegExp(`至少完成\\s*${num}\\s*门`));
+  if (!minMatch) return null;
+  const minCount = parsePrerequisiteCount(minMatch[1]);
+  if (minCount === null) return null;
+  const scopeMatch = text.match(new RegExp(`${num}\\s*门(?:前置|先修)?课程`));
+  const scopeCount = scopeMatch ? parsePrerequisiteCount(scopeMatch[1]) : null;
+  const canMakeUp = text.includes("入学前") && text.includes("补修");
+  const scopeText = scopeCount !== null ? `（${scopeCount} 门范围内）` : "";
+  const makeupText = canMakeUp ? "，其余可入学前补修" : "";
+  return `申请时至少 ${minCount} 门${scopeText}${makeupText}`;
 }
 
 function formatEnglishFact(ev: StudentProfile["eligibility"]): string {
