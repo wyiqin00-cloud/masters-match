@@ -123,8 +123,8 @@ export function mergeExtractedProfile(base: StudentProfile, extracted: StudentPr
     if (key === "gpaScale") continue;
     if (recognized(value) && Object.hasOwn(competitiveness, key)) Object.assign(competitiveness, { [key]: value });
   }
-  if (extracted.competitiveness.gpa != null && extracted.competitiveness.gpaScale != null) {
-    competitiveness.gpaScale = extracted.competitiveness.gpaScale;
+  if (extracted.competitiveness.gpa != null) {
+    competitiveness.gpaScale = extracted.competitiveness.gpaScale ?? null;
   }
   if (extracted.eligibility.ieltsOverall != null) eligibility.englishTest = "IELTS";
   else if (extracted.eligibility.toeflOverall != null) eligibility.englishTest = "TOEFL";
@@ -154,5 +154,15 @@ export function profileAnswers(profile: StudentProfile): Partial<Record<SlotKey,
   if (e.prerequisites.length) slots.courses = e.prerequisites.join("、");
   if (e.greScore != null) slots.gmat_gre = `GRE ${e.greScore}`;
   else if (e.gmatScore != null) slots.gmat_gre = `GMAT ${e.gmatScore}`;
+  return slots;
+}
+
+/** A new score invalidates the old denominator, even if it came from chat. */
+export function resumeSlots(
+  previous: Partial<Record<SlotKey, string>>,
+  answers: Partial<Record<SlotKey, string>>,
+) {
+  const slots = { ...previous, ...answers };
+  if (answers.gpa && !answers.gpa_scale) delete slots.gpa_scale;
   return slots;
 }
