@@ -26,10 +26,8 @@ import {
   isAIBlockedRequest,
   buildAIRequestBase,
 } from "@/lib/model-settings";
-import {
-  extractProfileModeAware,
-  readResumeFileInBrowser,
-} from "@/lib/resume-client";
+import { useResumeReview } from "@/lib/resume-review";
+import { ResumeReviewPanel } from "./ResumeReviewPanel";
 import {
   AGENT_STORAGE_KEY,
   mergeAgentSlotsIntoProfile,
@@ -127,6 +125,7 @@ export function AgentStudio({ stats, atlasSchools }: Props) {
   };
 
   const fileRef = useRef<HTMLInputElement>(null);
+  const resumeReview = useResumeReview();
   const inputRef = useRef<HTMLInputElement>(null);
   const endRef = useRef<HTMLDivElement>(null);
   const toolKindRef = useRef<ToolKind>("timeline");
@@ -373,9 +372,10 @@ export function AgentStudio({ stats, atlasSchools }: Props) {
     callTurn(`这项先跳过`, merged);
   };
 
+  // #72 (评审补充)：选文件只做浏览器本地读取，正文进入可编辑预览；
+  // 用户确认后才按当前模式发送，取消则零请求。
   const handleResumeUpload = async (file: File) => {
     setStarted(true);
-    setBusy(true);
     setMessages((prev) => [
       ...prev,
       {
@@ -385,78 +385,84 @@ export function AgentStudio({ stats, atlasSchools }: Props) {
         createdAt: Date.now(),
       },
     ]);
-    try {
-      // #72: the file is read in this browser; nothing is uploaded.
-      const { text } = await readResumeFileInBrowser(file);
-      const result = await extractProfileModeAware(text);
-      const p = result.profile;
-      const extracted: Partial<Record<SlotKey, string>> = {};
-      if (p.eligibility.undergradSchool) extracted.school = p.eligibility.undergradSchool;
-      if (p.eligibility.major) extracted.major = p.eligibility.major;
-      if (p.eligibility.baoyanStatus) extracted.path = p.eligibility.baoyanStatus;
-      if (p.eligibility.rankPercent) extracted.rank = `前 ${p.eligibility.rankPercent}%`;
-      if (p.eligibility.prerequisites?.length)
-        extracted.courses = p.eligibility.prerequisites.join("、");
-      if (p.eligibility.ieltsOverall) {
-        extracted.language = "雅思已出分";
-        extracted.language_score = `IELTS ${p.eligibility.ieltsOverall}`;
-      } else if (p.eligibility.toeflOverall) {
-        extracted.language = "托福已出分";
-        extracted.language_score = `TOEFL ${p.eligibility.toeflOverall}`;
-      }
-      if (p.eligibility.gmatScore) extracted.gmat_gre = `GMAT ${p.eligibility.gmatScore}`;
-      else if (p.eligibility.greScore) extracted.gmat_gre = `GRE ${p.eligibility.greScore}`;
-      if (p.competitiveness.gpa !== null) {
-        extracted.gpa = String(p.competitiveness.gpa);
-        extracted.gpa_scale = `${p.competitiveness.gpaScale ?? 4} 制`;
-      }
-      if (p.competitiveness.internships?.length) {
-        extracted.internships = p.competitiveness.internships
-          .map((i: { org: string; role: string }) => `${i.org} ${i.role}`)
-          .join("；");
-      }
-      if (p.competitiveness.research?.length)
-        extracted.research = p.competitiveness.research.join("；");
-      if (p.competitiveness.competitions?.length)
-        extracted.awards = p.competitiveness.competitions.join("；");
-      if (p.competitiveness.overseasExperience)
-        extracted.overseas = p.competitiveness.overseasExperience;
-      if (p.preferences.targetRegions?.length)
-        extracted.regions_pref = p.preferences.targetRegions.join("、");
-      if (p.preferences.budgetMaxWan)
-        extracted.budget = `${p.preferences.budgetMaxWan} 万`;
-
-      const nextState: AgentProfileState = {
-        ...agentState,
-        slots: { ...agentState.slots, ...extracted },
-        stage: "goals",
-      };
-      setAgentState(nextState);
-      // #72: the follow-up turn is user-triggered, not automatic — the
-      // extracted fields stay in this tab until the user sends them onward.
-      setMessages((prev) => [
-        ...prev,
-        {
-          id: `a-resume-${Date.now()}`,
-          role: "agent",
-          text: `读完了，已提取 ${Object.keys(extracted).length} 项信息（右上角「档案」里可改）。需要我基于档案继续问缺的信息吗？`,
-          kind: "resume_followup",
-          createdAt: Date.now(),
-        },
-      ]);
-    } catch (err) {
+    await resumeReview.session.selectFile(file);
+    const st = resumeReview.session.getState();
+    if (st.status === "idle" && st.error) {
+      // Read failed locally — nothing was sent; tell the user in-chat.
       setMessages((prev) => [
         ...prev,
         {
           id: `a-err-${Date.now()}`,
           role: "agent",
-          text: err instanceof Error ? err.message : "简历没读取成功，直接打字说说也行。",
+          text: st.error ?? "简历没读取成功，直接打字说说也行。",
           createdAt: Date.now(),
         },
       ]);
-    } finally {
-      setBusy(false);
     }
+  };
+
+  /** Slot extraction from an already-parsed profile (runs only after the
+   * user confirms the reviewed text — never automatically on file select). */
+  const applyExtractedProfile = (p: import("@/lib/types").StudentProfile) => {
+    const extracted: Partial<Record<SlotKey, string>> = {};
+    if (p.eligibility.undergradSchool) extracted.school = p.eligibility.undergradSchool;
+    if (p.eligibility.major) extracted.major = p.eligibility.major;
+    if (p.eligibility.baoyanStatus) extracted.path = p.eligibility.baoyanStatus;
+    if (p.eligibility.rankPercent) extracted.rank = `前 ${p.eligibility.rankPercent}%`;
+    if (p.eligibility.prerequisites?.length)
+      extracted.courses = p.eligibility.prerequisites.join("、");
+    if (p.eligibility.ieltsOverall) {
+      extracted.language = "雅思已出分";
+      extracted.language_score = `IELTS ${p.eligibility.ieltsOverall}`;
+    } else if (p.eligibility.toeflOverall) {
+      extracted.language = "托福已出分";
+      extracted.language_score = `TOEFL ${p.eligibility.toeflOverall}`;
+    }
+    if (p.eligibility.gmatScore) extracted.gmat_gre = `GMAT ${p.eligibility.gmatScore}`;
+    else if (p.eligibility.greScore) extracted.gmat_gre = `GRE ${p.eligibility.greScore}`;
+    if (p.competitiveness.gpa !== null) {
+      extracted.gpa = String(p.competitiveness.gpa);
+      extracted.gpa_scale = `${p.competitiveness.gpaScale ?? 4} 制`;
+    }
+    if (p.competitiveness.internships?.length) {
+      extracted.internships = p.competitiveness.internships
+        .map((i) => `${i.org} ${i.role}`)
+        .join("；");
+    }
+    if (p.competitiveness.research?.length)
+      extracted.research = p.competitiveness.research.join("；");
+    if (p.competitiveness.competitions?.length)
+      extracted.awards = p.competitiveness.competitions.join("；");
+    if (p.competitiveness.overseasExperience)
+      extracted.overseas = p.competitiveness.overseasExperience;
+    if (p.preferences.targetRegions?.length)
+      extracted.regions_pref = p.preferences.targetRegions.join("、");
+    if (p.preferences.budgetMaxWan)
+      extracted.budget = `${p.preferences.budgetMaxWan} 万`;
+
+    const nextState: AgentProfileState = {
+      ...agentState,
+      slots: { ...agentState.slots, ...extracted },
+      stage: "goals",
+    };
+    setAgentState(nextState);
+    // #72: the follow-up turn is user-triggered, not automatic — the
+    // extracted fields stay in this tab until the user sends them onward.
+    setMessages((prev) => [
+      ...prev,
+      {
+        id: `a-resume-${Date.now()}`,
+        role: "agent",
+        text: `读完了，已提取 ${Object.keys(extracted).length} 项信息（右上角「档案」里可改）。需要我基于档案继续问缺的信息吗？`,
+        kind: "resume_followup",
+        createdAt: Date.now(),
+      },
+    ]);
+  };
+
+  const confirmResumeReview = async () => {
+    const profile = await resumeReview.session.confirm();
+    if (profile) applyExtractedProfile(profile);
   };
 
   const changeToolKind = (kind: ToolKind) => {
@@ -946,6 +952,18 @@ export function AgentStudio({ stats, atlasSchools }: Props) {
                 </aside>
               </div>
             </div>
+
+            {/* Pre-send resume review (#72): nothing is sent before 确认. */}
+            {resumeReview.state.status !== "idle" && (
+              <div className="px-5 pb-2">
+                <ResumeReviewPanel
+                  state={resumeReview.state}
+                  onTextChange={resumeReview.session.setText.bind(resumeReview.session)}
+                  onConfirm={() => void confirmResumeReview()}
+                  onCancel={() => resumeReview.session.cancel()}
+                />
+              </div>
+            )}
 
             {/* Big Comfortable Centered Composer */}
             <div className="border-t border-rule/80 bg-paper/95 backdrop-blur-md px-5 py-4">

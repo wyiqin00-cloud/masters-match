@@ -52,10 +52,8 @@ import {
   buildAIRequestBase,
   useModelSettings,
 } from "@/lib/model-settings";
-import {
-  extractProfileModeAware,
-  readResumeFileInBrowser,
-} from "@/lib/resume-client";
+import { useResumeReview } from "@/lib/resume-review";
+import { ResumeReviewPanel } from "./ResumeReviewPanel";
 import type {
   AgentProfileState,
   AgentTurnQuestion,
@@ -103,6 +101,7 @@ export function SandboxStudio({ initialEvaluation, atlasSchools, toolsAvailable,
   const [baselineOpen, setBaselineOpen] = useState(false);
   const [showCustomSchool, setShowCustomSchool] = useState(false);
   const [resumeNote, setResumeNote] = useState("");
+  const resumeReview = useResumeReview();
   // Levers filled from a resume, awaiting the user's explicit re-run (#72).
   const [pendingResumeState, setPendingResumeState] = useState<SandboxState | null>(null);
   const [sliderDraftBudget, setSliderDraftBudget] = useState<number>(DEFAULT_SANDBOX_STATE.budgetWan);
@@ -618,45 +617,52 @@ export function SandboxStudio({ initialEvaluation, atlasSchools, toolsAvailable,
     reEvaluate(next, { overrideInsight: "换了一组差异更鲜明的项目。" });
   };
 
+  // #72 (评审补充)：选文件只做浏览器本地读取，正文进入可编辑预览；
+  // 用户确认后才按当前模式发送，取消则零请求。
   const handleResumeUpload = async (file: File) => {
-    setResumeNote("读取中...");
-    try {
-      // #72: the file is read in this browser; nothing is uploaded, and
-      // extraction follows the model mode chosen in 设置 → AI 模型.
-      const { text } = await readResumeFileInBrowser(file);
-      const result = await extractProfileModeAware(text);
-      const p = result.profile;
-      const next: SandboxState = { ...state };
-      const schoolStr: string = p.eligibility.undergradSchool || "";
-      if (schoolStr) {
-        if (/中山|中大|SYSU|Sun Yat-sen/i.test(schoolStr)) {
-          next.school = "中山大学";
-        } else {
-          next.school = "其他";
-          next.customSchool = schoolStr;
-        }
+    setResumeNote("");
+    await resumeReview.session.selectFile(file);
+    const st = resumeReview.session.getState();
+    if (st.status === "idle" && st.error) setResumeNote(st.error);
+  };
+
+  /** Map a reviewed-and-extracted profile onto sandbox levers. Runs only
+   * after the user confirms the reviewed text (#72). */
+  const applyExtractedLevers = (p: import("@/lib/types").StudentProfile, fileName: string) => {
+    const next: SandboxState = { ...state };
+    const schoolStr: string = p.eligibility.undergradSchool || "";
+    if (schoolStr) {
+      if (/中山|中大|SYSU|Sun Yat-sen/i.test(schoolStr)) {
+        next.school = "中山大学";
+      } else {
+        next.school = "其他";
+        next.customSchool = schoolStr;
       }
-      if (p.competitiveness.gpa !== null) {
-        const g = p.competitiveness.gpa;
-        const pct = p.competitiveness.gpaScale === 100 ? g : g <= 4 ? (g / 4) * 100 : (g / 5) * 100;
-        next.gpaBand = pct >= 90 ? "90+" : pct >= 85 ? "85-90" : pct >= 80 ? "80-85" : "<80";
-      }
-      if (p.eligibility.ieltsOverall) {
-        next.language = p.eligibility.ieltsOverall >= 7 ? "7.0+" : "6.5";
-      } else if (p.eligibility.toeflOverall) {
-        next.language = p.eligibility.toeflOverall >= 98 ? "7.0+" : "6.5";
-      }
-      if (p.competitiveness.internships?.length) next.hasInternship = true;
-      // #72: import stops here — the extracted levers stay in this tab and
-      // the shortlist is NOT re-evaluated automatically. The user triggers
-      // the re-run so nothing derived from the resume leaves silently.
-      setPendingResumeState(next);
-      setResumeNote(`已填入 ${file.name}，清单未变。`);
-      setBaselineOpen(false);
-      setScreen("levers");
-    } catch (err) {
-      setResumeNote(err instanceof Error ? err.message : "读取失败");
     }
+    if (p.competitiveness.gpa !== null) {
+      const g = p.competitiveness.gpa;
+      const pct = p.competitiveness.gpaScale === 100 ? g : g <= 4 ? (g / 4) * 100 : (g / 5) * 100;
+      next.gpaBand = pct >= 90 ? "90+" : pct >= 85 ? "85-90" : pct >= 80 ? "80-85" : "<80";
+    }
+    if (p.eligibility.ieltsOverall) {
+      next.language = p.eligibility.ieltsOverall >= 7 ? "7.0+" : "6.5";
+    } else if (p.eligibility.toeflOverall) {
+      next.language = p.eligibility.toeflOverall >= 98 ? "7.0+" : "6.5";
+    }
+    if (p.competitiveness.internships?.length) next.hasInternship = true;
+    // Import stops here — the extracted levers stay in this tab and the
+    // shortlist is NOT re-evaluated automatically. The user triggers the
+    // re-run so nothing derived from the resume leaves silently (#72).
+    setPendingResumeState(next);
+    setResumeNote(`已填入 ${fileName}，清单未变。`);
+    setBaselineOpen(false);
+    setScreen("levers");
+  };
+
+  const confirmResumeReview = async () => {
+    const fileName = resumeReview.state.fileName ?? "简历";
+    const profile = await resumeReview.session.confirm();
+    if (profile) applyExtractedLevers(profile, fileName);
   };
 
   const openDrawer = (tab: DrawerTab) => {
@@ -776,6 +782,18 @@ export function SandboxStudio({ initialEvaluation, atlasSchools, toolsAvailable,
 
   return (
     <div className="relative min-h-[calc(100vh-64px)] overflow-x-hidden">
+      {/* Pre-send resume review (#72): nothing is sent before 确认. */}
+      {resumeReview.state.status !== "idle" && (
+        <div className="fixed bottom-6 left-1/2 -translate-x-1/2 z-[70] w-[min(92vw,768px)]">
+          <ResumeReviewPanel
+            state={resumeReview.state}
+            onTextChange={resumeReview.session.setText.bind(resumeReview.session)}
+            onConfirm={() => void confirmResumeReview()}
+            onCancel={() => resumeReview.session.cancel()}
+            confirmLabel="确认发送并填入沙盘"
+          />
+        </div>
+      )}
       <input
         ref={fileRef}
         type="file"
