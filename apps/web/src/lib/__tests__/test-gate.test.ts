@@ -11,7 +11,10 @@ describe("standardized test gate when required but unfilled", () => {
     profile.eligibility.greScore = null;
     profile.eligibility.standardizedTest = null;
 
-    for (const id of ["phd.eu-c45b4e38d8c4", "phd.reczz28mcTelvyFi"]) {
+    for (const [id, exam] of [
+      ["phd.eu-c45b4e38d8c4", "GRE"],
+      ["phd.reczz28mcTelvyFi", "GRE General"],
+    ]) {
       const program = programById.get(id);
       expect(program).toBeTruthy();
       expect(program!.admissions.testPolicy).toBe("必需");
@@ -24,7 +27,7 @@ describe("standardized test gate when required but unfilled", () => {
       expect(gate.status).toBe("待核");
       expect(gate.nextStep).toContain("正式申请前必须补交");
       expect(result.mustImprove.some((g) => g.id === "test-gate")).toBe(false);
-      expect(result.studentMissing).toContain("GMAT 或 GRE 成绩");
+      expect(result.studentMissing).toContain(`${exam} 成绩`);
     }
   });
 
