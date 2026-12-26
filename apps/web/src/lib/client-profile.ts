@@ -3,6 +3,7 @@ import type { StudentProfile } from "./types";
 export function createEmptyProfile(): StudentProfile {
   return {
     confirmed: false,
+    nickname: null,
     eligibility: {
       undergradSchool: null,
       major: null,
@@ -117,6 +118,17 @@ GPA: 3.74 / 4.00（专业排名前 15%，有望获得推免资格）
 
 申请意向:
 目标方向为券商行研/资产管理，优先考虑欧洲、香港及北美授课型金融/经济硕士，学费预算约 45 万元以内。`;
+
+/**
+ * Outbound profile payload for this site's APIs (#156 评审补充).
+ * The nickname is a device-local salutation — it must never leave the
+ * browser. Every client→server request that carries the profile goes
+ * through this boundary so the promise「仅保存在本机」stays true.
+ */
+export function toOutboundProfile(profile: StudentProfile): StudentProfile {
+  const { nickname: _deviceLocalOnly, ...rest } = profile;
+  return rest as StudentProfile;
+}
 
 export function countProfileFilled(profile: StudentProfile | null): {
   filled: number;

@@ -15,6 +15,7 @@ import {
   Send,
   Shuffle,
   SlidersHorizontal,
+  X,
 } from "lucide-react";
 import { useApp } from "./AppContext";
 import { DiaryProfileModal } from "./sandbox/DiaryProfileModal";
@@ -72,7 +73,13 @@ interface Props {
 }
 
 export function SandboxStudio({ initialEvaluation, atlasSchools, toolsAvailable }: Props) {
-  const { profile, setProfile } = useApp();
+  const {
+    profile,
+    setProfile,
+    hasSavedProfile,
+    compareIds,
+    setCompareOpen,
+  } = useApp();
   const [screen, setScreen] = useState<Screen>("intro");
   const hydratedRef = useRef(false);
   // 开场幕布（OpeningCurtain）掀起时才开始播放首页入场动画，形成无缝交接。
@@ -89,6 +96,9 @@ export function SandboxStudio({ initialEvaluation, atlasSchools, toolsAvailable 
   const [showCustomSchool, setShowCustomSchool] = useState(false);
   const [resumeNote, setResumeNote] = useState("");
   const [sliderDraftBudget, setSliderDraftBudget] = useState<number>(DEFAULT_SANDBOX_STATE.budgetWan);
+  // Welcome-back strip (#156): shown once per visit for returning users,
+  // dismissible, and reappears on the next visit — never persisted.
+  const [welcomeHidden, setWelcomeHidden] = useState(false);
 
   // Timeline puzzle
   const [activeTaskId, setActiveTaskId] = useState<string>("ielts");
@@ -829,6 +839,54 @@ export function SandboxStudio({ initialEvaluation, atlasSchools, toolsAvailable 
             transition={{ duration: 0.4, ease: EASE }}
             className="max-w-[980px] mx-auto px-6 py-8 sm:py-14"
           >
+            {/* Welcome-back strip for returning users (#156) */}
+            {hasSavedProfile && profile.confirmed && !welcomeHidden && (
+              <div
+                role="status"
+                className="mb-6 flex flex-wrap items-center justify-between gap-x-4 gap-y-2.5 rounded-xl border border-brass-border bg-brass-soft/50 px-4 py-3"
+              >
+                <span className="text-[13.5px] text-ink-secondary leading-relaxed">
+                  <strong className="font-serif text-[15px] text-ink">
+                    {profile.nickname ? `${profile.nickname}，` : ""}欢迎回来！
+                  </strong>{" "}
+                  {compareIds.length > 0
+                    ? `上次你选了 ${compareIds.length} 个项目做对比，资料仍保存在本机。`
+                    : "上次的档案资料还在本机，可以继续选校。"}
+                </span>
+                <div className="flex flex-wrap items-center gap-2">
+                  {compareIds.length > 0 ? (
+                    <button
+                      onClick={() => setCompareOpen(true)}
+                      className="h-8 px-3.5 rounded-full bg-oxford text-paper-light text-[12.5px] font-medium hover:bg-oxford-hover transition-colors"
+                    >
+                      继续对比
+                    </button>
+                  ) : (
+                    <button
+                      onClick={() => setScreen("summary")}
+                      className="h-8 px-3.5 rounded-full bg-oxford text-paper-light text-[12.5px] font-medium hover:bg-oxford-hover transition-colors"
+                    >
+                      继续选校
+                    </button>
+                  )}
+                  <Link
+                    href="/profile"
+                    className="h-8 leading-8 px-3.5 rounded-full border border-rule bg-paper-card text-[12.5px] text-ink hover:border-oxford transition-colors"
+                  >
+                    编辑档案
+                  </Link>
+                  <button
+                    onClick={() => setWelcomeHidden(true)}
+                    aria-label="关闭欢迎提示"
+                    title="本次访问不再显示，下次访问仍会出现"
+                    className="text-ink-faint hover:text-ink transition-colors px-1"
+                  >
+                    <X className="w-3.5 h-3.5" />
+                  </button>
+                </div>
+              </div>
+            )}
+
             {/* Whisper-quiet single-line baseline summary */}
             <div className="flex flex-wrap items-center justify-between gap-3 pb-5 border-b border-rule/80 text-[14px]">
               <button

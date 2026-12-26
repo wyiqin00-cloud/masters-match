@@ -248,6 +248,9 @@ export interface InternshipItem {
 export interface StudentProfile {
   confirmed: boolean;
   updatedAt?: string;
+  // Optional display name, used only for salutation ("欢迎回来") on this device.
+  // Never feeds matching, tiering, or any rule-engine evaluation.
+  nickname?: string | null;
   // L1: 申请资格 (Eligibility)
   eligibility: {
     undergradSchool: string | null;
