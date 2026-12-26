@@ -546,9 +546,13 @@ export function SandboxStudio({ initialEvaluation, atlasSchools, toolsAvailable 
         next.gpaBand = pct >= 90 ? "90+" : pct >= 85 ? "85-90" : pct >= 80 ? "80-85" : "<80";
       }
       if (p.eligibility.ieltsOverall) {
+        const e = p.eligibility;
+        const bands = [e.ieltsReading, e.ieltsWriting, e.ieltsListening, e.ieltsSpeaking].filter((v): v is number => v != null);
+        next.languageScore = { exam: "IELTS", overall: p.eligibility.ieltsOverall, lowestBand: bands.length ? Math.min(...bands) : undefined };
         next.language = p.eligibility.ieltsOverall >= 7 ? "7.0+" : "6.5";
       } else if (p.eligibility.toeflOverall) {
-        next.language = p.eligibility.toeflOverall >= 98 ? "7.0+" : "6.5";
+        next.languageScore = { exam: "TOEFL", overall: p.eligibility.toeflOverall };
+        next.language = p.eligibility.toeflOverall >= 100 ? "7.0+" : "6.5";
       }
       if (p.competitiveness.internships?.length) next.hasInternship = true;
       setResumeNote(`已填入 ${file.name}`);
@@ -938,7 +942,7 @@ export function SandboxStudio({ initialEvaluation, atlasSchools, toolsAvailable 
                         {(["未考", "6.5", "7.0+", "中文项目"] as LangStatus[]).map((l) => (
                           <button
                             key={l}
-                            onClick={() => reEvaluate({ ...state, language: l })}
+                            onClick={() => reEvaluate({ ...state, language: l, languageScore: undefined })}
                             className={cn(
                               "px-2.5 py-1 rounded-full tabular-nums transition-colors",
                               state.language === l
@@ -1381,6 +1385,7 @@ export function SandboxStudio({ initialEvaluation, atlasSchools, toolsAvailable 
                               </div>
                               <div className="text-[12.5px] text-ink-secondary mt-1.5">
                                 {card.tuitionDisplay} · {card.durationText}
+                                {card.languageNote && <span className="block mt-1 text-status-fail">{card.languageNote}</span>}
                               </div>
                             </div>
                             <button

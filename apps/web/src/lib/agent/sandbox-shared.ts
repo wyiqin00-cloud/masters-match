@@ -14,6 +14,7 @@ export interface SandboxState {
   customSchool?: string;
   gpaBand: GpaBand;
   language: LangStatus;
+  languageScore?: { exam: "IELTS" | "TOEFL"; overall: number; lowestBand?: number };
   hasInternship: boolean;
   discipline: string; // "全部" | canonical discipline name
 
@@ -183,6 +184,8 @@ export interface SandboxProgramCard {
   testPolicy: string;
   ieltsMin: number | null;
   deadlineStatus: string;
+  languageNote?: string;
+  languageGap?: boolean;
   verificationStatus: string;
   sourceUrl: string;
   tier: "冲刺" | "匹配" | "保底";
@@ -255,15 +258,16 @@ export function ieltsShortfall(
 export function programKeyNote(
   card: Pick<
     SandboxProgramCard,
-    "deadlineStatus" | "ieltsMin" | "testPolicy" | "feeStatus"
+    "deadlineStatus" | "ieltsMin" | "testPolicy" | "feeStatus" | "languageNote"
   >,
-  state: Pick<SandboxState, "language">
+  state: Pick<SandboxState, "language" | "languageScore">
 ): string {
+  if (card.languageNote) return card.languageNote;
   const required = card.ieltsMin;
   if (state.language === "中文项目") {
     return "中文授课偏好，请核对项目语言要求";
   }
-  const gap = ieltsShortfall(required, state.language);
+  const gap = state.languageScore ? null : ieltsShortfall(required, state.language);
   if (gap !== null && required !== null) {
     return `雅思还差 ${gap.toFixed(1)} 分（要求 ${required.toFixed(1)}）`;
   }
