@@ -81,6 +81,7 @@ export function SandboxStudio({ initialEvaluation, atlasSchools, toolsAvailable 
   const [viaCurtain, setViaCurtain] = useState(false);
   const [state, setState] = useState<SandboxState>(DEFAULT_SANDBOX_STATE);
   const [evaluation, setEvaluation] = useState<SandboxEvaluation>(initialEvaluation);
+  const [evaluationError, setEvaluationError] = useState<{ retry: () => void } | null>(null);
   const [prevCount, setPrevCount] = useState<number>(initialEvaluation.matchedCount);
   const [insightText, setInsightText] = useState<string>(initialEvaluation.insight);
   const [insightBusy, setInsightBusy] = useState(false);
@@ -189,7 +190,6 @@ export function SandboxStudio({ initialEvaluation, atlasSchools, toolsAvailable 
       }
       if (saved.state && typeof saved.state === "object") {
         const merged: SandboxState = { ...DEFAULT_SANDBOX_STATE, ...saved.state };
-        setState(merged);
         if (merged.school === "其他" && merged.customSchool) {
           setShowCustomSchool(true);
         }
@@ -240,22 +240,25 @@ export function SandboxStudio({ initialEvaluation, atlasSchools, toolsAvailable 
   ) => {
     const reqId = ++evalReqId.current;
     const oldMatched = evaluation.matchedCount;
-    setState(nextState);
-    const baseProfile = mergeSandboxIntoProfile(profile, nextState);
-    setProfile(
-      options?.profileSlots
-        ? mergeAgentSlotsIntoProfile(baseProfile, options.profileSlots)
-        : baseProfile
-    );
+    setEvaluationError(null);
+    setInsightBusy(false);
     try {
       const res = await fetch("/api/sandbox/evaluate", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ state: nextState, prevMatchedCount: oldMatched }),
       });
-      if (!res.ok) return;
+      if (!res.ok) throw new Error("evaluation");
       const data: SandboxEvaluation = await res.json();
       if (reqId !== evalReqId.current) return;
+      if (!Array.isArray(data.buckets) || !Number.isFinite(data.matchedCount)) throw new Error("evaluation");
+      setState(nextState);
+      const baseProfile = mergeSandboxIntoProfile(profile, nextState);
+      setProfile(
+        options?.profileSlots
+          ? mergeAgentSlotsIntoProfile(baseProfile, options.profileSlots)
+          : baseProfile
+      );
       setPrevCount(options?.resetPrevCount ? data.matchedCount : oldMatched);
       setEvaluation(data);
       setInsightText(options?.overrideInsight ?? data.insight);
@@ -283,7 +286,9 @@ export function SandboxStudio({ initialEvaluation, atlasSchools, toolsAvailable 
           });
       }
     } catch {
-      // keep previous evaluation silently on transient cancel
+      if (reqId !== evalReqId.current) return;
+      setSliderDraftBudget(state.budgetWan);
+      setEvaluationError({ retry: () => void reEvaluate(nextState, options) });
     }
   };
 
@@ -670,6 +675,12 @@ export function SandboxStudio({ initialEvaluation, atlasSchools, toolsAvailable 
 
   return (
     <div className="relative min-h-[calc(100vh-64px)] overflow-x-hidden">
+      {evaluationError && (
+        <div role="alert" className="fixed top-20 inset-x-4 z-50 mx-auto max-w-lg bg-paper-card border border-rule p-4 rounded-xl shadow-paper">
+          本次筛选未完成，仍显示上次成功的条件和项目。
+          <button className="ml-3 underline" onClick={evaluationError.retry}>重新筛选</button>
+        </div>
+      )}
       <input
         ref={fileRef}
         type="file"
