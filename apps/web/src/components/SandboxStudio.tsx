@@ -49,6 +49,7 @@ import {
   type DiaryProfileForm,
 } from "@/lib/agent/diary-profile";
 import {
+  mergeExtractedProfile,
   mergeAgentSlotsIntoProfile,
   mergeSandboxChanges,
   restoreSandboxProfile,
@@ -56,8 +57,6 @@ import {
 } from "@/lib/profile-sync";
 import {
   applyAgentSlotsToSandbox,
-  toSandboxGpaBand,
-  toSandboxLanguage,
 } from "@/lib/agent/sandbox-sync";
 import { DEFAULT_PROFILE_STORAGE_KEY } from "@/lib/config";
 import { streamAgentTool } from "@/lib/agent/stream-tool";
@@ -72,6 +71,7 @@ import type {
   ChatMessage,
   SlotKey,
 } from "@/lib/agent/types";
+import type { StudentProfile } from "@/lib/types";
 import type { AtlasSchoolItem } from "@/lib/geo";
 import { onRevealed, revealedFromCurtain } from "@/lib/opening";
 import { cn } from "@/lib/utils";
@@ -593,36 +593,19 @@ export function SandboxStudio({ initialEvaluation, atlasSchools, toolsAvailable 
       const res = await fetch("/api/extract-profile", { method: "POST", body: fd });
       const data = await res.json();
       if (!res.ok) throw new Error(data.error || "解析失败");
-      const p = data.profile;
-      const next: SandboxState = { ...state };
-      const schoolStr: string = p.eligibility.undergradSchool || "";
-      if (schoolStr) {
-        if (/中山|中大|SYSU|Sun Yat-sen/i.test(schoolStr)) {
-          next.school = "中山大学";
-        } else {
-          next.school = "其他";
-          next.customSchool = schoolStr;
-        }
+      const p: StudentProfile = data.profile;
+      const imported = mergeExtractedProfile(profileRef.current, p);
+      const next = restoreSandboxProfile(stateRef.current, imported);
+      if (!imported.eligibility.undergradSchool) {
+        next.school = "其他";
+        next.customSchool = "";
       }
-      if (p.competitiveness.gpa !== null) {
-        const band = toSandboxGpaBand({
-          gpa: p.competitiveness.gpa,
-          gpaScale: p.competitiveness.gpaScale,
-        });
-        if (band) next.gpaBand = band;
-      }
-      const language = toSandboxLanguage({
-        ieltsOverall: p.eligibility.ieltsOverall,
-        toeflOverall: p.eligibility.toeflOverall,
-      });
-      if (language) next.language = language;
-      if (p.competitiveness.internships?.length) next.hasInternship = true;
-      setResumeNote(`已填入 ${file.name}`);
+      setShowCustomSchool(next.school === "其他");
+      setProfile(imported);
+      setResumeNote(imported.eligibility.undergradSchool ? "已读取简历，请核对原值" : "学校未识别，请补充校名");
       setBaselineOpen(false);
       setScreen("levers");
-      reEvaluate(next, {
-        askInsight: `用户上传了简历，自动填入学校=${next.school}、均分=${next.gpaBand}、语言=${next.language}、实习=${next.hasInternship ? "有" : "无"}。请给一句尖锐点拨。`,
-      });
+      reEvaluate(next, { viewOnly: true });
     } catch (err) {
       setResumeNote(err instanceof Error ? err.message : "读取失败");
     }
@@ -952,7 +935,15 @@ export function SandboxStudio({ initialEvaluation, atlasSchools, toolsAvailable 
                               const v = e.target.value;
                               setState((s) => ({ ...s, customSchool: v }));
                             }}
-                            onBlur={() => reEvaluate(state)}
+                            onBlur={() => {
+                              const school = state.customSchool?.trim();
+                              const saved = profileRef.current;
+                              if (school && !saved.confirmed && !saved.eligibility.undergradSchool) {
+                                setProfile({ ...saved, eligibility: { ...saved.eligibility, undergradSchool: school } });
+                                setAgentState(prev => ({ ...prev, slots: { ...prev.slots, school } }));
+                              }
+                              reEvaluate(state);
+                            }}
                             placeholder="具体校名（可选）"
                             className="h-8 w-32 px-3 rounded-full bg-paper-card border border-rule-strong text-[13px] focus:outline-none focus:border-oxford"
                           />

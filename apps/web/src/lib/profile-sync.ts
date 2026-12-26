@@ -109,3 +109,24 @@ export function mergeSandboxChanges(base: StudentProfile, before: SandboxState, 
   if (JSON.stringify(preferences) === JSON.stringify(base.preferences)) return base;
   return { ...base, preferences };
 }
+
+/** Import recognized facts only. Band midpoints and empty extraction defaults are not facts. */
+export function mergeExtractedProfile(base: StudentProfile, extracted: StudentProfile): StudentProfile {
+  const eligibility = { ...base.eligibility };
+  const competitiveness = { ...base.competitiveness };
+  const recognized = (value: unknown) =>
+    value != null && (typeof value !== "string" || value.trim() !== "") && (!Array.isArray(value) || value.length > 0);
+  for (const [key, value] of Object.entries(extracted.eligibility)) {
+    if (recognized(value) && Object.hasOwn(eligibility, key)) Object.assign(eligibility, { [key]: value });
+  }
+  for (const [key, value] of Object.entries(extracted.competitiveness)) {
+    if (key === "gpaScale") continue;
+    if (recognized(value) && Object.hasOwn(competitiveness, key)) Object.assign(competitiveness, { [key]: value });
+  }
+  if (extracted.competitiveness.gpa != null && extracted.competitiveness.gpaScale != null) {
+    competitiveness.gpaScale = extracted.competitiveness.gpaScale;
+  }
+  if (extracted.eligibility.ieltsOverall != null) eligibility.englishTest = "IELTS";
+  else if (extracted.eligibility.toeflOverall != null) eligibility.englishTest = "TOEFL";
+  return { ...base, eligibility, competitiveness, confirmed: false, updatedAt: new Date().toISOString() };
+}
