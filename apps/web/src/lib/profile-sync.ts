@@ -131,6 +131,11 @@ export function applyAgentSlotsToSandbox(
     }
     if (mapped) {
       next.language = mapped;
+      const bands = [...ls.matchAll(/(?:听力|阅读|写作|口语|单项|小分|\b[LRWS])\s*[:：]?\s*([0-9](?:\.[05])?)/gi)]
+        .map(match => Number(match[1]));
+      next.languageScore = score == null || mapped === "中文项目" || mapped === "未考" ? undefined
+        : /托福|TOEFL/i.test(ls) ? { exam: "TOEFL", overall: score }
+        : { exam: "IELTS", overall: score, lowestBand: bands.length ? Math.min(...bands) : undefined };
       changed = true;
     } else {
       unrecognized.push(`语言成绩「${ls.trim()}」`);
