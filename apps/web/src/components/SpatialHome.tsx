@@ -288,7 +288,7 @@ export function SpatialHome({ stats, featuredSchools, allSchools }: Props) {
                 { num: stats.schoolCount, label: "所院校" },
                 { num: stats.programCount, label: "硕博路径" },
                 { num: stats.ruleCount, label: "条规则" },
-                { num: stats.caseCount, label: "真实案例" },
+                { num: stats.caseCount, label: "公开项目案例" },
               ].map((s) => (
                 <div
                   key={s.label}
@@ -697,7 +697,7 @@ export function SpatialHome({ stats, featuredSchools, allSchools }: Props) {
                     icon: ShieldCheck,
                     tone: "bg-oxford-soft text-oxford",
                     title: "硬规则 × Jev 决策",
-                    desc: "硬门槛由确定性规则把关（0 幻觉），语义契合度由 System One 模型并行评估，官方要求、真实案例与主观视角三层隔离。",
+                    desc: "硬门槛由确定性规则把关（0 幻觉），语义契合度由 System One 模型并行评估，官方要求、公开项目案例与主观视角三层隔离。",
                     cta: "去智能匹配",
                     href: "/discover",
                   },
@@ -759,7 +759,7 @@ export function SpatialHome({ stats, featuredSchools, allSchools }: Props) {
                   <span>
                     已整合北美 · 欧洲 16 国 · 中国大陆 · 香港共{" "}
                     <strong className="text-ink tabular-nums">{stats.sourceCount}</strong>{" "}
-                    条去重官方信源，点击任意「证据印章」即可溯源原文。
+                    条去重项目来源，点击任意「证据印章」即可溯源原文。
                   </span>
                 </div>
                 <Link

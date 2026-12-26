@@ -23,3 +23,7 @@ Thumbs.db
 uploads/
 *.pdf
 *.docx
+
+# Local Python and UUID preview outputs
+__pycache__/
+/build/unified-preview/

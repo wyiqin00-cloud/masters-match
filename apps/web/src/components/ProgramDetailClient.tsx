@@ -173,7 +173,7 @@ export function ProgramDetailClient({
   };
 
   const inCompare = compareIds.includes(program.id);
-  const allCases = programCases.length > 0 ? programCases : schoolCases;
+  const allCases = [...programCases, ...schoolCases];
 
   // Only print what upstream has actually collected; everything else is summed up in one line on top.
   const isPending = (v: string) =>
@@ -206,7 +206,7 @@ export function ProgramDetailClient({
       label: "申请资格与硬门槛",
       lines: keep([
         ["学历/GPA", program.admissions.gpaHard],
-        ["语言", program.admissions.english],
+        [(program.hasApacDetails && !program.admissions.ieltsMin && !program.admissions.toeflMin) ? "语言参考（不作硬筛）" : "语言", program.admissions.english],
         ["标化", program.admissions.standardizedTests],
         ["专业限制", program.admissions.majorRestriction],
         ["先修课程", showPrereqs],
@@ -262,7 +262,7 @@ export function ProgramDetailClient({
         ["最近查阅日", program.provenance.checkedAt],
         [
           "",
-          `关联信源：${program.provenance.sourceIds.length} 条官方页面｜原子规则：${rules.length} 条｜去标识案例：${allCases.length} 条`,
+          `关联信源：${program.provenance.sourceIds.length} 条来源｜原子规则：${rules.length} 条｜本项目案例：${programCases.length} 条`,
         ],
         ["风险与核验提醒", program.riskNotes],
       ]),
@@ -308,6 +308,17 @@ export function ProgramDetailClient({
           )}
         </div>
       </div>
+
+      {program.provenance.sourceIds.length > 0 && (
+        <details className="my-3 text-sm">
+          <summary className="cursor-pointer">查看全部项目来源（{program.provenance.sourceIds.length}）</summary>
+          {program.provenance.sourceIds.map((id, index) => {
+            const source = sources[id];
+            return source && <a key={id} className="block break-all underline py-1"
+              href={source.url} target="_blank" rel="noopener noreferrer">来源 {index + 1} · {source.title} · {source.url}</a>;
+          })}
+        </details>
+      )}
 
       {/* Monograph Double-Rule Title Header */}
       <header className="pt-2 pb-7">
@@ -366,7 +377,7 @@ export function ProgramDetailClient({
             )}
             <EvidenceStamp
               kind={program.verificationStatus === "已核验" ? "官网" : "待核"}
-              title={`${program.name} · 官方信源`}
+              title={`${program.name} · 项目来源`}
               excerpt={program.admissions.evidenceExcerpt}
               sourceIds={program.provenance.sourceIds}
               sourcesMap={sources}
@@ -402,7 +413,7 @@ export function ProgramDetailClient({
       <div className="flex items-center gap-1 p-1 w-fit max-w-full overflow-x-auto bg-paper-well/70 border border-rule rounded-full">
         {[
           { id: "official", label: "官方档案（A–H）" },
-          { id: "cases", label: `真实 BG 案例（${allCases.length}）` },
+          { id: "cases", label: `项目案例（${programCases.length}）与参考` },
           { id: "rules", label: `原子规则 & 岭院视角（${rules.length}）` },
         ].map((t) => (
           <button
@@ -431,7 +442,7 @@ export function ProgramDetailClient({
                 </span>
                 {missingGroups.map((g) => `${g.code} ${g.short}`).join(" · ")}
                 <span className="text-ink-muted">
-                  。下面只列已核到的内容，不再逐条写「待核」。
+                  。已采集内容按来源展示，待核条款请以当届项目说明为准。
                 </span>
               </div>
             )}
@@ -473,7 +484,7 @@ export function ProgramDetailClient({
         {tab === "cases" && (
           <div>
             <div className="mb-4 p-3.5 bg-status-passBg/70 border border-status-pass/20 rounded-2xl text-[12.5px] text-status-pass">
-              以下为已去标识化的公开升学/合作记录。官方要求、真实个案与主观体验严格分开呈现；仅有录取案例无法推算录取率。
+              本项目案例包括公开自报和机构披露，不代表校方确认。候选关联、交换和跨校资料仅供参考，不计入项目案例。
             </div>
             {allCases.length === 0 ? (
               <div className="py-10 text-center text-[13px] text-ink-muted border border-dashed border-rule-strong rounded-2xl">
@@ -488,18 +499,18 @@ export function ProgramDetailClient({
                   >
                     <div className="flex items-center justify-between gap-2">
                       <span className="font-mono text-[10px] text-status-pass px-1.5 py-0.5 bg-status-passBg border border-status-pass/20 rounded-full">
-                        {c.evidenceType} · {c.relationshipType || "公开记录"}
+                        {c.thirdParty && "第三方来源 · 非校方确认 · "}{c.isProgramCase ? "本项目案例" : "仅供参考 · 不计入案例"} · {c.evidenceType} · {c.relationshipType || "公开记录"}
                       </span>
                       <EvidenceStamp
-                        kind="BG案例"
-                        title={c.resultStatus || "去标识案例"}
+                        kind={c.isProgramCase ? "BG案例" : "待核"}
+                        title={(c.thirdParty ? "第三方来源 · " : "") + (c.resultStatus || "去标识案例")}
                         excerpt={c.summary}
                         sourceIds={c.sourceIds}
                         sourcesMap={sources}
                       />
                     </div>
                     <p className="text-ink leading-relaxed whitespace-pre-line">
-                      {c.summary}
+                      {c.verificationStatus} · {c.resultStatus}<br />{c.summary}
                     </p>
                     <div className="pt-2 border-t border-rule text-[11.5px] text-ink-muted grid grid-cols-2 gap-1.5">
                       <span>背景：{c.undergraduateBackground || "待核"}</span>
@@ -517,9 +528,10 @@ export function ProgramDetailClient({
             {program.lingnan && (
               <div className="p-5 bg-brass-soft/60 border border-brass-border rounded-2xl">
                 <div className="text-[11.5px] tracking-[0.06em] text-brass mb-1.5">
-                  岭南学院视角与适配提示
+                  岭院历史与校级记录仅供参考，不代表当届录取优势，不参与推荐加分
                 </div>
                 <div className="text-[13.5px] text-ink leading-relaxed space-y-1.5">
+                  <p>证据状态：{program.lingnan.evidenceStatus || "待核"}</p>
                   {program.lingnan.relationship && (
                     <p>关系：{program.lingnan.relationship}</p>
                   )}

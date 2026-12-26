@@ -286,18 +286,17 @@ export async function POST(req: NextRequest) {
       };
     });
 
-    // Comparable anonymized cases (from repo's 213 cases — never invent rejection samples!)
+    // Only confirmed links to the selected programs are comparable.
     const pickedIds = new Set([...reach, ...match, ...safety].map((x) => x.r.program.id));
-    const pickedSchools = new Set([...reach, ...match, ...safety].map((x) => x.r.program.schoolId));
     const matchedCases = cases
-      .filter((c) => pickedIds.has(c.programId) || pickedSchools.has(c.schoolId))
+      .filter((c) => c.isProgramCase && pickedIds.has(c.programId))
       .slice(0, 4)
       .map((c) => ({
         id: c.id,
         school: schoolById.get(c.schoolId)?.nameZh || schoolById.get(c.schoolId)?.nameEn || c.schoolId,
         program: programById.get(c.programId)?.name || "相关项目",
         background: c.undergraduateBackground || "公开记录",
-        summary: c.summary,
+        summary: `${c.thirdParty ? "第三方来源 · 非校方确认 · " : ""}${c.verificationStatus} · ${c.summary}`,
         sourceId: c.sourceIds[0] || "",
       }));
 
@@ -409,8 +408,8 @@ export async function POST(req: NextRequest) {
       comparableCases: matchedCases,
       caseNote:
         matchedCases.length > 0
-          ? "以上为仓库内已去标识的公开升学/合作记录。当前案例库不包含拒信对照样本，不能据此推算录取率。"
-          : "当前选出的院校暂无录入可比案例（也没有拒信对照样本），判断主要依据官方要求字段。",
+          ? "以上为仓库内已去标识的项目升学记录，含第三方自报和机构披露。当前案例库不包含拒信对照样本，不能据此推算录取率。"
+          : "当前选出的项目暂无录入可比案例（也没有拒信对照样本），判断主要依据官方要求字段。",
       unresolvedRisks: [
         "官网招生要求、轮次日期和学费可能随时调整，递交前需点回原页二次确认。",
         "面试临场表现、文书真实度与推荐信分量无法由数据库提前量化。",

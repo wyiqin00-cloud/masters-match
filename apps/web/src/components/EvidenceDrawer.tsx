@@ -83,7 +83,10 @@ export function EvidenceDrawer() {
                       >
                         <div className="flex items-start justify-between gap-2">
                           <span className="text-[13px] font-medium text-oxford group-hover:underline break-all">
-                            {src.host}
+                            {src.host} · {({
+                              official: "官方资料", third_party: "第三方资料", case: "案例或合作资料",
+                              insider: "个人经验", unknown: "来源待核",
+                            })[src.evidenceClass] ?? "来源待核"}
                           </span>
                           <ExternalLink className="w-3.5 h-3.5 text-ink-faint group-hover:text-oxford shrink-0 mt-0.5" />
                         </div>
@@ -109,7 +112,7 @@ export function EvidenceDrawer() {
               </div>
 
               <div className="pt-3 border-t border-rule text-[11.5px] text-ink-faint leading-relaxed">
-                原则声明：寻津将「官方要求」「去标识化真实个案（BG）」与「主观经验/访谈」严格分层展示，不以个案推算录取率。
+                原则声明：寻津将「官方要求」「公开案例（含自报）」与「主观经验/访谈」严格分层展示，不以个案推算录取率。
               </div>
             </div>
           </motion.aside>
