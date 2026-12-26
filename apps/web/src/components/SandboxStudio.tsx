@@ -568,7 +568,7 @@ export function SandboxStudio({ initialEvaluation, atlasSchools, toolsAvailable 
         askInsight: `用户上传了简历，自动填入学校=${next.school}、均分=${next.gpaBand}、语言=${next.language}、实习=${next.hasInternship ? "有" : "无"}。请给一句尖锐点拨。`,
       });
     } catch (err) {
-      setResumeNote(err instanceof Error ? err.message : "读取失败");
+      setResumeNote("读取失败，请重新选择可读文件或到个人档案粘贴文字。" + (err instanceof Error ? err.message : ""));
     }
   };
 
@@ -692,6 +692,12 @@ export function SandboxStudio({ initialEvaluation, atlasSchools, toolsAvailable 
         }}
       />
 
+      {resumeNote && screen !== "levers" && (
+        <div role="status" className="fixed top-20 inset-x-4 z-50 mx-auto max-w-xl rounded-xl border border-rule bg-paper-card p-4 text-sm shadow-paper">
+          {resumeNote} <Link href="/profile" className="underline">个人档案</Link>
+          <button className="ml-3 underline" onClick={() => setResumeNote("")}>关闭</button>
+        </div>
+      )}
       <AnimatePresence mode="wait">
         {/* ════════════════════════════════════════════════════════ */}
         {/* SCREEN 0 · 动效开场（幕布掀起后：小狮子走入 + 寻津 + 东西方校园插画） */}

@@ -39,6 +39,12 @@ const PRESET_PREREQS = [
 const REGION_OPTIONS = ["北美", "欧洲", "香港", "新加坡", "澳洲", "大陆"];
 
 export default function ProfilePage() {
+  const { profileReady } = useApp();
+  if (!profileReady) return <p role="status" className="p-6">正在读取本机档案…</p>;
+  return <ProfileEditor />;
+}
+
+function ProfileEditor() {
   const router = useRouter();
   const { profile, setProfile, resetProfile } = useApp();
   const [draft, setDraft] = useState<StudentProfile>(profile);
