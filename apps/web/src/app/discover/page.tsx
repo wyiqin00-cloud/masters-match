@@ -64,6 +64,8 @@ export default function DiscoverPage() {
     需补硬项: (data?.active ?? []).filter((x) => x.tier === "需补硬项").length,
     资料待核: (data?.active ?? []).filter((x) => x.tier === "资料待核").length,
   };
+  const allTiersCount = Object.values(tierCounts).reduce((a, b) => a + b, 0);
+  const totalForFilter = tierFilter === "全部" ? allTiersCount : tierCounts[tierFilter] ?? 0;
 
   return (
     <div className="max-w-[1320px] mx-auto px-4 sm:px-6 pb-20">
@@ -128,8 +130,7 @@ export default function DiscoverPage() {
       <div className="py-5 flex flex-wrap items-center gap-2 border-b border-rule">
         {(["全部", "高度适配", "值得争取", "资料待核", "需补硬项"] as const).map(
           (t) => {
-            const count =
-              t === "全部" ? data?.active.length ?? 0 : tierCounts[t];
+            const count = t === "全部" ? allTiersCount : tierCounts[t];
             return (
               <button
                 key={t}
@@ -150,6 +151,16 @@ export default function DiscoverPage() {
           }
         )}
       </div>
+
+      {!loading && (
+        <div className="pt-3 text-[11.5px] text-ink-muted">
+          当前范围共{" "}
+          <span className="font-mono tabular-nums text-ink">{totalForFilter}</span>{" "}
+          项，本次已加载{" "}
+          <span className="font-mono tabular-nums text-ink">{activeItems.length}</span>{" "}
+          项
+        </div>
+      )}
 
       {/* Main Results Ledger */}
       {loading ? (

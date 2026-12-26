@@ -1,12 +1,20 @@
 import { getData } from "@/lib/data";
 import { classifyFeeStatus } from "@/lib/fee-status";
-import { classifyProgramTier, parseQsNum } from "@/lib/tiering";
+import { classifyProgramTier } from "@/lib/tiering";
 import { findCityForSchool } from "./cities";
+import {
+  durationBucket,
+  estimateAnnualLivingWan,
+  estimateLivingCostWan,
+  ieltsShortfall,
+  parseQsRank,
+} from "./sandbox-shared";
 import type { CityLifestyle } from "./types";
-import type { ProgramListItem } from "@/lib/types";
+import type { ProgramListItem } from "../types";
 import type {
   ContrastPair,
   HardGap,
+  SandboxBudgetExit,
   SandboxEvaluation,
   SandboxProgramCard,
   SandboxState,
@@ -14,22 +22,6 @@ import type {
 
 export * from "./sandbox-shared";
 
-function estimateAnnualLivingWan(city: CityLifestyle | null, country: string): number {
-  if (city?.monthlyLivingCny) {
-    const nums = city.monthlyLivingCny.match(/(\d+(?:\.\d+)?)/g);
-    if (nums && nums.length > 0) {
-      const vals = nums.map(Number);
-      const avgMonthly = vals.reduce((a, b) => a + b, 0) / vals.length;
-      return Math.round(avgMonthly * 10) / 10 * 1.2; // ~12 months rough estimate
-    }
-  }
-  if (country === "美国") return 18;
-  if (country === "英国") return 15;
-  if (country === "瑞士") return 18;
-  if (country === "中国香港") return 12;
-  if (country === "中国大陆") return 4;
-  return 11;
-}
 
 function computeTier(
   item: ProgramListItem,
@@ -61,29 +53,36 @@ function cleanTuitionDisplay(item: ProgramListItem): string {
 
 function toCard(item: ProgramListItem, state: SandboxState): SandboxProgramCard {
   const cityInfo = findCityForSchool(item.schoolId, item.country);
-  const qsNum = parseQsNum(item.qsRank);
+  const qs = parseQsRank(item.qsRank);
+  const qsNum = qs.num;
   const fee = classifyFeeStatus({
     display: item.tuitionDisplay,
     tuitionWan: item.tuitionWan,
     kind: item.kind,
   });
   const tuitionWan = item.tuitionWan !== null && item.tuitionWan > 0 ? item.tuitionWan : null;
-  const livingWan = estimateAnnualLivingWan(cityInfo, item.country);
-  const years = item.durationMonths ? Math.max(0.75, Math.min(2.5, item.durationMonths / 12)) : 1;
+  const livingWan = estimateLivingCostWan(
+    estimateAnnualLivingWan(cityInfo, item.country),
+    item.durationMonths
+  );
   const estimatedTotalWan =
     fee.kind === "free"
-      ? Math.round(livingWan * years * 10) / 10
+      ? Math.round(livingWan * 10) / 10
       : tuitionWan !== null
-        ? Math.round((tuitionWan + livingWan * years) * 10) / 10
+        ? Math.round((tuitionWan + livingWan) * 10) / 10
         : null;
   const tier = computeTier(item, qsNum, state);
 
   const tags: string[] = [];
   if (item.testPolicy === "必需") tags.push("必交GMAT/GRE");
-  if (item.durationMonths && item.durationMonths <= 14) tags.push("一年制");
-  else if (item.durationMonths && item.durationMonths >= 20) tags.push("两年制");
+  const durationClass = durationBucket({
+    durationMonths: item.durationMonths,
+    durationText: item.durationText || "",
+  });
+  if (durationClass === "one") tags.push("一年制");
+  else if (durationClass === "two") tags.push("两年制");
   if (item.country === "中国香港" || item.country === "中国大陆") tags.push("离家近");
-  if (qsNum !== null && qsNum <= 50) tags.push(`QS ${qsNum}`);
+  if (qsNum !== null && qsNum <= 50) tags.push(qs.label);
   if (cityInfo?.carNeeded === "不需要（地铁/公交便利）") tags.push("免开车");
   if (cityInfo?.carNeeded === "建议或需要开车") tags.push("需开车");
   if (item.hasLingnan) tags.push("有岭南关联");
@@ -107,11 +106,13 @@ function toCard(item: ProgramListItem, state: SandboxState): SandboxProgramCard 
     feeStatus: fee.kind,
     feeBadgeLabel: fee.badgeLabel,
     estimatedTotalWan,
-    qsRank: qsNum ? `QS ${qsNum}` : "QS 待核",
+    qsRank: qs.label,
     qsNum,
     testPolicy: item.testPolicy,
     ieltsMin: item.ieltsMin,
+    deadlineStatus: item.deadlineStatus,
     verificationStatus: item.verificationStatus,
+    sourceUrl: item.sourceUrl,
     tier,
     cityInfo,
     tags: tags.slice(0, 4),
@@ -157,9 +158,9 @@ function pickContrastPair(
         dimension = "成本 vs 校名";
         prompt = "预算与名气撞车时，你先保哪一边？";
       }
-      const aShort = a.durationMonths !== null && a.durationMonths <= 14;
-      const bShort = b.durationMonths !== null && b.durationMonths <= 14;
-      if (aShort !== bShort) {
+      const aDuration = durationBucket(a);
+      const bDuration = durationBucket(b);
+      if (aDuration && bDuration && aDuration !== bDuration) {
         score += 2.5;
         dimension = "一年制 vs 两年制";
         prompt = "更想要快节奏省时间，还是多一年实习缓冲？";
@@ -208,29 +209,6 @@ function pickContrastPair(
   return scoredPairs[idx].pair;
 }
 
-function buildSeal(state: SandboxState, matchedCount: number): { title: string; reason: string } {
-  const prefStr = state.preferences.map((p) => p.summary).join(" ");
-  if (state.careerGoal === "phd") {
-    return { title: "学术苗子", reason: "优先看研究训练与博士衔接，不被一年制快项目带偏。" };
-  }
-  if (state.budgetWan <= 35) {
-    return { title: "精算省钱王", reason: "严控投入产出比，优先过滤高溢价项目。" };
-  }
-  if (/离家近/.test(prefStr) || state.regionFilter === "香港" || state.regionFilter === "大陆") {
-    return { title: "港陆务实派", reason: "更看重回国便利与校招地理优势。" };
-  }
-  if (state.rankingFloor <= 50 && state.budgetWan >= 60) {
-    return { title: "敢冲名校流", reason: "校名优先级靠前，愿意为头部平台投入预算和标化。" };
-  }
-  if (state.careerGoal === "stay") {
-    return { title: "留当地实干", reason: "重点盯工签与当地就业出口，而非只看回国知名度。" };
-  }
-  if (matchedCount <= 25 && state.round >= 3) {
-    return { title: "精准收敛型", reason: "已经把千条库压进小圈子，可以直接落到时间线。" };
-  }
-  return { title: "均衡归国派", reason: "兼顾成本、梯队与毕业去向，留有腾挪空间。" };
-}
-
 export function evaluateSandbox(
   state: SandboxState,
   prevMatchedCount?: number
@@ -240,6 +218,7 @@ export function evaluateSandbox(
 
   const rejectedSet = new Set(state.rejectedIds);
   const rejectedSchoolSet = new Set(state.rejectedSchoolIds);
+  let closedCount = 0;
 
   // 1. Base filter: degree kind (phd -> doctoral or research, else master) + discipline + region + rejected
   const baseEligible = listItems.filter((item) => {
@@ -250,6 +229,7 @@ export function evaluateSandbox(
       return false;
     }
     if (state.discipline !== "全部" && item.discipline !== state.discipline) return false;
+    if (state.language === "中文项目" && !item.teachingLanguage.includes("中文")) return false;
     if (state.regionFilter !== "全球" && item.region !== state.regionFilter) return false;
     if (
       state.dislikedTags.includes("需开车") &&
@@ -263,6 +243,10 @@ export function evaluateSandbox(
     ) {
       return false;
     }
+    if (item.deadlineStatus === "已截止") {
+      closedCount += 1;
+      return false;
+    }
     return true;
   });
 
@@ -270,6 +254,7 @@ export function evaluateSandbox(
   const unknownFeePool: SandboxProgramCard[] = [];
   let unknownRankCount = 0;
   let overBudgetCount = 0;
+  const budgetExits: SandboxBudgetExit[] = [];
   let londonCutCount = 0;
 
   for (const item of baseEligible) {
@@ -295,6 +280,13 @@ export function evaluateSandbox(
       : card.tuitionWan!;
     if (state.budgetWan < 999 && costToCheck > state.budgetWan) {
       overBudgetCount += 1;
+      budgetExits.push({
+        id: card.id,
+        schoolName: card.schoolName,
+        name: card.name,
+        costWan: Math.round(costToCheck * 10) / 10,
+        overByWan: Math.round((costToCheck - state.budgetWan) * 10) / 10,
+      });
       if (card.cityInfo?.city === "伦敦") londonCutCount += 1;
       continue;
     }
@@ -342,13 +334,28 @@ export function evaluateSandbox(
       severity: "high",
     });
   } else if (state.language === "6.5") {
-    const need7 = strictMatched.filter((x) => x.ieltsMin !== null && x.ieltsMin >= 7).length;
-    if (need7 > 0) {
+    const need7Cards = strictMatched.filter(
+      (x) => x.ieltsMin !== null && x.ieltsMin >= 7
+    );
+    if (need7Cards.length > 0) {
       hardGaps.push({
         id: "lang-7",
-        label: `${need7} 项卡雅思 7.0+`,
+        label: `${need7Cards.length} 项卡雅思 7.0+`,
         detail: "6.5 可先递部分学校，但头部项目有小分/总分硬线。",
         severity: "mid",
+        items: need7Cards.map((card) => {
+          const required = card.ieltsMin ?? 0;
+          const gap = ieltsShortfall(required, state.language);
+          return {
+            id: card.id,
+            schoolName: card.schoolName,
+            name: card.name,
+            note:
+              gap !== null
+                ? `雅思要求 ${required.toFixed(1)}，还差 ${gap.toFixed(1)} 分`
+                : `雅思要求 ${required.toFixed(1)}`,
+          };
+        }),
       });
     }
   }
@@ -358,6 +365,14 @@ export function evaluateSandbox(
       label: `${gmatRequiredInPool} 项必交 GMAT/GRE`,
       detail: "未准备标化的话，这一批在首轮会直接卡资格。",
       severity: "mid",
+      items: strictMatched
+        .filter((x) => x.testPolicy === "必需")
+        .map((card) => ({
+          id: card.id,
+          schoolName: card.schoolName,
+          name: card.name,
+          note: "须提交 GMAT/GRE",
+        })),
     });
   }
   if (!state.hasInternship && state.discipline !== "经济学" && state.careerGoal !== "phd") {
@@ -400,10 +415,10 @@ export function evaluateSandbox(
     const diff = strictMatched.length - prevMatchedCount;
     insight =
       diff < 0
-        ? `这一步把已知费用候选池从 ${prevMatchedCount} 收窄到 ${strictMatched.length}（另有 ${unknownFeePool.length} 项费用待核未误杀）。`
+        ? `这一步把已知费用候选池从 ${prevMatchedCount} 收窄到 ${strictMatched.length}（另有 ${unknownFeePool.length} 项费用待核验，未计入预算筛选）。`
         : `这一步把已知费用候选池扩回了 ${strictMatched.length} 个（多出 ${diff} 个可比选项）。`;
   } else if (unknownFeePool.length > 0) {
-    insight = `已核验费用内有 ${strictMatched.length} 项（另有 ${unknownFeePool.length} 项费用待核单独保留，没悄悄剔除）。先做一次二选一，暴露你真正的取舍。`;
+    insight = `已核验费用内有 ${strictMatched.length} 项（另有 ${unknownFeePool.length} 项费用待核验，未计入预算筛选）。先做一次二选一，暴露你真正的取舍。`;
   } else {
     insight = `当前 ${strictMatched.length} 个候选已按院校梯队初分为 冲 ${tiers.reach} · 稳 ${tiers.match} · 保 ${tiers.safety}（不预测录取率），做几组二选一会越收越准。`;
   }
@@ -421,12 +436,16 @@ export function evaluateSandbox(
     { label: "保底", items: strictMatched.filter((x) => x.tier === "保底").slice(0, 3) },
   ];
 
+  budgetExits.sort((a, b) => a.overByWan - b.overByWan);
+
   return {
     totalBase,
     matchedCount: strictMatched.length,
+    closedCount,
     unknownFeeCount: unknownFeePool.length,
     unknownRankCount,
     overBudgetCount,
+    budgetExits,
     tiers,
     topCountries,
     countryCounts,
@@ -435,7 +454,6 @@ export function evaluateSandbox(
     pair,
     buckets,
     unknownFeeSamples: unknownFeePool.slice(0, 4),
-    seal: buildSeal(state, strictMatched.length),
     gmatRequiredInPool,
     londonCutCount,
   };

@@ -3,7 +3,7 @@ import type { FeeStatusKind } from "@/lib/fee-status";
 
 export type SchoolOrigin = "中山大学" | "985" | "211" | "双非" | "海本" | "其他";
 export type GpaBand = "<80" | "80-85" | "85-90" | "90+";
-export type LangStatus = "未考" | "6.5" | "7.0+";
+export type LangStatus = "未考" | "6.5" | "7.0+" | "中文项目";
 export type CareerGoal = "return" | "stay" | "phd";
 export type FeedbackKind = "too_hard" | "too_expensive" | "dislike" | "wrong_track";
 export type RegionFilter = "全球" | "欧洲" | "北美" | "香港" | "新加坡" | "澳洲" | "大陆";
@@ -35,6 +35,8 @@ export interface SandboxState {
     chosenLabel: string;
     skippedLabel: string;
     summary: string;
+    chosenId?: string;
+    skippedId?: string;
   }[];
   round: number; // number of pairwise picks completed
 }
@@ -59,6 +61,104 @@ export const DEFAULT_SANDBOX_STATE: SandboxState = {
   round: 0,
 };
 
+export function estimateAnnualLivingWan(city: CityLifestyle | null, country: string): number {
+  if (city?.monthlyLivingCny) {
+    const nums = city.monthlyLivingCny.match(/(\d+(?:\.\d+)?)/g);
+    if (nums && nums.length > 0) {
+      const vals = nums.map(Number);
+      const avgMonthly = vals.reduce((a, b) => a + b, 0) / vals.length;
+      return avgMonthly * 12;
+    }
+  }
+  if (country === "美国") return 18;
+  if (country === "英国") return 15;
+  if (country === "瑞士") return 18;
+  if (country === "中国香港") return 12;
+  if (country === "中国大陆") return 4;
+  return 11;
+}
+
+export function estimateLivingCostWan(
+  annualLivingWan: number,
+  durationMonths: number | null
+): number {
+  const years = durationMonths
+    ? Math.max(0.75, Math.min(2.5, durationMonths / 12))
+    : 1;
+  return annualLivingWan * years;
+}
+
+export function parseQsRank(qsRank: string): { num: number | null; label: string } {
+  const raw = String(qsRank ?? "").trim();
+  if (!raw || /待核|未知|未上榜|不参与/.test(raw)) {
+    return { num: null, label: "QS 待核" };
+  }
+  // Negated / outside-top-N wording carries meaning; it is not a numeric rank.
+  if (/未入|未进|之外|以外/.test(raw)) {
+    return { num: null, label: `QS ${raw}` };
+  }
+  // A range keeps its wording; the upper bound is used for conservative top-N filtering.
+  const range = raw.match(/^(\d{1,4})\s*[-–—~至]\s*(\d{1,4})$/);
+  if (range) {
+    const hi = parseInt(range[2], 10);
+    return hi > 0 ? { num: hi, label: `QS ${raw}` } : { num: null, label: `QS ${raw}` };
+  }
+  // Tied rank is numeric but keeps the tie wording on the card.
+  const tied = raw.match(/^(?:=\s*|并列\s*)(\d{1,4})$/);
+  if (tied) {
+    const n = parseInt(tied[1], 10);
+    return n > 0 ? { num: n, label: `QS ${raw}` } : { num: null, label: `QS ${raw}` };
+  }
+  // Exact rank, optionally with a short annotation such as "34（PSL）".
+  const exact = raw.match(/^(\d{1,4})(?:\s*[（(][^）)]*[）)])?$/);
+  if (exact) {
+    const n = parseInt(exact[1], 10);
+    if (n > 0) return { num: n, label: n.toString() === raw ? `QS ${n}` : `QS ${raw}` };
+  }
+  // Compound or otherwise ambiguous text must never be reduced to its first number.
+  return { num: null, label: `QS ${raw}` };
+}
+
+export function durationBucket(d: {
+  durationMonths: number | null;
+  durationText: string;
+}): "one" | "two" | null {
+  if (d.durationMonths === null) return null;
+  const text = d.durationText || "";
+  const durationMonths = d.durationMonths;
+
+  const monthRange = text.match(
+    /(\d+(?:\.\d+)?)\s*[-–—~～至]\s*(\d+(?:\.\d+)?)\s*(?:个)?月/
+  );
+  if (monthRange && parseFloat(monthRange[2]) > 14) return null;
+
+  const yearRange = text.match(/(\d+(?:\.\d+)?)\s*[-–—~～至]\s*(\d+(?:\.\d+)?)\s*年/);
+  if (yearRange) {
+    const lo = parseFloat(yearRange[1]) * 12;
+    const hi = parseFloat(yearRange[2]) * 12;
+    const explicitMonths = new RegExp(
+      `(?:^|[^\\d.])${String(durationMonths).replace(".", "\\.")}\\s*个月`
+    ).test(text);
+    if (lo <= durationMonths && durationMonths <= hi && !explicitMonths) {
+      return null;
+    }
+  }
+
+  const altMonths = text.match(
+    /(\d+(?:\.\d+)?)\s*个月\s*(?:或|\/|or)\s*(\d+(?:\.\d+)?)\s*个月/i
+  );
+  if (
+    altMonths &&
+    Math.max(parseFloat(altMonths[1]), parseFloat(altMonths[2])) > 14
+  ) {
+    return null;
+  }
+
+  if (durationMonths <= 14) return "one";
+  if (durationMonths >= 20) return "two";
+  return null;
+}
+
 export interface SandboxProgramCard {
   id: string;
   schoolId: string;
@@ -82,7 +182,9 @@ export interface SandboxProgramCard {
   qsNum: number | null;
   testPolicy: string;
   ieltsMin: number | null;
+  deadlineStatus: string;
   verificationStatus: string;
+  sourceUrl: string;
   tier: "冲刺" | "匹配" | "保底";
   cityInfo: CityLifestyle | null;
   tags: string[];
@@ -95,19 +197,37 @@ export interface ContrastPair {
   right: SandboxProgramCard;
 }
 
+export interface SandboxGapItem {
+  id: string;
+  schoolName: string;
+  name: string;
+  note: string;
+}
+
 export interface HardGap {
   id: string;
   label: string;
   detail: string;
   severity: "high" | "mid";
+  items?: SandboxGapItem[];
+}
+
+export interface SandboxBudgetExit {
+  id: string;
+  schoolName: string;
+  name: string;
+  costWan: number;
+  overByWan: number;
 }
 
 export interface SandboxEvaluation {
   totalBase: number;
   matchedCount: number;
+  closedCount: number;
   unknownFeeCount: number;
   unknownRankCount: number;
   overBudgetCount: number;
+  budgetExits: SandboxBudgetExit[];
   tiers: { reach: number; match: number; safety: number };
   topCountries: { country: string; count: number }[];
   countryCounts: Record<string, number>;
@@ -119,12 +239,46 @@ export interface SandboxEvaluation {
     items: SandboxProgramCard[];
   }[];
   unknownFeeSamples: SandboxProgramCard[];
-  seal: {
-    title: string;
-    reason: string;
-  };
   gmatRequiredInPool: number;
   londonCutCount: number;
+}
+
+export function ieltsShortfall(
+  required: number | null,
+  language: LangStatus
+): number | null {
+  if (language !== "6.5" || required === null) return null;
+  const diff = Math.round((required - 6.5) * 10) / 10;
+  return diff > 0 ? diff : null;
+}
+
+export function programKeyNote(
+  card: Pick<
+    SandboxProgramCard,
+    "deadlineStatus" | "ieltsMin" | "testPolicy" | "feeStatus"
+  >,
+  state: Pick<SandboxState, "language">
+): string {
+  const required = card.ieltsMin;
+  if (state.language === "中文项目") {
+    return "中文授课偏好，请核对项目语言要求";
+  }
+  const gap = ieltsShortfall(required, state.language);
+  if (gap !== null && required !== null) {
+    return `雅思还差 ${gap.toFixed(1)} 分（要求 ${required.toFixed(1)}）`;
+  }
+  if (state.language === "未考" && required !== null) {
+    return `需雅思 ${required.toFixed(1)}，尚未考`;
+  }
+  if (card.testPolicy === "必需") return "必交 GMAT/GRE";
+  if (card.feeStatus === "pending" || card.feeStatus === "not_published") {
+    return "费用待核验";
+  }
+  if (card.deadlineStatus === "已截止") return "当届已截止";
+  if (card.deadlineStatus && card.deadlineStatus !== "当届有效") {
+    return `截止：${card.deadlineStatus}`;
+  }
+  return card.deadlineStatus || "当届有效";
 }
 
 export interface TimelineConflict {
@@ -154,11 +308,23 @@ export function detectTimelineConflicts(
   state: SandboxState
 ): TimelineConflict[] {
   const conflicts: TimelineConflict[] = [];
-  if (placement.ielts === "autumn" && placement.apply === "autumn") {
+  const slotOrder: Record<string, number> = {
+    now: 0,
+    summer: 1,
+    autumn: 2,
+    winter: 3,
+  };
+  const ieltsOrder = slotOrder[placement.ielts];
+  const applyOrder = slotOrder[placement.apply];
+  if (ieltsOrder !== undefined && applyOrder !== undefined && ieltsOrder >= applyOrder) {
     conflicts.push({
       severity: "high",
-      title: "语言考试与首轮网申撞在同一窗口",
-      advice: "港校/北美多数要求递交时带合格语言；把雅思前移到暑期或近期，才能赶上首轮红利。",
+      title:
+        ieltsOrder > applyOrder
+          ? "语言考试晚于网申，出分可能赶不上申请"
+          : "语言考试与首轮网申撞在同一窗口",
+      advice:
+        "申请时必须提交语言成绩的项目需要网申前出分；若目标项目允许后补，请核实官网的补交截止、最低分数及是否影响审理。政策未知时以官网为准，不能默认可以后补或时间充足。",
     });
   }
   if (

@@ -1,16 +1,23 @@
 "use client";
 
-import React from "react";
+import React, { useState } from "react";
 import Link from "next/link";
 import { motion } from "framer-motion";
 import {
   ArrowLeft,
   CalendarClock,
+  ChevronDown,
+  ChevronRight,
   Globe,
   SlidersHorizontal,
 } from "lucide-react";
 import { FeeStatusBadge } from "@/components/FeeStatusBadge";
-import type { SandboxEvaluation, SandboxState } from "@/lib/agent/sandbox-shared";
+import {
+  programKeyNote,
+  type SandboxEvaluation,
+  type SandboxProgramCard,
+  type SandboxState,
+} from "@/lib/agent/sandbox-shared";
 import { cn } from "@/lib/utils";
 import { EASE, tierDotColor, type DrawerTab, type Screen } from "./shared";
 
@@ -21,6 +28,91 @@ interface SandboxSummaryScreenProps {
   setScreen: (screen: Screen) => void;
   setMapFilteredOnly: (v: boolean) => void;
   openDrawer: (tab: DrawerTab) => void;
+  removePick: (index: number) => void;
+  previousMatchedCount?: number;
+}
+
+function SummaryProgramRow({
+  item,
+  state,
+}: {
+  item: SandboxProgramCard;
+  state: SandboxState;
+}) {
+  const note = programKeyNote(item, state);
+  const href = `/programs/${encodeURIComponent(item.id)}`;
+  return (
+    <div className="py-3.5 px-2 -mx-2 rounded-xl hover:bg-paper-well/40 transition-colors">
+      <div className="flex flex-wrap items-baseline justify-between gap-3">
+        <Link href={href} className="min-w-0 group">
+          <span className="font-semibold text-[16px] text-ink group-hover:text-oxford">
+            {item.schoolName}
+          </span>
+          <span className="text-[14.5px] text-ink-secondary ml-2.5">
+            {item.name}
+          </span>
+        </Link>
+        <div className="text-[13px] text-ink-muted shrink-0 tabular-nums flex items-center gap-2">
+          <span>{item.country.replace("中国", "")}</span>
+          <span>·</span>
+          {item.feeStatus && item.feeStatus !== "known" ? (
+            <FeeStatusBadge
+              kind={item.feeStatus}
+              label={item.feeBadgeLabel ?? item.tuitionDisplay}
+            />
+          ) : (
+            <span>{item.tuitionDisplay}</span>
+          )}
+          <span>·</span>
+          <span>{item.durationText}</span>
+        </div>
+      </div>
+
+      <div className="mt-1.5 text-[12.5px]">
+        <span
+          className={cn(
+            "font-medium",
+            note.startsWith("雅思还差") ? "text-vermilion" : "text-ink-secondary"
+          )}
+        >
+          {note}
+        </span>
+      </div>
+
+      <details className="mt-1.5 text-[12.5px] text-ink-muted">
+        <summary className="cursor-pointer select-none text-oxford/80 hover:text-oxford">
+          依据
+        </summary>
+        <div className="mt-2 pl-2.5 border-l border-rule space-y-1 leading-relaxed">
+          <div>分档：{item.tier}（按院校梯队、均分档、语言与标化政策综合初筛）</div>
+          <div>
+            排名：{item.qsRank} · 学制：{item.durationText}
+          </div>
+          <div>
+            费用：{item.tuitionDisplay}
+            {item.feeStatus && item.feeStatus !== "known" ? "（待核验）" : ""}
+          </div>
+          <div>截止状态：{item.deadlineStatus || "待核"}</div>
+          <div>核验状态：{item.verificationStatus}</div>
+          <div className="pt-1 flex flex-wrap gap-3">
+            <Link href={href} className="underline hover:text-oxford">
+              完整项目详情
+            </Link>
+            {item.sourceUrl && (
+              <a
+                href={item.sourceUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="underline hover:text-oxford"
+              >
+                官方来源
+              </a>
+            )}
+          </div>
+        </div>
+      </details>
+    </div>
+  );
 }
 
 export function SandboxSummaryScreen({
@@ -30,7 +122,30 @@ export function SandboxSummaryScreen({
   setScreen,
   setMapFilteredOnly,
   openDrawer,
+  removePick,
+  previousMatchedCount,
 }: SandboxSummaryScreenProps) {
+  const [showBudgetExits, setShowBudgetExits] = useState(false);
+  const [activeGapId, setActiveGapId] = useState<string | null>(null);
+
+  const activeGap = evaluation.hardGaps.find((g) => g.id === activeGapId) ?? null;
+  const delta =
+    previousMatchedCount === undefined
+      ? 0
+      : evaluation.matchedCount - previousMatchedCount;
+  const budgetLabel =
+    state.budgetWan >= 999
+      ? "预算不限"
+      : `预算 ${state.budgetWan} 万${state.includeLiving ? "（含生活费）" : "（仅学费）"}`;
+  const conditions = [
+    budgetLabel,
+    state.rankingFloor >= 999 ? "排名不限" : `QS 前 ${state.rankingFloor}`,
+    state.regionFilter === "全球" ? "全球" : state.regionFilter,
+    state.discipline === "全部" ? "全部专业" : state.discipline,
+    `语言 ${state.language}`,
+  ];
+  const canShowBudgetExits = evaluation.budgetExits.length > 0;
+
   return (
     <motion.section
       key="summary"
@@ -64,35 +179,200 @@ export function SandboxSummaryScreen({
           <p className="text-[15.5px] text-ink-secondary mt-2 leading-relaxed">
             {insightText}
           </p>
-          {state.preferences.length > 0 && (
-            <p className="text-[13.5px] text-ink-muted mt-2">
-              刚才的取舍：{state.preferences.map((p) => p.summary).join(" · ")}
-            </p>
-          )}
-        </div>
-
-        <div className="shrink-0 -rotate-3 px-4 py-2 rounded-lg border-2 border-vermilion text-vermilion bg-vermilion-soft/40 text-center">
-          <div className="text-[10px] tracking-[0.22em] opacity-80">倾向印章</div>
-          <div className="font-display text-[18px] font-bold leading-tight">
-            {evaluation.seal.title}
+          <div className="mt-3 flex flex-wrap items-center gap-2 text-[13px]">
+            <span className="text-ink-muted">当前条件</span>
+            {conditions.map((label) => (
+              <button
+                key={label}
+                onClick={() => setScreen("levers")}
+                className="px-2.5 py-1 rounded-full border border-rule bg-paper-card text-ink-secondary hover:border-oxford hover:text-oxford transition-colors"
+              >
+                {label}
+              </button>
+            ))}
           </div>
+          <div className="mt-3 flex flex-wrap items-center gap-3 text-[13.5px]">
+            {delta < 0 ? (
+              canShowBudgetExits ? (
+                <button
+                  aria-expanded={showBudgetExits}
+                  onClick={() => setShowBudgetExits((v) => !v)}
+                  className="inline-flex items-center gap-1 text-oxford hover:underline"
+                >
+                  <span>这次少了 {-delta} 项</span>
+                  {showBudgetExits ? (
+                    <ChevronDown className="w-3.5 h-3.5" />
+                  ) : (
+                    <ChevronRight className="w-3.5 h-3.5" />
+                  )}
+                </button>
+              ) : (
+                <span className="text-ink-secondary">这次少了 {-delta} 项</span>
+              )
+            ) : delta > 0 ? (
+              <span className="text-ink-secondary">这次多了 {delta} 项</span>
+            ) : evaluation.overBudgetCount > 0 && canShowBudgetExits ? (
+              <button
+                aria-expanded={showBudgetExits}
+                onClick={() => setShowBudgetExits((v) => !v)}
+                className="inline-flex items-center gap-1 text-oxford hover:underline"
+              >
+                <span>预算挡住 {evaluation.overBudgetCount} 项</span>
+                {showBudgetExits ? (
+                  <ChevronDown className="w-3.5 h-3.5" />
+                ) : (
+                  <ChevronRight className="w-3.5 h-3.5" />
+                )}
+              </button>
+            ) : null}
+            <span className="text-[12.5px] text-ink-faint">
+              分档仅按当前条件初筛，不预测录取率。
+            </span>
+          </div>
+          {state.preferences.length >= 3 ? (
+            <details className="mt-3 text-sm text-ink-secondary">
+              <summary className="cursor-pointer text-oxford">
+                回顾你的 {state.preferences.length} 次选择
+              </summary>
+              <p className="mt-2">选择过的项目会优先展示。可随时撤回，重新比较。</p>
+              <ol className="divide-y divide-rule">
+                {state.preferences.map((pick, index) => (
+                  <li key={index} className="py-3">
+                    <p className="font-medium text-ink">{pick.chosenLabel}</p>
+                    <p>当时对比了 {pick.skippedLabel}</p>
+                    <button className="mt-1 underline text-oxford" onClick={() => removePick(index)}>
+                      撤回这次选择
+                    </button>
+                  </li>
+                ))}
+              </ol>
+            </details>
+          ) : state.preferences.length > 0 && (
+            <button className="mt-2 underline text-sm text-oxford"
+              onClick={() => removePick(state.preferences.length - 1)}>撤回上一次选择</button>
+          )}
         </div>
       </div>
 
+      {showBudgetExits && canShowBudgetExits && (
+        <div className="rounded-2xl border border-rule bg-paper-card p-4 space-y-3">
+          <div className="flex flex-wrap items-start justify-between gap-2">
+            <div>
+              <div className="text-[14.5px] font-semibold text-ink">
+                预算挡住的 {evaluation.budgetExits.length} 项
+              </div>
+              <p className="text-[12.5px] text-ink-muted mt-0.5">
+                当前{state.budgetWan >= 999 ? "未设预算上限" : `预算 ${state.budgetWan} 万${state.includeLiving ? "（含生活费）" : "（仅学费）"}`}，按超出金额从小到大列出。
+              </p>
+            </div>
+            <button
+              onClick={() => setScreen("levers")}
+              className="text-[13px] text-oxford underline underline-offset-4"
+            >
+              回去调预算
+            </button>
+          </div>
+          <ul className="divide-y divide-rule/70 border-t border-rule/70">
+            {evaluation.budgetExits.map((exit) => (
+              <li
+                key={exit.id}
+                className="py-2.5 flex flex-wrap items-baseline justify-between gap-2"
+              >
+                <Link
+                  href={`/programs/${encodeURIComponent(exit.id)}`}
+                  className="text-[14px] text-ink hover:text-oxford"
+                >
+                  <span className="font-medium">{exit.schoolName}</span>
+                  <span className="ml-2 text-ink-secondary">{exit.name}</span>
+                </Link>
+                <span className="text-[12.5px] text-ink-muted tabular-nums">
+                  预估 {exit.costWan} 万 · 超出 {exit.overByWan} 万
+                </span>
+              </li>
+            ))}
+          </ul>
+        </div>
+      )}
+
       {evaluation.hardGaps.length > 0 && (
-        <div className="flex flex-wrap items-center gap-x-6 gap-y-2 py-4 border-y border-rule/80 text-[14px]">
-          <span className="text-ink-muted text-[13px]">眼下最紧：</span>
-          {evaluation.hardGaps.map((g) => (
-            <span key={g.id} className="inline-flex items-center gap-1.5 text-ink">
-              <span
-                className={cn(
-                  "w-1.5 h-1.5 rounded-full",
-                  g.severity === "high" ? "bg-vermilion" : "bg-brass"
-                )}
-              />
-              <span className="font-medium">{g.label}</span>
-            </span>
-          ))}
+        <div className="space-y-3">
+          <div className="flex flex-wrap items-center gap-2 py-4 border-y border-rule/80 text-[14px]">
+            <span className="text-ink-muted text-[13px]">眼下最紧：</span>
+            {evaluation.hardGaps.map((g) => {
+              const active = activeGapId === g.id;
+              return (
+                <button
+                  key={g.id}
+                  aria-expanded={active}
+                  onClick={() => setActiveGapId(active ? null : g.id)}
+                  className={cn(
+                    "inline-flex items-center gap-1.5 rounded-full px-2 py-1 -my-1 transition-colors",
+                    active
+                      ? "bg-paper-well text-oxford"
+                      : "text-ink hover:bg-paper-well/60"
+                  )}
+                >
+                  <span
+                    className={cn(
+                      "w-1.5 h-1.5 rounded-full",
+                      g.severity === "high" ? "bg-vermilion" : "bg-brass"
+                    )}
+                  />
+                  <span className="font-medium">{g.label}</span>
+                  {active ? (
+                    <ChevronDown className="w-3.5 h-3.5" />
+                  ) : (
+                    <ChevronRight className="w-3.5 h-3.5 text-ink-faint" />
+                  )}
+                </button>
+              );
+            })}
+          </div>
+          {activeGap && (
+            <div className="rounded-2xl border border-rule bg-paper-card p-4 space-y-3">
+              <div className="flex flex-wrap items-start justify-between gap-2">
+                <div>
+                  <div className="font-semibold text-[15px] text-ink">
+                    {activeGap.label}
+                  </div>
+                  <p className="text-[13px] text-ink-secondary mt-1 leading-relaxed">
+                    {activeGap.detail}
+                  </p>
+                </div>
+                <button
+                  onClick={() => setActiveGapId(null)}
+                  className="text-[12.5px] text-ink-muted hover:text-oxford"
+                >
+                  收起
+                </button>
+              </div>
+              {activeGap.items && activeGap.items.length > 0 ? (
+                <ul className="divide-y divide-rule/70 border-t border-rule/70">
+                  {activeGap.items.map((item) => (
+                    <li
+                      key={item.id}
+                      className="py-2.5 flex flex-wrap items-baseline justify-between gap-2"
+                    >
+                      <Link
+                        href={`/programs/${encodeURIComponent(item.id)}`}
+                        className="text-[14px] text-ink hover:text-oxford"
+                      >
+                        <span className="font-medium">{item.schoolName}</span>
+                        <span className="ml-2 text-ink-secondary">{item.name}</span>
+                      </Link>
+                      <span className="text-[12.5px] text-vermilion tabular-nums">
+                        {item.note}
+                      </span>
+                    </li>
+                  ))}
+                </ul>
+              ) : (
+                <p className="text-[13px] text-ink-muted">
+                  这一项与你的背景或时间安排相关，可以回沙盘调整条件，或继续和狮顾问聊。
+                </p>
+              )}
+            </div>
+          )}
         </div>
       )}
 
@@ -110,7 +390,7 @@ export function SandboxSummaryScreen({
                   : b.label === "匹配"
                     ? evaluation.tiers.match
                     : evaluation.tiers.safety}{" "}
-                项 · 不预测录取率
+                项
               </span>
             </div>
             {b.items.length === 0 ? (
@@ -120,34 +400,7 @@ export function SandboxSummaryScreen({
             ) : (
               <div className="divide-y divide-rule/70 border-t border-rule/70">
                 {b.items.map((item) => (
-                  <Link
-                    key={item.id}
-                    href={`/programs/${encodeURIComponent(item.id)}`}
-                    className="py-3.5 flex flex-wrap items-baseline justify-between gap-3 group hover:bg-paper-well/40 px-2 -mx-2 rounded-xl transition-colors"
-                  >
-                    <div className="min-w-0">
-                      <span className="font-semibold text-[16px] text-ink group-hover:text-oxford">
-                        {item.schoolName}
-                      </span>
-                      <span className="text-[14.5px] text-ink-secondary ml-2.5">
-                        {item.name}
-                      </span>
-                    </div>
-                    <div className="text-[13px] text-ink-muted shrink-0 tabular-nums flex items-center gap-2">
-                      <span>{item.country.replace("中国", "")}</span>
-                      <span>·</span>
-                      {item.feeStatus && item.feeStatus !== "known" ? (
-                        <FeeStatusBadge
-                          kind={item.feeStatus}
-                          label={item.feeBadgeLabel ?? item.tuitionDisplay}
-                        />
-                      ) : (
-                        <span>{item.tuitionDisplay}</span>
-                      )}
-                      <span>·</span>
-                      <span>{item.durationText}</span>
-                    </div>
-                  </Link>
+                  <SummaryProgramRow key={item.id} item={item} state={state} />
                 ))}
               </div>
             )}
@@ -155,9 +408,19 @@ export function SandboxSummaryScreen({
         ))}
       </div>
 
+      {evaluation.closedCount > 0 && (
+        <p className="text-[13px] text-ink-faint">
+          注：另有 {evaluation.closedCount} 项当届已截止，未计入当期可申请数与匹配分档，可在{" "}
+          <Link href="/discover" className="underline hover:text-oxford">
+            发现页
+          </Link>{" "}
+          的已折叠区作为往期参考。
+        </p>
+      )}
+
       {evaluation.unknownFeeCount > 0 && (
         <p className="text-[13px] text-ink-faint">
-          注：另有 {evaluation.unknownFeeCount} 项「待核验 / 官方未公布」未被预算滑杆误杀，可点开世界地图或{" "}
+          注：另有 {evaluation.unknownFeeCount} 项费用待核验，未计入预算筛选，可点开世界地图或{" "}
           <Link href="/map" className="underline hover:text-oxford">
             全部项目表
           </Link>{" "}

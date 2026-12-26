@@ -7,7 +7,7 @@ type Extraction = {
   skipped_slots: SlotKey[];
 };
 
-export function extractDeterministicSlots(message: string, asked?: SlotKey): Extraction {
+export function extractDeterministicSlots(message: string, asked?: SlotKey, previous: Extraction["updated_slots"] = {}): Extraction {
   const text = message.trim().replace(/[。！!]+$/, "");
   const updated: Extraction["updated_slots"] = {};
   const result: Extraction = { updated_slots: updated, skipped_slots: [] };
@@ -22,10 +22,12 @@ export function extractDeterministicSlots(message: string, asked?: SlotKey): Ext
     updated[asked] = text;
     return result;
   }
-  const grade = text.match(/大[一二三四五]|研[一二三]|已毕业|已工作|gap\s*year/i);
+  const current = text.split(/[,，。；;]/).filter(c => !/希望|想去|目标|打算|计划|申请|准备|将来|想读|考虑|明年/.test(c));
+  const grade = current.find(c => /目前|现在|在读/.test(c))?.match(/大[一二三四五]|研[一二三]|已毕业|已工作|gap\s*year/i)
+    ?? current.join("，").match(/大[一二三四五]|研[一二三]|已毕业|已工作|gap\s*year/i);
   if (grade) updated.grade = grade[0];
 
-  for (const chunk of text.split(/[,，。；;]/)) {
+  for (const chunk of current) {
     const part = chunk.trim().replace(/^(?:我(?:是|在)?|就读于|本科(?:就读于|在)?|学校是|毕业于|大[一二三四五])+/g, "");
     const edu = part.match(/^([\u4e00-\u9fa5]{2,12}大学|清华|复旦|北大|中大|985|211|双非|海本)(?:的|本科)?\s*(.*)$/);
     if (edu && !/申请|想去|目标|希望|想读|考虑/.test(edu[1])) updated.school = edu[1];
@@ -36,18 +38,20 @@ export function extractDeterministicSlots(message: string, asked?: SlotKey): Ext
     }
   }
 
-  const resultText = text.match(/(?:GPA|绩点|均分)\s*[:：]?\s*(\d+(?:\.\d+)?(?:\s*[/／]\s*(?:4(?:\.[03])?|5(?:\.0)?|100))?)/i)?.[1]
-    ?? (asked === "gpa" && /^\d+(?:\.\d+)?(?:\s*[/／]\s*(?:4(?:\.[03])?|5(?:\.0)?|100))?$/.test(text) ? text : "");
-  const scale = text.match(/(?:百分制|(?:4(?:\.[03])?|5(?:\.0)?|100)\s*分?制)/)?.[0];
+  const resultText = text.match(/(?:GPA|绩点|均分)\s*[:：]?\s*(\d+(?:\.\d+)?(?:\s*[/／]\s*\d+(?:\.\d+)?)?)/i)?.[1]
+    ?? (asked === "gpa" && /^\d+(?:\.\d+)?(?:\s*[/／]\s*\d+(?:\.\d+)?)?$/.test(text) ? text : "");
+  const scale = text.match(/(?:百分制|满分\s*\d+(?:\.\d+)?|(?:4(?:\.[03])?|5(?:\.0)?|100)\s*分?制)/)?.[0];
   const parsed = parseGpa(resultText, scale);
   if (parsed.gpa !== null) {
     updated.gpa = resultText;
     if (scale || /[/／]/.test(resultText)) updated.gpa_scale = `${parsed.gpaScale}分制`;
   } else if (asked === "gpa_scale" && scale) updated.gpa_scale = scale;
 
-  const exam = text.match(/(?:雅思|托福|IELTS|TOEFL)[^，,。；;]*(?:[，,](?:小分|单项|最低)[\d.]+)?/i);
+  const exam = text.match(/(?:雅思|托福|IELTS|TOEFL)[^，,。；;]*(?:[，,、]\s*(?:小分|单项|最低|听力|阅读|写作|口语|[LRWS])\s*[:：]?\s*[\d.]+)*/i);
   const raw = exam && !/(?:目标|想考|计划考)\s*$/.test(text.slice(0, exam.index))
     ? exam[0]
+    : asked === "language_score" && /托福|TOEFL/i.test(previous.language ?? "") && /^\d{2,3}$/.test(text)
+      ? "托福 " + text
     : (asked === "language" || asked === "language_score") && /^(?:还没考|未考|没考|[4-9](?:\.[05])?)$/.test(text) ? text : "";
   const lang = parseLanguage(raw);
   if (lang.englishTest === "未考") updated.language = "未考";
@@ -55,20 +59,32 @@ export function extractDeterministicSlots(message: string, asked?: SlotKey): Ext
     updated.language = `${lang.ieltsOverall !== null ? "雅思" : "托福"} ${lang.ieltsOverall ?? lang.toeflOverall}`;
     updated.language_score = raw;
   }
-  const major = text.match(
+  // Only affirmative plans are preferences. A place in an education or work history
+  // and a negated destination must not restrict the next search.
+  const clauses = text.split(/[，。；,;、]/).map(c => c.trim());
+  const positive = clauses.filter(c => !/不要|不想|不考虑|不去|不读|不申请|不打算|排除|不希望/.test(c));
+  const major = positive.join("，").match(
     /(?:目标专业|申请方向|(?:想|要|打算|计划|准备|希望)(?:申请|读|学|申|报|念|转))\s*(?:是|：|:|一个?)?\s*(商业分析|数据分析|金融(?:学)?|经济(?:学)?|会计|税务|管理|量化|BA\b|MiM\b|MiF\b)/i
   );
   if (major) updated.target_major = major[1];
-  const regions = text.split(/[，。；,;、]/).flatMap(part =>
-    (asked === "regions_pref" || /想去|申请|目标地区|考虑|只看|限定|英国|美国|北美|欧洲|香港|新加坡|澳洲|大陆/.test(part))
-      && !/不去|不想去|排除/.test(part) ? parseTargetRegions(part) : []
-  );
+  const regions = positive.flatMap(part => {
+    const plan = part.match(/(?:想去|打算去|希望去|申请|目标地区|考虑|只看|限定|计划去)(.*)/);
+    if (plan) return parseTargetRegions(plan[1]);
+    if (/本科|就读|毕业|工作|交换|实习|曾经|目前在/.test(part)) return [];
+    return asked === "regions_pref" || /^(?:英国|美国|北美|欧洲|香港|新加坡|澳洲|大陆)$/.test(part)
+      ? parseTargetRegions(part) : [];
+  });
   if (regions.length) updated.regions_pref = [...new Set(regions)].join("、");
-  const amount = text.match(/(?:预算\s*(?:是|为|[:：])?\s*)?(\d+(?:\.\d+)?(?:\s*[-–到至]\s*\d+(?:\.\d+)?)?\s*万)/);
-  const budget = parseBudgetWan(amount?.[1] ?? (asked === "budget" && /^\d+$/.test(text) ? text : ""));
-  if (budget !== null) updated.budget = `${budget}万以内`;
-  if (/仅学费|只算学费/.test(text)) updated.budget_scope = "只算学费";
-  else if (/含生活费|含食宿/.test(text)) updated.budget_scope = "含生活费总计";
+
+  const amount = text.match(/预算\s*(?:上限|最多|不超过|是|为|[:：])?\s*(\d+(?:\.\d+)?(?:\s*[-–到至]\s*\d+(?:\.\d+)?)?\s*万?)(?![\d.万])/)
+    ?? (asked === "budget" ? text.match(/^(\d+(?:\.\d+)?\s*万?)(?:以内|以下)?$/) : null);
+  if (amount && !/^\s*(?:以上|起|到不了|或更多)/.test(text.slice((amount.index ?? 0) + amount[0].length))) {
+    const budget = parseBudgetWan(amount[1]);
+    if (budget !== null) updated.budget = `${budget}万以内`;
+  }
+  if (/(?:不含|不算)生活费/.test(text)) updated.budget_scope = "只算学费";
+  else if (/含生活费|含食宿|不只算学费/.test(text)) updated.budget_scope = "含生活费总计";
+  else if (/仅学费|只算学费/.test(text)) updated.budget_scope = "只算学费";
   return result;
 }
 

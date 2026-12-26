@@ -185,3 +185,17 @@ describe("/api/agent/turn fallback (no model key, issue #48)", () => {
     expect(response.updated_slots[response.questions[0].slot]).toBeUndefined();
   });
 });
+
+it("does not assign future education to current background", () => {
+  expect(extractDeterministicSlots("我希望大三去英国交换，目前大二").updated_slots).toEqual({ grade: "大二" });
+  expect(extractDeterministicSlots("我想去清华大学金融").updated_slots).toEqual({});
+});
+
+it("preserves explicit scale, all language subscores and the previous exam", () => {
+  expect(extractDeterministicSlots("GPA 4.8/4").updated_slots).toEqual({});
+  expect(extractDeterministicSlots("GPA 3.6，满分5").updated_slots.gpa_scale).toBe("5分制");
+  expect(extractDeterministicSlots("GPA 4.2/4.3").updated_slots.gpa_scale).toBe("4.3分制");
+  const score = "雅思7.5，听力8，阅读7，写作6，口语6.5";
+  expect(extractDeterministicSlots(score).updated_slots.language_score).toBe(score);
+  expect(extractDeterministicSlots("100", "language_score", { language: "托福" }).updated_slots.language_score).toBe("托福 100");
+});

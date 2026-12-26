@@ -112,14 +112,25 @@ export function AgentStudio({ stats, atlasSchools }: Props) {
 
   // Tools
   const [toolKind, setToolKind] = useState<ToolKind>("timeline");
-  const [toolInput, setToolInput] = useState("");
+  const [toolDrafts, setToolDrafts] = useState<Record<ToolKind, string>>({
+    timeline: "",
+    email: "",
+    audit: "",
+    essay: "",
+  });
   const [toolTarget, setToolTarget] = useState("");
   const [toolOutput, setToolOutput] = useState("");
   const [toolBusy, setToolBusy] = useState(false);
+  const toolInput = toolDrafts[toolKind];
+  const setToolInput = (input: string) => {
+    setToolDrafts((prev) => ({ ...prev, [toolKind]: input }));
+  };
 
   const fileRef = useRef<HTMLInputElement>(null);
   const inputRef = useRef<HTMLInputElement>(null);
   const endRef = useRef<HTMLDivElement>(null);
+  const toolKindRef = useRef<ToolKind>("timeline");
+  const toolReqId = useRef(0);
 
   useEffect(() => {
     endRef.current?.scrollIntoView({ behavior: "smooth", block: "end" });
@@ -433,7 +444,18 @@ export function AgentStudio({ stats, atlasSchools }: Props) {
     }
   };
 
+  const changeToolKind = (kind: ToolKind) => {
+    toolKindRef.current = kind;
+    toolReqId.current += 1;
+    setToolKind(kind);
+    setToolOutput("");
+    setToolBusy(false);
+  };
+
   const runTool = async (kind: ToolKind, promptOverride?: string) => {
+    const reqId = toolReqId.current + 1;
+    toolReqId.current = reqId;
+    toolKindRef.current = kind;
     setToolKind(kind);
     openDrawer("tools");
     setToolBusy(true);
@@ -442,14 +464,16 @@ export function AgentStudio({ stats, atlasSchools }: Props) {
       await streamAgentTool(
         {
           kind,
-          input: promptOverride ?? toolInput,
+          input: promptOverride ?? toolDrafts[kind],
           targetProgram: toolTarget,
           profile: agentState.slots,
         },
-        (text) => setToolOutput(text)
+        (text) => {
+          if (reqId === toolReqId.current && toolKindRef.current === kind) setToolOutput(text);
+        }
       );
     } finally {
-      setToolBusy(false);
+      if (reqId === toolReqId.current) setToolBusy(false);
     }
   };
 
@@ -956,7 +980,7 @@ export function AgentStudio({ stats, atlasSchools }: Props) {
         callTurn={callTurn}
         atlasSchools={atlasSchools}
         toolKind={toolKind}
-        setToolKind={setToolKind}
+        setToolKind={changeToolKind}
         toolTarget={toolTarget}
         setToolTarget={setToolTarget}
         toolInput={toolInput}

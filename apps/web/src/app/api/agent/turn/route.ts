@@ -319,7 +319,7 @@ export async function POST(req: NextRequest) {
       }
     }
 
-    const extracted = extractDeterministicSlots(lastMessage, lastAskedSlot);
+    const extracted = extractDeterministicSlots(lastMessage, lastAskedSlot, preSlots.slots);
     const mergedState: AgentProfileState = {
       ...preSlots,
       slots: { ...preSlots.slots, ...extracted.updated_slots },

@@ -71,3 +71,10 @@ describe("GPA scale reaches the tiering model and the hard-gate check", () => {
     expect(gpaGate?.status).toBe("符合");
   });
 });
+
+it("preserves declared decimal scales and refuses impossible fractions", () => {
+  expect(parseGpa("4.2/4.3")).toEqual({ gpa: 4.2, gpaScale: 4.3 });
+  expect(parseGpa("4.8/4").gpa).toBeNull();
+  expect(parseGpa("4.8", "满分4").gpa).toBeNull();
+  expect(parseGpa("3.6", "满分5").gpaScale).toBe(5);
+});
