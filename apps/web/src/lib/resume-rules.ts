@@ -20,7 +20,10 @@ export function fallbackRegexExtract(text: string): StudentProfile {
   const toefl = examResult(text, /TOEFL|托福/i, 1, 120);
   const gre = examResult(text, /\bGRE\b/i, 260, 340);
   const gmat = examResult(text, /\bGMAT\b/i, 200, 805);
-  const gpaMatch = text.match(/GPA[^\d]{0,8}(\d\.\d{1,2})\s*(?:\/\s*(\d(?:\.\d)?))?/i);
+  const gpaMatch = text.match(/(?:GPA|绩点|均分)\s*[:：]?\s*(\d+(?:\.\d+)?)(?:\s*[/／]\s*(\d+(?:\.\d+)?))?/i);
+  const scale = gpaMatch?.[2] ? Number(gpaMatch[2]) : null;
+  const score = gpaMatch ? Number(gpaMatch[1]) : null;
+  const valid = score !== null && score > 0 && score <= (scale ?? 100);
 
   const prereqCandidates = ["微积分", "线性代数", "概率论", "统计学", "计量经济学", "Python", "SQL", "R语言", "会计学", "公司金融"];
   // Keep coordinated lists together so “未修 A、B 和 C” negates the entire list.
@@ -53,8 +56,8 @@ export function fallbackRegexExtract(text: string): StudentProfile {
       prerequisites: prereqs,
     },
     competitiveness: {
-      gpa: gpaMatch ? parseFloat(gpaMatch[1]) : null,
-      gpaScale: gpaMatch?.[2] ? parseFloat(gpaMatch[2]) : gpaMatch ? 4.0 : null,
+      gpa: valid ? score : null,
+      gpaScale: valid ? scale : null,
       internships: [],
       research: [],
       competitions: [],

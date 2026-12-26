@@ -12,3 +12,8 @@ it("does not award credit for negated courses or skills", () => {
   expect(parse("未修微积分、线性代数和统计学，不会 Python 和 SQL。").eligibility.prerequisites).toEqual([]);
   expect(parse("已修微积分和线性代数，未修统计学").eligibility.prerequisites).toEqual(["微积分", "线性代数"]);
 });
+
+it.each([["88/100", 88, 100], ["4.50", 4.5, null], ["4.50/5.0", 4.5, 5], ["4.8/4", null, null]] as const)(
+  "preserves the denominator in %s and never guesses one", (raw, gpa, gpaScale) => {
+    expect(parse("GPA: " + raw).competitiveness).toMatchObject({ gpa, gpaScale });
+  });
