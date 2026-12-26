@@ -94,7 +94,7 @@ export function MapClient({
     try {
       sessionStorage.setItem(hash, JSON.stringify({
         region, discipline, kind, schoolId, q, verifiedOnly, testWaivedOnly,
-        hasCasesOnly, lingnanOnly, pool,
+        hasCasesOnly, lingnanOnly, pool, scroll: window.scrollY,
       }));
     } catch { /* Navigation is still available without storage. */ }
     history.replaceState(history.state, "", hash);
@@ -103,7 +103,11 @@ export function MapClient({
     if (!location.hash.startsWith("#map-row-")) return;
     try {
       const saved = JSON.parse(sessionStorage.getItem(location.hash) ?? "null");
-      if (!saved) return;
+      if (!saved || !["full", "shell"].includes(saved.pool)
+        || !["全部", "master", "doctoral"].includes(saved.kind)
+        || ![saved.region, saved.discipline, saved.schoolId, saved.q].every(v => typeof v === "string")
+        || ![saved.verifiedOnly, saved.testWaivedOnly, saved.hasCasesOnly, saved.lingnanOnly]
+          .every(v => typeof v === "boolean")) return;
       setReturnId(decodeURIComponent(location.hash.slice("#map-row-".length)));
       setRegion(saved.region);
       setDiscipline(saved.discipline);
@@ -124,7 +128,11 @@ export function MapClient({
     setSelected(item);
     const trigger = document.getElementById("map-row-" + encodeURIComponent(item.id));
     trigger?.focus({ preventScroll: true });
-    trigger?.scrollIntoView({ block: "center", behavior: "instant" });
+    try {
+      const saved = JSON.parse(sessionStorage.getItem(location.hash) ?? "{}");
+      if (Number.isFinite(saved.scroll)) window.scrollTo({ top: saved.scroll, behavior: "instant" });
+    } catch { /* Restore by row when the saved position is unavailable. */ }
+    trigger?.scrollIntoView({ block: "nearest", behavior: "instant" });
     setReturnId(null);
   }, [returnId, items, loading]);
 
@@ -315,7 +323,7 @@ export function MapClient({
             </div>
             <p>{item.durationText || "学制待核"} · {item.tuitionDisplay || "学费待核"}</p>
             <p>{item.englishSummary || "语言要求待核"}</p>
-            <Link href={`/programs/${encodeURIComponent(item.id)}`} onNavigate={() => saveOrigin(item.id)}
+            <Link href={`/programs/${encodeURIComponent(item.id)}?from=map`} onNavigate={() => saveOrigin(item.id)}
               className="inline-flex items-center rounded-full px-4 h-10 bg-oxford text-paper-light">
               完整档案 <ArrowUpRight className="w-4 h-4" />
             </Link>
@@ -673,7 +681,8 @@ export function MapClient({
               {/* Action Dock */}
               <div className="px-6 py-4 bg-paper-light border-t border-rule flex flex-col gap-2.5">
                 <Link
-                  href={`/programs/${encodeURIComponent(selected.id)}#diagnosis`}
+                  onNavigate={() => saveOrigin(selected.id)}
+                  href={`/programs/${encodeURIComponent(selected.id)}?from=map#diagnosis`}
                   className="w-full h-10 bg-oxford text-paper-light rounded-full flex items-center justify-center gap-2 text-[13.5px] font-medium hover:bg-oxford-hover transition-colors"
                 >
                   <Sparkles className="w-3.5 h-3.5" />
@@ -683,7 +692,8 @@ export function MapClient({
                 </Link>
                 <div className="grid grid-cols-2 gap-2">
                   <Link
-                    href={`/programs/${encodeURIComponent(selected.id)}`}
+                    onNavigate={() => saveOrigin(selected.id)}
+                    href={`/programs/${encodeURIComponent(selected.id)}?from=map`}
                     className="h-9 bg-paper-card border border-rule rounded-full flex items-center justify-center gap-1.5 text-[12.5px] text-ink hover:border-oxford hover:text-oxford transition-colors"
                   >
                     <BookOpen className="w-3.5 h-3.5" />

@@ -82,6 +82,11 @@ export function ProgramDetailClient({
 }: Props) {
   const { profile, setProfile, hasSavedProfile, compareIds, toggleCompare } =
     useApp();
+  const [mapHref, setMapHref] = useState("/map");
+  useEffect(() => {
+    const fromMap = new URLSearchParams(window.location.search).get("from") === "map";
+    setMapHref(fromMap ? "/map#map-row-" + encodeURIComponent(program.id) : "/map");
+  }, [program.id]);
   const [tab, setTab] = useState<"official" | "cases" | "rules">("official");
   const [report, setReport] = useState<DiagnosisReport | null>(null);
   const [diagLoading, setDiagLoading] = useState(false);
@@ -281,7 +286,7 @@ export function ProgramDetailClient({
       {/* Top breadcrumb */}
       <div className="pt-6 pb-4 flex flex-wrap items-center justify-between gap-3">
         <Link
-          href="/map"
+          href={mapHref}
           className="inline-flex items-center gap-1.5 text-[12.5px] text-ink-muted hover:text-oxford transition-colors"
         >
           <ArrowLeft className="w-3.5 h-3.5" />
