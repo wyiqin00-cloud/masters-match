@@ -38,7 +38,7 @@ function computeTier(
       strongSchool,
       gpaBand: state.gpaBand === "未知" ? "unknown" : state.gpaBand,
       strongLanguage: state.language === "7.0+",
-      hasInternship: state.hasInternship === true,
+      hasInternship: state.hasInternship,
     },
   }).tier;
 }

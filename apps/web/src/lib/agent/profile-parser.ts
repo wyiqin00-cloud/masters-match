@@ -258,6 +258,12 @@ export function parseBudgetWan(raw: string): number | null {
   // Calendar years are not budgets ("2027入学，预算 60 万").
   const cleaned = text.replace(/\b20[2-3]\d\b/g, " ");
 
+  // A lone lower bound ("30万以上/起步") is not a ceiling — with no
+  // explicit upper limit there is nothing to record (#48 评审).
+  if (/(?:以上|起步)(?!.*(?:以内|以下|之内))/.test(cleaned) && !/(?:[-–—~～至到])/.test(cleaned)) {
+    return null;
+  }
+
   const range = cleaned.match(/(\d{1,3}(?:\.\d+)?)\s*万?\s*(?:[-–—~～至到])\s*(\d{1,3}(?:\.\d+)?)/);
   if (range) return Number(range[2]);
   const single = cleaned.match(/(?<![\d.])(\d{1,3}(?:\.\d+)?)(?![\d.])\s*万?/);

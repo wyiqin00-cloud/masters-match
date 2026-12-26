@@ -50,6 +50,8 @@ import {
 } from "@/lib/agent/diary-profile";
 import {
   profileAnswers,
+  internshipAnswers,
+  resumeSlots,
   mergeExtractedProfile,
   mergeAgentSlotsIntoProfile,
   mergeSandboxChanges,
@@ -340,7 +342,7 @@ export function SandboxStudio({ initialEvaluation, atlasSchools, toolsAvailable 
     if (s.gpaBand !== "未知") slots.gpa = s.gpaBand;
     if (s.language !== "未知") slots.language =
       s.language === "未考" ? "未考" : s.language === "中文项目" ? "看中文项目" : `雅思 ${s.language}`;
-    if (s.hasInternship) slots.internships = "有相关实习";
+    Object.assign(slots, internshipAnswers(s.hasInternship));
     if (s.discipline !== "全部") slots.target_major = s.discipline;
     if (s.regionFilter !== "全球") slots.regions_pref = s.regionFilter;
     if (s.rankingFloor < 999) slots.ranking_floor = `QS 前 ${s.rankingFloor}`;
@@ -357,7 +359,8 @@ export function SandboxStudio({ initialEvaluation, atlasSchools, toolsAvailable 
     overrideState?: AgentProfileState,
     options?: { hidden?: boolean; skip?: boolean }
   ) => {
-    const baseState = overrideState ?? agentState;
+    const current = overrideState ?? agentState;
+    const baseState = { ...current, slots: { ...internshipAnswers(state.hasInternship), ...current.slots } };
     // hidden: the text is context for the agent only (e.g. a card pick) — no user bubble, no turn counted
     const shown = Boolean(text.trim()) && !options?.hidden;
     const pendingQuestion = activeQuestion;
@@ -603,10 +606,10 @@ export function SandboxStudio({ initialEvaluation, atlasSchools, toolsAvailable 
       setShowCustomSchool(next.school === "其他");
       setProfile(imported);
       const recognized = profileAnswers(p);
-      const slots = { ...profileAnswers(imported), ...agentState.slots, ...recognized };
+      const slots = resumeSlots({ ...profileAnswers(imported), ...agentState.slots }, recognized);
       const resumeState: AgentProfileState = {
         ...agentState, slots, stage: "core", askedIds: [],
-        skipped: agentState.skipped.filter(key => !slots[key]),
+        skipped: agentState.skipped.filter(key => !slots[key] && !(recognized.gpa && key === "gpa_scale")),
       };
       const pick = selectCandidateQuestions(resumeState, "", 1);
       const question = pick.questions[0] ?? null;
@@ -615,7 +618,7 @@ export function SandboxStudio({ initialEvaluation, atlasSchools, toolsAvailable 
         recognized.language_score ?? recognized.language, recognized.gmat_gre, recognized.internships,
       ].filter(Boolean);
       const pending = [
-        !slots.school && "院校", !slots.major && "本科专业", !slots.gpa && "GPA",
+        !slots.school && "院校", !slots.major && "本科专业", !slots.gpa && "GPA", slots.gpa && !slots.gpa_scale && "满分制",
         !slots.language && "语言成绩", !slots.internships && "实习经历",
       ].filter(Boolean);
       const recap = [
@@ -998,7 +1001,11 @@ export function SandboxStudio({ initialEvaluation, atlasSchools, toolsAvailable 
 
                       <button
                         onClick={() =>
-                          reEvaluate({ ...state, hasInternship: !state.hasInternship })
+                          {
+                            const hasInternship = !state.hasInternship;
+                            setAgentState(prev => ({ ...prev, slots: { ...prev.slots, ...internshipAnswers(hasInternship) } }));
+                            reEvaluate({ ...state, hasInternship });
+                          }
                         }
                         className={cn(
                           "px-3 py-1 rounded-full transition-colors inline-flex items-center gap-1",
