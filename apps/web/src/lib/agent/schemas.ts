@@ -176,7 +176,7 @@ export const SandboxStateSchema = z
       school: orDrop(z.enum(["中山大学", "985", "211", "双非", "海本", "其他"])),
       customSchool: nonEmptyText(80),
       gpaBand: orDrop(z.enum(["<80", "80-85", "85-90", "90+"])),
-      language: orDrop(z.enum(["未考", "6.5", "7.0+"])),
+      language: orDrop(z.enum(["未考", "6.5", "7.0+", "中文项目"])),
       hasInternship: orDrop(z.boolean()),
       discipline: nonEmptyText(60),
       rankingFloor: orDrop(z.number().finite().min(10).max(999)),

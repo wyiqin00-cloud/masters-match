@@ -28,6 +28,7 @@ describe("sandbox levers follow the unified parser", () => {
     expect(apply({ language: "英语六级 580" })).toEqual({
       state: DEFAULT_SANDBOX_STATE,
       changed: false,
+      unrecognized: ["语言成绩"],
     });
   });
 
@@ -58,7 +59,7 @@ describe("sandbox levers follow the unified parser", () => {
   it("snaps a budget onto the slider and treats 100万+ as 不限", () => {
     expect(apply({ budget: "120万" }).state.budgetWan).toBe(999);
     expect(apply({ budget: "20万" }).state.budgetWan).toBe(25);
-    expect(apply({ budget: "不限" })).toEqual({ state: DEFAULT_SANDBOX_STATE, changed: false });
+    expect(apply({ budget: "不限" }).state.budgetWan).toBe(999);
     expect([80, 63, 10, 95, 100].map(toSandboxBudgetWan)).toEqual([80, 65, 25, 95, 999]);
   });
 
@@ -78,7 +79,7 @@ describe("sandbox levers follow the unified parser", () => {
   it("round-trips a band the sandbox itself wrote into a slot", () => {
     expect(apply({ gpa: "<80" }).state.gpaBand).toBe("<80");
     expect(apply({ gpa: "85-90" }).state.gpaBand).toBe("85-90");
-    expect(apply({ gpa: "还没出" })).toEqual({ state: DEFAULT_SANDBOX_STATE, changed: false });
+    expect(apply({ gpa: "还没出" })).toEqual({ state: DEFAULT_SANDBOX_STATE, changed: false, unrecognized: [] });
   });
 
   it("still syncs school, internship and region slots", () => {

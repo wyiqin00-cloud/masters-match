@@ -22,7 +22,11 @@ export function mergeSandboxIntoProfile(
         : state.customSchool?.trim() || `${state.school}高校`;
 
   const englishTest: StudentProfile["eligibility"]["englishTest"] =
-    state.language === "未考" ? "未考" : "IELTS";
+    state.language === "中文项目"
+      ? base.eligibility.englishTest
+      : state.language === "未考"
+        ? "未考"
+        : "IELTS";
   const ieltsOverall =
     state.language === "7.0+" ? 7.0 : state.language === "6.5" ? 6.5 : null;
 
@@ -63,6 +67,8 @@ export function mergeSandboxIntoProfile(
     },
   };
 }
+
+export { applyAgentSlotsToSandbox } from "./agent/sandbox-sync";
 
 /**
  * Sync AgentStudio slots into the shared StudentProfile stored in AppContext.

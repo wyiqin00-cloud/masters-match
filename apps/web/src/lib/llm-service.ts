@@ -171,7 +171,8 @@ export async function generateStructuredExplanation(
   program: CanonicalProgram,
   profile: StudentProfile,
   gates: GateCheckItem[],
-  signals: DecisionSignals
+  signals: DecisionSignals,
+  options?: { useRemoteAI?: boolean }
 ): Promise<{
   strengths: DiagnosticBullet[];
   optionalUpgrades: DiagnosticBullet[];
@@ -181,7 +182,7 @@ export async function generateStructuredExplanation(
   const sids = program.provenance.sourceIds.slice(0, 3);
   const templateFallback = buildTemplateExplanation(program, profile, gates, signals);
 
-  if (!deepSeekConfigured()) {
+  if (options?.useRemoteAI === false || !deepSeekConfigured()) {
     return { ...templateFallback, used: "template" };
   }
 
