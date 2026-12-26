@@ -262,6 +262,10 @@ export interface StudentProfile {
     ieltsWriting: number | null;
     ieltsSpeaking: number | null;
     toeflOverall: number | null;
+    toeflReading: number | null;
+    toeflListening: number | null;
+    toeflWriting: number | null;
+    toeflSpeaking: number | null;
     cet6Score: number | null;
     standardizedTest: "GMAT" | "GRE" | "未考" | null;
     gmatScore: number | null;

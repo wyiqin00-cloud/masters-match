@@ -228,9 +228,45 @@ export function evaluateRulesDeterministic(
         nextStep = `雅思总分 ${ev.ieltsOverall} < ${ieltsMin}，需补考至目标线以上`;
       }
     } else if (ev.toeflOverall !== null && toeflMin !== null) {
-      status = ev.toeflOverall >= toeflMin ? "符合" : "不符合";
-      nextStep =
-        status === "不符合" ? `托福 ${ev.toeflOverall} < ${toeflMin}，需继续刷分` : null;
+      const sectionMins = parseToeflSectionMinimums(engText);
+      const sectionSpecs = [
+        ["reading", "阅读", ev.toeflReading, sectionMins.reading],
+        ["listening", "听力", ev.toeflListening, sectionMins.listening],
+        ["writing", "写作", ev.toeflWriting, sectionMins.writing],
+        ["speaking", "口语", ev.toeflSpeaking, sectionMins.speaking],
+      ] as const;
+      const hasSectionMin = sectionSpecs.some(([, , , min]) => min !== null);
+      const below = sectionSpecs.filter(
+        ([, , score, min]) => min !== null && score !== null && score < min
+      );
+      const belowText = below
+        .map(([, label, score, min]) => `${label} ${score} < ${min}，差 ${min! - score!} 分`)
+        .join("；");
+      const sectionLineText = sectionSpecs
+        .filter(([, , , min]) => min !== null)
+        .map(([, label, , min]) => `${label} ${min}`)
+        .join("、");
+
+      if (ev.toeflOverall < toeflMin) {
+        status = "不符合";
+        nextStep = `托福 ${ev.toeflOverall} < ${toeflMin}，需继续刷分${belowText ? `；${belowText}` : ""}`;
+      } else if (!hasSectionMin) {
+        status = "符合";
+      } else if (below.length > 0) {
+        status = "不符合";
+        nextStep = `托福总分已达标，但单项未达标：${belowText}`;
+      } else {
+        const missingLabels = sectionSpecs
+          .filter(([, , score, min]) => min !== null && score === null)
+          .map(([, label]) => label);
+        if (missingLabels.length > 0) {
+          status = "待核";
+          studentMissing.add("托福四个单项成绩");
+          nextStep = `总分已达标（${ev.toeflOverall} ≥ ${toeflMin}），四项待核对（待补：${missingLabels.join("、")}）；单项最低要求：${sectionLineText}`;
+        } else {
+          status = "符合";
+        }
+      }
     } else if (ev.englishTest === "未考" || (ev.ieltsOverall === null && ev.toeflOverall === null)) {
       studentMissing.add("雅思/托福总分与单项成绩");
       status = "待核";
@@ -432,6 +468,43 @@ export function evaluateRulesDeterministic(
     studentMissing: Array.from(studentMissing),
     programMissing: Array.from(programMissing),
   };
+}
+
+function parseToeflSectionMinimums(text: string): {
+  reading: number | null;
+  listening: number | null;
+  writing: number | null;
+  speaking: number | null;
+} {
+  const mins = { reading: null as number | null, listening: null as number | null, writing: null as number | null, speaking: null as number | null };
+  const mentions = Array.from(text.matchAll(/toefl|托福/gi));
+  const source = mentions.length
+    ? mentions
+        .map((m) => {
+          const start = m.index ?? 0;
+          const rest = text.slice(start + m[0].length);
+          const nextTest = rest.search(/ielts|雅思|pte|cael|duolingo/i);
+          return text.slice(start, nextTest >= 0 ? start + m[0].length + nextTest : start + 300);
+        })
+        .join("；")
+    : text;
+  const label = "(?:阅读|听力|写作|口语|reading|listening|writing|speaking|[RLWS])";
+  const pattern = new RegExp(
+    `(?:^|[^A-Za-z])(${label}(?:\\s*(?:\\/|、|和|与|及|,|，|and)\\s*${label})*)\\s*(?:分数)?\\s*(?:≥|>=|至少|不低于|最低(?:要求)?|要求|[:：=])?\\s*(\\d{1,2})(?!\\d)`,
+    "gi"
+  );
+  for (const match of source.matchAll(pattern)) {
+    const value = Number(match[2]);
+    if (value > 30) continue;
+    for (const token of match[1].match(new RegExp(label, "gi")) ?? []) {
+      const lower = token.toLowerCase();
+      if (token === "阅读" || lower === "reading" || token.toUpperCase() === "R") mins.reading = value;
+      else if (token === "听力" || lower === "listening" || token.toUpperCase() === "L") mins.listening = value;
+      else if (token === "写作" || lower === "writing" || token.toUpperCase() === "W") mins.writing = value;
+      else if (token === "口语" || lower === "speaking" || token.toUpperCase() === "S") mins.speaking = value;
+    }
+  }
+  return mins;
 }
 
 function formatEnglishFact(ev: StudentProfile["eligibility"]): string {
