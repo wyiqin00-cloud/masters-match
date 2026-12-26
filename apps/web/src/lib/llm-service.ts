@@ -52,47 +52,31 @@ const explainerSchema = z.object({
  * Extract structured 3-layer StudentProfile from raw resume text.
  * Never invents missing facts: unmentioned fields MUST be null.
  *
- * When a BYOK config is supplied (#63) it is used for this call only and
- * its failure is thrown — never silently downgraded to the deployment
- * model or the local regex path.
+ * Personal-model resume import is browser-direct (#72); this server path
+ * serves the deployment-default mode with the user-confirmed text only.
  */
-export async function extractProfileFromText(
-  rawText: string,
-  options?: { byok?: AIConfig }
-): Promise<{
+export async function extractProfileFromText(rawText: string): Promise<{
   profile: StudentProfile;
   provider: string;
 }> {
   const cleaned = rawText.trim().slice(0, 12000);
-  if (!options?.byok && !isAIConfigured()) {
+  if (!isAIConfigured()) {
     return { profile: fallbackRegexExtract(cleaned), provider: "local-regex" };
   }
 
-  const run = async () => {
-    const common = {
+  try {
+    const { object, provider, model } = await generateAIObject({
       schema: extractedProfileSchema,
       system: EXTRACTION_SYSTEM_PROMPT,
       prompt: cleaned,
       temperature: 0,
       timeoutMs: 20000,
-    };
-    return options?.byok
-      ? generateAIObjectWith(options.byok, common)
-      : generateAIObject(common);
-  };
-
-  try {
-    const { object, provider, model } = await run();
+    });
     const validated = extractedProfileSchema.parse(object);
     const parsed = validated as unknown as Record<string, any>;
     const providerLabel = `${provider} (${model})`;
     return { profile: mapExtractedProfile(parsed, providerLabel), provider: providerLabel };
   } catch (err) {
-    if (options?.byok) {
-      // BYOK failures must not silently downgrade (#63): surface the error
-      // so the user can fix their config or switch modes deliberately.
-      throw err;
-    }
     console.warn("[LLM Extractor] falling back to local regex:", err);
     return { profile: fallbackRegexExtract(cleaned), provider: "local-regex" };
   }
