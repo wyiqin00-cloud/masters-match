@@ -1,5 +1,7 @@
 "use client";
 
+import { EvaluationDraft } from "@/lib/agent/evaluation-draft";
+
 import React, { useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
 import { AnimatePresence, motion } from "framer-motion";
@@ -122,7 +124,8 @@ export function SandboxStudio({ initialEvaluation, atlasSchools, toolsAvailable 
   };
 
   const fileRef = useRef<HTMLInputElement>(null);
-  const evalReqId = useRef(0);
+  const draft = useRef(new EvaluationDraft(DEFAULT_SANDBOX_STATE));
+  const [customInput, setCustomInput] = useState<string | null>(null);
   const toolKindRef = useRef<ToolKind>("timeline");
   const toolReqId = useRef(0);
   const budgetTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
@@ -239,7 +242,7 @@ export function SandboxStudio({ initialEvaluation, atlasSchools, toolsAvailable 
       profileSlots?: Partial<Record<SlotKey, string>>;
     }
   ) => {
-    const reqId = ++evalReqId.current;
+    const request = draft.current.begin(nextState);
     const oldMatched = evaluation.matchedCount;
     setEvaluationError(null);
     setInsightBusy(false);
@@ -251,8 +254,9 @@ export function SandboxStudio({ initialEvaluation, atlasSchools, toolsAvailable 
       });
       if (!res.ok) throw new Error("evaluation");
       const data: SandboxEvaluation = await res.json();
-      if (reqId !== evalReqId.current) return;
+      if (!request.current()) return;
       if (!Array.isArray(data.buckets) || !Number.isFinite(data.matchedCount)) throw new Error("evaluation");
+      if (!request.commit()) return;
       setState(nextState);
       const baseProfile = mergeSandboxIntoProfile(profile, nextState);
       setProfile(
@@ -284,18 +288,19 @@ export function SandboxStudio({ initialEvaluation, atlasSchools, toolsAvailable 
         })
           .then((r) => r.json())
           .then((d) => {
-            if (reqId === evalReqId.current && typeof d?.insight === "string" && d.insight.trim()) {
+            if (request.current() && typeof d?.insight === "string" && d.insight.trim()) {
               setInsightText(d.insight.trim());
             }
           })
           .catch(() => {})
           .finally(() => {
-            if (reqId === evalReqId.current) setInsightBusy(false);
+            if (request.current()) setInsightBusy(false);
           });
       }
     } catch {
-      if (reqId !== evalReqId.current) return;
-      setSliderDraftBudget(state.budgetWan);
+      if (!request.rollback()) return;
+      setCustomInput(null);
+      setSliderDraftBudget(draft.current.committed.budgetWan);
       setEvaluationError({ retry: () => void reEvaluate(nextState, options) });
     }
   };
@@ -304,7 +309,7 @@ export function SandboxStudio({ initialEvaluation, atlasSchools, toolsAvailable 
     setSliderDraftBudget(val);
     if (budgetTimer.current) clearTimeout(budgetTimer.current);
     budgetTimer.current = setTimeout(() => {
-      reEvaluate({ ...state, budgetWan: val });
+      reEvaluate({ ...draft.current.pending, budgetWan: val });
     }, 100);
   };
 
@@ -412,7 +417,7 @@ export function SandboxStudio({ initialEvaluation, atlasSchools, toolsAvailable 
 
   // Sync answered Q&A slots back into sandbox levers so adjusting sliders uses REAL profile!
   const syncSlotsToSandbox = (slots: Partial<Record<SlotKey, string>>) => {
-    const { state: next, changed, unrecognized } = applyAgentSlotsToSandbox(state, slots);
+    const { state: next, changed, unrecognized } = applyAgentSlotsToSandbox(draft.current.pending, slots);
     if (changed || unrecognized.length > 0) {
       reEvaluate(
         next,
@@ -480,7 +485,7 @@ export function SandboxStudio({ initialEvaluation, atlasSchools, toolsAvailable 
 
     const nextRound = state.round + 1;
     const nextState: SandboxState = {
-      ...state,
+      ...draft.current.pending,
       chosenIds: Array.from(new Set([...state.chosenIds, chosen.id])),
       shownPairIds: Array.from(new Set([...state.shownPairIds, chosen.id, skipped.id])),
       preferences: [
@@ -517,7 +522,7 @@ export function SandboxStudio({ initialEvaluation, atlasSchools, toolsAvailable 
     const chosenIds = state.chosenIds.filter((id) =>
       id !== removed.chosenId || preferences.some((pick) => pick.chosenId === id)
     );
-    reEvaluate({ ...state, preferences, chosenIds, round: preferences.length }, {
+    reEvaluate({ ...draft.current.pending, preferences, chosenIds, round: preferences.length }, {
       overrideInsight: "已撤回这次选择，其他筛选条件已保留。",
     });
   };
@@ -526,7 +531,7 @@ export function SandboxStudio({ initialEvaluation, atlasSchools, toolsAvailable 
   const handleSkipPair = () => {
     if (!evaluation.pair) return;
     const next: SandboxState = {
-      ...state,
+      ...draft.current.pending,
       shownPairIds: Array.from(
         new Set([...state.shownPairIds, evaluation.pair.left.id, evaluation.pair.right.id])
       ),
@@ -543,7 +548,7 @@ export function SandboxStudio({ initialEvaluation, atlasSchools, toolsAvailable 
       const data = await res.json();
       if (!res.ok) throw new Error(data.error || "解析失败");
       const p = data.profile;
-      const next: SandboxState = { ...state };
+      const next: SandboxState = { ...draft.current.pending };
       const schoolStr: string = p.eligibility.undergradSchool || "";
       if (schoolStr) {
         if (/中山|中大|SYSU|Sun Yat-sen/i.test(schoolStr)) {
@@ -571,7 +576,7 @@ export function SandboxStudio({ initialEvaluation, atlasSchools, toolsAvailable 
         askInsight: `用户上传了简历，自动填入学校=${next.school}、均分=${next.gpaBand}、语言=${next.language}、实习=${next.hasInternship ? "有" : "无"}。请给一句尖锐点拨。`,
       });
     } catch (err) {
-      setResumeNote(err instanceof Error ? err.message : "读取失败");
+      setResumeNote("读取失败，请重新选择可读文件或到个人档案粘贴文字。" + (err instanceof Error ? err.message : ""));
     }
   };
 
@@ -701,6 +706,12 @@ export function SandboxStudio({ initialEvaluation, atlasSchools, toolsAvailable 
         }}
       />
 
+      {resumeNote && screen !== "levers" && (
+        <div role="status" className="fixed top-20 inset-x-4 z-50 mx-auto max-w-xl rounded-xl border border-rule bg-paper-card p-4 text-sm shadow-paper">
+          {resumeNote} <Link href="/profile" className="underline">个人档案</Link>
+          <button className="ml-3 underline" onClick={() => setResumeNote("")}>关闭</button>
+        </div>
+      )}
       <AnimatePresence mode="wait">
         {/* ════════════════════════════════════════════════════════ */}
         {/* SCREEN 0 · 动效开场（幕布掀起后：小狮子走入 + 寻津 + 东西方校园插画） */}
@@ -896,11 +907,12 @@ export function SandboxStudio({ initialEvaluation, atlasSchools, toolsAvailable 
                           <button
                             key={opt.value}
                             onClick={() => {
+                              setCustomInput(null);
                               setShowCustomSchool(opt.value === "其他");
                               reEvaluate({
-                                ...state,
+                                ...draft.current.pending,
                                 school: opt.value,
-                                customSchool: opt.value === "其他" ? state.customSchool : "",
+                                customSchool: opt.value === "其他" ? draft.current.pending.customSchool : "",
                               });
                             }}
                             className={cn(
@@ -916,12 +928,15 @@ export function SandboxStudio({ initialEvaluation, atlasSchools, toolsAvailable 
                         ))}
                         {(showCustomSchool || state.school === "其他" || Boolean(state.customSchool)) && (
                           <input
-                            value={state.customSchool ?? ""}
+                            value={customInput ?? state.customSchool ?? ""}
                             onChange={(e) => {
                               const v = e.target.value;
-                              setState((s) => ({ ...s, customSchool: v }));
+                              setCustomInput(v);
                             }}
-                            onBlur={() => reEvaluate(state)}
+                            onBlur={() => {
+                              if (customInput !== null) reEvaluate({ ...draft.current.pending, customSchool: customInput });
+                              setCustomInput(null);
+                            }}
                             placeholder="具体校名（可选）"
                             className="h-8 w-32 px-3 rounded-full bg-paper-card border border-rule-strong text-[13px] focus:outline-none focus:border-oxford"
                           />
@@ -933,7 +948,7 @@ export function SandboxStudio({ initialEvaluation, atlasSchools, toolsAvailable 
                         {(["<80", "80-85", "85-90", "90+"] as GpaBand[]).map((g) => (
                           <button
                             key={g}
-                            onClick={() => reEvaluate({ ...state, gpaBand: g })}
+                            onClick={() => reEvaluate({ ...draft.current.pending, gpaBand: g })}
                             className={cn(
                               "px-2.5 py-1 rounded-full tabular-nums transition-colors",
                               state.gpaBand === g
@@ -951,7 +966,7 @@ export function SandboxStudio({ initialEvaluation, atlasSchools, toolsAvailable 
                         {(["未考", "6.5", "7.0+", "中文项目"] as LangStatus[]).map((l) => (
                           <button
                             key={l}
-                            onClick={() => reEvaluate({ ...state, language: l })}
+                            onClick={() => reEvaluate({ ...draft.current.pending, language: l })}
                             className={cn(
                               "px-2.5 py-1 rounded-full tabular-nums transition-colors",
                               state.language === l
@@ -966,7 +981,7 @@ export function SandboxStudio({ initialEvaluation, atlasSchools, toolsAvailable 
 
                       <button
                         onClick={() =>
-                          reEvaluate({ ...state, hasInternship: !state.hasInternship })
+                          reEvaluate({ ...draft.current.pending, hasInternship: !draft.current.pending.hasInternship })
                         }
                         className={cn(
                           "px-3 py-1 rounded-full transition-colors inline-flex items-center gap-1",
@@ -986,7 +1001,7 @@ export function SandboxStudio({ initialEvaluation, atlasSchools, toolsAvailable 
                         {DISCIPLINES.map((d) => (
                           <button
                             key={d.id}
-                            onClick={() => reEvaluate({ ...state, discipline: d.id })}
+                            onClick={() => reEvaluate({ ...draft.current.pending, discipline: d.id })}
                             className={cn(
                               "px-2.5 py-1 rounded-full transition-colors",
                               state.discipline === d.id
@@ -1003,7 +1018,7 @@ export function SandboxStudio({ initialEvaluation, atlasSchools, toolsAvailable 
                         {REGIONS.map((r) => (
                           <button
                             key={r.value}
-                            onClick={() => reEvaluate({ ...state, regionFilter: r.value })}
+                            onClick={() => reEvaluate({ ...draft.current.pending, regionFilter: r.value })}
                             className={cn(
                               "px-2.5 py-1 rounded-full transition-colors",
                               state.regionFilter === r.value
@@ -1037,7 +1052,7 @@ export function SandboxStudio({ initialEvaluation, atlasSchools, toolsAvailable 
                     {RANKING_STEPS.map((st) => (
                       <button
                         key={st.value}
-                        onClick={() => reEvaluate({ ...state, rankingFloor: st.value })}
+                        onClick={() => reEvaluate({ ...draft.current.pending, rankingFloor: st.value })}
                         className={cn(
                           "flex-1 py-2.5 rounded-full text-[14.5px] font-medium transition-all",
                           state.rankingFloor === st.value
@@ -1058,7 +1073,7 @@ export function SandboxStudio({ initialEvaluation, atlasSchools, toolsAvailable 
                     <div className="flex items-baseline gap-3">
                       <button
                         onClick={() =>
-                          reEvaluate({ ...state, includeLiving: !state.includeLiving })
+                          reEvaluate({ ...draft.current.pending, includeLiving: !draft.current.pending.includeLiving })
                         }
                         className="text-[12.5px] text-ink-muted hover:text-oxford underline underline-offset-4 decoration-rule-strong"
                       >
@@ -1101,7 +1116,7 @@ export function SandboxStudio({ initialEvaluation, atlasSchools, toolsAvailable 
                     {CAREER_OPTIONS.map((c) => (
                       <button
                         key={c.value}
-                        onClick={() => reEvaluate({ ...state, careerGoal: c.value })}
+                        onClick={() => reEvaluate({ ...draft.current.pending, careerGoal: c.value })}
                         className={cn(
                           "flex-1 py-2.5 rounded-full text-[15px] font-medium transition-all",
                           state.careerGoal === c.value
