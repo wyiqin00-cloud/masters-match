@@ -40,11 +40,13 @@ type Mode = ModelSettingsPersisted["mode"];
 export default function SettingsPage() {
   const { settings, keyPresent, relayConsent, refresh } = useModelSettings();
   const [defaultStatus, setDefaultStatus] = useState<AIPublicStatus | null>(null);
-  const [hadSavedSettings] = useState(
-    () =>
-      typeof window !== "undefined" &&
-      Boolean(window.localStorage.getItem("xunjin_model_settings_v1"))
-  );
+  const [hadSavedSettings] = useState(() => {
+    try {
+      return typeof window !== "undefined" && Boolean(window.localStorage.getItem("xunjin_model_settings_v1"));
+    } catch {
+      return false;
+    }
+  });
 
   const [providerDraft, setProviderDraft] = useState<BYOKProvider>(settings.provider);
   const [baseUrlDraft, setBaseUrlDraft] = useState(settings.baseUrl);
@@ -82,7 +84,7 @@ export default function SettingsPage() {
 
   // First visit with no saved choice and no deployment default → rules (#63).
   useEffect(() => {
-    if (defaultStatus && !hadSavedSettings && !defaultStatus.available) {
+    if (defaultStatus && !hadSavedSettings && !defaultStatus.available && getModelSettings().mode === "default") {
       saveModelSettings({ mode: "rules" });
     }
   }, [defaultStatus, hadSavedSettings]);
@@ -113,7 +115,6 @@ export default function SettingsPage() {
       });
       return;
     }
-    setTestBusy(true);
     setTestResult(null);
 
     // 1) Browser-direct attempt — key never reaches this site's server.
@@ -268,20 +269,15 @@ export default function SettingsPage() {
 
       {/* Mode cards */}
       <div className="mt-8 grid grid-cols-1 md:grid-cols-3 gap-4">
-        <ModeCard
-          active={settings.mode === "default"}
-          disabled={!defaultStatus?.available}
-          title="使用默认模型"
-          icon={<Sparkles className="w-4 h-4" />}
-          description={
-            defaultStatus === null
-              ? "正在检测当前部署的默认模型…"
-              : defaultStatus.available
-                ? `${defaultStatus.displayName} · 由当前部署的后端调用，无需个人密钥。`
-                : "当前部署未配置默认模型。"
-          }
-          onClick={() => chooseMode("default")}
-        />
+        {defaultStatus?.available && (
+          <ModeCard
+            active={settings.mode === "default"}
+            title="使用默认模型"
+            icon={<Sparkles className="w-4 h-4" />}
+            description={defaultStatus.displayName + " · 由当前部署的后端调用，无需个人密钥。"}
+            onClick={() => chooseMode("default")}
+          />
+        )}
         <ModeCard
           active={settings.mode === "personal"}
           title="使用自己的模型"
@@ -290,7 +286,7 @@ export default function SettingsPage() {
           onClick={() => chooseMode("personal")}
         />
         <ModeCard
-          active={settings.mode === "rules"}
+          active={settings.mode === "rules" || defaultRemoved}
           title="仅使用规则匹配"
           icon={<ShieldCheck className="w-4 h-4" />}
           description="不调用任何模型。保留规则匹配、背景试算与模板解释；依赖模型的工具会在输入前说明不可用。"
@@ -564,7 +560,10 @@ export default function SettingsPage() {
           <div className="flex items-center gap-3">
             <button
               type="button"
-              onClick={runTest}
+              onClick={() => {
+                setTestBusy(true);
+                void runTest().finally(() => setTestBusy(false));
+              }}
               disabled={testBusy}
               className="h-10 px-5 bg-oxford text-paper-light rounded-[4px] text-[13px] font-medium hover:bg-oxford-hover disabled:opacity-45 flex items-center gap-2 transition-colors"
             >
