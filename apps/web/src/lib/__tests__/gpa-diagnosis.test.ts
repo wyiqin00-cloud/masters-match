@@ -24,5 +24,11 @@ it("returns identical ordered diagnosis buckets for a separate and an inline GPA
     expect(buckets.flatMap(b => b.items).length).toBeGreaterThan(0);
     return buckets.map(b => ({ label: b.label, ids: b.items.map(i => i.id) }));
   }
+  const four = await diagnose("3.6", "4分制");
+  const five = await diagnose("3.6", "5分制");
+  expect(four).toEqual(await diagnose("3.6/4"));
+  expect(five).toEqual(await diagnose("3.6/5"));
+  expect(four).not.toEqual(five);
+  expect(parseGpa("4.8/4").gpa).toBeNull();
   expect(await diagnose("4.5", "5分制")).toEqual(await diagnose("4.5/5"));
 });
