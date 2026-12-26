@@ -1,3 +1,4 @@
+import { fallbackRegexExtract } from "./resume-rules";
 import type {
   CanonicalProgram,
   DecisionSignals,
@@ -381,62 +382,4 @@ function buildTemplateExplanation(
       : `判定为「${signals.tier}」：${signals.rationale}。具体细节与待核事项已分列如下。`;
 
   return { strengths, optionalUpgrades, summaryReason };
-}
-
-function fallbackRegexExtract(text: string): StudentProfile {
-  const ieltsMatch = text.match(/(?:IELTS|雅思)[^\d]{0,8}(\d(?:\.\d)?)/i);
-  const toeflMatch = text.match(/(?:TOEFL|托福)[^\d]{0,8}(\d{2,3})/i);
-  const gpaMatch = text.match(/GPA[^\d]{0,8}(\d\.\d{1,2})\s*(?:\/\s*(\d(?:\.\d)?))?/i);
-  const gmatMatch = text.match(/GMAT[^\d]{0,8}(\d{3})/i);
-  const greMatch = text.match(/GRE[^\d]{0,8}(\d{3})/i);
-
-  const prereqCandidates = ["微积分", "线性代数", "概率论", "统计学", "计量经济学", "Python", "SQL", "R语言", "会计学", "公司金融"];
-  const prereqs = prereqCandidates.filter((k) => text.toLowerCase().includes(k.toLowerCase()));
-
-  return {
-    confirmed: false,
-    updatedAt: new Date().toISOString(),
-    eligibility: {
-      undergradSchool: text.includes("中山大学") ? "中山大学" : null,
-      major: null,
-      rankScope: null,
-      rankPercent: null,
-      baoyanStatus: null,
-      englishTest: ieltsMatch ? "IELTS" : toeflMatch ? "TOEFL" : null,
-      ieltsOverall: ieltsMatch ? parseFloat(ieltsMatch[1]) : null,
-      ieltsListening: null,
-      ieltsReading: null,
-      ieltsWriting: null,
-      ieltsSpeaking: null,
-      toeflOverall: toeflMatch ? parseInt(toeflMatch[1], 10) : null,
-      cet6Score: null,
-      standardizedTest: gmatMatch ? "GMAT" : greMatch ? "GRE" : null,
-      gmatScore: gmatMatch ? parseInt(gmatMatch[1], 10) : null,
-      greScore: greMatch ? parseInt(greMatch[1], 10) : null,
-      greQuant: null,
-      prerequisites: prereqs,
-    },
-    competitiveness: {
-      gpa: gpaMatch ? parseFloat(gpaMatch[1]) : null,
-      gpaScale: gpaMatch?.[2] ? parseFloat(gpaMatch[2]) : gpaMatch ? 4.0 : null,
-      internships: [],
-      research: [],
-      competitions: [],
-      overseasExperience: null,
-    },
-    preferences: {
-      careerDirections: [],
-      targetRegions: [],
-      budgetMaxWan: null,
-      preferredDurationMaxMonths: null,
-      degreePreference: null,
-    },
-    extractionMeta: {
-      sourceType: "resume_text",
-      provider: "local-regex",
-      extractedAt: new Date().toISOString(),
-      snippets: {},
-      unknownFields: ["本科专业", "排名口径", "推免状态", "雅思/托福单项", "实习经历明细"],
-    },
-  };
 }
