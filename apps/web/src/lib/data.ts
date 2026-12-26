@@ -86,20 +86,17 @@ export function resolveDeadlineStatus(
       const year = m[6] ? Number(m[6]) : Number(m[1]);
       const month = Number(m[7]);
       const day = Number(m[8]);
-      const dt = new Date(
-        year,
-        month - 1,
-        day,
-        m[9] ? Number(m[9]) : 23,
-        m[10] ? Number(m[10]) : 59
-      );
+      const hour = m[9] ? Number(m[9]) : 23;
+      const minute = m[10] ? Number(m[10]) : 59;
+      if (month < 1 || month > 12 || hour > 23 || minute > 59) continue;
+      const utcNaive = new Date(Date.UTC(year, month - 1, day, hour, minute));
       if (
-        month >= 1 &&
-        month <= 12 &&
-        dt.getMonth() === month - 1 &&
-        dt.getDate() === day
+        utcNaive.getUTCFullYear() === year &&
+        utcNaive.getUTCMonth() === month - 1 &&
+        utcNaive.getUTCDate() === day
       ) {
-        ends.push(dt.getTime());
+        // Window times are China time (UTC+8), independent of server timezone.
+        ends.push(utcNaive.getTime() - 8 * 60 * 60 * 1000);
       }
     }
     if (ends.some((t) => t > nowMs)) return false;
@@ -183,6 +180,8 @@ export function getData(): DataCache {
     };
   });
 
+  // Deadline status is computed once when the cache is first built; restarting or
+  // rebuilding is required to refresh it across an application window close time.
   cache = {
     schools,
     schoolById,
@@ -310,7 +309,7 @@ export function queryPrograms(params: ProgramQueryParams) {
     (i.caseCount > 0 ? 200 : 0) +
     (i.ruleCount > 0 ? 200 : 0) +
     (focusScore[i.focusLevel] ?? 0);
-  filtered.sort((a, b) => rank(b) - rank(a) || a.schoolNameEn.localeCompare(b.schoolNameEn));
+  filtered.sort((a, b) => rank(b) - rank(a) || a.schoolNameEn.localeCompare(b.schoolNameEn) || a.id.localeCompare(b.id));
 
   // Records with nothing collected yet sit in a separate pool so they never bury complete ones.
   const full = filtered.filter((i) => !i.isShell);

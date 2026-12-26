@@ -51,5 +51,11 @@ class AdvisoryLanguageMinTests(unittest.TestCase):
             self.assertIsNone(adm["toeflMin"], pid)
 
 
+    def test_school_wide_no_min_does_not_override_program_min(self):
+        text = "不设全校最低分；本项目要求 IELTS 7.0"
+        self.assertEqual(infer_ielts_min(text), (7.0, None))
+        self.assertIsNone(infer_toefl_min(text))
+
+
 if __name__ == "__main__":
     unittest.main()

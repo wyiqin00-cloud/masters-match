@@ -261,13 +261,24 @@ def parse_cny_tuition_wan(text: str, region: str) -> dict[str, Any]:
 def has_no_hard_language_min(text: str) -> bool:
     if not text:
         return False
-    return bool(
-        re.search(
+    clauses = [c for c in re.split(r"[；;。\n]", text) if c.strip()]
+    has_prog_min = any(
+        re.search(r"(?:本项目|该项目|项目|专业)[^；;。]{0,15}(?:要求|最低)", c)
+        and re.search(r"(?:IELTS|雅思|TOEFL|托福)[^\d]{0,6}\d", c, re.I)
+        for c in clauses
+    )
+    for c in clauses:
+        m = re.search(
             r"无硬性最低|无最低分要求|不设(?:全校)?最低分|没有最低分要求|no\s+(?:hard\s+|official\s+)?minimum\b",
-            text,
+            c,
             re.I,
         )
-    )
+        if not m:
+            continue
+        if "全校" in m.group(0) and has_prog_min:
+            continue
+        return True
+    return False
 
 
 def infer_ielts_min(text: str) -> tuple[float | None, float | None]:

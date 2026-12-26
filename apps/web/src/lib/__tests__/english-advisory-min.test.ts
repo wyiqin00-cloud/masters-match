@@ -53,4 +53,28 @@ describe("advisory English scores are not hard gates (#137)", () => {
     expect(res.mustImprove.some((g) => g.id === "english-gate")).toBe(true);
     expect(gate.nextStep).toContain("6.5");
   });
+  it("school-wide no-min text still enforces explicit program IELTS minimum", () => {
+    const base = getData().programs[0];
+    const program = {
+      ...base,
+      teachingLanguage: "英语",
+      admissions: {
+        ...base.admissions,
+        english: "不设全校最低分；本项目要求 IELTS 7.0",
+        ieltsMin: 7.0,
+        toeflMin: null,
+        ieltsSubMin: null,
+      },
+    };
+    const profile = createDemoLingnanProfile();
+    profile.eligibility.englishTest = "IELTS";
+    profile.eligibility.ieltsOverall = 6.5;
+    profile.eligibility.ieltsListening = 7;
+    profile.eligibility.ieltsReading = 7;
+    profile.eligibility.ieltsWriting = 7;
+    profile.eligibility.ieltsSpeaking = 7;
+    const res = evaluateRulesDeterministic(program, [], profile);
+    const gate = res.hardRequirements.find((g) => g.id === "english-gate")!;
+    expect(gate.status).toBe("不符合");
+  });
 });
