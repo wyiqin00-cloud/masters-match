@@ -27,6 +27,10 @@ import {
   buildAIRequestBase,
 } from "@/lib/model-settings";
 import {
+  extractProfileModeAware,
+  readResumeFileInBrowser,
+} from "@/lib/resume-client";
+import {
   AGENT_STORAGE_KEY,
   mergeAgentSlotsIntoProfile,
 } from "@/lib/profile-sync";
@@ -377,33 +381,15 @@ export function AgentStudio({ stats, atlasSchools }: Props) {
       {
         id: `u-file-${Date.now()}`,
         role: "user",
-        text: `已上传简历：${file.name}`,
+        text: `已选择简历文件：${file.name}`,
         createdAt: Date.now(),
       },
     ]);
-    const aiParams = buildAIRequestBase();
-    if (isAIBlockedRequest(aiParams)) {
-      setMessages((prev) => [
-        ...prev,
-        {
-          id: `a-file-${Date.now()}-blocked`,
-          role: "agent",
-          text: aiBlockedMessage(aiParams.blocked),
-          createdAt: Date.now(),
-        },
-      ]);
-      return;
-    }
     try {
-      const fd = new FormData();
-      fd.append("file", file);
-      if ("byok" in aiParams && aiParams.byok) {
-        fd.append("byok", JSON.stringify(aiParams.byok));
-      }
-      const res = await fetch("/api/extract-profile", { method: "POST", body: fd });
-      const data = await res.json();
-      if (!res.ok) throw new Error(data.error || "解析失败");
-      const p = data.profile;
+      // #72: the file is read in this browser; nothing is uploaded.
+      const { text } = await readResumeFileInBrowser(file);
+      const result = await extractProfileModeAware(text);
+      const p = result.profile;
       const extracted: Partial<Record<SlotKey, string>> = {};
       if (p.eligibility.undergradSchool) extracted.school = p.eligibility.undergradSchool;
       if (p.eligibility.major) extracted.major = p.eligibility.major;
@@ -446,16 +432,18 @@ export function AgentStudio({ stats, atlasSchools }: Props) {
         stage: "goals",
       };
       setAgentState(nextState);
+      // #72: the follow-up turn is user-triggered, not automatic — the
+      // extracted fields stay in this tab until the user sends them onward.
       setMessages((prev) => [
         ...prev,
         {
           id: `a-resume-${Date.now()}`,
           role: "agent",
-          text: `读完了，已提取 ${Object.keys(extracted).length} 项信息（右上角「档案」里可改）。`,
+          text: `读完了，已提取 ${Object.keys(extracted).length} 项信息（右上角「档案」里可改）。需要我基于档案继续问缺的信息吗？`,
+          kind: "resume_followup",
           createdAt: Date.now(),
         },
       ]);
-      await callTurn("根据简历继续问我还缺的最关键一项", nextState);
     } catch (err) {
       setMessages((prev) => [
         ...prev,
@@ -466,6 +454,7 @@ export function AgentStudio({ stats, atlasSchools }: Props) {
           createdAt: Date.now(),
         },
       ]);
+    } finally {
       setBusy(false);
     }
   };
@@ -630,7 +619,7 @@ export function AgentStudio({ stats, atlasSchools }: Props) {
                   <button
                     onClick={() => fileRef.current?.click()}
                     className="w-11 h-11 rounded-full flex items-center justify-center text-ink-muted hover:text-vermilion hover:bg-paper-well transition-colors shrink-0"
-                    title="上传简历 PDF"
+                    title="选择简历文件（浏览器本地读取，不上传）"
                   >
                     <Paperclip className="w-5 h-5" />
                   </button>
@@ -806,6 +795,20 @@ export function AgentStudio({ stats, atlasSchools }: Props) {
                         </div>
                       )}
                       <div>{m.text}</div>
+                      {m.kind === "resume_followup" && (
+                        <div className="pt-1">
+                          <button
+                            type="button"
+                            disabled={busy}
+                            onClick={() =>
+                              callTurn("根据简历继续问我还缺的最关键一项")
+                            }
+                            className="px-4 py-2 rounded-full bg-oxford text-paper-light text-[14px] hover:bg-oxford-hover disabled:opacity-50 transition-colors"
+                          >
+                            基于档案继续提问
+                          </button>
+                        </div>
+                      )}
                     </div>
                   </motion.div>
                 ))}
@@ -950,7 +953,7 @@ export function AgentStudio({ stats, atlasSchools }: Props) {
                 <button
                   onClick={() => fileRef.current?.click()}
                   className="w-10 h-10 rounded-full flex items-center justify-center text-ink-muted hover:text-vermilion hover:bg-paper-well shrink-0"
-                  title="上传简历 PDF"
+                  title="选择简历文件（浏览器本地读取，不上传）"
                 >
                   <Paperclip className="w-5 h-5" />
                 </button>

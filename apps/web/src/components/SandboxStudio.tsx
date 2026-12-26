@@ -52,6 +52,10 @@ import {
   buildAIRequestBase,
   useModelSettings,
 } from "@/lib/model-settings";
+import {
+  extractProfileModeAware,
+  readResumeFileInBrowser,
+} from "@/lib/resume-client";
 import type {
   AgentProfileState,
   AgentTurnQuestion,
@@ -99,6 +103,8 @@ export function SandboxStudio({ initialEvaluation, atlasSchools, toolsAvailable,
   const [baselineOpen, setBaselineOpen] = useState(false);
   const [showCustomSchool, setShowCustomSchool] = useState(false);
   const [resumeNote, setResumeNote] = useState("");
+  // Levers filled from a resume, awaiting the user's explicit re-run (#72).
+  const [pendingResumeState, setPendingResumeState] = useState<SandboxState | null>(null);
   const [sliderDraftBudget, setSliderDraftBudget] = useState<number>(DEFAULT_SANDBOX_STATE.budgetWan);
 
   // Timeline puzzle
@@ -613,22 +619,13 @@ export function SandboxStudio({ initialEvaluation, atlasSchools, toolsAvailable,
   };
 
   const handleResumeUpload = async (file: File) => {
-    const aiParams = buildAIRequestBase();
-    if (isAIBlockedRequest(aiParams)) {
-      setResumeNote(aiBlockedMessage(aiParams.blocked));
-      return;
-    }
     setResumeNote("读取中...");
     try {
-      const fd = new FormData();
-      fd.append("file", file);
-      if ("byok" in aiParams && aiParams.byok) {
-        fd.append("byok", JSON.stringify(aiParams.byok));
-      }
-      const res = await fetch("/api/extract-profile", { method: "POST", body: fd });
-      const data = await res.json();
-      if (!res.ok) throw new Error(data.error || "解析失败");
-      const p = data.profile;
+      // #72: the file is read in this browser; nothing is uploaded, and
+      // extraction follows the model mode chosen in 设置 → AI 模型.
+      const { text } = await readResumeFileInBrowser(file);
+      const result = await extractProfileModeAware(text);
+      const p = result.profile;
       const next: SandboxState = { ...state };
       const schoolStr: string = p.eligibility.undergradSchool || "";
       if (schoolStr) {
@@ -650,12 +647,13 @@ export function SandboxStudio({ initialEvaluation, atlasSchools, toolsAvailable,
         next.language = p.eligibility.toeflOverall >= 98 ? "7.0+" : "6.5";
       }
       if (p.competitiveness.internships?.length) next.hasInternship = true;
-      setResumeNote(`已填入 ${file.name}`);
+      // #72: import stops here — the extracted levers stay in this tab and
+      // the shortlist is NOT re-evaluated automatically. The user triggers
+      // the re-run so nothing derived from the resume leaves silently.
+      setPendingResumeState(next);
+      setResumeNote(`已填入 ${file.name}，清单未变。`);
       setBaselineOpen(false);
       setScreen("levers");
-      reEvaluate(next, {
-        askInsight: `用户上传了简历，自动填入学校=${next.school}、均分=${next.gpaBand}、语言=${next.language}、实习=${next.hasInternship ? "有" : "无"}。请给一句尖锐点拨。`,
-      });
     } catch (err) {
       setResumeNote(err instanceof Error ? err.message : "读取失败");
     }
@@ -950,6 +948,22 @@ export function SandboxStudio({ initialEvaluation, atlasSchools, toolsAvailable,
 
               <div className="flex items-center gap-3 text-[13px] text-ink-muted">
                 {resumeNote && <span className="text-sage font-medium">{resumeNote}</span>}
+                {pendingResumeState && (
+                  <button
+                    type="button"
+                    onClick={() => {
+                      const next = pendingResumeState;
+                      setPendingResumeState(null);
+                      setResumeNote("");
+                      reEvaluate(next, {
+                        askInsight: `用户确认按简历新资料重算：学校=${next.school}、均分=${next.gpaBand}、语言=${next.language}、实习=${next.hasInternship ? "有" : "无"}。请给一句尖锐点拨。`,
+                      });
+                    }}
+                    className="text-oxford underline underline-offset-4 decoration-oxford/40 hover:decoration-oxford whitespace-nowrap"
+                  >
+                    按新资料重算清单
+                  </button>
+                )}
                 <button
                   onClick={() => fileRef.current?.click()}
                   className="hover:text-oxford flex items-center gap-1 transition-colors"
@@ -1518,7 +1532,7 @@ export function SandboxStudio({ initialEvaluation, atlasSchools, toolsAvailable,
                 <button
                   onClick={() => fileRef.current?.click()}
                   className="w-9 h-9 rounded-full flex items-center justify-center text-ink-muted hover:text-vermilion hover:bg-paper-well shrink-0"
-                  title="上传简历 PDF"
+                  title="选择简历文件（浏览器本地读取，不上传）"
                 >
                   <Paperclip className="w-4 h-4" />
                 </button>

@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useMemo, useState } from "react";
 import { useRouter } from "next/navigation";
 import {
   Upload,
@@ -14,11 +14,13 @@ import {
   ShieldAlert,
 } from "lucide-react";
 import { useApp } from "@/components/AppContext";
+import { byokHost } from "@/lib/ai-byok";
 import {
-  aiBlockedMessage,
-  isAIBlockedRequest,
-  buildAIRequestBase,
-} from "@/lib/model-settings";
+  extractProfileModeAware,
+  extractionReceiverNotice,
+  readResumeFileInBrowser,
+} from "@/lib/resume-client";
+import { useModelSettings } from "@/lib/model-settings";
 import {
   DEMO_RESUME_SAMPLE,
   countProfileFilled,
@@ -46,6 +48,7 @@ const REGION_OPTIONS = ["北美", "欧洲", "香港", "新加坡", "澳洲", "�
 export default function ProfilePage() {
   const router = useRouter();
   const { profile, setProfile, resetProfile } = useApp();
+  const { settings: modelSettings } = useModelSettings();
   const [draft, setDraft] = useState<StudentProfile>(profile);
   const [mode, setMode] = useState<"resume" | "manual">("resume");
   const [resumeText, setResumeText] = useState("");
@@ -61,28 +64,35 @@ export default function ProfilePage() {
 
   const { filled, total } = countProfileFilled(draft);
 
+  // Receiver disclosure for the active mode (#72) — shown above the action.
+  const receiverNotice = useMemo(() => {
+    if (modelSettings.mode === "rules") {
+      return extractionReceiverNotice("local-regex", null);
+    }
+    if (modelSettings.mode === "personal") {
+      const host = modelSettings.baseUrl ? byokHost(modelSettings.baseUrl) : null;
+      return extractionReceiverNotice("browser-direct", host);
+    }
+    return extractionReceiverNotice(
+      "site-api",
+      typeof window !== "undefined" ? window.location.hostname : null
+    );
+  }, [modelSettings]);
+
   const handleExtractText = async () => {
     if (!resumeText.trim()) return;
-    const aiParams = buildAIRequestBase();
-    if (isAIBlockedRequest(aiParams)) {
-      setError(aiBlockedMessage(aiParams.blocked));
-      return;
-    }
     setExtracting(true);
     setError(null);
     setExtractNote(null);
     try {
-      const res = await fetch("/api/extract-profile", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ text: resumeText, ...aiParams }),
-      });
-      const data = await res.json();
-      if (!res.ok) throw new Error(data.error || "解析失败");
-      setDraft(data.profile);
-      setRawPreview(data.rawPreview || resumeText);
+      // Mode-aware (#72): personal model → browser direct; rules → local
+      // regex; default → this site's backend. The text is exactly what the
+      // user sees and edited in the textarea above.
+      const result = await extractProfileModeAware(resumeText);
+      setDraft(result.profile);
+      setRawPreview(resumeText);
       setExtractNote(
-        `已完成结构化拆分（引擎：${data.provider}）。未提及的字段已留空标为「未知」，请你逐项核对纠错后再点击确认。`
+        `已完成结构化拆分（引擎：${result.provider}）。未提及的字段已留空标为「未知」，请你逐项核对纠错后再点击确认。`
       );
       setMode("manual");
     } catch (err) {
@@ -93,36 +103,22 @@ export default function ProfilePage() {
   };
 
   const handlePdfUpload = async (file: File) => {
-    const aiParams = buildAIRequestBase();
-    if (isAIBlockedRequest(aiParams)) {
-      setError(aiBlockedMessage(aiParams.blocked));
-      return;
-    }
-    setExtracting(true);
     setError(null);
     setExtractNote(null);
     try {
-      const fd = new FormData();
-      fd.append("file", file);
-      if ("byok" in aiParams && aiParams.byok) {
-        fd.append("byok", JSON.stringify(aiParams.byok));
+      // The file is read in this browser only (#72) — nothing is uploaded.
+      const { text, kind } = await readResumeFileInBrowser(file);
+      if (!text.trim() || text.trim().length < 20) {
+        throw new Error(
+          "未读取到足够的文字内容（扫描版 PDF 无法识别）。请直接粘贴文本，或改用文字版 PDF。"
+        );
       }
-      const res = await fetch("/api/extract-profile", {
-        method: "POST",
-        body: fd,
-      });
-      const data = await res.json();
-      if (!res.ok) throw new Error(data.error || "PDF 解析失败");
-      setDraft(data.profile);
-      setRawPreview(data.rawPreview || "");
+      setResumeText(text);
       setExtractNote(
-        `已从 PDF 内存解析（引擎：${data.provider}）。${data.privacyNotice}`
+        `已在浏览器本地读取${kind === "pdf" ? "PDF 文字层" : "文件"}（原件未上传本站服务器）。请核对下方正文、删去不愿发送的内容，再点击「由 AI 按字段拆分」。`
       );
-      setMode("manual");
     } catch (err) {
-      setError(err instanceof Error ? err.message : "PDF 解析失败");
-    } finally {
-      setExtracting(false);
+      setError(err instanceof Error ? err.message : "文件读取失败");
     }
   };
 
@@ -293,7 +289,7 @@ export default function ProfilePage() {
                 拖入或点击上传简历
               </h2>
               <p className="text-[12.5px] text-ink-muted mt-2 max-w-[280px] leading-relaxed">
-                支持文字版 PDF / TXT / MD（不超过 8MB）。原件仅在本次请求内存中由 DeepSeek 拆分为结构化字段，不写入服务器或仓库。
+                支持文字版 PDF / TXT / MD（不超过 8MB）。文件在浏览器本地读取，原件不上传本站服务器；正文经你核对删改后才会用于解析。
               </p>
               <span className="mt-5 px-4 py-1.5 text-[12px] border border-oxford text-oxford rounded-full">
                 选择本地文件
@@ -325,6 +321,9 @@ export default function ProfilePage() {
             <div className="mt-4 flex flex-wrap items-center justify-between gap-3">
               <span className="text-[11.5px] text-ink-faint">
                 若无简历，也可直接切到「核对 / 手动编辑」从空白开始填写。
+              </span>
+              <span className="w-full text-[11.5px] text-ink-secondary order-first">
+                {receiverNotice}
               </span>
               <button
                 onClick={handleExtractText}
