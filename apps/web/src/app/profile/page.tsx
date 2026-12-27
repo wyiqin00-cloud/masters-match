@@ -1059,7 +1059,7 @@ function ProfileEditor() {
 
       {/* Sticky Confirmation Bar */}
       <div className="fixed bottom-0 left-0 right-0 z-30 bg-paper/90 backdrop-blur-xl border-t border-rule">
-        <div className="max-w-[1320px] mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-4">
+        <div className="max-w-[1320px] mx-auto px-4 sm:px-6 py-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] flex flex-col sm:flex-row items-center justify-between gap-2 sm:gap-4">
           <div className="text-[12.5px] text-ink-secondary flex items-center gap-2">
             {savedToast ? (
               <span className="text-status-pass font-medium flex items-center gap-1">
@@ -1076,7 +1076,7 @@ function ProfileEditor() {
               </span>
             )}
           </div>
-          <div className="flex items-center gap-2.5">
+          <div className="flex items-center justify-center gap-2.5 whitespace-nowrap">
             <button
               onClick={() => saveAndGo(false)}
               className="h-9 px-4 border border-rule-strong bg-paper-card text-ink rounded-[4px] text-[13px] hover:border-oxford transition-colors"
@@ -1085,9 +1085,9 @@ function ProfileEditor() {
             </button>
             <button
               onClick={() => saveAndGo(true)}
-              className="h-9 px-5 bg-oxford text-paper-light rounded-[4px] text-[13px] font-medium hover:bg-oxford-hover flex items-center gap-1.5 transition-colors"
+              className="min-h-10 px-3 sm:px-5 bg-oxford text-paper-light rounded-[4px] text-[13px] font-medium hover:bg-oxford-hover flex items-center gap-1.5 transition-colors"
             >
-              <span>确认档案，发现适合我的项目</span>
+              <span>保存并继续匹配</span>
               <ArrowRight className="w-3.5 h-3.5" />
             </button>
           </div>
