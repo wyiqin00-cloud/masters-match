@@ -77,4 +77,39 @@ describe("advisory English scores are not hard gates (#137)", () => {
     const gate = res.hardRequirements.find((g) => g.id === "english-gate")!;
     expect(gate.status).toBe("不符合");
   });
+
+  it("keeps IELTS program minimum when only TOEFL has no minimum and vice versa", () => {
+    const base = getData().programs[0];
+    const mk = (english: string, ieltsMin: number | null, toeflMin: number | null) => ({
+      ...base,
+      teachingLanguage: "英语",
+      admissions: {
+        ...base.admissions,
+        english,
+        ieltsMin,
+        toeflMin,
+        ieltsSubMin: null,
+      },
+    });
+
+    const ieltsHard = mk("TOEFL 无最低分要求；本项目要求 IELTS 7.0", 7.0, null);
+    const p1 = createDemoLingnanProfile();
+    p1.eligibility.englishTest = "IELTS";
+    p1.eligibility.ieltsOverall = 6.5;
+    p1.eligibility.ieltsListening = 7;
+    p1.eligibility.ieltsReading = 7;
+    p1.eligibility.ieltsWriting = 7;
+    p1.eligibility.ieltsSpeaking = 7;
+    p1.eligibility.toeflOverall = null;
+    const r1 = evaluateRulesDeterministic(ieltsHard, [], p1);
+    expect(r1.hardRequirements.find((g) => g.id === "english-gate")?.status).toBe("不符合");
+
+    const toeflHard = mk("IELTS 无最低分要求；本项目要求 TOEFL 100", null, 100);
+    const p2 = createDemoLingnanProfile();
+    p2.eligibility.englishTest = "TOEFL";
+    p2.eligibility.ieltsOverall = null;
+    p2.eligibility.toeflOverall = 95;
+    const r2 = evaluateRulesDeterministic(toeflHard, [], p2);
+    expect(r2.hardRequirements.find((g) => g.id === "english-gate")?.status).toBe("不符合");
+  });
 });

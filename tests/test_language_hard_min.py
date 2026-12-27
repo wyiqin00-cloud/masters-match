@@ -40,6 +40,12 @@ class AdvisoryLanguageMinTests(unittest.TestCase):
                 self.assertEqual(infer_ielts_min(text), expected_ielts)
                 self.assertEqual(infer_toefl_min(text), expected_toefl)
 
+    def test_exam_specific_no_min_does_not_clear_other_exam_hard_min(self):
+        self.assertEqual(infer_ielts_min("TOEFL 无最低分要求；本项目要求 IELTS 7.0"), (7.0, None))
+        self.assertIsNone(infer_toefl_min("TOEFL 无最低分要求；本项目要求 IELTS 7.0"))
+        self.assertEqual(infer_ielts_min("IELTS 无最低分要求；本项目要求 TOEFL 100"), (None, None))
+        self.assertEqual(infer_toefl_min("IELTS 无最低分要求；本项目要求 TOEFL 100"), 100)
+
     def test_umich_snapshot_has_null_hard_min(self):
         programs = json.loads(
             (ROOT / "apps/web/src/data/canonical/programs.json").read_text(encoding="utf-8")

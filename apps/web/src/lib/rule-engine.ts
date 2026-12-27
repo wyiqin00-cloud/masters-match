@@ -1063,7 +1063,10 @@ export function evaluateRulesDeterministic(
   };
 }
 
-function hasNoHardEnglishMinimum(text: string): boolean {
+function hasNoHardEnglishMinimum(
+  text: string,
+  exam?: "ielts" | "toefl"
+): boolean {
   const clauses = text.split(/[；;。\n]/).filter((c) => c.trim());
   const hasProgramMin = clauses.some(
     (c) =>
@@ -1074,7 +1077,12 @@ function hasNoHardEnglishMinimum(text: string): boolean {
     const m = c.match(
       /无硬性最低|无最低分要求|不设(?:全校)?最低分|没有最低分要求|no\s+(?:hard\s+|official\s+)?minimum\b/i
     );
-    if (!m) continue;
+    if (!m || m.index === undefined) continue;
+    const before = c.slice(0, m.index);
+    const ieltsBefore = /IELTS|雅思/i.test(before);
+    const toeflBefore = /TOEFL|托福/i.test(before);
+    const scope = toeflBefore && !ieltsBefore ? "toefl" : ieltsBefore && !toeflBefore ? "ielts" : null;
+    if (exam && scope && scope !== exam) continue;
     if ((/全校/.test(c) || /university level/i.test(c)) && hasProgramMin) continue;
     return true;
   }

@@ -337,7 +337,7 @@ def parse_cny_tuition_wan(text: str, region: str) -> dict[str, Any]:
             return {"minWan": wan, "maxWan": wan, "display": f"约 ¥{wan}万 (按A${int(v):,})", "note": "汇率参考 1 AUD≈4.7 CNY"}
     return {"minWan": None, "maxWan": None, "display": "待核", "note": ""}
 
-def has_no_hard_language_min(text: str) -> bool:
+def has_no_hard_language_min(text: str, exam: str | None = None) -> bool:
     if not text:
         return False
     clauses = [c for c in re.split(r"[；;。\n]", text) if c.strip()]
@@ -355,6 +355,16 @@ def has_no_hard_language_min(text: str) -> bool:
         )
         if not m:
             continue
+        before_m = c[:m.start()]
+        has_ielts_before = bool(re.search(r"IELTS|雅思", before_m, re.I))
+        has_toefl_before = bool(re.search(r"TOEFL|托福", before_m, re.I))
+        applies_to = None
+        if has_toefl_before and not has_ielts_before:
+            applies_to = "toefl"
+        elif has_ielts_before and not has_toefl_before:
+            applies_to = "ielts"
+        if exam and applies_to and applies_to != exam:
+            continue
         if ("全校" in c or "university level" in c.lower()) and has_prog_min:
             continue
         return True
@@ -362,7 +372,7 @@ def has_no_hard_language_min(text: str) -> bool:
 
 
 def infer_ielts_min(text: str) -> tuple[float | None, float | None]:
-    if not text or has_no_hard_language_min(text):
+    if not text or has_no_hard_language_min(text, "ielts"):
         return None, None
     overall = None
     sub = None
@@ -379,7 +389,7 @@ def infer_ielts_min(text: str) -> tuple[float | None, float | None]:
     return overall, sub
 
 def infer_toefl_min(text: str) -> int | None:
-    if not text or has_no_hard_language_min(text):
+    if not text or has_no_hard_language_min(text, "toefl"):
         return None
     m = re.search(r"(?:TOEFL|托福)[^\d]{0,20}(\d{2,3})", text, re.I)
     if m:
