@@ -27,6 +27,11 @@ export interface TuitionInfo {
   note: string;
 }
 
+export interface StandardizedTestOption {
+  optionType: "exam" | "assessment" | "waiver";
+  label: string;
+}
+
 export interface ProgramAdmissions {
   gpaHard: string;
   gpaCompetitive: string;
@@ -38,6 +43,8 @@ export interface ProgramAdmissions {
   toeflMin: number | null;
   standardizedTests: string;
   testPolicy: string;
+  /** Optional structured alternative requirement paths (OR semantics); derived from standardizedTests when omitted */
+  testOptions?: StandardizedTestOption[];
   research: string;
   internship: string;
   recommendations: string;
@@ -272,6 +279,7 @@ export interface StudentProfile {
     standardizedTest: "GMAT" | "GRE" | "未考" | null;
     gmatScore: number | null;
     greScore: number | null;
+    quantAssessmentCompleted?: boolean | null;
     greQuant: number | null;
     greVerbal: number | null;
     prerequisites: string[]; // e.g., ["微积分", "线性代数", "概率统计", "计量经济学", "Python"]
