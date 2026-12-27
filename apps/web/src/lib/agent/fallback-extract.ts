@@ -74,7 +74,7 @@ export function extractDeterministicSlots(message: string, asked?: SlotKey, prev
   }
   // Only affirmative plans are preferences. A place in an education or work history
   // and a negated destination must not restrict the next search.
-  const clauses = text.split(/[，。；,;、]/).map(c => c.trim());
+  const clauses = text.split(/[，。；,;]/).map(c => c.trim());
   const positive = clauses.filter(c => !/不要|不想|不考虑|不去|不读|不申请|不打算|排除|不希望/.test(c));
   const major = positive.join("，").match(
     /(?:目标专业|申请方向|(?:想|要|打算|计划|准备|希望)(?:申请|读|学|申|报|念|转))\s*(?:是|：|:|一个?)?\s*(商业分析|数据分析|金融(?:学)?|经济(?:学)?|会计|税务|管理|量化|BA\b|MiM\b|MiF\b)/i
@@ -91,7 +91,7 @@ export function extractDeterministicSlots(message: string, asked?: SlotKey, prev
 
   const amount = text.match(/预算\s*(?:上限|最多|不超过|是|为|大概|大约|约|就|[:：])?\s*(\d+(?:\.\d+)?(?:\s*[-–到至]\s*\d+(?:\.\d+)?)?\s*万?)(?![\d.万])/)
     ?? (asked === "budget" ? text.match(/^(\d+(?:\.\d+)?\s*万?)(?:以内|以下)?$/) : null);
-  if (amount && !/^\s*(?:以上|起|到不了|或更多)/.test(text.slice((amount.index ?? 0) + amount[0].length))) {
+  if (amount && !/^\s*(?:以上|起|到不了|或更多|左右|上下)/.test(text.slice((amount.index ?? 0) + amount[0].length))) {
     const budget = parseBudgetWan(amount[1]);
     if (budget !== null) updated.budget = `${budget}万以内`;
   }
