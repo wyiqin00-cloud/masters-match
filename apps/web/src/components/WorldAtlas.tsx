@@ -27,6 +27,7 @@ import {
   type AtlasSchoolItem,
   type CityMeta,
 } from "@/lib/geo";
+import { filterAtlasSchools } from "@/lib/atlas-school-search";
 import { cn } from "@/lib/utils";
 
 const MAP_W = 1000;
@@ -474,13 +475,10 @@ export function WorldAtlas({ schools, compact = false, highlightCounts }: WorldA
     return inCity.length > 0 ? inCity : list;
   }, [selectedCountry, selectedCity, schoolsByCountry]);
 
-  const selectedList = useMemo(() => {
-    const q = schoolQuery.trim().toLowerCase();
-    if (!q) return scopedSchools;
-    return scopedSchools.filter(
-      (s) => s.nameZh.toLowerCase().includes(q) || s.nameEn.toLowerCase().includes(q)
-    );
-  }, [scopedSchools, schoolQuery]);
+  const selectedList = useMemo(
+    () => filterAtlasSchools(scopedSchools, schoolQuery),
+    [scopedSchools, schoolQuery]
+  );
 
   const originPt = proj(ORIGIN_GUANGZHOU) ?? [780, 240];
   const hoveredCityGroup = hoveredCity
@@ -934,6 +932,7 @@ export function WorldAtlas({ schools, compact = false, highlightCounts }: WorldA
                 <div className="relative">
                   <Search className="w-3.5 h-3.5 text-ink-faint absolute left-3 top-1/2 -translate-y-1/2" />
                   <input
+                    aria-label={`筛选${selectedCountry}院校`}
                     value={schoolQuery}
                     onChange={(e) => setSchoolQuery(e.target.value)}
                     placeholder={`筛选${selectedCountry}院校...`}
