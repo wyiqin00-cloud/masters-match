@@ -65,6 +65,7 @@ export async function extractProfileFromText(rawText: string): Promise<{
     "gmatScore": number|null,
     "greScore": number|null,
     "greQuant": number|null,
+    "greVerbal": number|null,
     "prerequisites": string[]
   },
   "competitiveness": {
@@ -114,11 +115,13 @@ export async function extractProfileFromText(rawText: string): Promise<{
       ieltsWriting: parsed?.eligibility?.ieltsWriting ?? null,
       ieltsSpeaking: parsed?.eligibility?.ieltsSpeaking ?? null,
       toeflOverall: parsed?.eligibility?.toeflOverall ?? null,
+      toeflScale: parsed?.eligibility?.toeflScale === "new" ? "new" : "legacy",
       cet6Score: parsed?.eligibility?.cet6Score ?? null,
       standardizedTest: parsed?.eligibility?.standardizedTest ?? null,
       gmatScore: parsed?.eligibility?.gmatScore ?? null,
       greScore: parsed?.eligibility?.greScore ?? null,
       greQuant: parsed?.eligibility?.greQuant ?? null,
+      greVerbal: parsed?.eligibility?.greVerbal ?? null,
       prerequisites: Array.isArray(parsed?.eligibility?.prerequisites)
         ? parsed.eligibility.prerequisites
         : [],
@@ -409,11 +412,13 @@ function fallbackRegexExtract(text: string): StudentProfile {
       ieltsWriting: null,
       ieltsSpeaking: null,
       toeflOverall: toeflMatch ? parseInt(toeflMatch[1], 10) : null,
+      toeflScale: "legacy",
       cet6Score: null,
       standardizedTest: gmatMatch ? "GMAT" : greMatch ? "GRE" : null,
       gmatScore: gmatMatch ? parseInt(gmatMatch[1], 10) : null,
       greScore: greMatch ? parseInt(greMatch[1], 10) : null,
       greQuant: null,
+      greVerbal: null,
       prerequisites: prereqs,
     },
     competitiveness: {
