@@ -1,3 +1,4 @@
+import { matchesRegions } from "./regions";
 import { z } from "zod";
 import { generateAIObject, getAIConfig, isAIConfigured } from "./ai";
 import { findCityForSchool } from "./agent/cities";
@@ -260,7 +261,7 @@ export function computeLocalHeuristic(
     let pTotal = 0;
     if (pref.targetRegions.length > 0) {
       pTotal++;
-      if (pref.targetRegions.includes(program.region)) pHits++;
+      if (matchesRegions(pref.targetRegions, program)) pHits++;
     }
     if (pref.budgetMaxWan !== null) {
       const fee = classifyFeeStatus({

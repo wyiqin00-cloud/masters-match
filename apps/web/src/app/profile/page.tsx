@@ -38,7 +38,7 @@ const PRESET_PREREQS = [
   "SQL",
 ];
 
-const REGION_OPTIONS = ["北美", "欧洲", "香港", "新加坡", "澳洲", "大陆"];
+import { PROFILE_REGIONS as REGION_OPTIONS, profileRegions } from "@/lib/regions";
 
 export default function ProfilePage() {
   const { profileReady } = useApp();
@@ -116,6 +116,7 @@ function ProfileEditor() {
     }
   };
 
+  const regions = profileRegions(draft.preferences.targetRegions);
   const saveAndGo = (goDiscover: boolean) => {
     const toeflValues = [
       draft.eligibility.toeflReading,
@@ -136,6 +137,7 @@ function ProfileEditor() {
     setError(null);
     const confirmed: StudentProfile = {
       ...draft,
+      preferences: { ...draft.preferences, targetRegions: regions },
       confirmed: true,
       updatedAt: new Date().toISOString(),
       competitiveness: {
@@ -180,11 +182,11 @@ function ProfileEditor() {
   };
 
   const toggleRegion = (r: string) => {
-    const exists = draft.preferences.targetRegions.includes(r);
+    const exists = regions.includes(r);
     updatePref({
       targetRegions: exists
-        ? draft.preferences.targetRegions.filter((x) => x !== r)
-        : [...draft.preferences.targetRegions, r],
+        ? regions.filter((x) => x !== r)
+        : [...regions, r],
     });
   };
 
@@ -1002,7 +1004,7 @@ function ProfileEditor() {
                 <Field label="目标地区（可多选）">
                   <div className="flex flex-wrap gap-1.5 pt-1">
                     {REGION_OPTIONS.map((r) => {
-                      const active = draft.preferences.targetRegions.includes(r);
+                      const active = regions.includes(r);
                       return (
                         <button
                           key={r}
