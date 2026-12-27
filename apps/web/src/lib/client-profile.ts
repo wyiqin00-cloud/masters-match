@@ -31,6 +31,7 @@ export function createEmptyProfile(): StudentProfile {
       standardizedTest: null,
       gmatScore: null,
       greScore: null,
+      quantAssessmentCompleted: null,
       greQuant: null,
       greVerbal: null,
       prerequisites: [],

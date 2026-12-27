@@ -3,6 +3,7 @@ import type {
   CanonicalProgram,
   GateCheckItem,
   GateStatus,
+  StandardizedTestOption,
   StudentProfile,
 } from "./types";
 
@@ -857,6 +858,75 @@ export function evaluateRulesDeterministic(
       changeable: true,
       nextStep,
     });
+  } else if (
+    policy === "必需" &&
+    parseTestOptionGroup(program.admissions).some((o) => o.optionType !== "exam")
+  ) {
+    const options = parseTestOptionGroup(program.admissions);
+    const { examTypes, greAllowed, gmatAllowed } = requiredExamAccess(testText);
+    const hasAcceptedScore =
+      (greAllowed && ev.greScore !== null) ||
+      (gmatAllowed && ev.gmatScore !== null);
+    let examState: "met" | "pending" | "unmet" = "pending";
+    let examDetail = "";
+    if (hasAcceptedScore) {
+      const checks = [
+        ...(ev.greScore !== null && greAllowed ? [checkExamMinimums("GRE", testText, ev)] : []),
+        ...(ev.gmatScore !== null && gmatAllowed ? [checkExamMinimums("GMAT", testText, ev)] : []),
+      ];
+      const failed = checks.filter((c) => c.below.length > 0);
+      const pendingChecks = checks.filter((c) => c.missing.length > 0);
+      const passingAlternative = checks.some(
+        (c) => c.hasMinimum && c.below.length === 0 && c.missing.length === 0
+      );
+      if (failed.length > 0 && !passingAlternative) {
+        examState = "unmet";
+        examDetail = failed.flatMap((c) => c.below.map((item) => `${c.exam} ${item}`)).join("；");
+      } else if (failed.length > 0 || pendingChecks.length > 0) {
+        examState = "pending";
+      } else {
+        examState = "met";
+      }
+    }
+
+    const nonExamLabels = options.filter((o) => o.optionType !== "exam").map((o) => o.label);
+    const completedAlternative = ev.quantAssessmentCompleted === true ? nonExamLabels[0] : null;
+    const allLabels = options.map((o) => o.label).join(" 或 ");
+    let status: GateStatus = "待核";
+    let nextStep: string;
+    let alternativeNote: string;
+
+    if (examState === "met" || completedAlternative !== null) {
+      status = "符合";
+      alternativeNote = "各路径为 OR 替代关系，任一可验证选项满足即符合";
+      if (completedAlternative && examState !== "met") {
+        nextStep = `已完成 ${completedAlternative}，无需再考 ${examTypes.label}；按项目要求提交完成凭证并核对后续材料`;
+      } else if (completedAlternative) {
+        nextStep = `已完成 ${completedAlternative} 且持有认可标化成绩，任选其一提交验证即可`;
+      } else {
+        nextStep = `已通过 ${examTypes.label} 成绩路径满足要求，无需再完成 ${nonExamLabels.join("、")}；核对成绩有效期及官方送分要求`;
+      }
+    } else {
+      alternativeNote = "各路径为 OR 替代关系：任一选项完成即满足，当前均未确认完成";
+      nextStep =
+        examState === "unmet"
+          ? `${examDetail}；但仍可选择其他替代路径（${nonExamLabels.join("、")}）或补交达标标化成绩，完成其中任意一项即可`
+          : `该项目提供替代路径任选其一：${allLabels}（信息待补而非已不达标）；完成其中任意一项即可满足，无需同时参加所有路径`;
+      studentMissing.add(`${allLabels}（任选其一）`);
+    }
+
+    gates.push({
+      id: "test-gate",
+      label: `标化门槛 · ${options.map((o) => o.label).join(" / ")}`,
+      studentFact: formatTestFact(ev),
+      projectBasis: testText.slice(0, 140),
+      status,
+      alternativeNote,
+      evidenceKind: atomicRules.some((r) => r.category === "标化") ? "规则" : "官网",
+      sourceIds: gateSourceIds(["标化"]),
+      changeable: true,
+      nextStep,
+    });
   } else if (policy === "必需") {
     const examTypes = parseAcceptedExamTypes(testText);
     const gmatBlocked =
@@ -1316,15 +1386,59 @@ function hasExplicitWaiverCondition(text: string): boolean {
   );
 }
 
+export function parseTestOptionGroup(
+  admissions: { standardizedTests: string; testOptions?: StandardizedTestOption[] }
+): StandardizedTestOption[] {
+  if (admissions.testOptions && admissions.testOptions.length > 0) {
+    return admissions.testOptions;
+  }
+  const text = admissions.standardizedTests || "";
+  const examLabel = parseAcceptedExamTypes(text).label;
+  const m = text.match(/((?:[A-Za-z]{2,20}\s+)?Quantitative Assessment|量化测评|定量测评)/i);
+  const orWithExam =
+    /(?:或|or|either)[^。；]{0,25}(?:GRE|GMAT)|(GRE|GMAT)[^。；]{0,25}(?:或|or)/i.test(text);
+  if (m && orWithExam) {
+    return [
+      { optionType: "assessment", label: m[1] },
+      { optionType: "exam", label: examLabel },
+    ];
+  }
+  return [{ optionType: "exam", label: examLabel }];
+}
+
+function requiredExamAccess(testText: string): {
+  examTypes: ReturnType<typeof parseAcceptedExamTypes>;
+  greAllowed: boolean;
+  gmatAllowed: boolean;
+} {
+  const examTypes = parseAcceptedExamTypes(testText);
+  const gmatBlocked =
+    /GMAT\s+(?:scores?\s+)?(?:is\s+|are\s+)?(?:not\s+accepted|n\/a)|(?:不接受|未列|不认可)[^。；]{0,12}GMAT|GMAT[^。；]{0,6}(?:不(?:接受|可替代|被接受)|n\/a)|仅(?:接受|认可)?\s*GRE|只(?:接受|认可)?\s*GRE/i.test(testText);
+  const greBlocked =
+    /GRE\s+(?:General\s+)?(?:scores?\s+)?(?:is\s+|are\s+)?(?:not\s+accepted|n\/a)|(?:不接受|未列|不认可)[^。；]{0,12}GRE(?!\s*Subject)|GRE[^。；]{0,6}(?:不(?:接受|可替代|被接受)|n\/a)|仅(?:接受|认可)?\s*GMAT|只(?:接受|认可)?\s*GMAT/i.test(testText);
+  const greAllowed =
+    examTypes.greGeneral ||
+    (!greBlocked && !/GRE/i.test(testText) && !/GMAT\s*(?:必需|required)|(?:必须|须)\s*(?:提交)?\s*GMAT/i.test(testText));
+  const gmatAllowed =
+    examTypes.gmat ||
+    (!gmatBlocked && !/GMAT/i.test(testText) && !/GRE\s*(?:必需|required)|(?:必须|须)\s*(?:提交)?\s*GRE/i.test(testText));
+  return { examTypes, greAllowed, gmatAllowed };
+}
+
 function formatTestFact(ev: StudentProfile["eligibility"]): string {
-  if (ev.gmatScore !== null) return `GMAT ${ev.gmatScore}`;
-  if (ev.greScore !== null) {
+  const parts: string[] = [];
+  if (ev.gmatScore !== null) parts.push(`GMAT ${ev.gmatScore}`);
+  else if (ev.greScore !== null) {
     const subs = [
       ev.greQuant !== null ? `Q${ev.greQuant}` : null,
       ev.greVerbal !== null ? `V${ev.greVerbal}` : null,
     ].filter(Boolean);
-    return `GRE ${ev.greScore}${subs.length ? ` (${subs.join("/")})` : ""}`;
+    parts.push(`GRE ${ev.greScore}${subs.length ? ` (${subs.join("/")})` : ""}`);
+  } else if (ev.standardizedTest === "未考") {
+    parts.push("尚未参加标化考试");
+  } else {
+    parts.push("未填写标化成绩");
   }
-  if (ev.standardizedTest === "未考") return "尚未参加标化考试";
-  return "未填写标化成绩";
+  if (ev.quantAssessmentCompleted === true) parts.push("已完成 Quantitative Assessment");
+  return parts.join("；");
 }
