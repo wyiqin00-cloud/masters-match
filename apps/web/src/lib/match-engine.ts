@@ -277,7 +277,9 @@ export function discoverPrograms(
   const foldedClosed: DiscoverResultItem[] = [];
   const foldedIncomplete: DiscoverResultItem[] = [];
 
-  for (const program of programs) {
+  const regions = new Set(profile.preferences.targetRegions);
+  const candidates = regions.size ? programs.filter(p => regions.has(p.region)) : programs;
+  for (const program of candidates) {
     const item = listById.get(program.id);
     if (!item) continue;
     const rules = rulesByProgram[program.id] ?? [];
@@ -365,7 +367,7 @@ export function discoverPrograms(
     tierCounts,
     foldedClosed: offset ? [] : foldedClosed,
     foldedIncomplete: offset ? [] : foldedIncomplete,
-    totalEvaluated: programs.length,
+    totalEvaluated: candidates.length,
   };
 }
 
