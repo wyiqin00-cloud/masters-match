@@ -27,6 +27,76 @@ function isUnknownText(txt: string): boolean {
   return /^(待核|待核验|官网未公开|未知|尚未公布|不适用)/.test(t) && t.length < 48;
 }
 
+interface ExamAcceptance {
+  greGeneral: boolean;
+  gmat: boolean;
+  label: string;
+}
+
+export function parseAcceptedExamTypes(testText: string): ExamAcceptance {
+  const segments = testText.split(/[，,；;。\n.]/);
+  const pos = new Set<string>();
+  const neg = new Set<string>();
+  let genericGrePos = false;
+  for (const seg of segments) {
+    for (const m of seg.matchAll(/GRE\s+General|GRE\s+Subject|(?<!Subject\s)GRE|GMAT(?:\s+Focus)?/gi)) {
+      const raw = m[0].replace(/\s+/g, " ");
+      const tok = raw.startsWith("GMAT")
+        ? "GMAT"
+        : /subject/i.test(raw)
+          ? "SUBJECT"
+          : raw === "GRE"
+            ? "GRE_GENERIC"
+            : "GRE_GENERAL";
+      const start = m.index!;
+      const after = seg.slice(start + m[0].length, start + m[0].length + 32);
+      const before = seg.slice(Math.max(0, start - 24), start);
+
+      const unbracketedAfter = after.split(/[（(]/)[0];
+      const postNeg =
+        /^\s*(?:(?:scores?|成绩)\s*)?(?:(?:is|are)\s+)?(?:not\s+accepted|n\/a\b)/i.test(unbracketedAfter) ||
+        /^\s*(?:不接受|不认可|不可替代|不可代替|不能替代)/.test(unbracketedAfter) ||
+        /^\s*\(\s*(?:not accepted|n\/a)\s*\)/i.test(after) ||
+        /^\s*（\s*(?:不接受|不认可)\s*）/.test(after);
+
+      let lastKw: string | null = null;
+      for (const km of before.matchAll(/不接受|不认可|未列|没有列出|接受|认可|必须提交|须提交|需提交|要求提交|提交|required/gi)) {
+        lastKw = km[0];
+      }
+      const preSign = lastKw && /^(?:不接受|不认可|未列|没有列出)$/.test(lastKw) ? "neg" : null;
+
+      const sign = postNeg || preSign === "neg" ? "neg" : "pos";
+      if (sign === "neg") neg.add(tok);
+      else if (tok === "GRE_GENERIC") genericGrePos = true;
+      else pos.add(tok);
+    }
+  }
+
+  if (neg.has("GRE_GENERIC")) neg.add("GRE_GENERAL");
+  let greGeneral = (pos.has("GRE_GENERAL") || genericGrePos) && !neg.has("GRE_GENERAL");
+  let gmat = pos.has("GMAT") && !neg.has("GMAT");
+
+  if (/仅(?:接受|认可)?\s*GMAT|只(?:接受|认可)?\s*GMAT/i.test(testText)) greGeneral = false;
+  if (/仅(?:接受|认可)?\s*GRE(?!\s*Subject)|只(?:接受|认可)?\s*GRE(?!\s*Subject)/i.test(testText)) gmat = false;
+
+  if (!greGeneral && !gmat) {
+    greGeneral = true;
+    gmat = true;
+  }
+
+  const label =
+    greGeneral && gmat
+      ? pos.has("GRE_GENERAL")
+        ? "GMAT 或 GRE General"
+        : "GMAT 或 GRE"
+      : gmat
+        ? "GMAT"
+        : pos.has("GRE_GENERAL")
+          ? "GRE General"
+          : "GRE";
+  return { greGeneral, gmat, label };
+}
+
 function isConditionalTestWaiver(testText: string): boolean {
   if (!testText || testText.includes("勾选豁免")) return false;
   if (/不提供[^，。；]{0,6}豁免|未提及[^。；]{0,15}豁免|不接受[^。；]{0,10}豁免/i.test(testText)) return false;
@@ -75,6 +145,7 @@ function hasMatchingTestScore(
   if (mentionsGmat && !mentionsGre) return hasGmat;
   if (mentionsGre && !mentionsGmat) return hasGre;
   return hasGmat || hasGre;
+
 }
 
 export interface RuleEngineResult {
@@ -619,17 +690,33 @@ export function evaluateRulesDeterministic(
       nextStep,
     });
   } else if (policy === "必需") {
-    const hasScore = ev.gmatScore !== null || ev.greScore !== null;
-    let status: GateStatus = hasScore ? "符合" : "待核";
-    let nextStep: string | null = hasScore
+    const examTypes = parseAcceptedExamTypes(testText);
+    const gmatBlocked =
+      /GMAT\s+(?:scores?\s+)?(?:is\s+|are\s+)?(?:not\s+accepted|n\/a)|(?:不接受|未列|不认可)[^。；\n]{0,12}GMAT|GMAT[^。；\n]{0,6}(?:不(?:接受|可替代|被接受)|n\/a)|仅(?:接受|认可)?\s*GRE|只(?:接受|认可)?\s*GRE/i.test(testText);
+    const greBlocked =
+      /GRE\s+(?:General\s+)?(?:scores?\s+)?(?:is\s+|are\s+)?(?:not\s+accepted|n\/a)|(?:不接受|未列|不认可)[^。；\n]{0,12}GRE(?!\s*Subject)|GRE[^。；\n]{0,6}(?:不(?:接受|可替代|被接受)|n\/a)|仅(?:接受|认可)?\s*GMAT|只(?:接受|认可)?\s*GMAT/i.test(testText);
+    const greAllowed =
+      examTypes.greGeneral ||
+      (!greBlocked && !/GRE/i.test(testText) && !/GMAT\s*(?:必需|required)|(?:必须|须)\s*(?:提交)?\s*GMAT/i.test(testText));
+    const gmatAllowed =
+      examTypes.gmat ||
+      (!gmatBlocked && !/GMAT/i.test(testText) && !/GRE\s*(?:必需|required)|(?:必须|须)\s*(?:提交)?\s*GRE/i.test(testText));
+    const hasAcceptedScore =
+      (greAllowed && ev.greScore !== null) ||
+      (gmatAllowed && ev.gmatScore !== null);
+    const hasAnyScore = ev.gmatScore !== null || ev.greScore !== null;
+    let status: GateStatus = hasAcceptedScore ? "符合" : "待核";
+    let nextStep: string | null = hasAcceptedScore
       ? "核对成绩有效期及官方送分要求"
-      : "该项目要求提交标化成绩，当前未填写（信息待补而非已不达标）；正式申请前必须补交，请尽早安排备考与出分";
-    if (!hasScore) {
-      studentMissing.add("GMAT 或 GRE 成绩");
+      : hasAnyScore
+        ? `已填写的考试不能替代该项目接受的 ${examTypes.label}，需补交合格成绩并核对官方送分要求`
+        : `该项目要求提交 ${examTypes.label}，当前未填写（信息待补而非已不达标）；正式申请前必须补交，请尽早安排备考与出分`;
+    if (!hasAcceptedScore) {
+      studentMissing.add(`${examTypes.label} 成绩`);
     } else {
       const checks = [
-        ...(ev.greScore !== null ? [checkExamMinimums("GRE", testText, ev)] : []),
-        ...(ev.gmatScore !== null ? [checkExamMinimums("GMAT", testText, ev)] : []),
+        ...(ev.greScore !== null && greAllowed ? [checkExamMinimums("GRE", testText, ev)] : []),
+        ...(ev.gmatScore !== null && gmatAllowed ? [checkExamMinimums("GMAT", testText, ev)] : []),
       ];
       const failed = checks.filter((c) => c.below.length > 0);
       const pending = checks.filter((c) => c.missing.length > 0);
