@@ -86,13 +86,12 @@ export function parseGpa(
   // score next to it there is nothing to read; with one, read only the score that follows the
   // score word, never the rank.
   const hasRank = /前\s*\d+(?:\.\d+)?\s*%|排名/.test(cleaned);
-  const hasScoreWord = /GPA|绩点|均分/i.test(cleaned);
-  if (hasRank && !hasScoreWord) return { gpa: null, gpaScale: null };
   const afterScoreWord = hasRank
     ? cleaned.match(
         /(GPA|绩点|均分)\s*[:：]?\s*(\d+(?:\.\d+)?(?:\s*[/／]\s*(?:\d+(?:\.\d+)?))?)/i
       )
     : null;
+  if (hasRank && !afterScoreWord) return { gpa: null, gpaScale: null };
   const text = afterScoreWord ? afterScoreWord[2] : cleaned;
 
   // Prefer explicit inline fraction like "4.5/5", "3.7 / 4.0", "87/100".
@@ -292,6 +291,7 @@ export function slotsToStudentProfile(
   if (slots.gpa) {
     const { gpa, gpaScale } = parseGpa(slots.gpa, slots.gpa_scale ?? "");
     if (gpa !== null) {
+      p.competitiveness.gpaRange = null;
       p.competitiveness.gpa = gpa;
       p.competitiveness.gpaScale = gpaScale;
     }
@@ -300,7 +300,10 @@ export function slotsToStudentProfile(
   if (slots.language || slots.language_score) {
     const lang = parseLanguage(slots.language ?? "", slots.language_score ?? "");
     if (lang.englishTest) p.eligibility.englishTest = lang.englishTest;
-    if (lang.ieltsOverall !== null) p.eligibility.ieltsOverall = lang.ieltsOverall;
+    if (lang.ieltsOverall !== null) {
+      p.eligibility.ieltsOverall = lang.ieltsOverall;
+      p.eligibility.ieltsOverallRange = null;
+    }
     if (lang.ieltsListening !== null) p.eligibility.ieltsListening = lang.ieltsListening;
     if (lang.ieltsReading !== null) p.eligibility.ieltsReading = lang.ieltsReading;
     if (lang.ieltsWriting !== null) p.eligibility.ieltsWriting = lang.ieltsWriting;
@@ -353,6 +356,10 @@ export function slotsToStudentProfile(
     if (b !== null) p.preferences.budgetMaxWan = b === 999 ? null : b;
   }
 
+  if (slots.budget_scope) {
+    if (/不含|仅学费|只算学费|只学费/.test(slots.budget_scope)) p.preferences.budgetIncludeLiving = false;
+    else if (/含生活|含总|总预算|总计/.test(slots.budget_scope)) p.preferences.budgetIncludeLiving = true;
+  }
   if (/一年/.test(slots.duration ?? "")) p.preferences.preferredDurationMaxMonths = 15;
   else if (/两年/.test(slots.duration ?? "")) p.preferences.preferredDurationMaxMonths = 28;
 

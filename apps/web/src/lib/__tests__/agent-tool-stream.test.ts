@@ -211,8 +211,8 @@ describe("streamAgentTool (browser side)", () => {
       [json(429, { error: "工具调用过于频繁，请稍后再试" }, { "retry-after": "9" }), "工具调用过于频繁，请稍后再试（约 9 秒后可重试）"],
       [json(500, { error: "工具调用失败，请稍后重试" }), "工具调用失败，请稍后重试"],
       [
-        json(200, { output: "未检测到 DEEPSEEK_API_KEY，请在 apps/web/.env.local 中配置后使用该工具。", provider: "none" }),
-        "未检测到 DEEPSEEK_API_KEY，请在 apps/web/.env.local 中配置后使用该工具。",
+        json(200, { output: "当前部署未配置模型服务，请在 apps/web/.env.local 中配置后使用该工具。", provider: "none" }),
+        "当前部署未配置模型服务，请在 apps/web/.env.local 中配置后使用该工具。",
       ],
       [new Response("<html>bad gateway</html>", { status: 502 }), "服务暂时不可用（HTTP 502），请稍后重试。"],
       [async () => { throw new TypeError("fetch failed"); }, "网络好像断开了，请检查网络后重试。"],
@@ -405,6 +405,7 @@ describe("/api/agent/tool streaming", () => {
     expect(await res.json()).toEqual({
       output: "该项目（已移除无依据的录取率表述，本项目不预测录取概率），建议早申。",
       provider: "deepseek",
+      model: expect.any(String),
     });
   });
 
@@ -416,7 +417,7 @@ describe("/api/agent/tool streaming", () => {
     const { seen, onUpdate } = collect();
     vi.stubGlobal("fetch", stubFetch(await callTool("10.2.0.3", true) as unknown as Response));
     await streamAgentTool(toolBody, onUpdate);
-    expect(seen[0]).toContain("未检测到 DEEPSEEK_API_KEY");
+    expect(seen[0]).toContain("当前部署未配置模型服务");
     expect(fetchMock).not.toHaveBeenCalled();
   });
 

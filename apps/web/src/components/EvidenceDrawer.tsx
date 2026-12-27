@@ -3,6 +3,7 @@
 import { AnimatePresence, motion } from "framer-motion";
 import { X, ExternalLink, ShieldCheck, Calendar } from "lucide-react";
 import { useApp } from "./AppContext";
+import { extractSourceUrls } from "@/lib/utils";
 
 export function EvidenceDrawer() {
   const { evidence, closeEvidence } = useApp();
@@ -73,31 +74,65 @@ export function EvidenceDrawer() {
                 </div>
                 {evidence.sources.length > 0 ? (
                   <div className="divide-y divide-rule border-t border-b border-rule">
-                    {evidence.sources.map((src) => (
-                      <a
-                        key={src.id}
-                        href={src.url}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        className="block py-3 group hover:bg-paper-light -mx-2 px-2 transition-colors"
-                      >
-                        <div className="flex items-start justify-between gap-2">
-                          <span className="text-[13px] font-medium text-oxford group-hover:underline break-all">
-                            {src.host}
-                          </span>
-                          <ExternalLink className="w-3.5 h-3.5 text-ink-faint group-hover:text-oxford shrink-0 mt-0.5" />
+                    {evidence.sources.map((src) => {
+                      const urls = extractSourceUrls(src.url);
+                      if (urls.length === 1) {
+                        return (
+                          <a
+                            key={src.id}
+                            href={urls[0]}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            className="block py-3 group hover:bg-paper-light -mx-2 px-2 transition-colors"
+                          >
+                            <div className="flex items-start justify-between gap-2">
+                              <span className="text-[13px] font-medium text-oxford group-hover:underline break-all">
+                                {src.host}
+                              </span>
+                              <ExternalLink className="w-3.5 h-3.5 text-ink-faint group-hover:text-oxford shrink-0 mt-0.5" />
+                            </div>
+                            <p className="text-[11.5px] text-ink-muted mt-1 break-all line-clamp-2">
+                              {urls[0]}
+                            </p>
+                            {src.checkedAt && (
+                              <div className="flex items-center gap-1 mt-1.5 font-mono text-[10px] text-ink-faint">
+                                <Calendar className="w-3 h-3" />
+                                <span>查阅日：{src.checkedAt}</span>
+                              </div>
+                            )}
+                          </a>
+                        );
+                      }
+                      return (
+                        <div key={src.id} className="py-3 space-y-2">
+                          {urls.map((url, idx) => (
+                            <a
+                              key={`${url}-${idx}`}
+                              href={url}
+                              target="_blank"
+                              rel="noopener noreferrer"
+                              className="block group hover:bg-paper-light -mx-2 px-2 py-1 rounded transition-colors"
+                            >
+                              <div className="flex items-start justify-between gap-2">
+                                <span className="text-[13px] font-medium text-oxford group-hover:underline break-all">
+                                  {idx === 0 ? src.host : `来源 ${idx + 1}`}
+                                </span>
+                                <ExternalLink className="w-3.5 h-3.5 text-ink-faint group-hover:text-oxford shrink-0 mt-0.5" />
+                              </div>
+                              <p className="text-[11.5px] text-ink-muted mt-1 break-all line-clamp-2">
+                                {url}
+                              </p>
+                            </a>
+                          ))}
+                          {src.checkedAt && (
+                            <div className="flex items-center gap-1 px-2 font-mono text-[10px] text-ink-faint">
+                              <Calendar className="w-3 h-3" />
+                              <span>查阅日：{src.checkedAt}</span>
+                            </div>
+                          )}
                         </div>
-                        <p className="text-[11.5px] text-ink-muted mt-1 break-all line-clamp-2">
-                          {src.url}
-                        </p>
-                        {src.checkedAt && (
-                          <div className="flex items-center gap-1 mt-1.5 font-mono text-[10px] text-ink-faint">
-                            <Calendar className="w-3 h-3" />
-                            <span>查阅日：{src.checkedAt}</span>
-                          </div>
-                        )}
-                      </a>
-                    ))}
+                      );
+                    })}
                   </div>
                 ) : (
                   <div className="p-4 bg-paper border border-dashed border-rule-strong text-[12.5px] text-ink-muted leading-relaxed">

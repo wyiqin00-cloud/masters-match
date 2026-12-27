@@ -1,3 +1,4 @@
+import { getAIConfig } from "@/lib/ai";
 import { NextRequest, NextResponse } from "next/server";
 import { detectUserPath, selectCandidateQuestions } from "@/lib/agent/state-machine";
 import { SLOT_LABELS } from "@/lib/agent/question-bank";
@@ -98,15 +99,15 @@ export async function POST(req: NextRequest) {
       ...state,
       userPath: detectUserPath(state.slots),
     };
-    const hasDeepSeek = Boolean(process.env.DEEPSEEK_API_KEY?.trim());
+    const config = getAIConfig();
 
-    if (hasDeepSeek && lastMessage.length > 0) {
+    if (config && lastMessage.length > 0) {
       try {
         const prePick = selectCandidateQuestions(preSlots, lastMessage, 5);
         const baseUrl = (
-          process.env.DEEPSEEK_BASE_URL || "https://api.deepseek.com"
+          config.baseUrl || "https://api.deepseek.com"
         ).replace(/\/$/, "");
-        const model = process.env.DEEPSEEK_MODEL || "deepseek-chat";
+        const model = config.model;
 
         const contextPayload = JSON.stringify({
           turn_number: turnCount,
@@ -155,7 +156,7 @@ export async function POST(req: NextRequest) {
           const res = await fetch(`${baseUrl}/chat/completions`, {
             method: "POST",
             headers: {
-              Authorization: `Bearer ${process.env.DEEPSEEK_API_KEY}`,
+              Authorization: `Bearer ${config.apiKey}`,
               "Content-Type": "application/json",
             },
             body: JSON.stringify({
@@ -305,13 +306,14 @@ export async function POST(req: NextRequest) {
             skipped_slots: skippedArr,
             next_action: nextAction,
             stage: finalStage,
-            provider: "deepseek",
+            provider: config.provider,
+            model,
             persona,
             citedProgramIds: citedIds.size > 0 ? Array.from(citedIds) : undefined,
           });
         }
       } catch (err) {
-        console.warn("[/api/agent/turn] DeepSeek fallback:", err);
+        console.warn("[/api/agent/turn] AI fallback");
       }
     }
 

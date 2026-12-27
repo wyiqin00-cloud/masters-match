@@ -130,7 +130,8 @@ export interface AgentTurnResponse {
     | "open_map"
     | "open_tools";
   stage: AgentStage;
-  provider: "deepseek" | "state-machine";
+  provider: "deepseek" | "openai-compatible" | "state-machine";
+  model?: string | null;
   persona: PersonaSnapshot;
   summary_note?: string;
   citedProgramIds?: string[];
@@ -218,5 +219,6 @@ export interface AgentDiagnosisPayload {
   unresolvedRisks: string[];
   profileSnapshot: Partial<Record<SlotKey, string>>;
   matchingCountries: string[];
-  provider: "deepseek" | "deterministic";
+  provider: "deepseek" | "openai-compatible" | "deterministic";
+  model?: string | null;
 }
