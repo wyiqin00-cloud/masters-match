@@ -649,7 +649,7 @@ function hasNoHardEnglishMinimum(text: string): boolean {
   const clauses = text.split(/[；;。\n]/).filter((c) => c.trim());
   const hasProgramMin = clauses.some(
     (c) =>
-      /(?:本项目|该项目|项目|专业)[^；;。]{0,15}(?:要求|最低)/.test(c) &&
+      (/(?:本项目|该项目|项目|专业)[^；;。]{0,15}(?:要求|最低)/.test(c) || /requires?\s+|minimum\s*(?:of\s*)?/i.test(c)) &&
       /(?:IELTS|雅思|TOEFL|托福)[^\d]{0,6}\d/i.test(c)
   );
   for (const c of clauses) {
@@ -657,7 +657,7 @@ function hasNoHardEnglishMinimum(text: string): boolean {
       /无硬性最低|无最低分要求|不设(?:全校)?最低分|没有最低分要求|no\s+(?:hard\s+|official\s+)?minimum\b/i
     );
     if (!m) continue;
-    if (/全校/.test(m[0]) && hasProgramMin) continue;
+    if ((/全校/.test(c) || /university level/i.test(c)) && hasProgramMin) continue;
     return true;
   }
   return false;

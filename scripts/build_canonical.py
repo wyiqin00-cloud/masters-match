@@ -263,7 +263,8 @@ def has_no_hard_language_min(text: str) -> bool:
         return False
     clauses = [c for c in re.split(r"[；;。\n]", text) if c.strip()]
     has_prog_min = any(
-        re.search(r"(?:本项目|该项目|项目|专业)[^；;。]{0,15}(?:要求|最低)", c)
+        (re.search(r"(?:本项目|该项目|项目|专业)[^；;。]{0,15}(?:要求|最低)", c)
+         or re.search(r"requires?\s+|minimum\s*(?:of\s*)?", c, re.I))
         and re.search(r"(?:IELTS|雅思|TOEFL|托福)[^\d]{0,6}\d", c, re.I)
         for c in clauses
     )
@@ -275,7 +276,7 @@ def has_no_hard_language_min(text: str) -> bool:
         )
         if not m:
             continue
-        if "全校" in m.group(0) and has_prog_min:
+        if ("全校" in c or "university level" in c.lower()) and has_prog_min:
             continue
         return True
     return False

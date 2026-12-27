@@ -26,6 +26,8 @@ class AdvisoryLanguageMinTests(unittest.TestCase):
             with self.subTest(text=text):
                 self.assertEqual(infer_ielts_min(text), (None, None))
                 self.assertIsNone(infer_toefl_min(text))
+        self.assertEqual(infer_ielts_min("全校无最低分要求；本项目要求 IELTS 7.0"), (7.0, None))
+        self.assertEqual(infer_ielts_min("No official minimum at university level; this program requires IELTS 7.0"), (7.0, None))
 
     def test_hard_min_text_not_regressed(self):
         cases = [
@@ -55,6 +57,8 @@ class AdvisoryLanguageMinTests(unittest.TestCase):
         text = "不设全校最低分；本项目要求 IELTS 7.0"
         self.assertEqual(infer_ielts_min(text), (7.0, None))
         self.assertIsNone(infer_toefl_min(text))
+        self.assertEqual(infer_ielts_min("全校无最低分要求；本项目要求 IELTS 7.0"), (7.0, None))
+        self.assertEqual(infer_ielts_min("No official minimum at university level; this program requires IELTS 7.0"), (7.0, None))
 
 
 if __name__ == "__main__":
