@@ -1,4 +1,5 @@
 import { getData } from "./data";
+import { classifyFeeStatus } from "./fee-status";
 import { findCityForSchool } from "./agent/cities";
 import { estimateAnnualLivingWan, estimateTotalCostWan } from "./agent/sandbox-shared";
 import { computeLocalHeuristic, evaluateSystemOne } from "./decision-provider";
@@ -103,7 +104,14 @@ export async function diagnoseProgram(
     }
     if (pref.budgetMaxWan !== null) {
       const includeLiving = Boolean(pref.budgetIncludeLiving);
-      if (program.tuition.minWan === null) {
+      const fee = classifyFeeStatus({
+        display: program.tuition.display,
+        note: program.tuition.note,
+        tuitionWan: program.tuition.minWan,
+        kind: program.kind,
+      });
+      const budgetTuition = fee.budgetWan;
+      if (budgetTuition === null) {
         dimensions.push({
           label: "学费预算",
           status: "项目待核",
@@ -113,7 +121,7 @@ export async function diagnoseProgram(
         });
       } else if (includeLiving) {
         const estimate = estimateTotalCostWan(
-          program.tuition.minWan,
+          budgetTuition,
           estimateAnnualLivingWan(
             findCityForSchool(program.schoolId, program.country),
             program.country
@@ -143,7 +151,7 @@ export async function diagnoseProgram(
             }（含生活费）`,
           });
         }
-      } else if (program.tuition.minWan <= pref.budgetMaxWan) {
+      } else if (budgetTuition <= pref.budgetMaxWan) {
         dimensions.push({
           label: "学费预算",
           status: "契合",

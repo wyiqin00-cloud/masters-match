@@ -89,14 +89,9 @@ function toCard(
     tuitionWan: item.tuitionWan,
     kind: item.kind,
   });
-  const tuitionWan =
-    fee.kind === "free"
-      ? 0
-      : item.tuitionWan !== null && item.tuitionWan > 0
-        ? item.tuitionWan
-        : null;
+  const tuitionWan = fee.budgetWan;
   const cost = estimateTotalCostWan(
-    fee.kind === "free" ? 0 : tuitionWan,
+    tuitionWan,
     estimateAnnualLivingWan(cityInfo, item.country),
     item.durationMonths
   );
