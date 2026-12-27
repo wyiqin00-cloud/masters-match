@@ -1,12 +1,25 @@
+import { z } from "zod";
+import { generateAIObject, getAIConfig, isAIConfigured } from "./ai";
+import { findCityForSchool } from "./agent/cities";
+import { estimateAnnualLivingWan, estimateTotalCostWan } from "./agent/sandbox-shared";
 import { isSubstantiveInternship } from "./client-profile";
+
 import type { CanonicalProgram, DecisionSignals, GateCheckItem, StudentProfile } from "./types";
+
+const systemOneSchema = z.object({
+  experienceFit: z.number().min(0).max(1),
+  majorCompatibleProb: z.number().min(0).max(1),
+  rationale: z.string().trim().min(1),
+  note: z.string().optional(),
+});
 
 /**
  * System One Decision Provider abstraction.
  * Priority when DECISION_PROVIDER=auto:
  *   1. TypeSafe AI Jev (`POST /v1/systemone`) if JEV_API_KEY is configured
- *   2. DeepSeek structured JSON adapter (`deepseek-adapter`) if DEEPSEEK_API_KEY is configured
+ *   2. Default AI model adapter (`deepseek-adapter` / `openai-compatible-adapter`) if AI config is present
  *   3. Deterministic local heuristic (`heuristic`) — zero latency, offline safe
+ * DECISION_PROVIDER accepts: auto | jev | ai | heuristic (legacy `deepseek` maps to `ai`).
  */
 export async function evaluateSystemOne(
   program: CanonicalProgram,
@@ -14,11 +27,17 @@ export async function evaluateSystemOne(
   gates: GateCheckItem[],
   allowRemote = true
 ): Promise<DecisionSignals> {
-  const mode = (process.env.DECISION_PROVIDER ?? "auto").toLowerCase();
+  const rawMode = (process.env.DECISION_PROVIDER ?? "auto").toLowerCase();
+  const mode =
+    rawMode === "deepseek" || rawMode === "model" ? "ai" : rawMode;
   const hasJev = Boolean(process.env.JEV_API_KEY?.trim());
-  const hasDeepSeek = Boolean(process.env.DEEPSEEK_API_KEY?.trim());
+  const hasAI = isAIConfigured();
 
-  if (allowRemote && (mode === "jev" || (mode === "auto" && hasJev))) {
+  if (!allowRemote) {
+    return computeLocalHeuristic(program, profile, gates);
+  }
+
+  if (mode === "jev" || (mode === "auto" && hasJev)) {
     try {
       return await callJevApi(program, profile, gates);
     } catch (err) {
@@ -26,11 +45,11 @@ export async function evaluateSystemOne(
     }
   }
 
-  if (allowRemote && (mode === "deepseek" || (mode === "auto" && hasDeepSeek))) {
+  if (mode === "ai" || (mode === "auto" && hasAI)) {
     try {
-      return await callDeepSeekSystemOneAdapter(program, profile, gates);
+      return await callAISystemOneAdapter(program, profile, gates);
     } catch (err) {
-      console.warn("[DecisionProvider] DeepSeek adapter failed, falling back:", err);
+      console.warn("[DecisionProvider] AI adapter failed, falling back:", err);
     }
   }
 
@@ -96,6 +115,7 @@ async function callJevApi(
   return {
     ...base,
     provider: "jev",
+    model,
     experienceFit: expScore,
     eligibilityCertainty: +(base.eligibilityCertainty * 0.6 + majorProb * 0.4).toFixed(2),
     tier:
@@ -106,29 +126,17 @@ async function callJevApi(
   };
 }
 
-async function callDeepSeekSystemOneAdapter(
+async function callAISystemOneAdapter(
   program: CanonicalProgram,
   profile: StudentProfile,
   gates: GateCheckItem[]
 ): Promise<DecisionSignals> {
-  const baseUrl = (process.env.DEEPSEEK_BASE_URL || "https://api.deepseek.com").replace(/\/$/, "");
-  const model = process.env.DEEPSEEK_MODEL || "deepseek-chat";
+  const config = getAIConfig();
+  if (!config) throw new Error("默认模型未配置");
   const base = computeLocalHeuristic(program, profile, gates);
-
-  const res = await fetch(`${baseUrl}/chat/completions`, {
-    method: "POST",
-    headers: {
-      Authorization: `Bearer ${process.env.DEEPSEEK_API_KEY}`,
-      "Content-Type": "application/json",
-    },
-    body: JSON.stringify({
-      model,
-      temperature: 0.1,
-      response_format: { type: "json_object" },
-      messages: [
-        {
-          role: "system",
-          content: `你是「寻津 · Masters Index」的 System One 决策适配器（模拟 Jev 校准概率判断）。
+  const { object: parsed, provider, model } = await generateAIObject({
+    schema: systemOneSchema,
+    system: `你是「寻津 · Masters Index」的 System One 决策适配器（模拟 Jev 校准概率判断）。
 严格规则：
 1. 禁止估算或提及“录取率/上岸概率”。
 2. 只能基于传入的 student 与 program 事实做判断，缺失字段标低证据完整度，不把未知算短板。
@@ -139,10 +147,7 @@ async function callDeepSeekSystemOneAdapter(
   "rationale": "一句克制、具体、不夸大的中文适配理由（不超过48字）",
   "note": "可选一句提醒（不超过40字）"
 }`,
-        },
-        {
-          role: "user",
-          content: JSON.stringify({
+    prompt: JSON.stringify({
             program: {
               school: program.schoolNameZh || program.schoolNameEn,
               name: program.name,
@@ -159,33 +164,31 @@ async function callDeepSeekSystemOneAdapter(
               research: profile.competitiveness.research,
               careerDirections: profile.preferences.careerDirections,
             },
-            gates: gates.map((g) => ({ label: g.label, status: g.status })),
-          }),
-        },
-      ],
-    }),
-    signal: AbortSignal.timeout(10000),
+            gates: gates.map((g) => ({ label: g.label, status: g.status })),}),
+    temperature: 0.1,
+    timeoutMs: 10000,
   });
 
-  if (!res.ok) throw new Error(`DeepSeek SystemOne HTTP ${res.status}`);
-  const payload = await res.json();
-  const content = payload?.choices?.[0]?.message?.content;
-  const parsed = JSON.parse(content);
-
-  const exp = clamp01(Number(parsed.experienceFit ?? base.experienceFit));
-  const maj = clamp01(Number(parsed.majorCompatibleProb ?? base.eligibilityCertainty));
+  const exp = clamp01(parsed.experienceFit);
+  const maj = clamp01(parsed.majorCompatibleProb);
   const mergedElig = +((base.eligibilityCertainty * 0.65 + maj * 0.35)).toFixed(2);
-  const tier = deriveTier(gates, program.verificationStatus, mergedElig, exp, base.preferenceFit);
+  const tier = deriveTier(
+    gates,
+    program.verificationStatus,
+    mergedElig,
+    exp,
+    base.preferenceFit
+  );
 
   return {
     ...base,
-    provider: "deepseek-adapter",
+    provider:
+      provider === "deepseek" ? "deepseek-adapter" : "openai-compatible-adapter",
+    model,
     experienceFit: +exp.toFixed(2),
     eligibilityCertainty: mergedElig,
     tier,
-    rationale: typeof parsed.rationale === "string" && parsed.rationale.trim()
-      ? parsed.rationale.trim()
-      : base.rationale,
+    rationale: parsed.rationale.trim() || base.rationale,
     notes: parsed.note ? [String(parsed.note)] : base.notes,
   };
 }
@@ -229,7 +232,7 @@ export function computeLocalHeuristic(
   const isQuant = /量化|分析|统计|数据|quant|analytics|econometric/.test(
     `${program.discipline} ${program.name}`.toLowerCase()
   );
-  const studentQuant = /python|sql|r|计量|统计|微积分|线性代数|量化|数据|行研|建模/.test(expText);
+  const studentQuant = /python|sql|(?<![a-z])r(?![a-z])|计量|统计|微积分|线性代数|量化|数据|行研|建模/.test(expText);
   if (isQuant && studentQuant) expScore += 0.14;
   if (program.kind === "doctoral" && profile.competitiveness.research.length > 0) expScore += 0.12;
   if (program.kind === "doctoral" && profile.competitiveness.research.length === 0) expScore -= 0.15;
@@ -250,6 +253,7 @@ export function computeLocalHeuristic(
     (pref.degreePreference && pref.degreePreference.length > 0);
 
   let preferenceFit: number | null = null;
+  let budgetPendingReason: string | null = null;
   if (hasPrefs) {
     let pHits = 0;
     let pTotal = 0;
@@ -257,9 +261,29 @@ export function computeLocalHeuristic(
       pTotal++;
       if (pref.targetRegions.includes(program.region)) pHits++;
     }
-    if (pref.budgetMaxWan !== null && program.tuition.minWan !== null) {
-      pTotal++;
-      if (program.tuition.minWan <= pref.budgetMaxWan) pHits++;
+    if (pref.budgetMaxWan !== null) {
+      const costWan =
+        program.tuition.minWan !== null
+          ? pref.budgetIncludeLiving
+            ? estimateTotalCostWan(
+                program.tuition.minWan,
+                estimateAnnualLivingWan(
+                  findCityForSchool(program.schoolId, program.country),
+                  program.country
+                ),
+                program.durationMonths
+              ).totalWan
+            : program.tuition.minWan
+          : null;
+      if (costWan !== null) {
+        pTotal++;
+        if (costWan <= pref.budgetMaxWan) pHits++;
+      } else {
+        budgetPendingReason =
+          program.tuition.minWan !== null && program.durationMonths === null
+            ? "预算总价待核（学制未知）"
+            : "预算金额待核（学费未确认）";
+      }
     }
     if (pref.preferredDurationMaxMonths !== null && program.durationMonths !== null) {
       pTotal++;
@@ -278,6 +302,9 @@ export function computeLocalHeuristic(
       }
     }
     preferenceFit = pTotal > 0 ? +(pHits / pTotal).toFixed(2) : null;
+    if (budgetPendingReason && preferenceFit !== null) {
+      preferenceFit = Math.min(preferenceFit, 0.5);
+    }
   }
 
   // Evidence completeness (program verification + key fields)
@@ -297,6 +324,7 @@ export function computeLocalHeuristic(
   if (studentFin && isFin) parts.push("经管/金融经历方向相关");
   if (isQuant && studentQuant) parts.push("数理/量化背景契合");
   if (program.provenance.caseCount > 0) parts.push(`含 ${program.provenance.caseCount} 条去标识案例`);
+  if (budgetPendingReason) parts.push(`${budgetPendingReason}，不计入完全命中`);
 
   return {
     provider: "heuristic",
