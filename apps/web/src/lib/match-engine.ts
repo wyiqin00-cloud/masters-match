@@ -223,6 +223,7 @@ export async function diagnoseProgram(
       rules: "deterministic",
       systemOne: signals.provider,
       explainer: explanation.used,
+      model: signals.model ?? explanation.model ?? null,
     },
     signals,
     eligibility,
