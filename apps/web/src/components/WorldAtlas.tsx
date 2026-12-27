@@ -162,6 +162,7 @@ interface WorldAtlasProps {
 export function WorldAtlas({ schools, compact = false, highlightCounts }: WorldAtlasProps) {
   const isFiltered = Boolean(highlightCounts && Object.keys(highlightCounts).length > 0);
   const [selectedCountry, setSelectedCountry] = useState<string | null>(null);
+  const [selectedCity, setSelectedCity] = useState<string | null>(null);
   const [hoveredCountry, setHoveredCountry] = useState<string | null>(null);
   const [hoveredCity, setHoveredCity] = useState<string | null>(null);
   const [regionPreset, setRegionPreset] = useState<string>("全球");
@@ -347,7 +348,11 @@ export function WorldAtlas({ schools, compact = false, highlightCounts }: WorldA
     const cityKey = hit?.getAttribute("data-city");
     if (cityKey) {
       const country = cityGroups.find((g) => g.key === cityKey)?.meta.country;
-      if (country) openCountry(country);
+      if (country) {
+        setSelectedCountry(country);
+        setSelectedCity(cityKey);
+        setSchoolQuery("");
+      }
       return;
     }
     const country = hit?.getAttribute("data-country");
@@ -413,11 +418,13 @@ export function WorldAtlas({ schools, compact = false, highlightCounts }: WorldA
   /** Bottom strip chips toggle: tapping the active country's chip closes it again. */
   const focusCountry = useCallback((name: string) => {
     setSelectedCountry((prev) => (prev === name ? null : name));
+    setSelectedCity(null);
     setSchoolQuery("");
   }, []);
   /** Clicking the map always opens (never toggles), so a double-click zoom does not open-and-close it. */
   const openCountry = useCallback((name: string) => {
     setSelectedCountry(name);
+    setSelectedCity(null);
     setSchoolQuery("");
   }, []);
 
@@ -425,6 +432,7 @@ export function WorldAtlas({ schools, compact = false, highlightCounts }: WorldA
   // so a map that was zoomed by wheel would otherwise ignore the reset button.
   const resetView = () => {
     setSelectedCountry(null);
+    setSelectedCity(null);
     setRegionPreset("全球");
     setSchoolQuery("");
     animateTo(HOME);
@@ -457,15 +465,22 @@ export function WorldAtlas({ schools, compact = false, highlightCounts }: WorldA
     animateTo({ w, x: cx - w / 2, y: cy - (w * RATIO) / 2 });
   };
 
-  const selectedList = useMemo(() => {
+  // Schools in the drawer before its search box: the whole country, or one city when a dot was clicked.
+  const scopedSchools = useMemo(() => {
     if (!selectedCountry) return [];
     const list = schoolsByCountry[selectedCountry] ?? [];
+    if (!selectedCity) return list;
+    const inCity = list.filter((s) => SCHOOL_CITY[s.id] === selectedCity);
+    return inCity.length > 0 ? inCity : list;
+  }, [selectedCountry, selectedCity, schoolsByCountry]);
+
+  const selectedList = useMemo(() => {
     const q = schoolQuery.trim().toLowerCase();
-    if (!q) return list;
-    return list.filter(
+    if (!q) return scopedSchools;
+    return scopedSchools.filter(
       (s) => s.nameZh.toLowerCase().includes(q) || s.nameEn.toLowerCase().includes(q)
     );
-  }, [selectedCountry, schoolsByCountry, schoolQuery]);
+  }, [scopedSchools, schoolQuery]);
 
   const originPt = proj(ORIGIN_GUANGZHOU) ?? [780, 240];
   const hoveredCityGroup = hoveredCity
@@ -567,6 +582,7 @@ export function WorldAtlas({ schools, compact = false, highlightCounts }: WorldA
                 key={rv.id}
                 onClick={() => {
                   setSelectedCountry(null);
+                  setSelectedCity(null);
                   setRegionPreset(rv.id);
                 }}
                 className={cn(
@@ -881,11 +897,27 @@ export function WorldAtlas({ schools, compact = false, highlightCounts }: WorldA
                 <h3 className="font-display text-[20px] font-bold text-ink leading-tight mt-0.5">
                   {selectedCountry}
                   <span className="text-[13px] font-medium text-ink-muted ml-2 tabular-nums">
-                    {schoolsByCountry[selectedCountry]?.length ?? 0} 校
+                    {selectedCity
+                      ? scopedSchools.length
+                      : schoolsByCountry[selectedCountry]?.length ?? 0}{" "}
+                    校
                   </span>
                 </h3>
-                <p className="text-[11.5px] text-ink-muted mt-1">
-                  按已核验项目数排序 · 点院校看项目清单
+                <p className="text-[11.5px] text-ink-muted mt-1 flex flex-wrap items-center gap-2">
+                  {selectedCity && CITIES[selectedCity] ? (
+                    <>
+                      <span>当前城市：{CITIES[selectedCity].name}</span>
+                      <button
+                        type="button"
+                        onClick={() => setSelectedCity(null)}
+                        className="text-oxford underline underline-offset-2 hover:text-oxford-hover"
+                      >
+                        显示全国
+                      </button>
+                    </>
+                  ) : (
+                    <span>按已核验项目数排序 · 点院校看项目清单</span>
+                  )}
                 </p>
               </div>
               <button
