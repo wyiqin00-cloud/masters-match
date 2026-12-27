@@ -3,6 +3,7 @@ import type { StudentProfile } from "./types";
 
 const text = z.string().max(4000);
 const number = z.number().finite().nullable();
+const range = z.object({ min: z.number().finite(), max: z.number().finite() }).nullable().optional();
 const list = z.array(text).max(200);
 
 // Explicit allowlist: never back up nicknames, resume snippets or extraction metadata.
@@ -14,7 +15,7 @@ const profileSchema = z.object({
     rankScope: z.enum(["专业", "年级", "未知"]).nullable(), rankPercent: number,
     baoyanStatus: z.enum(["已获推免", "有望推免", "走统考/境外", "不确定"]).nullable(),
     englishTest: z.enum(["IELTS", "TOEFL", "未考"]).nullable(),
-    ieltsOverall: number, ieltsListening: number, ieltsReading: number,
+    ieltsOverall: number, ieltsOverallRange: range, ieltsListening: number, ieltsReading: number,
     ieltsWriting: number, ieltsSpeaking: number, toeflOverall: number,
     toeflReading: number.default(null), toeflListening: number.default(null),
     toeflWriting: number.default(null), toeflSpeaking: number.default(null),
@@ -23,7 +24,7 @@ const profileSchema = z.object({
     gmatScore: number, greScore: number, greQuant: number, prerequisites: list,
   }),
   competitiveness: z.object({
-    gpa: number, gpaScale: number,
+    gpa: number, gpaRange: range, gpaScale: number,
     internships: z.array(z.object({
       org: text, role: text, durationMonths: number, highlight: text,
       quality: z.enum(["头部机构", "知名企业", "常规实习", "待评估"]).nullable().optional(),
