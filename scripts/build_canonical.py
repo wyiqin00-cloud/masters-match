@@ -13,6 +13,7 @@ verification status, and explicit unknown markers.
 
 from __future__ import annotations
 
+import datetime
 import csv
 import hashlib
 import json
@@ -306,6 +307,23 @@ def infer_deadline_status(intake_text: str, deadline_text: str, eu_availability:
     joined = f"{intake_text} {deadline_text}"
     if "已截止" in joined or "已关闭" in joined:
         return "已截止"
+    today = datetime.date.today()
+    # Explicit close date or range end date already in the past (no "已关闭" wording needed).
+    for m in re.finditer(r"(?:(20\d{2})\s*年\s*)?(\d{1,2})\s*月\s*(\d{1,2})\s*日\s*(?:23:\d{2}\s*(?:PT|ET|UTC)?\s*)?\s*(?:关闭|截止|结束)", joined):
+        if m.group(1):
+            yr = int(m.group(1))
+        else:
+            prior_years = re.findall(r"(20\d{2})\s*年", joined[:m.start()])
+            yr = int(prior_years[-1]) if prior_years else today.year
+        try:
+            dt = datetime.date(yr, int(m.group(2)), int(m.group(3)))
+        except ValueError:
+            continue
+        if dt < today:
+            return "已截止"
+    # Not recruiting in the current Fall 2027 cycle (next cohort later): not "当届有效".
+    if re.search(r"(?:Fall\s*2027|2027\s*秋(?:季)?)[^。；]{0,12}(?:预计)?(?:不招生|不接收申请|不接受申请)", joined):
+        return "待核"
     if "滚动" in joined or "rolling" in joined.lower():
         return "滚动招生"
     if "2027" in joined or "2026-" in joined or "2027-" in joined:

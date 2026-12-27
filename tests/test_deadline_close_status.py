@@ -93,3 +93,14 @@ class InferDeadlineCloseStatusTests(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+def test_past_explicit_close_date_and_not_recruiting_cycle():
+    from datetime import date
+    from scripts.build_canonical import infer_deadline_status
+    if date(2026, 12, 2) < date.today():
+        assert infer_deadline_status("2027 Fall", "2026年12月2日（Fall 2027；申请2026年9月2日开放，12月2日关闭）。") == "已截止"
+    st = infer_deadline_status("2027 Fall（待核具体开网）", "Fall 2027预计不招生，下一轮预计为Fall 2028")
+    assert st == "待核"
+    # Conditional early close with future final deadline still stays open.
+    assert infer_deadline_status("2027/28", "最终截止 2027-02-02，可能提前关闭") != "已截止"
