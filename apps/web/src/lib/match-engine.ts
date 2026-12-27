@@ -1,6 +1,7 @@
 import { getData } from "./data";
 import { computeLocalHeuristic, evaluateSystemOne } from "./decision-provider";
 import { generateStructuredExplanation } from "./llm-service";
+import { assessEligibility, deriveCompetitiveness } from "./eligibility";
 import { evaluateRulesDeterministic } from "./rule-engine";
 import type {
   DiagnosisReport,
@@ -59,6 +60,8 @@ export async function diagnoseProgram(
     ruleRes.hardRequirements,
     useRemote
   );
+  const eligibility = assessEligibility(ruleRes.hardRequirements);
+  const competitiveness = deriveCompetitiveness(signals, eligibility.status);
 
   // Step 4: System Two structured explanation
   const explanation = await generateStructuredExplanation(
@@ -185,6 +188,8 @@ export async function diagnoseProgram(
       explainer: explanation.used,
     },
     signals,
+    eligibility,
+    competitiveness,
     hardRequirements: ruleRes.hardRequirements,
     strengths: explanation.strengths,
     mustImprove: ruleRes.mustImprove,
@@ -232,6 +237,8 @@ export function discoverPrograms(
     const rules = rulesByProgram[program.id] ?? [];
     const ruleRes = evaluateRulesDeterministic(program, rules, profile);
     const signals = computeLocalHeuristic(program, profile, ruleRes.hardRequirements);
+    const eligibility = assessEligibility(ruleRes.hardRequirements);
+    const competitiveness = deriveCompetitiveness(signals, eligibility.status);
 
     const realGates = ruleRes.hardRequirements.filter(
       (g) => g.id !== "budget-note" && g.status !== "不适用"
@@ -245,6 +252,8 @@ export function discoverPrograms(
     const result: DiscoverResultItem = {
       program: item,
       tier: signals.tier,
+      eligibility,
+      competitiveness,
       signals,
       summaryReason: signals.rationale,
       passedGates,

@@ -1,5 +1,6 @@
 import type { CityLifestyle } from "./types";
 import type { FeeStatusKind } from "@/lib/fee-status";
+import type { CompetitivenessLevel, EligibilityAssessment } from "@/lib/types";
 
 export type SchoolOrigin = "中山大学" | "985" | "211" | "双非" | "海本" | "其他";
 export type GpaBand = "<80" | "80-85" | "85-90" | "90+";
@@ -186,6 +187,8 @@ export interface SandboxProgramCard {
   verificationStatus: string;
   sourceUrl: string;
   tier: "冲刺" | "匹配" | "保底";
+  eligibility: EligibilityAssessment;
+  competitiveness: CompetitivenessLevel;
   cityInfo: CityLifestyle | null;
   tags: string[];
 }
