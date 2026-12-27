@@ -585,7 +585,7 @@ function ProfileEditor() {
                     className={inputCls(draft.eligibility.gmatScore !== null)}
                   />
                 </Field>
-                <Field label="GRE 总分 / Quant">
+                <Field label="GRE 总分 / Q / V">
                   <div className="flex gap-2">
                     <input
                       type="number"
@@ -613,6 +613,19 @@ function ProfileEditor() {
                       }
                       placeholder="Q"
                       className={cn(inputCls(draft.eligibility.greQuant !== null), "w-20 shrink-0")}
+                    />
+                    <input
+                      type="number"
+                      min={130}
+                      max={170}
+                      value={draft.eligibility.greVerbal ?? ""}
+                      onChange={(e) =>
+                        updateElig({
+                          greVerbal: e.target.value ? Number(e.target.value) : null,
+                        })
+                      }
+                      placeholder="V"
+                      className={cn(inputCls(draft.eligibility.greVerbal !== null), "w-20 shrink-0")}
                     />
                   </div>
                 </Field>
