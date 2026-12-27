@@ -3,6 +3,7 @@ import { generateAIObject, getAIConfig, isAIConfigured } from "./ai";
 import { findCityForSchool } from "./agent/cities";
 import { estimateAnnualLivingWan, estimateTotalCostWan } from "./agent/sandbox-shared";
 import { isSubstantiveInternship } from "./client-profile";
+import { classifyFeeStatus } from "./fee-status";
 
 import type { CanonicalProgram, DecisionSignals, GateCheckItem, StudentProfile } from "./types";
 
@@ -262,27 +263,34 @@ export function computeLocalHeuristic(
       if (pref.targetRegions.includes(program.region)) pHits++;
     }
     if (pref.budgetMaxWan !== null) {
+      const fee = classifyFeeStatus({
+        display: program.tuition.display,
+        note: program.tuition.note,
+        tuitionWan: program.tuition.minWan,
+        kind: program.kind,
+      });
+      const budgetTuition = fee.budgetWan;
       const costWan =
-        program.tuition.minWan !== null
+        budgetTuition !== null
           ? pref.budgetIncludeLiving
             ? estimateTotalCostWan(
-                program.tuition.minWan,
+                budgetTuition,
                 estimateAnnualLivingWan(
                   findCityForSchool(program.schoolId, program.country),
                   program.country
                 ),
                 program.durationMonths
               ).totalWan
-            : program.tuition.minWan
+            : budgetTuition
           : null;
       if (costWan !== null) {
         pTotal++;
         if (costWan <= pref.budgetMaxWan) pHits++;
       } else {
         budgetPendingReason =
-          program.tuition.minWan !== null && program.durationMonths === null
+          budgetTuition !== null && program.durationMonths === null
             ? "预算总价待核（学制未知）"
-            : "预算金额待核（学费未确认）";
+            : fee.budgetPendingReason ?? "预算金额待核（学费未确认）";
       }
     }
     if (pref.preferredDurationMaxMonths !== null && program.durationMonths !== null) {

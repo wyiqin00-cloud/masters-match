@@ -6,6 +6,10 @@ export interface FeeStatusInfo {
   badgeLabel: string;
   /** Primary display text for tuition cell */
   displayText: string;
+  /** Normalized tuition amount (万元) safe for budget comparison, or null when unconfirmed */
+  budgetWan: number | null;
+  /** Reason budget cannot be confirmed when budgetWan is null */
+  budgetPendingReason: string | null;
 }
 
 const FREE_RE = /免学费|无学费|零学费|no tuition|tuition[- ]?free|free of tuition/i;
@@ -37,6 +41,8 @@ export function classifyFeeStatus(input: {
         rawDisplay && !/¥0\.0\s*万/.test(rawDisplay)
           ? rawDisplay
           : "全奖资助/待核",
+      budgetWan: 0,
+      budgetPendingReason: null,
     };
   }
 
@@ -45,6 +51,8 @@ export function classifyFeeStatus(input: {
       kind: "free",
       badgeLabel: "官方免学费",
       displayText: "官方免学费",
+      budgetWan: 0,
+      budgetPendingReason: null,
     };
   }
 
@@ -53,6 +61,8 @@ export function classifyFeeStatus(input: {
       kind: "not_published",
       badgeLabel: "官方未公布",
       displayText: "官方未公布",
+      budgetWan: null,
+      budgetPendingReason: "学费官方未公布",
     };
   }
 
@@ -63,6 +73,8 @@ export function classifyFeeStatus(input: {
       kind: PENDING_MARKER_RE.test(rawDisplay) ? "pending" : "known",
       badgeLabel: PENDING_MARKER_RE.test(rawDisplay) ? "待核验" : "已列费用",
       displayText: clean,
+      budgetWan: PENDING_MARKER_RE.test(rawDisplay) ? null : wan,
+      budgetPendingReason: PENDING_MARKER_RE.test(rawDisplay) ? "学费金额待核" : null,
     };
   }
 
@@ -72,6 +84,8 @@ export function classifyFeeStatus(input: {
       kind: isPending ? "pending" : "known",
       badgeLabel: isPending ? "待核验" : "原币参考",
       displayText: rawDisplay,
+      budgetWan: null,
+      budgetPendingReason: isPending ? "学费金额待核" : "学费人民币估算金额待核",
     };
   }
 
@@ -79,5 +93,7 @@ export function classifyFeeStatus(input: {
     kind: "pending",
     badgeLabel: "待核验",
     displayText: "待核验",
+    budgetWan: null,
+    budgetPendingReason: "学费金额待核",
   };
 }
