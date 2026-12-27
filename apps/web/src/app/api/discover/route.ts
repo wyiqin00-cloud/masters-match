@@ -10,7 +10,9 @@ export async function POST(req: NextRequest) {
       return NextResponse.json({ error: "缺少学生档案" }, { status: 400 });
     }
     const result = discoverPrograms(profile, {
-      limit: Math.min(120, Number(body?.limit ?? 80)),
+      limit: Number.isInteger(body.limit) ? Math.min(120, Math.max(1, body.limit)) : 80,
+      offset: Number.isInteger(body.offset) ? Math.max(0, body.offset) : 0,
+      tier: typeof body.tier === "string" ? body.tier : undefined,
     });
     return NextResponse.json(result);
   } catch (err) {

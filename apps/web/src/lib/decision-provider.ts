@@ -1,3 +1,4 @@
+import { isSubstantiveInternship } from "./client-profile";
 import type { CanonicalProgram, DecisionSignals, GateCheckItem, StudentProfile } from "./types";
 
 /**
@@ -205,10 +206,11 @@ export function computeLocalHeuristic(
   );
 
   // Experience fit based on factual overlap (internships, research, prerequisites, discipline)
+  const internships = profile.competitiveness.internships.filter(isSubstantiveInternship);
   const expText = [
     profile.eligibility.major ?? "",
     ...profile.eligibility.prerequisites,
-    ...profile.competitiveness.internships.map((i) => `${i.org} ${i.role} ${i.highlight}`),
+    ...internships.map((i) => `${i.org} ${i.role} ${i.highlight}`),
     ...profile.competitiveness.research,
     ...profile.competitiveness.competitions,
   ]
@@ -216,9 +218,9 @@ export function computeLocalHeuristic(
     .toLowerCase();
 
   let expScore = 0.42;
-  if (profile.competitiveness.internships.length > 0) expScore += 0.14;
-  if (profile.competitiveness.internships.length >= 2) expScore += 0.08;
-  if (profile.competitiveness.internships.some((i) => i.quality === "头部机构")) expScore += 0.06;
+  if (internships.length > 0) expScore += 0.14;
+  if (internships.length >= 2) expScore += 0.08;
+  if (internships.some((i) => i.quality === "头部机构")) expScore += 0.06;
   if (profile.competitiveness.research.length > 0) expScore += 0.12;
   if (profile.competitiveness.competitions.length > 0) expScore += 0.06;
   if (profile.competitiveness.overseasExperience) expScore += 0.04;

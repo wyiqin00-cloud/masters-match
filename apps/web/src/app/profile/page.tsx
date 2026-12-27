@@ -19,6 +19,8 @@ import {
   countProfileFilled,
   createDemoLingnanProfile,
   createEmptyProfile,
+  mergeProfileWithDefaults,
+  isSubstantiveInternship,
 } from "@/lib/client-profile";
 import type { StudentProfile } from "@/lib/types";
 import { cn } from "@/lib/utils";
@@ -75,7 +77,7 @@ function ProfileEditor() {
       });
       const data = await res.json();
       if (!res.ok) throw new Error(data.error || "解析失败");
-      setDraft(data.profile);
+      setDraft(mergeProfileWithDefaults(data.profile));
       setRawPreview(data.rawPreview || resumeText);
       setExtractNote(
         `已完成结构化拆分（引擎：${data.provider}）。未提及的字段已留空标为「未知」，请你逐项核对纠错后再点击确认。`
@@ -101,7 +103,7 @@ function ProfileEditor() {
       });
       const data = await res.json();
       if (!res.ok) throw new Error(data.error || "PDF 解析失败");
-      setDraft(data.profile);
+      setDraft(mergeProfileWithDefaults(data.profile));
       setRawPreview(data.rawPreview || "");
       setExtractNote(
         `已从 PDF 内存解析（引擎：${data.provider}）。${data.privacyNotice}`
@@ -119,6 +121,10 @@ function ProfileEditor() {
       ...draft,
       confirmed: true,
       updatedAt: new Date().toISOString(),
+      competitiveness: {
+        ...draft.competitiveness,
+        internships: draft.competitiveness.internships.filter(isSubstantiveInternship),
+      },
     };
     setProfile(confirmed);
     setDraft(confirmed);
@@ -480,20 +486,43 @@ function ProfileEditor() {
                   </div>
                 </Field>
                 <Field label="托福总分 (TOEFL)">
-                  <input
-                    type="number"
-                    min={0}
-                    max={120}
-                    value={draft.eligibility.toeflOverall ?? ""}
-                    onChange={(e) =>
-                      updateElig({
-                        englishTest: e.target.value ? "TOEFL" : draft.eligibility.englishTest,
-                        toeflOverall: e.target.value ? Number(e.target.value) : null,
-                      })
-                    }
-                    placeholder="未知（如 105）"
-                    className={inputCls(draft.eligibility.toeflOverall !== null)}
-                  />
+                  <div className="flex gap-2">
+                    <select
+                      value={draft.eligibility.toeflScale ?? "legacy"}
+                      onChange={(e) =>
+                        updateElig({
+                          toeflScale: e.target.value as "legacy" | "new",
+                          toeflOverall: null,
+                        })
+                      }
+                      className={cn(
+                        inputCls(true),
+                        "w-32 shrink-0"
+                      )}
+                    >
+                      <option value="legacy">旧制 0–120</option>
+                      <option value="new">新制 1–6</option>
+                    </select>
+                    <input
+                      type="number"
+                      min={draft.eligibility.toeflScale === "new" ? 1 : 0}
+                      max={draft.eligibility.toeflScale === "new" ? 6 : 120}
+                      step={draft.eligibility.toeflScale === "new" ? 0.5 : 1}
+                      value={draft.eligibility.toeflOverall ?? ""}
+                      onChange={(e) =>
+                        updateElig({
+                          englishTest: e.target.value ? "TOEFL" : draft.eligibility.englishTest,
+                          toeflOverall: e.target.value ? Number(e.target.value) : null,
+                        })
+                      }
+                      placeholder={
+                        draft.eligibility.toeflScale === "new"
+                          ? "未知（如 5.0）"
+                          : "未知（如 105）"
+                      }
+                      className={inputCls(draft.eligibility.toeflOverall !== null)}
+                    />
+                  </div>
                 </Field>
                 <Field label="GMAT 成绩">
                   <input
@@ -511,7 +540,7 @@ function ProfileEditor() {
                     className={inputCls(draft.eligibility.gmatScore !== null)}
                   />
                 </Field>
-                <Field label="GRE 总分 / Quant">
+                <Field label="GRE 总分 / Q / V">
                   <div className="flex gap-2">
                     <input
                       type="number"
@@ -539,6 +568,19 @@ function ProfileEditor() {
                       }
                       placeholder="Q"
                       className={cn(inputCls(draft.eligibility.greQuant !== null), "w-20 shrink-0")}
+                    />
+                    <input
+                      type="number"
+                      min={130}
+                      max={170}
+                      value={draft.eligibility.greVerbal ?? ""}
+                      onChange={(e) =>
+                        updateElig({
+                          greVerbal: e.target.value ? Number(e.target.value) : null,
+                        })
+                      }
+                      placeholder="V"
+                      className={cn(inputCls(draft.eligibility.greVerbal !== null), "w-20 shrink-0")}
                     />
                   </div>
                 </Field>
@@ -656,7 +698,7 @@ function ProfileEditor() {
                             {
                               org: "",
                               role: "",
-                              durationMonths: 3,
+                              durationMonths: null,
                               highlight: "",
                               quality: "待评估",
                             },
