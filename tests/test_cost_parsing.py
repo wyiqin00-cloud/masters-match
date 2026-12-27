@@ -540,3 +540,22 @@ class TuitionReviewRegressionTest(unittest.TestCase):
         self.assertEqual(sby["masters.reczz28mcDEnP4Ky"]["minWan"], 35.2)
         self.assertEqual(sby["masters.reczz28mcDEnPcjJ"]["minWan"], 27.2)
         self.assertEqual(sby["masters.reczz28mcDEnOlY3"]["minWan"], 29.6)
+
+
+class TuitionTierAndPeriodRegressionTest(unittest.TestCase):
+    def test_four_review_samples_use_right_tier_and_total(self):
+        from pathlib import Path
+        import json
+        from scripts.build_canonical import parse_cny_tuition_wan
+        root = Path(__file__).resolve().parents[1]
+        na = json.loads((root / "data/north-america/programs.json").read_text(encoding="utf-8"))
+        by_id = {r["id"]: r for r in na}
+        expected = {
+            "masters.reczz28lQgITsVdS": 51.7,
+            "masters.reczz28lQgITsfli": 46.4,
+            "masters.reczz28lQgITsh0f": 37.3,
+            "masters.reczz28lQgITsh5x": 37.1,
+        }
+        for pid, wan in expected.items():
+            res = parse_cny_tuition_wan(by_id[pid]["delivery"]["tuitionAndCosts2027"], "北美")
+            self.assertEqual((res["minWan"], res["maxWan"]), (wan, wan), pid)
