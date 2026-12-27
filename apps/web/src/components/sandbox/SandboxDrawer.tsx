@@ -12,11 +12,25 @@ import {
   Sparkles,
   X,
 } from "lucide-react";
-import { WorldAtlas } from "@/components/WorldAtlas";
+import dynamic from "next/dynamic";
 import type { AtlasSchoolItem } from "@/lib/geo";
 import type { SandboxEvaluation } from "@/lib/agent/sandbox-shared";
 import { cn } from "@/lib/utils";
 import type { DrawerTab, ToolKind } from "./shared";
+
+const WorldAtlas = dynamic(
+  () => import("@/components/WorldAtlas").then((mod) => mod.WorldAtlas),
+  {
+    ssr: false,
+    loading: ({ error, retry }) => (
+      <div role="status" className="grid min-h-64 place-content-center rounded-2xl border border-rule bg-paper text-sm text-ink-secondary">
+        {error ? (
+          <button className="underline" onClick={retry}>地图加载失败，点击重试</button>
+        ) : "正在加载世界地图…"}
+      </div>
+    ),
+  }
+);
 
 interface SandboxDrawerProps {
   open: boolean;
