@@ -72,7 +72,7 @@ function LionAvatar({ size = "sm" }: { size?: "sm" | "md" }) {
 }
 
 export function AgentStudio({ stats, atlasSchools }: Props) {
-  const { profile, setProfile } = useApp();
+  const { profile, setProfile, account } = useApp();
   const [started, setStarted] = useState(false);
   const [agentState, setAgentState] = useState<AgentProfileState>(INITIAL_STATE);
   const hydratedRef = useRef(false);
@@ -132,6 +132,7 @@ export function AgentStudio({ stats, atlasSchools }: Props) {
     if (hydratedRef.current) return;
     hydratedRef.current = true;
     try {
+      if (account) return;
       const raw = localStorage.getItem(AGENT_STORAGE_KEY);
       if (!raw) return;
       const saved = JSON.parse(raw) as {
@@ -155,7 +156,7 @@ export function AgentStudio({ stats, atlasSchools }: Props) {
   useEffect(() => {
     if (!hydratedRef.current) return;
     try {
-      localStorage.setItem(
+      if (!account) localStorage.setItem(
         AGENT_STORAGE_KEY,
         JSON.stringify({ agentState, messages, turnCount, started })
       );
@@ -450,7 +451,7 @@ export function AgentStudio({ stats, atlasSchools }: Props) {
     setDrawerOpen(false);
     setAgentState(INITIAL_STATE);
     try {
-      localStorage.removeItem(AGENT_STORAGE_KEY);
+      if (!account) localStorage.removeItem(AGENT_STORAGE_KEY);
     } catch {
       // ignore
     }
