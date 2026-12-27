@@ -3,7 +3,7 @@
 import { initialSnapshot, type Account, type Snapshot } from "@/lib/account-snapshot";
 import React, { createContext, useCallback, useContext, useEffect, useState } from "react";
 import { COMPARE_STORAGE_KEY, DEFAULT_PROFILE_STORAGE_KEY } from "@/lib/config";
-import { createEmptyProfile } from "@/lib/client-profile";
+import { createEmptyProfile, mergeProfileWithDefaults, normalizeProfile } from "@/lib/client-profile";
 import type { EvidenceKind, SourceRecord, StudentProfile } from "@/lib/types";
 
 export interface EvidencePayload {
@@ -74,7 +74,7 @@ function ProfileScope({ children, session, changeSession }: {
       if (account) return;
       const savedP = localStorage.getItem(DEFAULT_PROFILE_STORAGE_KEY);
       if (savedP) {
-        setProfileState(JSON.parse(savedP));
+        setProfileState(mergeProfileWithDefaults(JSON.parse(savedP)));
         setHasSavedProfile(true);
       }
       const savedC = localStorage.getItem(COMPARE_STORAGE_KEY);
@@ -105,7 +105,7 @@ function ProfileScope({ children, session, changeSession }: {
   }, [account]);
 
   const setProfile = useCallback((p: StudentProfile) => {
-    const next = { ...p, updatedAt: new Date().toISOString() };
+    const next = normalizeProfile({ ...p, updatedAt: new Date().toISOString() });
     setProfileState(next);
     setHasSavedProfile(true);
     try {

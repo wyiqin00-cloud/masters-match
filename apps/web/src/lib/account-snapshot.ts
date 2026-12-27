@@ -15,7 +15,7 @@ const profileSchema = z.object({
     baoyanStatus: z.enum(["已获推免", "有望推免", "走统考/境外", "不确定"]).nullable(),
     englishTest: z.enum(["IELTS", "TOEFL", "未考"]).nullable(),
     ieltsOverall: number, ieltsListening: number, ieltsReading: number,
-    ieltsWriting: number, ieltsSpeaking: number, toeflOverall: number, cet6Score: number,
+    ieltsWriting: number, ieltsSpeaking: number, toeflOverall: number, toeflScale: z.enum(["legacy", "new"]).optional(), cet6Score: number,
     standardizedTest: z.enum(["GMAT", "GRE", "未考"]).nullable(),
     gmatScore: number, greScore: number, greQuant: number, prerequisites: list,
   }),
@@ -28,7 +28,7 @@ const profileSchema = z.object({
     research: list, competitions: list, overseasExperience: text.nullable(),
   }),
   preferences: z.object({
-    careerDirections: list, targetRegions: list, budgetMaxWan: number,
+    careerDirections: list, targetRegions: list, budgetMaxWan: number, budgetIncludeLiving: z.boolean().optional(),
     preferredDurationMaxMonths: number,
     degreePreference: z.array(z.enum(["授课型", "研究型", "直博"])).nullable(),
   }),
