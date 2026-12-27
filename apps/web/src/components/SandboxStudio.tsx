@@ -1,7 +1,7 @@
 "use client";
 
 import { regionLabel, selectedRegions, toggleRegion } from "@/lib/agent/sandbox-shared";
-import { EvaluationDraft } from "@/lib/agent/evaluation-draft";
+import { EvaluationDraft, changedFiltersFor } from "@/lib/agent/evaluation-draft";
 
 import React, { useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
@@ -95,6 +95,7 @@ export function SandboxStudio({ initialEvaluation, atlasSchools, toolsAvailable,
   const [state, setState] = useState<SandboxState>(DEFAULT_SANDBOX_STATE);
   const [evaluation, setEvaluation] = useState<SandboxEvaluation>(initialEvaluation);
   const [evaluationError, setEvaluationError] = useState<{ retry: () => void } | null>(null);
+  const [changedFilters, setChangedFilters] = useState<string[]>([]);
   const [prevCount, setPrevCount] = useState<number>(initialEvaluation.matchedCount);
   const [insightText, setInsightText] = useState<string>(initialEvaluation.insight);
   const [insightBusy, setInsightBusy] = useState(false);
@@ -277,6 +278,7 @@ export function SandboxStudio({ initialEvaluation, atlasSchools, toolsAvailable,
       const data: SandboxEvaluation = await res.json();
       if (!request.current()) return;
       if (!Array.isArray(data.buckets) || !Number.isFinite(data.matchedCount)) throw new Error("evaluation");
+      const previous = draft.current.committed;
       if (!request.commit()) return;
       setState(nextState);
       if (!options?.restoring) {
@@ -287,6 +289,7 @@ export function SandboxStudio({ initialEvaluation, atlasSchools, toolsAvailable,
             : baseProfile
         );
       }
+      setChangedFilters(options?.resetPrevCount ? [] : changedFiltersFor(previous, nextState));
       setPrevCount(options?.resetPrevCount ? data.matchedCount : oldMatched);
       setEvaluation(data);
       setInsightText(options?.overrideInsight ?? data.insight);
@@ -1576,6 +1579,7 @@ export function SandboxStudio({ initialEvaluation, atlasSchools, toolsAvailable,
             setMapFilteredOnly={setMapFilteredOnly}
             openDrawer={openDrawer}
             removePick={removePick}
+            changedFilters={changedFilters}
             previousMatchedCount={prevCount}
           />
         )}
