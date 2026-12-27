@@ -75,6 +75,16 @@ class InferDeadlineCloseStatusTests(unittest.TestCase):
         self.assertNotEqual(infer_deadline_status("", mit_text), "已截止")
         self.assertEqual(infer_deadline_status("", mit_text), "当届有效")
 
+    def test_multi_round_close_date_order_consistent(self):
+        for text in (
+            "第一轮 2020年12月2日截止；第二轮 2099年1月5日截止",
+            "第一轮 2020年12月2日截止；第二轮 截止2099年1月5日",
+            "第一轮 截止2020年12月2日；第二轮 截止2099年1月5日",
+            "第一轮 截止2020年12月2日；第二轮 2099年1月5日截止",
+        ):
+            with self.subTest(text=text):
+                self.assertEqual(infer_deadline_status("2027", text), "当届有效")
+
     def test_rolling_unchanged(self):
         self.assertEqual(infer_deadline_status("滚动录取", ""), "滚动招生")
         self.assertEqual(
