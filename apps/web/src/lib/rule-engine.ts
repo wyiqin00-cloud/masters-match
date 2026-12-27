@@ -690,24 +690,24 @@ export function evaluateRulesDeterministic(
       };
     })();
 
-    const rank: Record<GateStatus, number> = {
-      符合: 3,
-      待核: 2,
-      不符合: 1,
-      不适用: 0,
-    };
-    const combined =
-      ieltsOption && toeflOption
-        ? rank[toeflOption.status] > rank[ieltsOption.status]
-          ? toeflOption
-          : ieltsOption
-        : ieltsOption ?? toeflOption;
-
-    if (combined) {
-      status = combined.status;
-      nextStep = combined.nextStep;
-      if (status === "待核") {
-        for (const m of combined.missing) studentMissing.add(m);
+    const routes = [ieltsOption, toeflOption].filter(
+      (r): r is LangOption => r !== null
+    );
+    if (routes.length > 0) {
+      if (routes.some((r) => r.status === "符合")) {
+        status = "符合";
+        nextStep = null;
+      } else {
+        const pendingRoutes = routes.filter((r) => r.status === "待核");
+        const relevantRoutes = pendingRoutes.length > 0 ? pendingRoutes : routes;
+        status = pendingRoutes.length > 0 ? "待核" : "不符合";
+        const steps = relevantRoutes
+          .map((r) => r.nextStep)
+          .filter((x): x is string => x !== null);
+        nextStep = steps.length > 0 ? Array.from(new Set(steps)).join("；") : null;
+        for (const route of relevantRoutes) {
+          for (const item of route.missing) studentMissing.add(item);
+        }
       }
     } else if (ev.englishTest === "未考" || (ev.ieltsOverall === null && ev.toeflOverall === null)) {
       studentMissing.add("雅思/托福总分与单项成绩");
@@ -1120,7 +1120,8 @@ function formatEnglishFact(ev: StudentProfile["eligibility"]): string {
       ev.ieltsWriting !== null ? `W${ev.ieltsWriting}` : null,
       ev.ieltsSpeaking !== null ? `S${ev.ieltsSpeaking}` : null,
     ].filter(Boolean);
-    return `IELTS ${ev.ieltsOverallRange ? `${ev.ieltsOverallRange.min}–${ev.ieltsOverallRange.max}（档位）` : ev.ieltsOverall}${subs.length ? ` (${subs.join("/")})` : ""}`;
+    const ieltsFact = `IELTS ${ev.ieltsOverallRange ? `${ev.ieltsOverallRange.min}–${ev.ieltsOverallRange.max}（档位）` : ev.ieltsOverall}${subs.length ? ` (${subs.join("/")})` : ""}`;
+    return ev.toeflOverall !== null ? `${ieltsFact} / TOEFL ${ev.toeflOverall}${ev.toeflScale === "new" ? "（新制）" : ""}` : ieltsFact;
   }
   if (ev.toeflOverall !== null)
     return `TOEFL ${ev.toeflOverall}${ev.toeflScale === "new" ? "（新制）" : ""}`;
