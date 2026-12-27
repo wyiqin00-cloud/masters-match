@@ -300,9 +300,21 @@ def infer_test_policy(text: str) -> str:
         return "待核"
     return "待核"
 
+_APAC_NEG_WAIVER_RE = re.compile(
+    r"不可豁免|不提供豁免|不能豁免|无豁免|no\s+waiver|waiver\s+(?:not\s+allowed|not\s+available)|not\s+waivable",
+    re.I,
+)
+
+
 def infer_apac_test_policy(exam_text: str, lang_text: str) -> str:
-    if exam_text and infer_test_policy(exam_text) == "可选/可豁免":
-        return "可选/可豁免"
+    if exam_text:
+        neg_waiver = bool(_APAC_NEG_WAIVER_RE.search(exam_text))
+        if neg_waiver:
+            if any(k in exam_text for k in ("必需", "必须", "required", "强制", "须")):
+                return "必需"
+            return "待核"
+        if infer_test_policy(exam_text) == "可选/可豁免":
+            return "可选/可豁免"
     return infer_test_policy(lang_text)
 
 def infer_deadline_status(intake_text: str, deadline_text: str, eu_availability: str | None = None) -> str:

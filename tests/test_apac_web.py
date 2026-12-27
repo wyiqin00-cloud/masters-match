@@ -181,3 +181,10 @@ class ApacWebTests(unittest.TestCase):
         self.assertEqual(nus_fin["admissions"]["standardizedTests"], "GMAT/GRE可选，限单学位")
         self.assertEqual(nus_fin["admissions"]["testPolicy"], "可选/可豁免")
         self.assertEqual(by_id["ao.9a0821156109"]["admissions"]["testPolicy"], "待核")
+
+
+def test_apac_test_policy_negated_waiver_not_optional():
+    policy = build_canonical.infer_apac_test_policy
+    assert policy("GRE 必须提交，不可豁免", "IELTS 6.5") not in ("可选/可豁免", "免除/不要求")
+    assert policy("GMAT required; no waiver allowed", "IELTS 6.5") not in ("可选/可豁免", "免除/不要求")
+    assert policy("GMAT或GRE可选", "IELTS 6.5") == "可选/可豁免"
