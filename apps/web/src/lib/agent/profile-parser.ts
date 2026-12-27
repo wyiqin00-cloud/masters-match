@@ -300,7 +300,10 @@ export function slotsToStudentProfile(
   if (slots.language || slots.language_score) {
     const lang = parseLanguage(slots.language ?? "", slots.language_score ?? "");
     if (lang.englishTest) p.eligibility.englishTest = lang.englishTest;
-    if (lang.ieltsOverall !== null) p.eligibility.ieltsOverall = lang.ieltsOverall;
+    if (lang.ieltsOverall !== null) {
+      p.eligibility.ieltsOverall = lang.ieltsOverall;
+      p.eligibility.ieltsOverallRange = null;
+    }
     if (lang.ieltsListening !== null) p.eligibility.ieltsListening = lang.ieltsListening;
     if (lang.ieltsReading !== null) p.eligibility.ieltsReading = lang.ieltsReading;
     if (lang.ieltsWriting !== null) p.eligibility.ieltsWriting = lang.ieltsWriting;
