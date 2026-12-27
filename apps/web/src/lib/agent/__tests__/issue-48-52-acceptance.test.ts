@@ -61,3 +61,29 @@ describe("issue #48 / #52 offline acceptance (#48)", () => {
     expect(ack).not.toContain("记下「");
   });
 });
+
+describe("reviewer P1 regressions (#81/#82)", () => {
+  it("预算30万元以上 is a lower bound, not a ceiling (#81 P1)", () => {
+    const r = extractDeterministicSlots("预算30万元以上");
+    expect(r.updated_slots.budget).toBeUndefined();
+    // 对照：明确上限仍正常记录
+    expect(extractDeterministicSlots("预算最多30万元").updated_slots.budget).toBe("30万以内");
+    expect(extractDeterministicSlots("预算30万以内").updated_slots.budget).toBe("30万以内");
+  });
+
+  it("goal statements never become achieved language scores (#82 P1)", () => {
+    expect(extractDeterministicSlots("雅思想拿7分", "language_score").updated_slots.language).toBeUndefined();
+    expect(extractDeterministicSlots("雅思7分是目标，不是成绩", "language_score").updated_slots.language).toBeUndefined();
+    // 已有真实成绩时收到目标表达保持原分
+    const keep = extractDeterministicSlots("目标雅思7分", "language_score", {
+      language: "雅思 6.5",
+      language_score: "雅思 6.5",
+    });
+    expect(keep.updated_slots.language).toBeUndefined();
+    // 对照：真实成绩正常记录
+    expect(
+      extractDeterministicSlots("目前雅思6.5，目标雅思7分", "language_score").updated_slots.language
+    ).toBe("雅思 6.5");
+    expect(extractDeterministicSlots("雅思7", "language_score").updated_slots.language).toBe("雅思 7");
+  });
+});

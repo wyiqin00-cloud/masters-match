@@ -51,7 +51,7 @@ export function extractDeterministicSlots(message: string, asked?: SlotKey, prev
   }
 
   const scores = text.split(/[,，。；;]/)
-    .map(part => part.split(/希望|目标|打算|计划|准备考|将来|明年|想考|预计|争取|力争|下次/)[0])
+    .map(part => part.split(/希望|目标|打算|计划|准备考|将来|明年|想考|想拿|想要|争取|预计|力争|下次/)[0])
     .join("，");
   const resultText = scores.match(/(?:GPA|绩点|均分)\s*[:：]?\s*(\d+(?:\.\d+)?(?:\s*[/／]\s*\d+(?:\.\d+)?)?)/i)?.[1]
     ?? (asked === "gpa" && /^\d+(?:\.\d+)?(?:\s*[/／]\s*\d+(?:\.\d+)?)?$/.test(text) ? text : "");
@@ -69,7 +69,17 @@ export function extractDeterministicSlots(message: string, asked?: SlotKey, prev
       `请确认写法，如「88/100」「3.6/4.0」「3.6，满分5」。`;
   }
 
-  const exam = scores.match(/(?:雅思|托福|IELTS|TOEFL)[^，,。；;]*(?:[，,、]\s*(?:小分|单项|最低|听力|阅读|写作|口语|[LRWS])\s*[:：]?\s*[\d.]+)*/i);
+  // A goal statement about a score is not an achieved result (#82 评审 P1):
+  // 目标雅思7分 / 雅思想拿7分 / 雅思7分是目标，不是成绩 must never create or
+  // overwrite a real score, while 目前雅思6.5，目标雅思7分 keeps the real 6.5.
+  // Plan A: match on `scores` (everything after a goal word is already cut),
+  // but the cut can leave a dangling "雅思7分是" when the goal word follows the
+  // figure — so also reject any raw-text form where the exam phrase turns into
+  // a goal (score followed by 是目标/算目标 and similar).
+  const examIsGoal = /(?:雅思|托福|IELTS|TOEFL)[\d.\s]{0,6}分?\s*(?:就?是|算作?|作为)?\s*(?:目标|理想分?数?|期望)/i.test(text);
+  const exam = examIsGoal
+    ? null
+    : scores.match(/(?:雅思|托福|IELTS|TOEFL)[^，,。；;]*(?:[，,、]\s*(?:小分|单项|最低|听力|阅读|写作|口语|[LRWS])\s*[:：]?\s*[\d.]+)*/i);
   const raw = exam
     ? exam[0]
     : asked === "language_score" && /托福|TOEFL/i.test(previous.language ?? "") && /^\d{2,3}$/.test(text)
