@@ -610,9 +610,22 @@ export function evaluateRulesDeterministic(
       const knownSubScores = subScores.filter((x): x is number => x !== null);
       const minSub = knownSubScores.length > 0 ? Math.min(...knownSubScores) : null;
       if (minSub !== null && ieltsSubMin !== null && minSub < ieltsSubMin) {
+        const weakSubs = (
+          [
+            ["听力", ev.ieltsListening],
+            ["阅读", ev.ieltsReading],
+            ["写作", ev.ieltsWriting],
+            ["口语", ev.ieltsSpeaking],
+          ] as Array<[string, number | null]>
+        ).filter((x): x is [string, number] => x[1] !== null && x[1] < ieltsSubMin);
+        const detail = weakSubs.length
+          ? weakSubs
+              .map(([label, s]) => `${label} ${s} < ${ieltsSubMin}（低 ${+(ieltsSubMin - s).toFixed(1)}）`)
+              .join("、")
+          : `单项最低 ${minSub} < ${ieltsSubMin}`;
         ieltsOption = {
           status: "不符合",
-          nextStep: `雅思单项最低 ${minSub} < ${ieltsSubMin}，建议重考或单项重考`,
+          nextStep: `总分达标但${detail}，建议重考或单项重考`,
           missing: [],
         };
       } else if (ieltsRange.max < ieltsMin) {
