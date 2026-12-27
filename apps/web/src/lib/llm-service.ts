@@ -20,6 +20,15 @@ import type {
   StudentProfile,
 } from "./types";
 
+const explanationBulletSchema = z
+  .object({
+    title: z.string().trim().min(1),
+    detail: z.string().trim().min(1),
+    studentFact: z.string().trim().min(1),
+    projectBasis: z.string().trim().min(1),
+  })
+  .passthrough();
+
 const explainerSchema = z.object({
   summaryReason: z.string().trim().min(1),
   strengths: z.array(explanationBulletSchema),
