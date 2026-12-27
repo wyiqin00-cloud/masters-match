@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
+import { classifyAIError, generateAIText, isAIConfigured } from "@/lib/ai";
 
 type ToolKind = "timeline" | "email" | "audit" | "essay";
 
@@ -41,48 +42,37 @@ export async function POST(req: NextRequest) {
     if (!PROMPTS[kind]) {
       return NextResponse.json({ error: "未知工具类型" }, { status: 400 });
     }
-    if (!process.env.DEEPSEEK_API_KEY?.trim()) {
+    if (!isAIConfigured()) {
       return NextResponse.json({
-        output: "未检测到 DEEPSEEK_API_KEY，请在 apps/web/.env.local 中配置后使用该工具。",
+        output:
+          "当前部署未配置默认模型服务，请设置 AI_PROVIDER、AI_MODEL、AI_API_KEY（自定义接口再设置 AI_BASE_URL）后重启服务。当前草稿已保留。",
         provider: "none",
       });
     }
 
-    const baseUrl = (
-      process.env.DEEPSEEK_BASE_URL || "https://api.deepseek.com"
-    ).replace(/\/$/, "");
-    const model = process.env.DEEPSEEK_MODEL || "deepseek-chat";
-
-    const res = await fetch(`${baseUrl}/chat/completions`, {
-      method: "POST",
-      headers: {
-        Authorization: `Bearer ${process.env.DEEPSEEK_API_KEY}`,
-        "Content-Type": "application/json",
-      },
-      body: JSON.stringify({
-        model,
+    try {
+      const { text, provider, model } = await generateAIText({
+        system: PROMPTS[kind],
+        prompt: JSON.stringify({
+          target_program: targetProgram || "未指定",
+          student_slots: profile,
+          user_content: input || "请先根据我目前的信息给出清晰框架。",
+        }),
         temperature: 0.25,
-        messages: [
-          { role: "system", content: PROMPTS[kind] },
-          {
-            role: "user",
-            content: JSON.stringify({
-              target_program: targetProgram || "未指定",
-              student_slots: profile,
-              user_content: input || "请先根据我目前的信息给出清晰框架。",
-            }),
-          },
-        ],
-      }),
-      signal: AbortSignal.timeout(25000),
-    });
-
-    if (!res.ok) {
-      throw new Error(`DeepSeek tool HTTP ${res.status}`);
+        timeoutMs: 25000,
+      });
+      return NextResponse.json({ output: text, provider, model });
+    } catch (err) {
+      console.warn("[/api/agent/tool]", err);
+      const info = classifyAIError(err);
+      return NextResponse.json(
+        {
+          error: `申请工具生成失败：${info.label}。请稍后重试，当前草稿已保留。`,
+          code: info.code,
+        },
+        { status: 502 }
+      );
     }
-    const data = await res.json();
-    const output = data?.choices?.[0]?.message?.content ?? "未生成有效内容。";
-    return NextResponse.json({ output, provider: "deepseek" });
   } catch (err) {
     console.error("[/api/agent/tool]", err);
     return NextResponse.json(
