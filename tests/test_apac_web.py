@@ -81,9 +81,14 @@ class ApacWebTests(unittest.TestCase):
         unknown_cur = tuition("学费：本地生 $32,000、国际生 $50,000", "北美")
         self.assertEqual(unknown_cur, pending)
 
-        # Full decimal is preserved (no lookahead backtracking) and /期 or /学期 yields 待核.
-        for per_term_text in (
+        # Full decimal is preserved; explicit minimum terms are prorated, others yield 待核.
+        prorated = tuition(
             "学费：本地生 CAD $1,912.84、国际生 CAD $10,797.91/期（每年3期，最低3期）",
+            "北美",
+        )
+        self.assertEqual(prorated["minWan"], round(10797.91 * 3 * 4.67 / 10000, 1))
+        self.assertIn("按 3 期核算", prorated["display"])
+        for per_term_text in (
             "学费：国际生 CAD $10,797.91/期",
             "学费：国际生 CAD $25,000/学期",
             "学费：国际生 CAD $10,797.91/学期",

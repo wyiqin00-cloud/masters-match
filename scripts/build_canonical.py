@@ -225,6 +225,18 @@ _CNY_UNIT_AFTER = re.compile(
 )
 _CNY_UNIT_BEFORE = re.compile(r"每\s*(?:学年|年|学期|学分|门|课程)\s*[:：]?\s*$")
 _CNY_NOT_TUITION = re.compile(r"生活费|预算|总费用")
+_FUNDING_CONTEXT_RE = re.compile(
+    r"奖学金|助教|助研|助管|津贴|学费奖|奖助|fellowship|scholarship|stipend|award|funding|\bTA\b|\bRA\b",
+    re.I,
+)
+_TERM_UNIT_AFTER_RE = re.compile(
+    r"\s*(?:[/／]\s*(?:期|学期|学分|credit|term|semester)(?![A-Za-z])|per\s+(?:term|semester|credit)\b)",
+    re.I,
+)
+_MIN_TERMS_RE = re.compile(
+    r"(?:最低|至少|最少)\s*(\d+)\s*(?:个\s*)?(?:期|学期)|minimum\s+(?:of\s+)?(\d+)\s*(?:terms?|semesters?)",
+    re.I,
+)
 
 _DOLLAR_UNIT_AFTER = re.compile(
     r"\s*(?:元)?\s*(?:[/／]|每)\s*(?:学年|年|学期|期|学分|门|课程)"
@@ -299,6 +311,12 @@ def parse_cny_tuition_wan(text: str, region: str) -> dict[str, Any]:
         if yuan >= 1000:
             wan = round(yuan / 10000, 1)
             return {"minWan": wan, "maxWan": wan, "display": f"约 ¥{wan}万", "note": "原币"}
+    # North America periodic unit prices / 合计总价: prorate explicit minimum terms and pick
+    # explicit program totals before generic international-pair and $ total rules.
+    if region == "北美":
+        na_wan = _parse_na_dollar_tuition_wan(text)
+        if na_wan is not None:
+            return na_wan
     # Explicit domestic vs international pair: cross-border applicants pay the international
     # amount. Periodic unit prices or unconfirmed currencies never fall through to $ fallback.
     if "本地生" in text and ("国际生" in text or "国际学生" in text) and "学费" in text:
@@ -382,6 +400,152 @@ def parse_cny_tuition_wan(text: str, region: str) -> dict[str, Any]:
             return {"minWan": wan, "maxWan": wan, "display": f"约 ¥{wan}万 (按A${int(v):,})", "note": "汇率参考 1 AUD≈4.7 CNY"}
     return {"minWan": None, "maxWan": None, "display": "待核", "note": ""}
 
+def _is_term_unit_price(text: str, m: re.Match[str]) -> bool:
+    if _TERM_UNIT_AFTER_RE.match(text, m.end()):
+        return True
+    before = text[max(0, m.start() - 12):m.start()]
+    return bool(re.search(r"(?:每\s*(?:期|学期|学分)|单期|每期|每学期)\s*[:：]?\s*(?:CAD|USD)?\s*$", before, re.I))
+
+def _is_funding_amount(text: str, m: re.Match[str]) -> bool:
+    before_seg = re.split(r"[，,；;。\n]|以及", text[max(0, m.start() - 60):m.start()])[-1]
+    if _FUNDING_CONTEXT_RE.search(before_seg):
+        return True
+    after_seg = text[m.end():m.end() + 24]
+    return bool(
+        re.match(
+            r"\s*(?:/[^\s（(]{1,8}\s*)?[（(]?\s*(?:stipend|scholarship|fellowship|award|funding)\b",
+            after_seg,
+            re.I,
+        )
+    )
+
+def _parse_na_dollar_tuition_wan(text: str) -> dict[str, Any] | None:
+    matches = list(re.finditer(r"(?:(CAD|USD)\s*)?\$\s*([\d,]+(?:\.\d+)?)", text, re.I))
+    if not matches:
+        return None
+    pending = {"minWan": None, "maxWan": None, "display": "待核", "note": ""}
+    rates = [
+        m for m in matches
+        if _is_term_unit_price(text, m) and not _is_funding_amount(text, m)
+    ]
+
+    min_terms_m = _MIN_TERMS_RE.search(text)
+    if min_terms_m:
+        min_terms = int(min_terms_m.group(1) or min_terms_m.group(2))
+        if min_terms > 0 and rates:
+            def is_intl(m: re.Match[str]) -> bool:
+                seg = re.split(r"[、，,；;（）()]", text[:m.start()])[-1]
+                return bool(re.search(r"国际|international", seg, re.I))
+
+            intl_rates = [m for m in rates if is_intl(m)]
+            chosen = intl_rates[0] if intl_rates else rates[0]
+            scope_label = "国际生" if intl_rates else "标准费率"
+            cur = (chosen.group(1) or "USD").upper()
+            rate = float(chosen.group(2).replace(",", ""))
+            total = rate * min_terms
+            fx_rate = _CAD_RATE if cur == "CAD" else _USD_RATE
+            fx_note = _CAD_RATE_NOTE if cur == "CAD" else "汇率参考 1 USD≈7.2 CNY"
+            wan = round(total * fx_rate / 10000, 1)
+            return {
+                "minWan": wan,
+                "maxWan": wan,
+                "display": f"约 ¥{wan}万 (按 {min_terms} 期核算（{cur} 单价 × 期数）)",
+                "note": (
+                    f"期数假设：按最少 {min_terms} 期核算（{scope_label}{cur} ${rate:,.2f}/期 × {min_terms}"
+                    f" = {cur} ${total:,.2f}，未含杂费，延长学制另计）；{fx_note}"
+                ),
+            }
+        return pending
+
+    total_sum_m = None
+    mixed_total = False
+    for cand in re.finditer(r"合计约\s*(?:CAD|USD)?\s*\$?\s*(\d[\d,]*(?:\.\d+)?)(?:\s*/\s*\$?\s*(\d[\d,]*(?:\.\d+)?))?", text, re.I):
+        c_start = max(text.rfind("；", 0, cand.start()), text.rfind("。", 0, cand.start())) + 1
+        c_end_m = re.search(r"[；;。]", text[cand.end():])
+        c_end = cand.end() + c_end_m.start() if c_end_m else len(text)
+        clause = text[c_start:c_end]
+        if not _FUNDING_CONTEXT_RE.search(clause) and "分摊" not in clause and "生活费" not in clause and "杂费" not in clause:
+            total_sum_m = cand
+            break
+        mixed_total = True
+    if mixed_total and total_sum_m is None:
+        return pending
+    if total_sum_m:
+        cur = "CAD" if "CAD" in total_sum_m.group(0).upper() else "USD"
+        amt_str = total_sum_m.group(2) if total_sum_m.group(2) and ("非居民" in text or "国际生" in text) else total_sum_m.group(1)
+        v = float(amt_str.replace(",", ""))
+        if v >= 8000:
+            fx_rate = _CAD_RATE if cur == "CAD" else _USD_RATE
+            fx_note = _CAD_RATE_NOTE if cur == "CAD" else "汇率参考 1 USD≈7.2 CNY"
+            wan = round(v * fx_rate / 10000, 1)
+            return {
+                "minWan": wan,
+                "maxWan": wan,
+                "display": f"约 ¥{wan}万 (按合计总价 {cur} ${int(v):,})",
+                "note": f"项目合计学费口径；{fx_note}",
+            }
+
+    # Explicit residency-tier totals (only when >=2 distinct tiers with explicit $ totals).
+    def tier_rank(label: str) -> int:
+        if "国际" in label:
+            return 0
+        if "非居民" in label:
+            return 1
+        return 2
+    total_tiers = []
+    for m in re.finditer(r"(国际生|国际学生|非居民|州内居民|德州居民|本州居民)\s*(?:USD|CAD)?\s*\$\s*([\d,]{5,}(?:\.\d+)?)(?![\d.])", text):
+        after = text[m.end():m.end() + 12]
+        if _TERM_UNIT_AFTER_RE.match(after):
+            continue
+        if _FUNDING_CONTEXT_RE.search(text[max(0, m.start() - 20):m.start()]):
+            continue
+        cur = "CAD" if "CAD" in m.group(0) else "USD"
+        total_tiers.append((tier_rank(m.group(1)), float(m.group(2).replace(",", "")), cur))
+    tier_ranks = {t[0] for t in total_tiers}
+
+    if total_tiers and len(tier_ranks) >= 2:
+        total_tiers.sort(key=lambda x: x[0])
+        _, v, cur = total_tiers[0]
+        fx_rate = _CAD_RATE if cur == "CAD" else _USD_RATE
+        fx_note = _CAD_RATE_NOTE if cur == "CAD" else "汇率参考 1 USD≈7.2 CNY"
+        wan = round(v * fx_rate / 10000, 1)
+        return {
+            "minWan": wan,
+            "maxWan": wan,
+            "display": f"约 ¥{wan}万 (国际/非居民档 {cur} ${int(v):,})",
+            "note": f"国际申请人群档位口径（非州内居民档）；{fx_note}",
+        }
+
+    def is_na_candidate_total(m: re.Match[str]) -> bool:
+        before = text[max(0, m.start() - 20):m.start()]
+        if re.search(r"(?:\b(?:Fall|Spring|Summer|Winter)|第?[一二三四]\s*学期)\s*$", before, re.I):
+            return False
+        if is_program_total_dollar(text, m.start(), m.end()):
+            return True
+        after = text[m.end():m.end() + 16]
+        return bool(re.match(r"\s*/学年", after) and "（Fall" in text[m.end():m.end() + 60])
+
+    vals = [
+        (float(m.group(2).replace(",", "")), (m.group(1) or "USD").upper())
+        for m in matches
+        if float(m.group(2).replace(",", "")) >= 8000
+        and is_na_candidate_total(m)
+    ]
+    has_pair_labels = "本地生" in text and ("国际生" in text or "国际学生" in text)
+    if vals and not has_pair_labels:
+        v, cur = vals[0]
+        fx_rate = _CAD_RATE if cur == "CAD" else _USD_RATE
+        fx_note = _CAD_RATE_NOTE if cur == "CAD" else "汇率参考 1 USD≈7.2 CNY"
+        wan = round(v * fx_rate / 10000, 1)
+        return {
+            "minWan": wan,
+            "maxWan": wan,
+            "display": f"约 ¥{wan}万 (按{cur} ${int(v):,})" if cur == "CAD" else f"约 ¥{wan}万 (按${int(v):,})",
+            "note": fx_note,
+        }
+    if rates:
+        return pending
+    return None
 EXAM_KEYWORD_RE = re.compile(
     r"(?<![A-Za-z])(?:IELTS|TOEFL|PTE)(?![A-Za-z])|雅思|托福|Duolingo|多邻国",
     re.I,
