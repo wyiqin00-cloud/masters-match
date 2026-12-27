@@ -41,6 +41,8 @@ export function fallbackRegexExtract(text: string): StudentProfile {
       ieltsReading: null,
       ieltsWriting: null,
       ieltsSpeaking: null,
+      toeflReading: null, toeflListening: null, toeflWriting: null, toeflSpeaking: null,
+      greVerbal: null,
       toeflOverall: toefl,
       cet6Score: null,
       standardizedTest: gmat != null ? "GMAT" : gre != null ? "GRE" : null,
