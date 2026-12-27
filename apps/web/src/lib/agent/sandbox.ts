@@ -8,7 +8,7 @@ import { findCityForSchool } from "./cities";
 import {
   durationBucket,
   estimateAnnualLivingWan,
-  estimateLivingCostWan,
+  estimateTotalCostWan,
   ieltsShortfall,
   parseQsRank,
 } from "./sandbox-shared";
@@ -89,17 +89,18 @@ function toCard(
     tuitionWan: item.tuitionWan,
     kind: item.kind,
   });
-  const tuitionWan = item.tuitionWan !== null && item.tuitionWan > 0 ? item.tuitionWan : null;
-  const livingWan = estimateLivingCostWan(
+  const tuitionWan =
+    fee.kind === "free"
+      ? 0
+      : item.tuitionWan !== null && item.tuitionWan > 0
+        ? item.tuitionWan
+        : null;
+  const cost = estimateTotalCostWan(
+    fee.kind === "free" ? 0 : tuitionWan,
     estimateAnnualLivingWan(cityInfo, item.country),
     item.durationMonths
   );
-  const estimatedTotalWan =
-    fee.kind === "free"
-      ? Math.round(livingWan * 10) / 10
-      : tuitionWan !== null
-        ? Math.round((tuitionWan + livingWan) * 10) / 10
-        : null;
+  const estimatedTotalWan = cost.totalWan;
   const program = programById.get(item.id);
   const eligibility = program
     ? assessEligibility(
@@ -114,6 +115,7 @@ function toCard(
   if (eligibility.status === "不符合") tier = "冲刺";
   else if (eligibility.status === "待核验" && tier === "保底") tier = "匹配";
   const competitiveness = competitivenessFromTier(tier, eligibility.status);
+
 
   const tags: string[] = [];
   if (item.testPolicy === "必需") tags.push("必交GMAT/GRE");
@@ -320,20 +322,24 @@ export function evaluateSandbox(
       unknownFeePool.push(card);
       continue;
     }
-    const costToCheck = state.includeLiving
-      ? (card.estimatedTotalWan ?? card.tuitionWan!)
-      : card.tuitionWan!;
-    if (state.budgetWan < 999 && costToCheck > state.budgetWan) {
-      overBudgetCount += 1;
-      budgetExits.push({
-        id: card.id,
-        schoolName: card.schoolName,
-        name: card.name,
-        costWan: Math.round(costToCheck * 10) / 10,
-        overByWan: Math.round((costToCheck - state.budgetWan) * 10) / 10,
-      });
-      if (card.cityInfo?.city === "伦敦") londonCutCount += 1;
-      continue;
+    const costToCheck = state.includeLiving ? card.estimatedTotalWan : card.tuitionWan;
+    if (state.budgetWan < 999) {
+      if (costToCheck === null) {
+        unknownFeePool.push(card);
+        continue;
+      }
+      if (costToCheck > state.budgetWan) {
+        overBudgetCount += 1;
+        budgetExits.push({
+          id: card.id,
+          schoolName: card.schoolName,
+          name: card.name,
+          costWan: Math.round(costToCheck * 10) / 10,
+          overByWan: Math.round((costToCheck - state.budgetWan) * 10) / 10,
+        });
+        if (card.cityInfo?.city === "伦敦") londonCutCount += 1;
+        continue;
+      }
     }
 
     strictMatched.push(card);

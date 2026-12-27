@@ -86,6 +86,7 @@ export function mergeSandboxIntoProfile(
       ...base.preferences,
       targetRegions,
       budgetMaxWan: state.budgetWan === 999 ? null : state.budgetWan,
+      budgetIncludeLiving: state.includeLiving,
       careerDirections,
     },
   };
