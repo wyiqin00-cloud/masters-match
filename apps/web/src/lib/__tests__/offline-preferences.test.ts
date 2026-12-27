@@ -13,3 +13,15 @@ it.each([
 ] as const)("only records confirmed preferences for %s", (text, expected) => {
   expect(extractDeterministicSlots(text).updated_slots).toEqual(expected);
 });
+
+it.each([
+  ["不考虑英国、美国，只想去新加坡", { regions_pref: "新加坡" }],
+  ["不考虑英国和美国", {}],
+  ["不考虑英国、美国", {}],
+  ["英国、美国", { regions_pref: "北美、欧洲" }],
+] as const)("preserves the scope of enumerated preferences in %s", (message, expected) => {
+  expect(extractDeterministicSlots(message, "regions_pref").updated_slots).toEqual(expected);
+});
+it.each(["预算30万左右", "预算30万上下"])("does not turn %s into a ceiling", text => {
+  expect(extractDeterministicSlots(text, "budget").updated_slots.budget).toBeUndefined();
+});
