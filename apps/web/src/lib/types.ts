@@ -63,6 +63,7 @@ export interface ProgramEvent {
 }
 
 export interface ProgramLingnan {
+  supported?: boolean;
   relationship: string;
   caseSummary: string;
   fitAnalysis: string;
@@ -153,6 +154,9 @@ export interface AtomicRule {
 }
 
 export interface AlumniCase {
+  candidateProgramId?: string;
+  isProgramCase?: boolean;
+  thirdParty?: boolean;
   id: string;
   schoolId: string;
   programId: string;
@@ -177,7 +181,8 @@ export interface SourceRecord {
   host: string;
   title: string;
   checkedAt: string;
-  evidenceClass: "official" | "case" | "third_party" | "insider";
+  uses?: string[];
+  evidenceClass: "unknown" | "official" | "case" | "third_party" | "insider";
 }
 
 export interface DatasetStats {

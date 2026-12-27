@@ -1,12 +1,4 @@
-"""
-Clean adapter from official GitHub `main` unified dataset (`build/unified/*.json`)
-to `apps/web/src/data/canonical/*.json` so all TypeScript UI/API contracts work seamlessly
-while upgrading to:
-  - 148 reconciled institutions (RESTORES Singapore 3 + Australia 6, fixes S15/S17 misalignment!)
-  - 1,046 canonical programs (640 verified!)
-  - 2,653 official sources + 213 anonymized cases + compact key rules
-  - Explicit unknown markers (never null -> 0, never fabricated acceptance rates)
-"""
+"""Experimental UUID preview only. Production uses scripts/build_canonical.py."""
 
 from __future__ import annotations
 
@@ -19,7 +11,7 @@ from typing import Any
 
 ROOT = Path(__file__).resolve().parent.parent
 UNIFIED_DIR = Path(os.environ.get("MASTERS_UNIFIED_DIR", ROOT / "build" / "unified"))
-OUT_DIR = ROOT / "apps" / "web" / "src" / "data" / "canonical"
+OUT_DIR = ROOT / "build" / "unified-preview"
 
 SCHOOL_ZH_MAP = {
     "london-school-of-economics-and-political-science": "伦敦政治经济学院",
