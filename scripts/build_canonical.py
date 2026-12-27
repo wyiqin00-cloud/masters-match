@@ -13,6 +13,7 @@ verification status, and explicit unknown markers.
 
 from __future__ import annotations
 
+import datetime
 import csv
 import hashlib
 import json
@@ -380,8 +381,42 @@ def _is_advisory_segment(text: str, start_pos: int, overall_seg: str) -> bool:
     return bool(re.search(r"(?:建议|指导线|指导性)[^。；\n]{0,4}[:：]", overall_seg[:16]))
 
 
-def infer_ielts_min(text: str) -> tuple[float | None, float | None]:
+def has_no_hard_language_min(text: str, exam: str | None = None) -> bool:
     if not text:
+        return False
+    clauses = [c for c in re.split(r"[；;。\n]", text) if c.strip()]
+    has_prog_min = any(
+        (re.search(r"(?:本项目|该项目|项目|专业)[^；;。]{0,15}(?:要求|最低)", c)
+         or re.search(r"requires?\s+|minimum\s*(?:of\s*)?", c, re.I))
+        and re.search(r"(?:IELTS|雅思|TOEFL|托福)[^\d]{0,6}\d", c, re.I)
+        for c in clauses
+    )
+    for c in clauses:
+        m = re.search(
+            r"无硬性最低|无最低分要求|不设(?:全校)?最低分|没有最低分要求|no\s+(?:hard\s+|official\s+)?minimum\b",
+            c,
+            re.I,
+        )
+        if not m:
+            continue
+        before_m = c[:m.start()]
+        has_ielts_before = bool(re.search(r"IELTS|雅思", before_m, re.I))
+        has_toefl_before = bool(re.search(r"TOEFL|托福", before_m, re.I))
+        applies_to = None
+        if has_toefl_before and not has_ielts_before:
+            applies_to = "toefl"
+        elif has_ielts_before and not has_toefl_before:
+            applies_to = "ielts"
+        if exam and applies_to and applies_to != exam:
+            continue
+        if ("全校" in c or "university level" in c.lower()) and has_prog_min:
+            continue
+        return True
+    return False
+
+
+def infer_ielts_min(text: str) -> tuple[float | None, float | None]:
+    if not text or has_no_hard_language_min(text, "ielts"):
         return None, None
     overall = None
     sub = None
@@ -409,7 +444,7 @@ def infer_ielts_min(text: str) -> tuple[float | None, float | None]:
     return overall, sub
 
 def infer_toefl_min(text: str) -> int | None:
-    if not text:
+    if not text or has_no_hard_language_min(text, "toefl"):
         return None
     for overall_seg, _, prefix, pos in exam_segments(text, r"TOEFL|托福"):
         if re.search(r"(?:平均|均分)[^；;。]{0,20}$", prefix):
@@ -443,12 +478,63 @@ def infer_test_policy(text: str) -> str:
         return "待核"
     return "待核"
 
+_APAC_NEG_WAIVER_RE = re.compile(
+    r"不可豁免|不提供豁免|不能豁免|无豁免|no\s+waiver|waiver\s+(?:not\s+allowed|not\s+available)|not\s+waivable",
+    re.I,
+)
+
+
+def infer_apac_test_policy(exam_text: str, lang_text: str) -> str:
+    if exam_text:
+        neg_waiver = bool(_APAC_NEG_WAIVER_RE.search(exam_text))
+        if neg_waiver:
+            if any(k in exam_text for k in ("必需", "必须", "required", "强制", "须")):
+                return "必需"
+            return "待核"
+        if infer_test_policy(exam_text) == "可选/可豁免":
+            return "可选/可豁免"
+    return infer_test_policy(lang_text)
+
 def infer_deadline_status(intake_text: str, deadline_text: str, eu_availability: str | None = None) -> str:
     if eu_availability == "closed":
         return "已截止"
     joined = f"{intake_text} {deadline_text}"
-    if "已截止" in joined or "关闭" in joined and "满额后可能关闭" not in joined:
+    if "已截止" in joined or "已关闭" in joined:
         return "已截止"
+    today = datetime.date.today()
+    # Explicit close date or range end date already in the past (no "已关闭" wording needed).
+    for m in re.finditer(r"(?:(20\d{2})\s*年\s*)?(\d{1,2})\s*月\s*(\d{1,2})\s*日\s*(?:23:\d{2}\s*(?:PT|ET|UTC)?\s*)?\s*(?:关闭|截止|结束)", joined):
+        if m.group(1):
+            yr = int(m.group(1))
+        else:
+            prior_years = re.findall(r"(20\d{2})\s*年", joined[:m.start()])
+            yr = int(prior_years[-1]) if prior_years else today.year
+        try:
+            dt = datetime.date(yr, int(m.group(2)), int(m.group(3)))
+        except ValueError:
+            continue
+        if dt < today:
+            has_future_close = False
+            for fm in re.finditer(r"截止\s*(?:(20\d{2})\s*年\s*)?(\d{1,2})\s*月\s*(\d{1,2})\s*日|截止\s*(20\d{2})-(\d{1,2})-(\d{1,2})|(?:(20\d{2})\s*年\s*)?(\d{1,2})\s*月\s*(\d{1,2})\s*日\s*(?:\d{1,2}:\d{2}\s*)?截止", joined):
+                try:
+                    if fm.group(4):
+                        fdt = datetime.date(int(fm.group(4)), int(fm.group(5)), int(fm.group(6)))
+                    elif fm.group(8):
+                        fyr = int(fm.group(7)) if fm.group(7) else today.year
+                        fdt = datetime.date(fyr, int(fm.group(8)), int(fm.group(9)))
+                    else:
+                        fyr = int(fm.group(1)) if fm.group(1) else today.year
+                        fdt = datetime.date(fyr, int(fm.group(2)), int(fm.group(3)))
+                except ValueError:
+                    continue
+                if fdt >= today:
+                    has_future_close = True
+                    break
+            if not has_future_close:
+                return "已截止"
+    # Not recruiting in the current Fall 2027 cycle (next cohort later): not "当届有效".
+    if re.search(r"(?:Fall\s*2027|2027\s*秋(?:季)?)[^。；]{0,12}(?:预计)?(?:不招生|不接收申请|不接受申请)", joined):
+        return "待核"
     if "滚动" in joined or "rolling" in joined.lower():
         return "滚动招生"
     if "2027" in joined or "2026-" in joined or "2027-" in joined:
@@ -1204,6 +1290,7 @@ def main() -> None:
             tuition = parse_cny_tuition_wan(tuition_raw, region)
             tuition["note"] = tuition_raw
         lang_raw = mf("语言")
+        exam_raw = mf("统考初试", "考试", "考核", "考试方式")
         ielts_min, ielts_sub = infer_ielts_min(lang_raw)
         toefl_min = infer_toefl_min(lang_raw)
         dur_raw = mf("学制")
@@ -1257,8 +1344,8 @@ def main() -> None:
                 "ieltsMin": ielts_min,
                 "ieltsSubMin": ielts_sub,
                 "toeflMin": toefl_min,
-                "standardizedTests": mf("统考初试", "考试", "考核", "考试方式"),
-                "testPolicy": "按路径核对" if sections else infer_test_policy(lang_raw),
+                "standardizedTests": exam_raw,
+                "testPolicy": "按路径核对" if sections else infer_apac_test_policy(exam_raw, lang_raw),
                 "research": "",
                 "internship": "",
                 "recommendations": mf("推荐"),
