@@ -57,6 +57,58 @@ class ApacWebTests(unittest.TestCase):
                 self.assertIsNone(p["tuition"]["minWan"], p["name"])
                 self.assertIsNone(p["tuition"]["maxWan"])
 
+    def test_international_tuition_preferred_for_explicit_domestic_pair(self):
+        tuition = build_canonical.parse_cny_tuition_wan
+        pending = {"minWan": None, "maxWan": None, "display": "待核", "note": ""}
+
+        ubc = tuition("2027 intake学费：本地生 CAD $46,322、国际生 CAD $75,436（Sauder官网学费表）；学生杂费约 CAD $1,119", "北美")
+        self.assertEqual(ubc["minWan"], 35.2)
+        self.assertEqual(ubc["maxWan"], 35.2)
+        self.assertIn("CAD $75,436", ubc["display"])
+        self.assertNotIn("USD", ubc["note"])
+        self.assertIn("4.67", ubc["note"])
+        self.assertIn("2026-12-24", ubc["note"])
+        self.assertIn("boc.cn", ubc["note"])
+        self.assertIn("46,322", ubc["note"])
+
+        # Explicit USD pair keeps USD label and the existing USD reference rate, never CAD.
+        usd_pair = tuition("学费：本地生 USD $32,000、国际生 USD $50,000", "北美")
+        self.assertEqual(usd_pair["minWan"], 36.0)
+        self.assertIn("USD $50,000", usd_pair["display"])
+        self.assertNotIn("CAD", usd_pair["display"])
+
+        # Unconfirmed currency in pair is not converted.
+        unknown_cur = tuition("学费：本地生 $32,000、国际生 $50,000", "北美")
+        self.assertEqual(unknown_cur, pending)
+
+        # Full decimal is preserved (no lookahead backtracking) and /期 or /学期 yields 待核.
+        for per_term_text in (
+            "学费：本地生 CAD $1,912.84、国际生 CAD $10,797.91/期（每年3期，最低3期）",
+            "学费：国际生 CAD $10,797.91/期",
+            "学费：国际生 CAD $25,000/学期",
+            "学费：国际生 CAD $10,797.91/学期",
+        ):
+            self.assertEqual(tuition(per_term_text, "北美"), pending, per_term_text)
+
+        # Living/housing/stipend/fee contexts never enter total tuition via $ fallback.
+        for non_tuition in (
+            "校外住宿与生活等估算：本地学生 $26,835/年、国际学生 $27,085/年（含健康保险）",
+            "学费另计；生活费约 $25,000/年",
+            "学费另计；住宿费 $25,000",
+            "学费另计；奖学金最高 $25,000",
+            "学费另计；押金 $25,000",
+        ):
+            self.assertEqual(tuition(non_tuition, "北美"), pending, non_tuition)
+
+        # Plain program total in USD with a tuition label still works.
+        plain_total = tuition("2026–2027学费约 $63,350（不含杂费）", "北美")
+        self.assertEqual(plain_total["minWan"], 45.6)
+
+        canonical_page = self.pages[0]
+        ubc_rec = next(p for p in canonical_page if p["id"] == "masters.reczz28mcDEnP4Ky")
+        self.assertEqual(ubc_rec["tuition"]["minWan"], 35.2)
+        self.assertIn("75,436", ubc_rec["tuition"]["display"])
+
     def test_fudan_rank_and_exam_are_not_shared(self):
         for page in self.pages:
             count = 0
@@ -130,3 +182,61 @@ class ApacWebTests(unittest.TestCase):
             if "香港中文大学（深圳）" in p["schoolNameZh"] and p["name"] == "MSc in Financial Engineering"
         )
         self.assertEqual(cuhk_fe["durationMonths"], 24)
+
+    def test_apac_test_policy_prefers_optional_exam_clause(self):
+        policy = build_canonical.infer_apac_test_policy
+        lang = "本科非英语授课须雅思6.5或托福iBT 100，托福新量表另核"
+        self.assertEqual(policy("GMAT或GRE可选", lang), "可选/可豁免")
+        self.assertEqual(
+            policy("GMAT或GRE可选；2024年1月1日起参加的GMAT、GRE、托福及雅思须线下考试", lang),
+            "可选/可豁免",
+        )
+        for fallback_lang in ("", lang, "GMAT不强制", "GRE无需提交"):
+            self.assertEqual(policy("", fallback_lang), build_canonical.infer_test_policy(fallback_lang))
+        mfe_exam = "岭院申请人须GMAT或GRE普通考试，申请时五年内。南洋理工SPMS特定豁免不适用"
+        self.assertEqual(policy(mfe_exam, lang), build_canonical.infer_test_policy(lang))
+        self.assertEqual(policy("GMAT或GRE可选，限单学位", lang), "可选/可豁免")
+
+    def test_ntu_optional_gmat_policies_in_canonical(self):
+        ev_list = json.loads((ROOT / "data" / "details" / "evidence.json").read_text(encoding="utf-8"))
+        optional_keys = {
+            tuple(ev["key"])
+            for ev in ev_list
+            if not ev.get("reviewOnly")
+            and len(ev.get("key") or []) == 4
+            and ev["key"][0] == "S15"
+            and ev.get("fields", {}).get("考试") == "GMAT或GRE可选"
+        }
+        self.assertEqual(len(optional_keys), 4)
+
+        canonical = self.pages[0]
+        by_id = {p["id"]: p for p in canonical}
+        expected_ids = {
+            "ao.6a859d95cb92",
+            "ao.4655b8405d85",
+            "ao.95a1c309ec19",
+            "ao.47e15c1e0af9",
+        }
+        matched = [
+            p for p in canonical
+            if p["schoolId"] == "s15" and any(
+                k[1] == p["unit"] and k[2] == p["disciplineRaw"] and k[3] == p["route"]
+                for k in optional_keys
+            )
+        ]
+        self.assertEqual({p["id"] for p in matched}, expected_ids)
+        for pid in expected_ids:
+            self.assertEqual(by_id[pid]["admissions"]["testPolicy"], "可选/可豁免")
+            self.assertIn("GMAT或GRE可选", by_id[pid]["admissions"]["standardizedTests"])
+
+        nus_fin = by_id["ao.89f006538485"]
+        self.assertEqual(nus_fin["admissions"]["standardizedTests"], "GMAT/GRE可选，限单学位")
+        self.assertEqual(nus_fin["admissions"]["testPolicy"], "可选/可豁免")
+        self.assertEqual(by_id["ao.9a0821156109"]["admissions"]["testPolicy"], "待核")
+
+
+def test_apac_test_policy_negated_waiver_not_optional():
+    policy = build_canonical.infer_apac_test_policy
+    assert policy("GRE 必须提交，不可豁免", "IELTS 6.5") not in ("可选/可豁免", "免除/不要求")
+    assert policy("GMAT required; no waiver allowed", "IELTS 6.5") not in ("可选/可豁免", "免除/不要求")
+    assert policy("GMAT或GRE可选", "IELTS 6.5") == "可选/可豁免"

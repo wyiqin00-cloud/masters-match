@@ -4,15 +4,18 @@ import {
   DEFAULT_SANDBOX_STATE,
   evaluateSandbox,
 } from "@/lib/agent/sandbox";
+import { getAIPublicStatus } from "@/lib/ai";
 
 export default function HomePage() {
   const initialEvaluation = evaluateSandbox(DEFAULT_SANDBOX_STATE);
+  const aiStatus = getAIPublicStatus();
 
   return (
     <SandboxStudio
       initialEvaluation={initialEvaluation}
       atlasSchools={getAtlasSchools()}
-      toolsAvailable={Boolean(process.env.DEEPSEEK_API_KEY?.trim())}
+      toolsAvailable={aiStatus.available}
+      aiDisplayName={aiStatus.displayName}
     />
   );
 }
