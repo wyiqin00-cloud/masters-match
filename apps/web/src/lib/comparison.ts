@@ -10,6 +10,7 @@ export function comparisonCost(p: CanonicalProgram) {
   if (fee.kind !== "known" || !minWan || !p.durationMonths) return "学费或学制待核，暂不估算总额";
   const annual = estimateAnnualLivingWan(findCityForSchool(p.schoolId, p.country), p.country);
   const living = estimateLivingCostWan(annual, p.durationMonths);
+  if (living === null) return "学费或学制待核，暂不估算总额";
   const range = maxWan && maxWan > minWan ? "–" + (maxWan + living).toFixed(1) : "";
   return `约 ${(minWan + living).toFixed(1)}${range} 万元（学费 + ${p.durationMonths} 个月生活费约 ${living.toFixed(1)} 万元，未扣奖助）`;
 }
