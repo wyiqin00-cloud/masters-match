@@ -117,6 +117,23 @@ function ProfileEditor() {
   };
 
   const saveAndGo = (goDiscover: boolean) => {
+    const toeflValues = [
+      draft.eligibility.toeflReading,
+      draft.eligibility.toeflListening,
+      draft.eligibility.toeflWriting,
+      draft.eligibility.toeflSpeaking,
+    ];
+    if (
+      (draft.eligibility.toeflOverall !== null &&
+        (!Number.isInteger(draft.eligibility.toeflOverall) ||
+          draft.eligibility.toeflOverall < 0 ||
+          draft.eligibility.toeflOverall > 120)) ||
+      toeflValues.some((v) => v !== null && (!Number.isInteger(v) || v < 0 || v > 30))
+    ) {
+      setError("托福总分须为 0–120 的整数，单项成绩须为 0–30 的整数");
+      return;
+    }
+    setError(null);
     const confirmed: StudentProfile = {
       ...draft,
       confirmed: true,
@@ -522,6 +539,34 @@ function ProfileEditor() {
                       }
                       className={inputCls(draft.eligibility.toeflOverall !== null)}
                     />
+                  </div>
+                </Field>
+                <Field label="托福单项 (读/听/写/说)">
+                  <div className="grid grid-cols-4 gap-1.5">
+                    {(
+                      [
+                        ["toeflReading", "读"],
+                        ["toeflListening", "听"],
+                        ["toeflWriting", "写"],
+                        ["toeflSpeaking", "说"],
+                      ] as const
+                    ).map(([k, lbl]) => (
+                      <input
+                        key={k}
+                        type="number"
+                        step={1}
+                        min={0}
+                        max={30}
+                        value={draft.eligibility[k] ?? ""}
+                        onChange={(e) =>
+                          updateElig({
+                            [k]: e.target.value ? Number(e.target.value) : null,
+                          })
+                        }
+                        placeholder={lbl}
+                        className={cn(inputCls(draft.eligibility[k] !== null), "px-2 text-center")}
+                      />
+                    ))}
                   </div>
                 </Field>
                 <Field label="GMAT 成绩">

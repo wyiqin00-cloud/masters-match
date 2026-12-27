@@ -617,16 +617,60 @@ export function evaluateRulesDeterministic(
         };
       }
       if (targetMin !== null) {
-        return ev.toeflOverall >= targetMin
-          ? { status: "符合", nextStep: null, missing: [] }
-          : {
-              status: "不符合",
-              nextStep:
-                studentScale === "new"
-                  ? `托福新制总分 ${ev.toeflOverall} < ${targetMin}（1–6 分制），需继续刷分`
-                  : `托福 ${ev.toeflOverall} < ${targetMin}，需继续刷分`,
-              missing: [],
-            };
+        if (studentScale === "new") {
+          return ev.toeflOverall >= targetMin
+            ? { status: "符合", nextStep: null, missing: [] }
+            : {
+                status: "不符合",
+                nextStep: `托福新制总分 ${ev.toeflOverall} < ${targetMin}（1–6 分制），需继续刷分`,
+                missing: [],
+              };
+        }
+        const sectionMins = parseToeflSectionMinimums(engText);
+        const specs = [
+          ["阅读", ev.toeflReading, sectionMins.reading],
+          ["听力", ev.toeflListening, sectionMins.listening],
+          ["写作", ev.toeflWriting, sectionMins.writing],
+          ["口语", ev.toeflSpeaking, sectionMins.speaking],
+        ] as const;
+        const hasSectionMin = specs.some(([, , min]) => min !== null);
+        const below = specs.filter(([, score, min]) => min !== null && score !== null && score < min);
+        const belowText = below.map(([, score, min]) => `${score} < ${min}`).join("；");
+        const belowLabeled = below
+          .map(([label, score, min]) => `${label} ${score} < ${min}，差 ${min! - score!} 分`)
+          .join("；");
+        const sectionLineText = specs
+          .filter(([, , min]) => min !== null)
+          .map(([label, , min]) => `${label} ${min}`)
+          .join("、");
+        if (ev.toeflOverall < targetMin) {
+          return {
+            status: "不符合",
+            nextStep: `托福 ${ev.toeflOverall} < ${targetMin}，需继续刷分${belowLabeled ? `；${belowLabeled}` : ""}`,
+            missing: [],
+          };
+        }
+        if (!hasSectionMin) {
+          return { status: "符合", nextStep: null, missing: [] };
+        }
+        if (below.length > 0) {
+          return {
+            status: "不符合",
+            nextStep: `托福总分已达标，但单项未达标：${belowLabeled}`,
+            missing: [],
+          };
+        }
+        const missingLabels = specs
+          .filter(([, score, min]) => min !== null && score === null)
+          .map(([label]) => label);
+        if (missingLabels.length > 0) {
+          return {
+            status: "待核",
+            nextStep: `总分已达标（${ev.toeflOverall} ≥ ${targetMin}），四项仍待核对，请补填：${missingLabels.join("、")}；各单项要求：${sectionLineText}`,
+            missing: ["托福四个单项成绩"],
+          };
+        }
+        return { status: "符合", nextStep: null, missing: [] };
       }
       const targetLabel = studentScale === "new" ? "新制（1–6 分）" : "旧制（0–120）";
       const listedLine =
@@ -974,6 +1018,58 @@ export function evaluateRulesDeterministic(
     studentMissing: Array.from(studentMissing),
     programMissing: Array.from(programMissing),
   };
+}
+
+function parseToeflSectionMinimums(text: string): {
+  reading: number | null;
+  listening: number | null;
+  writing: number | null;
+  speaking: number | null;
+} {
+  const mins = { reading: null as number | null, listening: null as number | null, writing: null as number | null, speaking: null as number | null };
+  const label = "(?:阅读|听力|写作|口语|reading|listening|writing|speaking|[RLWS])";
+  const strongRe = new RegExp(
+    String.raw`(?:^|[^A-Za-z])(${label}(?:\s*(?:\/|、|和|与|及|,|，|and)\s*${label})*)\s*(?:分数)?\s*(?:≥|>=|至少|不低于|最低(?:要求)?)\s*(\d+(?:\.\d+)?)(?![\d.])`,
+    "gi"
+  );
+  const codeRe = /(?:^|[^A-Za-z])([RLWS])\s*(\d+(?:\.\d+)?)(?![\d.])/g;
+  const bareLabelRe = new RegExp(String.raw`(?:^|[^A-Za-z])(${label})\s*(\d+(?:\.\d+)?)(?![\d.])`, "gi");
+  const skipRe = /平均|均分|班级画像|录取者|policy|目标分|入学后|第1学期|未设最低|无最低|不设最低/i;
+  const hasOverallRe = /TOEFL(?:\s+iBT)?\s*(?:总分)?\s*(?:≥|>=|至少)?\s*\d{2,3}|托福(?:总分)?\s*\d{2,3}/i;
+
+  const apply = (labelsText: string, value: number) => {
+    for (const token of labelsText.match(new RegExp(label, "gi")) ?? []) {
+      const lower = token.toLowerCase();
+      if (token === "阅读" || lower === "reading" || token.toUpperCase() === "R") mins.reading = value;
+      else if (token === "听力" || lower === "listening" || token.toUpperCase() === "L") mins.listening = value;
+      else if (token === "写作" || lower === "writing" || token.toUpperCase() === "W") mins.writing = value;
+      else if (token === "口语" || lower === "speaking" || token.toUpperCase() === "S") mins.speaking = value;
+    }
+  };
+
+  for (const rawClause of text.split(/[；;。\n]/)) {
+    if (!rawClause || skipRe.test(rawClause)) continue;
+    const tIdx = rawClause.search(/toefl|托福/i);
+    if (tIdx < 0) continue;
+    const after = rawClause.slice(tIdx);
+    const other = after.search(/ielts|雅思|pte|cael|duolingo|多邻国/i);
+    const clause = other > 0 ? after.slice(0, other) : after;
+    for (const match of clause.matchAll(strongRe)) {
+      const value = Number(match[2]);
+      if (Number.isInteger(value) && value <= 30) apply(match[1], value);
+    }
+    if (hasOverallRe.test(clause)) {
+      for (const match of clause.matchAll(codeRe)) {
+        const value = Number(match[2]);
+        if (Number.isInteger(value) && value <= 30) apply(match[1], value);
+      }
+      for (const match of clause.matchAll(bareLabelRe)) {
+        const value = Number(match[2]);
+        if (Number.isInteger(value) && value <= 30) apply(match[1], value);
+      }
+    }
+  }
+  return mins;
 }
 
 function hasPrerequisiteRequirement(text: string): boolean {
