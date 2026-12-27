@@ -28,6 +28,12 @@ export function extractDeterministicSlots(message: string, asked?: SlotKey, prev
     updated[asked] = text;
     return result;
   }
+  // A bare answer to the rank question is the student's own claim — record it
+  // as typed (前15% / 前 15 / 15%) instead of dropping it (#52 验收2).
+  if (asked === "rank" && /^(?:前\s*\d+(?:\.\d+)?\s*%?|百分之[一二三四五六七八九十]+)$/.test(text)) {
+    updated.rank = text.replace(/\s+/g, " ");
+    return result;
+  }
   const current = text.split(/[,，。；;]/).filter(c => !/希望|想去|目标|打算|计划|申请|准备|将来|想读|考虑|明年/.test(c));
   const grade = current.find(c => /目前|现在|在读/.test(c))?.match(/大[一二三四五]|研[一二三]|已毕业|已工作|gap\s*year/i)
     ?? current.join("，").match(/大[一二三四五]|研[一二三]|已毕业|已工作|gap\s*year/i);
