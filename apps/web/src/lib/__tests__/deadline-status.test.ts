@@ -257,3 +257,13 @@ describe("deadlineStatus fallback for single-route admissions.deadlines (#146)",
     }
   });
 });
+
+it("applies the Hong Kong calendar boundary only to confirmed final deadlines", () => {
+  const hk = getData().programs.filter(p => p.region === "香港");
+  const city = hk.find(p => p.name === "MSc in FinTech and Digital Assets")!;
+  const hku = hk.find(p => p.name === "Master of Finance")!;
+  expect(resolveDeadlineStatus({ ...city, deadlineStatus: "滚动招生" }, new Date("2026-12-31T15:59:59Z"))).toBe("滚动招生");
+  expect(resolveDeadlineStatus(city, new Date("2026-12-31T16:00:00Z"))).toBe("已截止");
+  expect(resolveDeadlineStatus(hku, new Date("2027-02-27T00:00:00+08:00"))).toBe("待核");
+  expect(hk.every(p => p.admissions.deadlines.includes("学制与申请见来源"))).toBe(true);
+});

@@ -1651,6 +1651,12 @@ def main() -> None:
             [src_id_for_url(u) for u in urls] + prov["sourceIds"]
         ))
 
+    if __package__:
+        from .hk_study_dates import apply_hk_dates
+    else:
+        from hk_study_dates import apply_hk_dates
+    apply_hk_dates(programs_list, sources_map)
+
     # Write canonical files
     schools_out = sorted(schools_map.values(), key=lambda x: (x["region"], x["nameEn"]))
     stats = {

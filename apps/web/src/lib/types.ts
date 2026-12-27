@@ -95,6 +95,8 @@ export interface CanonicalProgram {
   riskNotes: string;
   intake: string;
   deadlineStatus: string;
+  finalDeadline?: string;
+  nextRoundDate?: string;
   durationText: string;
   durationMonths: number | null;
   campus: string;
