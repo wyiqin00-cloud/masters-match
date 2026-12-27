@@ -233,7 +233,7 @@ export function OpeningCurtain() {
             </span>
           </div>
           <div className="text-[10px] sm:text-[11px] tracking-[0.3em] text-ink-muted">
-            1,051 硕博路径 · 3,020 官方信源
+            1,051 硕博路径 · 多来源可回查
           </div>
         </motion.div>
       </motion.div>
