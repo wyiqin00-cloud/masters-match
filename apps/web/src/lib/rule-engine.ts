@@ -441,22 +441,62 @@ export function evaluateRulesDeterministic(
     });
   } else if (policy === "必需") {
     const hasScore = ev.gmatScore !== null || ev.greScore !== null;
+    let status: GateStatus = hasScore ? "符合" : "待核";
+    let nextStep: string | null = hasScore
+      ? "核对成绩有效期及官方送分要求"
+      : "该项目要求提交标化成绩，当前未填写（信息待补而非已不达标）；正式申请前必须补交，请尽早安排备考与出分";
     if (!hasScore) {
       studentMissing.add("GMAT 或 GRE 成绩");
+    } else {
+      const checks = [
+        ...(ev.greScore !== null ? [checkExamMinimums("GRE", testText, ev)] : []),
+        ...(ev.gmatScore !== null ? [checkExamMinimums("GMAT", testText, ev)] : []),
+      ];
+      const failed = checks.filter((c) => c.below.length > 0);
+      const pending = checks.filter((c) => c.missing.length > 0);
+      if (failed.length > 0) {
+        const gapText = failed
+          .flatMap((c) => c.below.map((item) => `${c.exam} ${item}`))
+          .join("；");
+        const passingAlternative = checks.some(
+          (c) => c.hasMinimum && c.below.length === 0 && c.missing.length === 0 && !failed.includes(c)
+        );
+        if (passingAlternative) {
+          status = "待核";
+          nextStep = `${gapText}；另有达到最低线的标化成绩，请核对使用其他合格考试途径及送分要求`;
+        } else if (hasExplicitWaiverCondition(testText)) {
+          status = "待核";
+          nextStep = `${gapText}；项目文本列有豁免条件，请核对豁免资格或补充其他合格考试成绩`;
+        } else {
+          status = "不符合";
+          nextStep = `${gapText}${/waiver|豁免/i.test(testText) ? "；如有已获豁免或其他合格考试成绩，请另行核对" : ""}`;
+        }
+      } else if (pending.length > 0) {
+        status = "待核";
+        nextStep = pending
+          .map((c) => {
+            const label = c.exam === "GRE" ? "GRE" : "GMAT";
+            if (c.exam === "GRE") {
+              for (const m of c.missing) studentMissing.add(`GRE ${m}成绩`);
+            } else {
+              studentMissing.add("GMAT 单项成绩");
+            }
+            return `请补充 ${label} ${c.missing.join("、")}成绩以核对单项最低要求（${c.minimumText}）`;
+          })
+          .join("；");
+      }
     }
     gates.push({
       id: "test-gate",
       label: "标化考试 · GMAT / GRE",
       studentFact: formatTestFact(ev),
       projectBasis: testText.slice(0, 140),
-      status: hasScore ? "符合" : "待核",
+      status,
       alternativeNote: null,
       evidenceKind: atomicRules.some((r) => r.category === "标化") ? "规则" : "官网",
       sourceIds: sids,
       changeable: true,
-      nextStep: hasScore
-        ? "核对成绩有效期及官方送分要求"
-        : "该项目要求提交标化成绩，当前未填写（信息待补而非已不达标）；正式申请前必须补交，请尽早安排备考与出分",
+      nextStep,
     });
   } else if (policy === "统考初试") {
     gates.push({
@@ -659,10 +699,102 @@ function formatEnglishFact(ev: StudentProfile["eligibility"]): string {
   return "未填写语言成绩";
 }
 
+interface ExamMinimumCheck {
+  exam: "GRE" | "GMAT";
+  hasMinimum: boolean;
+  below: string[];
+  missing: string[];
+  minimumText: string;
+}
+
+function extractExamText(text: string, exam: "GRE" | "GMAT"): string {
+  const other = exam === "GRE" ? /\bGMAT\b/i : /\bGRE\b/i;
+  const pattern = exam === "GRE" ? /\bGRE\b/gi : /\bGMAT\b/gi;
+  return Array.from(text.matchAll(pattern))
+    .map((m) => {
+      const start = m.index ?? 0;
+      const afterStart = start + m[0].length;
+      const rest = text.slice(afterStart, afterStart + 240);
+      const next = rest.search(other);
+      return text.slice(start, next >= 0 ? afterStart + next : afterStart + 240);
+    })
+    .join("；");
+}
+
+function checkExamMinimums(
+  exam: "GRE" | "GMAT",
+  testText: string,
+  ev: StudentProfile["eligibility"]
+): ExamMinimumCheck {
+  const source = extractExamText(testText, exam);
+  const label = "(?:quantitative|quant|数学|Q|verbal|语文|V)";
+  const sectionPattern = new RegExp(
+    `(?:^|[^A-Za-z])(${label}(?:\\s*(?:和|与|及|、|\\/|,|，|and|\\+)\\s*${label})*)\\s*(?:各|均|分别)?\\s*(?:≥|>=|至少|最低(?:分数|分|要求)?|不低于|要求|minimum(?:\\s*score)?|at least|[:：=])?\\s*(\\d{1,3})(?!\\d)`,
+    "gi"
+  );
+  const mins = { overall: null as number | null, quant: null as number | null, verbal: null as number | null };
+  for (const match of source.matchAll(sectionPattern)) {
+    const value = Number(match[2]);
+    const end = (match.index ?? 0) + match[0].length;
+    const tail = source.slice(end, end + 18);
+    if (/^\s*(?:th|st|nd|rd)?\s*(?:percentile|百分位)|^\s*%/i.test(tail)) continue;
+    const maxAllowed = exam === "GRE" ? 170 : 100;
+    const minAllowed = exam === "GRE" ? 120 : 1;
+    if (value < minAllowed || value > maxAllowed) continue;
+    for (const token of match[1].match(new RegExp(label, "gi")) ?? []) {
+      const lower = token.toLowerCase();
+      if (token === "数学" || lower === "quantitative" || lower === "quant" || lower === "q") {
+        mins.quant = mins.quant === null ? value : Math.min(mins.quant, value);
+      } else if (token === "语文" || lower === "verbal" || lower === "v") {
+        mins.verbal = mins.verbal === null ? value : Math.min(mins.verbal, value);
+      }
+    }
+  }
+
+  const overallPattern = exam === "GRE"
+    ? /GRE(?:\s*(?:总分|overall|General))?\s*(?:≥|>=|至少|最低(?:总分|分数|分|要求)?|不低于|minimum(?:\s*score)?(?:\s*of)?|at least)[:：=]?\s*(\d{3})(?!\d)/gi
+    : /GMAT(?:\s*(?:Focus(?:\s*Edition)?|General|新版|旧版|总分))?(?:\s*[（(](?:新版|旧版|Focus)[）)])?\s*(?:≥|>=|至少|最低(?:总分|分数|分|要求)?|不低于|minimum(?:\s*score)?(?:\s*of)?|at least)[:：=]?\s*(\d{3})(?!\d)/gi;
+  const overallValues = Array.from(source.matchAll(overallPattern))
+    .map((m) => Number(m[1]))
+    .filter((v) => v >= 200 && v <= (exam === "GRE" ? 340 : 805));
+  if (overallValues.length > 0) mins.overall = Math.min(...overallValues);
+
+  const specs = [
+    { label: "总分", min: mins.overall, value: exam === "GRE" ? ev.greScore : ev.gmatScore },
+    { label: "数学", min: mins.quant, value: exam === "GRE" ? ev.greQuant : null },
+    { label: "语文", min: mins.verbal, value: exam === "GRE" ? ev.greVerbal : null },
+  ];
+  const below = specs
+    .filter((s) => s.min !== null && s.value !== null && s.value < s.min)
+    .map((s) => `${s.label} ${s.value} < ${s.min}，差 ${s.min! - s.value!} 分`);
+  const missing = specs
+    .filter((s) => s.min !== null && s.value === null)
+    .map((s) => s.label);
+  return {
+    exam,
+    hasMinimum: specs.some((s) => s.min !== null),
+    below,
+    missing,
+    minimumText: specs.filter((s) => s.min !== null).map((s) => `${s.label} ≥ ${s.min}`).join("、"),
+  };
+}
+
+function hasExplicitWaiverCondition(text: string): boolean {
+  return (
+    text.includes("豁免") ||
+    /(?:gpa|work experience|bachelor|degree|years?)[^.;。；]{0,40}(?:waiv|exempt)|(?:waiv|exempt)[^.;。；]{0,40}(?:gpa|work experience|bachelor|degree|years?)/i.test(text)
+  );
+}
+
 function formatTestFact(ev: StudentProfile["eligibility"]): string {
   if (ev.gmatScore !== null) return `GMAT ${ev.gmatScore}`;
-  if (ev.greScore !== null)
-    return `GRE ${ev.greScore}${ev.greQuant ? ` (Q${ev.greQuant})` : ""}`;
+  if (ev.greScore !== null) {
+    const subs = [
+      ev.greQuant !== null ? `Q${ev.greQuant}` : null,
+      ev.greVerbal !== null ? `V${ev.greVerbal}` : null,
+    ].filter(Boolean);
+    return `GRE ${ev.greScore}${subs.length ? ` (${subs.join("/")})` : ""}`;
+  }
   if (ev.standardizedTest === "未考") return "尚未参加标化考试";
   return "未填写标化成绩";
 }
