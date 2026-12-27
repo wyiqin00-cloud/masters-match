@@ -18,8 +18,15 @@ import {
   type SandboxProgramCard,
   type SandboxState,
 } from "@/lib/agent/sandbox-shared";
-import { cn } from "@/lib/utils";
-import { EASE, tierDotColor, type DrawerTab, type Screen } from "./shared";
+import { cn, extractSourceUrls } from "@/lib/utils";
+import {
+  EASE,
+  competitivenessColor,
+  eligibilityBadgeClass,
+  tierDotColor,
+  type DrawerTab,
+  type Screen,
+} from "./shared";
 
 interface SandboxSummaryScreenProps {
   evaluation: SandboxEvaluation;
@@ -70,6 +77,35 @@ function SummaryProgramRow({
         </div>
       </div>
 
+      <div className="mt-1.5 flex flex-wrap items-center gap-1.5 text-[11px]">
+        <span
+          className={cn(
+            "px-1.5 py-0.5 rounded-full border font-mono",
+            eligibilityBadgeClass(item.eligibility.status)
+          )}
+        >
+          申请资格 {item.eligibility.status}
+        </span>
+        <span
+          className={cn(
+            "px-1.5 py-0.5 rounded-full border font-mono bg-paper border-rule",
+            competitivenessColor(item.competitiveness)
+          )}
+        >
+          背景竞争力 {item.competitiveness}
+        </span>
+        {item.eligibility.unmet.length > 0 && (
+          <span className="text-status-fail">
+            未满足：{item.eligibility.unmet.join("、")}
+          </span>
+        )}
+        {item.eligibility.pending.length > 0 && (
+          <span className="text-status-pending">
+            待核验：{item.eligibility.pending.join("、")}
+          </span>
+        )}
+      </div>
+
       <div className="mt-1.5 text-[12.5px]">
         <span
           className={cn(
@@ -102,7 +138,7 @@ function SummaryProgramRow({
             </Link>
             {item.sourceUrl && (
               <a
-                href={item.sourceUrl}
+                href={extractSourceUrls(item.sourceUrl)[0]}
                 target="_blank"
                 rel="noopener noreferrer"
                 className="underline hover:text-oxford"
@@ -110,6 +146,21 @@ function SummaryProgramRow({
                 官方来源
               </a>
             )}
+            {item.sourceUrl &&
+              extractSourceUrls(item.sourceUrl)
+                .slice(1)
+                .map((url, idx) => (
+                  <a
+                    key={`${url}-${idx}`}
+                    href={url}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    title={url}
+                    className="underline hover:text-oxford"
+                  >
+                    来源 {idx + 2}
+                  </a>
+                ))}
           </div>
         </div>
       </details>
@@ -156,7 +207,7 @@ export function SandboxSummaryScreen({
   const rememberRow = (id: string) => {
     const hash = "#shortlist-" + encodeURIComponent(id);
     try {
-      sessionStorage.setItem(hash, JSON.stringify({ state, scroll: window.scrollY }));
+      sessionStorage.setItem(hash, JSON.stringify({ state, limits, scroll: window.scrollY }));
     } catch { /* The sandbox also persists its latest filters separately. */ }
     history.replaceState(history.state, "", hash);
   };
@@ -167,6 +218,14 @@ export function SandboxSummaryScreen({
     window.scrollTo({ top: 0, behavior: "instant" });
   }, []);
 
+  const [limits, setLimits] = React.useState<Record<string, number>>({});
+  useLayoutEffect(() => {
+    if (!location.hash.startsWith("#shortlist-")) return;
+    try {
+      const saved = JSON.parse(sessionStorage.getItem(location.hash) ?? "{}");
+      if (saved.limits && typeof saved.limits === "object") setLimits(saved.limits);
+    } catch { /* Start with the first page. */ }
+  }, []);
   const restored = useRef(false);
   useLayoutEffect(() => {
     if (restored.current || !location.hash.startsWith("#shortlist-")) return;
@@ -182,8 +241,7 @@ export function SandboxSummaryScreen({
       row.scrollIntoView({ block: "nearest", behavior: "instant" });
     });
     return () => cancelAnimationFrame(frame);
-  }, [evaluation]);
-
+  }, [evaluation, limits]);
   return (
     <motion.section
       key="summary"
@@ -437,9 +495,17 @@ export function SandboxSummaryScreen({
               </div>
             ) : (
               <div className="divide-y divide-rule/70 border-t border-rule/70">
-                {b.items.map((item) => (
+                {b.items.slice(0, limits[b.label] ?? 3).map((item) => (
                   <SummaryProgramRow rememberRow={rememberRow} key={item.id} item={item} state={state} />
                 ))}
+                {b.items.length > (limits[b.label] ?? 3) && (
+                  <button type="button" className="py-3 text-sm text-oxford hover:underline"
+                    onClick={() => setLimits((current) => ({
+                      ...current, [b.label]: (current[b.label] ?? 3) + 20,
+                    }))}>
+                    继续查看{b.label}项目（还剩 {b.items.length - (limits[b.label] ?? 3)} 项）
+                  </button>
+                )}
               </div>
             )}
           </div>

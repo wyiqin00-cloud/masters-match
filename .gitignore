@@ -23,3 +23,7 @@ Thumbs.db
 uploads/
 *.pdf
 *.docx
+
+# Python caches
+__pycache__/
+*.pyc

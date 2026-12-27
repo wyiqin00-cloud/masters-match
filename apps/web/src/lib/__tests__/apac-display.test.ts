@@ -34,4 +34,16 @@ describe("APAC display scope", () => {
       expect(isShellProgram(p)).toBe(false);
     }
   });
+
+  it("finds NTU optional-GMAT programs with testWaivedOnly without leaking scoped or non-optional ones", () => {
+    const result = queryPrograms({ country: "新加坡", testWaivedOnly: true, limit: 5000 });
+    const ids = new Set(result.items.map(p => p.id));
+    for (const id of ["ao.6a859d95cb92", "ao.4655b8405d85", "ao.95a1c309ec19", "ao.47e15c1e0af9"]) {
+      expect(ids.has(id)).toBe(true);
+    }
+    expect(ids.has("ao.9a0821156109")).toBe(false);
+
+    const nusFin = getData().programs.find(p => p.id === "ao.89f006538485")!;
+    expect(nusFin.admissions.standardizedTests).toBe("GMAT/GRE可选，限单学位");
+  });
 });
