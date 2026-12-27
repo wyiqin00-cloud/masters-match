@@ -1,4 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
+import { z } from "zod";
+import { generateAIObject, isAIConfigured } from "@/lib/ai";
 import { detectUserPath, selectCandidateQuestions } from "@/lib/agent/state-machine";
 import { SLOT_LABELS } from "@/lib/agent/question-bank";
 import { computePersona } from "@/lib/agent/persona";
@@ -39,6 +41,27 @@ const PERSONAL_SYSTEM = `你是「寻津」的留学申请顾问（软萌但说�
   "persona_title": "2-5字短称号",
   "persona_roast": "一句有梗但不尬的锐评"
 }`;
+
+const turnSchema = z.object({
+  ack: z.string().trim().min(1),
+  insight: z.string().optional(),
+  updated_slots: z
+    .record(z.union([z.string(), z.number(), z.boolean(), z.null()]))
+    .optional()
+    .default({}),
+  skipped_slots: z.array(z.string()).optional().default([]),
+  question: z
+    .object({
+      id: z.string().optional(),
+      slot: z.string(),
+      text: z.string().trim().min(1),
+      options: z.array(z.string()).optional(),
+    })
+    .nullable()
+    .optional(),
+  persona_title: z.string().optional(),
+  persona_roast: z.string().optional(),
+});
 
 export async function POST(req: NextRequest) {
   try {
@@ -85,31 +108,15 @@ export async function POST(req: NextRequest) {
       ...state,
       userPath: detectUserPath(state.slots),
     };
-    const hasDeepSeek = Boolean(process.env.DEEPSEEK_API_KEY?.trim());
+    const aiConfigured = isAIConfigured();
 
-    if (hasDeepSeek && lastMessage.length > 0) {
+    if (aiConfigured && lastMessage.length > 0) {
       try {
         const prePick = selectCandidateQuestions(preSlots, lastMessage, 5);
-        const baseUrl = (
-          process.env.DEEPSEEK_BASE_URL || "https://api.deepseek.com"
-        ).replace(/\/$/, "");
-        const model = process.env.DEEPSEEK_MODEL || "deepseek-chat";
-
-        const res = await fetch(`${baseUrl}/chat/completions`, {
-          method: "POST",
-          headers: {
-            Authorization: `Bearer ${process.env.DEEPSEEK_API_KEY}`,
-            "Content-Type": "application/json",
-          },
-          body: JSON.stringify({
-            model,
-            temperature: 0.35,
-            response_format: { type: "json_object" },
-            messages: [
-              { role: "system", content: PERSONAL_SYSTEM },
-              {
-                role: "user",
-                content: JSON.stringify({
+        const { object: parsed, provider, model } = await generateAIObject({
+          schema: turnSchema,
+          system: PERSONAL_SYSTEM,
+          prompt: JSON.stringify({
                   turn_number: turnCount,
                   last_asked_slot: lastAskedSlot ?? null,
                   user_profile: preSlots.slots,
@@ -140,131 +147,121 @@ export async function POST(req: NextRequest) {
                   all_valid_slots: Object.keys(SLOT_LABELS),
                   last_user_message: lastMessage,
                 }),
-              },
-            ],
-          }),
-          signal: AbortSignal.timeout(12000),
+          temperature: 0.35,
+          timeoutMs: 12000,
         });
 
-        if (res.ok) {
-          const data = await res.json();
-          const parsed = JSON.parse(data?.choices?.[0]?.message?.content ?? "{}");
-          const updated: Partial<Record<SlotKey, string>> = {};
-          if (parsed.updated_slots && typeof parsed.updated_slots === "object") {
-            for (const [k, v] of Object.entries(parsed.updated_slots)) {
-              if (
-                k in SLOT_LABELS &&
-                v !== null &&
-                v !== undefined &&
-                String(v).trim() &&
-                String(v) !== "unknown"
-              ) {
-                updated[k as SlotKey] = String(v).trim();
-              }
+        const updated: Partial<Record<SlotKey, string>> = {};
+        if (parsed.updated_slots && typeof parsed.updated_slots === "object") {
+          for (const [k, v] of Object.entries(parsed.updated_slots)) {
+            if (
+              k in SLOT_LABELS &&
+              v !== null &&
+              v !== undefined &&
+              String(v).trim() &&
+              String(v) !== "unknown"
+            ) {
+              updated[k as SlotKey] = String(v).trim();
             }
           }
-          const skippedArr: SlotKey[] = Array.isArray(parsed.skipped_slots)
-            ? parsed.skipped_slots.filter((k: string): k is SlotKey => k in SLOT_LABELS)
-            : [];
+        }
+        const skippedArr: SlotKey[] = Array.isArray(parsed.skipped_slots)
+          ? parsed.skipped_slots.filter((k): k is SlotKey => k in SLOT_LABELS)
+          : [];
 
-          const mergedState: AgentProfileState = {
-            ...preSlots,
-            slots: { ...preSlots.slots, ...updated },
-            skipped: Array.from(new Set([...preSlots.skipped, ...skippedArr])),
-          };
-          mergedState.userPath = detectUserPath(mergedState.slots);
-          const nextPick = selectCandidateQuestions(mergedState, lastMessage, 1);
+        const mergedState: AgentProfileState = {
+          ...preSlots,
+          slots: { ...preSlots.slots, ...updated },
+          skipped: Array.from(new Set([...preSlots.skipped, ...skippedArr])),
+        };
+        mergedState.userPath = detectUserPath(mergedState.slots);
+        const nextPick = selectCandidateQuestions(mergedState, lastMessage, 1);
 
-          // STRICT GATE: only auto-show results once ALL essential slots (GPA, language, internships, goals, budget)
-          // are either filled OR explicitly skipped by the user!
-          const remainingMustAsk = MUST_ASK_BEFORE_RESULTS.filter(
-            (s) => !mergedState.slots[s] && !mergedState.skipped.includes(s)
-          );
-          let nextAction: AgentTurnResponse["next_action"] = "continue";
-          let finalStage = nextPick.stage;
-          if (preSlots.stage !== "lifestyle" && remainingMustAsk.length === 0) {
-            nextAction = "show_results";
-            finalStage = "results";
-          } else if (preSlots.stage === "lifestyle" && nextPick.questions.length === 0) {
-            nextAction = "show_results";
-            finalStage = "results";
-          }
+        const remainingMustAsk = MUST_ASK_BEFORE_RESULTS.filter(
+          (s) => !mergedState.slots[s] && !mergedState.skipped.includes(s)
+        );
+        let nextAction: AgentTurnResponse["next_action"] = "continue";
+        let finalStage = nextPick.stage;
+        if (preSlots.stage !== "lifestyle" && remainingMustAsk.length === 0) {
+          nextAction = "show_results";
+          finalStage = "results";
+        } else if (preSlots.stage === "lifestyle" && nextPick.questions.length === 0) {
+          nextAction = "show_results";
+          finalStage = "results";
+        }
 
-          // Force next question to come from remainingMustAsk if any are still open!
-          const modelQ = parsed.question;
-          const mustFallback = selectCandidateQuestions(
-            { ...mergedState, stage: "core" },
-            lastMessage,
-            8
-          ).questions.find(
-            (q) =>
-              remainingMustAsk.includes(q.slot) &&
-              !mergedState.slots[q.slot] &&
-              !mergedState.skipped.includes(q.slot)
-          );
-          const fallbackQ = mustFallback ?? nextPick.questions[0];
-          const modelQValid =
-            modelQ?.text &&
-            modelQ?.slot in SLOT_LABELS &&
-            !mergedState.slots[modelQ.slot as SlotKey] &&
-            !mergedState.skipped.includes(modelQ.slot as SlotKey) &&
-            !preSlots.askedIds.includes(String(modelQ.id));
-          const chosenQ =
-            nextAction === "show_results"
-              ? []
-              : modelQValid
+        const modelQ = parsed.question;
+        const mustFallback = selectCandidateQuestions(
+          { ...mergedState, stage: "core" },
+          lastMessage,
+          8
+        ).questions.find(
+          (q) =>
+            remainingMustAsk.includes(q.slot) &&
+            !mergedState.slots[q.slot] &&
+            !mergedState.skipped.includes(q.slot)
+        );
+        const fallbackQ = mustFallback ?? nextPick.questions[0];
+        const modelQValid =
+          Boolean(modelQ?.text) &&
+          Boolean(modelQ?.slot) &&
+          modelQ!.slot in SLOT_LABELS &&
+          !mergedState.slots[modelQ!.slot as SlotKey] &&
+          !mergedState.skipped.includes(modelQ!.slot as SlotKey) &&
+          !preSlots.askedIds.includes(String(modelQ!.id));
+        const chosenQ =
+          nextAction === "show_results"
+            ? []
+            : modelQValid
+              ? [
+                  {
+                    id: String(modelQ!.id || fallbackQ?.id || `dyn-${modelQ!.slot}`),
+                    slot: modelQ!.slot as SlotKey,
+                    text: String(modelQ!.text),
+                    options:
+                      modelQ!.slot === "school"
+                        ? ["985", "211", "双非", "海本"]
+                        : Array.isArray(modelQ!.options)
+                          ? modelQ!.options.slice(0, 3).map(String)
+                          : [],
+                    optional: true,
+                  },
+                ]
+              : fallbackQ
                 ? [
                     {
-                      id: String(modelQ.id || fallbackQ?.id || `dyn-${modelQ.slot}`),
-                      slot: modelQ.slot as SlotKey,
-                      text: String(modelQ.text),
+                      id: fallbackQ.id,
+                      slot: fallbackQ.slot,
+                      text: fallbackQ.text,
                       options:
-                        modelQ.slot === "school"
-                          ? ["985", "211", "双非", "海本"]
-                          : Array.isArray(modelQ.options)
-                            ? modelQ.options.slice(0, 3).map(String)
-                            : [],
+                        fallbackQ.slot === "school" ? ["985", "211", "双非", "海本"] : [],
                       optional: true,
                     },
                   ]
-                : fallbackQ
-                  ? [
-                      {
-                        id: fallbackQ.id,
-                        slot: fallbackQ.slot,
-                        text: fallbackQ.text,
-                        options:
-                          fallbackQ.slot === "school" ? ["985", "211", "双非", "海本"] : [],
-                        optional: true,
-                      },
-                    ]
-                  : [];
+                : [];
 
-          const persona = computePersona(mergedState.slots, turnCount, {
-            title: parsed.persona_title,
-            roast: parsed.persona_roast,
-          });
+        const persona = computePersona(mergedState.slots, turnCount, {
+          title: parsed.persona_title,
+          roast: parsed.persona_roast,
+        });
 
-          return NextResponse.json<AgentTurnResponse>({
-            ack:
-              typeof parsed.ack === "string" && parsed.ack.trim()
-                ? parsed.ack.trim()
-                : "收到。",
-            insight:
-              typeof parsed.insight === "string" && parsed.insight.trim()
-                ? parsed.insight.trim()
-                : undefined,
-            questions: chosenQ,
-            updated_slots: updated,
-            skipped_slots: skippedArr,
-            next_action: nextAction,
-            stage: finalStage,
-            provider: "deepseek",
-            persona,
-          });
-        }
+        return NextResponse.json<AgentTurnResponse>({
+          ack: parsed.ack.trim() || "收到。",
+          insight:
+            typeof parsed.insight === "string" && parsed.insight.trim()
+              ? parsed.insight.trim()
+              : undefined,
+          questions: chosenQ,
+          updated_slots: updated,
+          skipped_slots: skippedArr,
+          next_action: nextAction,
+          stage: finalStage,
+          provider,
+          model,
+          persona,
+        });
       } catch (err) {
-        console.warn("[/api/agent/turn] DeepSeek fallback:", err);
+        console.warn("[/api/agent/turn] AI fallback:", err);
       }
     }
 
