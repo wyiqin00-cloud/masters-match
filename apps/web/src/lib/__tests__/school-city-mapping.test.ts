@@ -89,7 +89,8 @@ describe("NUS MSc in Finance budget estimate with living cost", () => {
     const annualLiving = estimateAnnualLivingWan(cityInfo, item!.country);
     const livingWan = estimateLivingCostWan(annualLiving, item!.durationMonths);
     expect(item!.tuitionWan).toBeCloseTo(41.9, 5);
-    expect(item!.tuitionWan! + livingWan).toBeGreaterThan(50);
+    expect(livingWan).not.toBeNull();
+    expect(item!.tuitionWan! + livingWan!).toBeGreaterThan(50);
 
     const result = evaluateSandbox({
       ...DEFAULT_SANDBOX_STATE,
