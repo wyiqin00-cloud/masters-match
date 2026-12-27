@@ -32,6 +32,8 @@ import {
   REGIONS,
   SCHOOL_ORIGIN_OPTIONS,
   tierDotColor,
+  competitivenessColor,
+  eligibilityBadgeClass,
   type DrawerTab,
   type Screen,
   type ToolKind,
@@ -71,9 +73,10 @@ interface Props {
   initialEvaluation: SandboxEvaluation;
   atlasSchools: AtlasSchoolItem[];
   toolsAvailable: boolean;
+  aiDisplayName?: string | null;
 }
 
-export function SandboxStudio({ initialEvaluation, atlasSchools, toolsAvailable }: Props) {
+export function SandboxStudio({ initialEvaluation, atlasSchools, toolsAvailable, aiDisplayName }: Props) {
   const { profile, setProfile } = useApp();
   const [screen, setScreen] = useState<Screen>("intro");
   const hydratedRef = useRef(false);
@@ -629,7 +632,8 @@ export function SandboxStudio({ initialEvaluation, atlasSchools, toolsAvailable 
       if (reqId !== toolReqId.current || toolKindRef.current !== kind) return;
       if (data?.provider === "none") {
         setToolError(
-          "当前未配置模型服务，申请工具暂不可用。请在 apps/web/.env.local 配置 DEEPSEEK_API_KEY 并重启服务，当前草稿已保留。"
+          data?.output ||
+            "当前未配置默认模型服务，申请工具暂不可用。请由部署者配置 AI_PROVIDER、AI_MODEL、AI_API_KEY（自定义接口再设置 AI_BASE_URL）后重启服务，当前草稿已保留。"
         );
         return;
       }
@@ -801,6 +805,14 @@ export function SandboxStudio({ initialEvaluation, atlasSchools, toolsAvailable 
                     全部项目
                   </Link>
                 </div>
+
+                <Link
+                  href="/plan"
+                  className="inline-flex items-center gap-2 px-4 py-2 rounded-full border border-oxford/25 bg-paper-card/85 text-[13px] text-oxford hover:border-oxford transition-colors"
+                >
+                  <span>四步申请流程：填背景 → 推荐 → 对比 → 行动清单</span>
+                  <ArrowRight className="w-3.5 h-3.5" />
+                </Link>
               </div>
             </div>
 
@@ -1389,8 +1401,23 @@ export function SandboxStudio({ initialEvaluation, atlasSchools, toolsAvailable 
                                 <span>
                                   {card.country.replace("中国", "")} · {card.qsRank}
                                 </span>
-                                <span className={cn("font-semibold", tierDotColor(card.tier))}>
-                                  {card.tier}
+                                <span className="flex items-center gap-1.5">
+                                  <span
+                                    className={cn(
+                                      "px-1.5 py-0.5 rounded-full border font-mono text-[10px]",
+                                      eligibilityBadgeClass(card.eligibility.status)
+                                    )}
+                                  >
+                                    资格 {card.eligibility.status}
+                                  </span>
+                                  <span
+                                    className={cn(
+                                      "font-semibold",
+                                      competitivenessColor(card.competitiveness)
+                                    )}
+                                  >
+                                    竞争力 {card.competitiveness}
+                                  </span>
                                 </span>
                               </div>
                               <div className="font-display text-[18px] font-bold text-ink mt-0.5 leading-snug">
@@ -1509,6 +1536,7 @@ export function SandboxStudio({ initialEvaluation, atlasSchools, toolsAvailable 
         toolError={toolError}
         setToolError={setToolError}
         toolsAvailable={toolsAvailable}
+        aiDisplayName={aiDisplayName}
         toolBusy={toolBusy}
         runTool={runTool}
       />

@@ -38,6 +38,7 @@ interface SandboxDrawerProps {
   toolError: string;
   setToolError: (error: string) => void;
   toolsAvailable: boolean;
+  aiDisplayName?: string | null;
   toolBusy: boolean;
   runTool: (kind: ToolKind) => void;
 }
@@ -62,6 +63,7 @@ export function SandboxDrawer({
   toolError,
   setToolError,
   toolsAvailable,
+  aiDisplayName,
   toolBusy,
   runTool,
 }: SandboxDrawerProps) {
@@ -180,9 +182,14 @@ export function SandboxDrawer({
                     <div className="p-4 rounded-xl border border-brass-border bg-brass-soft/60 text-[13px] leading-relaxed text-ink-secondary">
                       <div className="font-semibold text-ink">申请工具暂不可用</div>
                       <p className="mt-1">
-                        当前环境未配置模型服务，无需粘贴材料尝试。请在 apps/web/.env.local
-                        配置 DEEPSEEK_API_KEY 并重启服务后再使用。
+                        当前环境未配置默认模型，无需粘贴材料尝试。请由部署者设置
+                        AI_PROVIDER、AI_MODEL、AI_API_KEY（自定义接口再设置 AI_BASE_URL）并重启服务后再使用。
                       </p>
+                    </div>
+                  )}
+                  {toolsAvailable && aiDisplayName && (
+                    <div className="text-[11.5px] text-ink-muted">
+                      当前默认模型：{aiDisplayName}
                     </div>
                   )}
 

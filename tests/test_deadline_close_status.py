@@ -66,6 +66,15 @@ class InferDeadlineCloseStatusTests(unittest.TestCase):
         )
         self.assertNotEqual(infer_deadline_status("", "申请关闭"), "已截止")
 
+    def test_past_round_close_with_future_next_batch_deadline_not_closed(self):
+        mit_text = (
+            "仅春季入学，无2027秋季入学。下一开放批次为Spring 2028：申请开放2026年11月1日，"
+            "截止2027年1月15日23:59（美东时间ET），2027年3月中旬放榜；"
+            "2027春季入学的申请已于2026年1月15日截止；录取后可延期1年"
+        )
+        self.assertNotEqual(infer_deadline_status("", mit_text), "已截止")
+        self.assertEqual(infer_deadline_status("", mit_text), "当届有效")
+
     def test_rolling_unchanged(self):
         self.assertEqual(infer_deadline_status("滚动录取", ""), "滚动招生")
         self.assertEqual(
