@@ -370,8 +370,14 @@ def _is_advisory_segment(text: str, start_pos: int, overall_seg: str) -> bool:
         text.rfind("；", 0, start_pos),
         text.rfind("\n", 0, start_pos),
     ) + 1
-    scope = text[clause_start:start_pos] + overall_seg[:16]
-    return bool(re.search(r"(?:建议|指导线|指导性)[^。；\n]{0,4}[:：]", scope))
+    prefix = text[clause_start:start_pos]
+    labels = list(re.finditer(r"(?:建议|指导线|指导性)[^。；\n]{0,4}[:：]", prefix))
+    if labels:
+        after_label = prefix[labels[-1].end():]
+        if re.search(r"(?:但|然而|不过|而)[^。；\n]{0,16}(?:强制|必须|必需|要求|硬(?:性)?)", after_label):
+            return False
+        return True
+    return bool(re.search(r"(?:建议|指导线|指导性)[^。；\n]{0,4}[:：]", overall_seg[:16]))
 
 
 def infer_ielts_min(text: str) -> tuple[float | None, float | None]:

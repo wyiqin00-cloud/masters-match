@@ -79,3 +79,9 @@ def test_official_advisory_list_covers_following_ielts():
         adm = by_id[pid]["admissions"]
         assert adm["ieltsMin"] is None and adm["ieltsSubMin"] is None, pid
     assert infer_ielts_min("官网建议：TOEFL每项25、IELTS总分7且各项7") == (None, None)
+
+
+def test_advisory_label_stops_at_explicit_hard_requirement_contrast():
+    from scripts.build_canonical import infer_ielts_min, infer_toefl_min
+    assert infer_ielts_min("官网建议：TOEFL每项25，但本项目强制要求 IELTS 7.0") == (7.0, None)
+    assert infer_ielts_min("官网建议：TOEFL每项25、IELTS总分7且各项7") == (None, None)
