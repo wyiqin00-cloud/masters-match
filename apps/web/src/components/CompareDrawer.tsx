@@ -5,6 +5,7 @@ import Link from "next/link";
 import { AnimatePresence, motion } from "framer-motion";
 import { X, Trash2, ArrowUpRight, Scale } from "lucide-react";
 import { useApp } from "./AppContext";
+import { comparisonRows } from "@/lib/comparison";
 import type { CanonicalProgram } from "@/lib/types";
 
 export function CompareDrawer() {
@@ -18,38 +19,22 @@ export function CompareDrawer() {
       setDetails([]);
       return;
     }
+    const ctrl = new AbortController();
     setLoading(true);
     Promise.all(
       compareIds.map((id) =>
-        fetch(`/api/programs/${encodeURIComponent(id)}`)
+        fetch(`/api/programs/${encodeURIComponent(id)}`, { signal: ctrl.signal })
           .then((r) => (r.ok ? r.json() : null))
           .then((d) => d?.program as CanonicalProgram | null)
       )
     )
-      .then((arr) => setDetails(arr.filter((x): x is CanonicalProgram => Boolean(x))))
-      .finally(() => setLoading(false));
+      .then((arr) => {
+        if (!ctrl.signal.aborted) setDetails(arr.filter((x): x is CanonicalProgram => Boolean(x)));
+      })
+      .catch(() => { if (!ctrl.signal.aborted) setDetails([]); })
+      .finally(() => { if (!ctrl.signal.aborted) setLoading(false); });
+    return () => ctrl.abort();
   }, [compareOpen, compareIds]);
-
-  const rows: { label: string; render: (p: CanonicalProgram) => string }[] = [
-    { label: "所在地区", render: (p) => `${p.region} · ${p.country}` },
-    { label: "招生路径", render: (p) => `${p.route} / ${p.degreeType}` },
-    { label: "学科方向", render: (p) => p.discipline },
-    { label: "学制", render: (p) => p.durationText || "待核" },
-    { label: "估算学费", render: (p) => p.tuition.display || "待核" },
-    {
-      label: "语言门槛",
-      render: (p) =>
-        p.admissions.ieltsMin
-          ? `IELTS ${p.admissions.ieltsMin}${p.admissions.ieltsSubMin ? ` (${p.admissions.ieltsSubMin})` : ""}`
-          : p.admissions.toeflMin
-            ? `TOEFL ${p.admissions.toeflMin}`
-            : p.admissions.english.slice(0, 60) || "待核",
-    },
-    { label: "标化要求", render: (p) => p.admissions.testPolicy },
-    { label: "GPA / 学位", render: (p) => p.admissions.gpaHard.slice(0, 65) || "待核" },
-    { label: "截止状态", render: (p) => p.deadlineStatus },
-    { label: "核验状态", render: (p) => p.verificationStatus },
-  ];
 
   return (
     <AnimatePresence>
@@ -153,7 +138,7 @@ export function CompareDrawer() {
                       </tr>
                     </thead>
                     <tbody className="divide-y divide-rule">
-                      {rows.map((row) => (
+                      {comparisonRows.map((row) => (
                         <tr key={row.label} className="hover:bg-paper-light/60">
                           <td className="py-2.5 pr-4 font-mono text-[11px] text-ink-muted align-top">
                             {row.label}
@@ -163,11 +148,22 @@ export function CompareDrawer() {
                               key={p.id}
                               className="py-2.5 px-4 text-[12.5px] text-ink leading-relaxed align-top tabular-nums"
                             >
-                              {row.render(p)}
+                              {row.render(p) || "待核"}
                             </td>
                           ))}
                         </tr>
                       ))}
+                      <tr>
+                        <th scope="row" className="py-3 text-left text-xs">来源与核验</th>
+                        {details.map(p => (
+                          <td key={p.id} className="px-4 py-3 text-xs">
+                            {/^https?:\/\//i.test(p.provenance.sourceUrl)
+                              ? <a className="underline" href={p.provenance.sourceUrl} target="_blank" rel="noopener noreferrer">查看项目原文</a>
+                              : "暂无可定位链接"}
+                            <div>{p.verificationStatus} · {p.provenance.checkedAt || "日期待核"}</div>
+                          </td>
+                        ))}
+                      </tr>
                     </tbody>
                   </table>
                 </div>
