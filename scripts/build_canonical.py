@@ -181,6 +181,47 @@ _CNY_UNIT_AFTER = re.compile(
 _CNY_UNIT_BEFORE = re.compile(r"每\s*(?:学年|年|学期|学分|门|课程)\s*[:：]?\s*$")
 _CNY_NOT_TUITION = re.compile(r"生活费|预算|总费用")
 
+_DOLLAR_UNIT_AFTER = re.compile(
+    r"\s*(?:元)?\s*(?:[/／]|每)\s*(?:学年|年|学期|期|学分|门|课程)"
+    r"|\s*(?:[/／]\s*|per\s+)(?:year|semester|term|credit|instalment|installment)s?\b",
+    re.I,
+)
+_DOLLAR_UNIT_BEFORE = re.compile(r"每\s*(?:学年|年|学期|期|学分|门|课程)\s*[:：]?\s*$")
+_DOLLAR_NOT_TUITION = re.compile(
+    r"生活费|生活成本|住宿|预算|总费用|押金|申请费|奖学金|stipend|保险|医保", re.I
+)
+
+_CAD_RATE = 4.67
+_CAD_RATE_NOTE = (
+    "汇率参考 1 CAD≈4.67 CNY（来源：中国银行外汇牌价 https://www.boc.cn/sourcedb/whpj/ "
+    "2026-12-24 中行折算价 466.75/100=4.6675）"
+)
+_USD_RATE = 7.2
+
+def is_program_total_dollar(text: str, start: int, end: int) -> bool:
+    if _DOLLAR_UNIT_AFTER.match(text, end):
+        return False
+    clause = re.split(r"[，；;。\n]", text[:start])[-1]
+    if _DOLLAR_UNIT_BEFORE.search(clause):
+        return False
+    if "学费" in clause or "tuition" in clause.lower():
+        return not re.search(r"奖学金|stipend|押金|申请费|生活费", clause[-10:], re.I)
+    return not _DOLLAR_NOT_TUITION.search(clause)
+
+def _match_label_tuition(text: str, label_pattern: str) -> tuple[str | None, str, bool] | None:
+    m = re.search(
+        rf"(?:{label_pattern})[^0-9]{{0,24}}?((?:USD|CAD)\s*\$?|US\$|C\$|\$)\s*([\d,]+(?:\.\d+)?)",
+        text,
+        re.I,
+    )
+    if not m:
+        return None
+    cur_tok = m.group(1).upper().replace(" ", "")
+    currency = "USD" if cur_tok.startswith(("USD", "US$")) else ("CAD" if cur_tok.startswith(("CAD", "C$")) else None)
+    amt_str = m.group(2)
+    is_periodic = bool(_DOLLAR_UNIT_AFTER.match(text, m.end()))
+    return currency, amt_str, is_periodic
+
 def is_program_total_cny(text: str, m: re.Match[str]) -> bool:
     """Whether a matched CNY amount is the program total, not a unit price or a budget line."""
     if _CNY_UNIT_AFTER.match(text, m.end()):
@@ -213,14 +254,52 @@ def parse_cny_tuition_wan(text: str, region: str) -> dict[str, Any]:
         if yuan >= 1000:
             wan = round(yuan / 10000, 1)
             return {"minWan": wan, "maxWan": wan, "display": f"约 ¥{wan}万", "note": "原币"}
-    # USD approximate (1 USD ≈ 7.2 CNY)
-    usd_matches = re.findall(r"\$\s*([\d,]+(?:\.\d+)?)", text)
-    if usd_matches:
-        vals = [float(x.replace(",", "")) for x in usd_matches if float(x.replace(",", "")) >= 8000]
-        if vals:
-            v = vals[0]
-            wan = round(v * 7.2 / 10000, 1)
-            return {"minWan": wan, "maxWan": wan, "display": f"约 ¥{wan}万 (按${int(v):,})", "note": "汇率参考 1 USD≈7.2 CNY"}
+    # Explicit domestic vs international pair: cross-border applicants pay the international
+    # amount. Periodic unit prices or unconfirmed currencies never fall through to $ fallback.
+    if "本地生" in text and ("国际生" in text or "国际学生" in text) and "学费" in text:
+        local = _match_label_tuition(text, r"本地生")
+        intl = _match_label_tuition(text, r"国际生|国际学生")
+        if local and intl:
+            local_cur, local_amt, local_periodic = local
+            intl_cur, intl_amt, intl_periodic = intl
+            currency = intl_cur or local_cur
+            if local_periodic or intl_periodic or not currency:
+                return {"minWan": None, "maxWan": None, "display": "待核", "note": ""}
+            v = float(intl_amt.replace(",", ""))
+            if v < 8000:
+                return {"minWan": None, "maxWan": None, "display": "待核", "note": ""}
+            rate = _CAD_RATE if currency == "CAD" else _USD_RATE
+            fx_note = _CAD_RATE_NOTE if currency == "CAD" else "汇率参考 1 USD≈7.2 CNY（沿用数据集既有粗估汇率）"
+            local_label = f"{local_cur or currency} ${local_amt}"
+            wan = round(v * rate / 10000, 1)
+            return {
+                "minWan": wan,
+                "maxWan": wan,
+                "display": f"约 ¥{wan}万 (国际生 {currency} ${intl_amt})",
+                "note": f"国际生学费口径（本地生 {local_label}）；{fx_note}",
+            }
+        return {"minWan": None, "maxWan": None, "display": "待核", "note": ""}
+
+    # Dollar amounts: keep full decimal token, require currency-specific rate, and never let
+    # per-term/per-year unit prices or non-tuition fee clauses enter program total tuition.
+    for m in re.finditer(r"((?:USD|CAD)\s*\$?|US\$|C\$|\$)\s*([\d,]+(?:\.\d+)?)", text, re.I):
+        amt_str = m.group(2)
+        v = float(amt_str.replace(",", ""))
+        if v < 8000:
+            continue
+        if not is_program_total_dollar(text, m.start(), m.end()):
+            return {"minWan": None, "maxWan": None, "display": "待核", "note": ""}
+        tok = m.group(1).upper().replace(" ", "")
+        if tok.startswith(("CAD", "C$")):
+            wan = round(v * _CAD_RATE / 10000, 1)
+            return {
+                "minWan": wan,
+                "maxWan": wan,
+                "display": f"约 ¥{wan}万 (CAD ${amt_str})",
+                "note": _CAD_RATE_NOTE,
+            }
+        wan = round(v * _USD_RATE / 10000, 1)
+        return {"minWan": wan, "maxWan": wan, "display": f"约 ¥{wan}万 (按${int(v):,})", "note": "汇率参考 1 USD≈7.2 CNY"}
     # GBP approximate (1 GBP ≈ 9.1 CNY)
     m = re.search(r"(?:GBP|£)\s*([\d,]+(?:\.\d+)?)", text)
     if m:
@@ -299,6 +378,23 @@ def infer_test_policy(text: str) -> str:
     if "待核" in text or "未公开" in text:
         return "待核"
     return "待核"
+
+_APAC_NEG_WAIVER_RE = re.compile(
+    r"不可豁免|不提供豁免|不能豁免|无豁免|no\s+waiver|waiver\s+(?:not\s+allowed|not\s+available)|not\s+waivable",
+    re.I,
+)
+
+
+def infer_apac_test_policy(exam_text: str, lang_text: str) -> str:
+    if exam_text:
+        neg_waiver = bool(_APAC_NEG_WAIVER_RE.search(exam_text))
+        if neg_waiver:
+            if any(k in exam_text for k in ("必需", "必须", "required", "强制", "须")):
+                return "必需"
+            return "待核"
+        if infer_test_policy(exam_text) == "可选/可豁免":
+            return "可选/可豁免"
+    return infer_test_policy(lang_text)
 
 def infer_deadline_status(intake_text: str, deadline_text: str, eu_availability: str | None = None) -> str:
     if eu_availability == "closed":
@@ -1061,6 +1157,7 @@ def main() -> None:
             tuition = parse_cny_tuition_wan(tuition_raw, region)
             tuition["note"] = tuition_raw
         lang_raw = mf("语言")
+        exam_raw = mf("统考初试", "考试", "考核", "考试方式")
         ielts_min, ielts_sub = infer_ielts_min(lang_raw)
         toefl_min = infer_toefl_min(lang_raw)
         dur_raw = mf("学制")
@@ -1114,8 +1211,8 @@ def main() -> None:
                 "ieltsMin": ielts_min,
                 "ieltsSubMin": ielts_sub,
                 "toeflMin": toefl_min,
-                "standardizedTests": mf("统考初试", "考试", "考核", "考试方式"),
-                "testPolicy": "按路径核对" if sections else infer_test_policy(lang_raw),
+                "standardizedTests": exam_raw,
+                "testPolicy": "按路径核对" if sections else infer_apac_test_policy(exam_raw, lang_raw),
                 "research": "",
                 "internship": "",
                 "recommendations": mf("推荐"),
