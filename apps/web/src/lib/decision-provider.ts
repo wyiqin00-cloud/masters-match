@@ -1,5 +1,9 @@
 import { z } from "zod";
 import { generateAIObjectWith, getAIConfig, isAIConfigured, type AIConfig } from "./ai";
+import { findCityForSchool } from "./agent/cities";
+import { estimateAnnualLivingWan, estimateTotalCostWan } from "./agent/sandbox-shared";
+import { isSubstantiveInternship } from "./client-profile";
+
 import type { CanonicalProgram, DecisionSignals, GateCheckItem, StudentProfile } from "./types";
 
 const systemOneSchema = z.object({
@@ -218,10 +222,11 @@ export function computeLocalHeuristic(
   );
 
   // Experience fit based on factual overlap (internships, research, prerequisites, discipline)
+  const internships = profile.competitiveness.internships.filter(isSubstantiveInternship);
   const expText = [
     profile.eligibility.major ?? "",
     ...profile.eligibility.prerequisites,
-    ...profile.competitiveness.internships.map((i) => `${i.org} ${i.role} ${i.highlight}`),
+    ...internships.map((i) => `${i.org} ${i.role} ${i.highlight}`),
     ...profile.competitiveness.research,
     ...profile.competitiveness.competitions,
   ]
@@ -229,9 +234,9 @@ export function computeLocalHeuristic(
     .toLowerCase();
 
   let expScore = 0.42;
-  if (profile.competitiveness.internships.length > 0) expScore += 0.14;
-  if (profile.competitiveness.internships.length >= 2) expScore += 0.08;
-  if (profile.competitiveness.internships.some((i) => i.quality === "头部机构")) expScore += 0.06;
+  if (internships.length > 0) expScore += 0.14;
+  if (internships.length >= 2) expScore += 0.08;
+  if (internships.some((i) => i.quality === "头部机构")) expScore += 0.06;
   if (profile.competitiveness.research.length > 0) expScore += 0.12;
   if (profile.competitiveness.competitions.length > 0) expScore += 0.06;
   if (profile.competitiveness.overseasExperience) expScore += 0.04;
@@ -240,7 +245,7 @@ export function computeLocalHeuristic(
   const isQuant = /量化|分析|统计|数据|quant|analytics|econometric/.test(
     `${program.discipline} ${program.name}`.toLowerCase()
   );
-  const studentQuant = /python|sql|r|计量|统计|微积分|线性代数|量化|数据|行研|建模/.test(expText);
+  const studentQuant = /python|sql|(?<![a-z])r(?![a-z])|计量|统计|微积分|线性代数|量化|数据|行研|建模/.test(expText);
   if (isQuant && studentQuant) expScore += 0.14;
   if (program.kind === "doctoral" && profile.competitiveness.research.length > 0) expScore += 0.12;
   if (program.kind === "doctoral" && profile.competitiveness.research.length === 0) expScore -= 0.15;
@@ -261,6 +266,7 @@ export function computeLocalHeuristic(
     (pref.degreePreference && pref.degreePreference.length > 0);
 
   let preferenceFit: number | null = null;
+  let budgetPendingReason: string | null = null;
   if (hasPrefs) {
     let pHits = 0;
     let pTotal = 0;
@@ -268,9 +274,29 @@ export function computeLocalHeuristic(
       pTotal++;
       if (pref.targetRegions.includes(program.region)) pHits++;
     }
-    if (pref.budgetMaxWan !== null && program.tuition.minWan !== null) {
-      pTotal++;
-      if (program.tuition.minWan <= pref.budgetMaxWan) pHits++;
+    if (pref.budgetMaxWan !== null) {
+      const costWan =
+        program.tuition.minWan !== null
+          ? pref.budgetIncludeLiving
+            ? estimateTotalCostWan(
+                program.tuition.minWan,
+                estimateAnnualLivingWan(
+                  findCityForSchool(program.schoolId, program.country),
+                  program.country
+                ),
+                program.durationMonths
+              ).totalWan
+            : program.tuition.minWan
+          : null;
+      if (costWan !== null) {
+        pTotal++;
+        if (costWan <= pref.budgetMaxWan) pHits++;
+      } else {
+        budgetPendingReason =
+          program.tuition.minWan !== null && program.durationMonths === null
+            ? "预算总价待核（学制未知）"
+            : "预算金额待核（学费未确认）";
+      }
     }
     if (pref.preferredDurationMaxMonths !== null && program.durationMonths !== null) {
       pTotal++;
@@ -289,6 +315,9 @@ export function computeLocalHeuristic(
       }
     }
     preferenceFit = pTotal > 0 ? +(pHits / pTotal).toFixed(2) : null;
+    if (budgetPendingReason && preferenceFit !== null) {
+      preferenceFit = Math.min(preferenceFit, 0.5);
+    }
   }
 
   // Evidence completeness (program verification + key fields)
@@ -308,6 +337,7 @@ export function computeLocalHeuristic(
   if (studentFin && isFin) parts.push("经管/金融经历方向相关");
   if (isQuant && studentQuant) parts.push("数理/量化背景契合");
   if (program.provenance.caseCount > 0) parts.push(`含 ${program.provenance.caseCount} 条去标识案例`);
+  if (budgetPendingReason) parts.push(`${budgetPendingReason}，不计入完全命中`);
 
   return {
     provider: "heuristic",

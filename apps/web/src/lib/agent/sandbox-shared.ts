@@ -1,9 +1,10 @@
 import type { CityLifestyle } from "./types";
 import type { FeeStatusKind } from "@/lib/fee-status";
+import type { CompetitivenessLevel, EligibilityAssessment } from "@/lib/types";
 
 export type SchoolOrigin = "中山大学" | "985" | "211" | "双非" | "海本" | "其他";
 export type GpaBand = "<80" | "80-85" | "85-90" | "90+";
-export type LangStatus = "未考" | "6.5" | "7.0+";
+export type LangStatus = "未考" | "6.5" | "7.0+" | "中文项目";
 export type CareerGoal = "return" | "stay" | "phd";
 export type FeedbackKind = "too_hard" | "too_expensive" | "dislike" | "wrong_track";
 export type RegionFilter = "全球" | "欧洲" | "北美" | "香港" | "新加坡" | "澳洲" | "大陆";
@@ -81,11 +82,38 @@ export function estimateAnnualLivingWan(city: CityLifestyle | null, country: str
 export function estimateLivingCostWan(
   annualLivingWan: number,
   durationMonths: number | null
-): number {
-  const years = durationMonths
-    ? Math.max(0.75, Math.min(2.5, durationMonths / 12))
-    : 1;
-  return annualLivingWan * years;
+): number | null {
+  if (!durationMonths || durationMonths <= 0) return null;
+  return annualLivingWan * (durationMonths / 12);
+}
+
+export interface TotalCostEstimate {
+  livingWan: number | null;
+  totalWan: number | null;
+  pendingReason: "tuition" | "duration" | "living" | null;
+}
+
+export function estimateTotalCostWan(
+  tuitionWan: number | null,
+  annualLivingWan: number,
+  durationMonths: number | null
+): TotalCostEstimate {
+  if (tuitionWan === null) {
+    return { livingWan: null, totalWan: null, pendingReason: "tuition" };
+  }
+  if (durationMonths === null || durationMonths <= 0) {
+    return { livingWan: null, totalWan: null, pendingReason: "duration" };
+  }
+  const living = estimateLivingCostWan(annualLivingWan, durationMonths);
+  if (living === null || !Number.isFinite(living)) {
+    return { livingWan: null, totalWan: null, pendingReason: "living" };
+  }
+  const livingWan = Math.round(living * 10) / 10;
+  return {
+    livingWan,
+    totalWan: Math.round((tuitionWan + livingWan) * 10) / 10,
+    pendingReason: null,
+  };
 }
 
 export function parseQsRank(qsRank: string): { num: number | null; label: string } {
@@ -186,6 +214,8 @@ export interface SandboxProgramCard {
   verificationStatus: string;
   sourceUrl: string;
   tier: "冲刺" | "匹配" | "保底";
+  eligibility: EligibilityAssessment;
+  competitiveness: CompetitivenessLevel;
   cityInfo: CityLifestyle | null;
   tags: string[];
 }
@@ -260,6 +290,9 @@ export function programKeyNote(
   state: Pick<SandboxState, "language">
 ): string {
   const required = card.ieltsMin;
+  if (state.language === "中文项目") {
+    return "中文授课偏好，请核对项目语言要求";
+  }
   const gap = ieltsShortfall(required, state.language);
   if (gap !== null && required !== null) {
     return `雅思还差 ${gap.toFixed(1)} 分（要求 ${required.toFixed(1)}）`;
@@ -322,6 +355,24 @@ export function detectTimelineConflicts(
           : "语言考试与首轮网申撞在同一窗口",
       advice:
         "申请时必须提交语言成绩的项目需要网申前出分；若目标项目允许后补，请核实官网的补交截止、最低分数及是否影响审理。政策未知时以官网为准，不能默认可以后补或时间充足。",
+    });
+  }
+  const essayOrder = slotOrder[placement.essay];
+  if (essayOrder !== undefined && applyOrder !== undefined && essayOrder > applyOrder) {
+    conflicts.push({
+      severity: "high",
+      title: "文书准备晚于首轮网申，需提前完成",
+      advice:
+        "文书必须在递交网申前定稿，建议把打磨文书提前到首轮网申之前。推荐信也请提前联系推荐人，并核对目标项目官网是否允许网申后补交推荐信及补交截止时间；文书本身不可默认后补。",
+    });
+  }
+  const gmatOrder = slotOrder[placement.gmat];
+  if (gmatOrder !== undefined && applyOrder !== undefined && gmatOrder > applyOrder) {
+    conflicts.push({
+      severity: "mid",
+      title: "GMAT / GRE 晚于首轮网申，请核对成绩提交要求",
+      advice:
+        "要求网申时必交 GMAT/GRE 的项目，考试晚于递交会导致首轮无有效标化成绩；若目标项目标化为可选/可豁免或官网明确允许后补，可保留该安排，但须核对补交截止、送分要求及是否影响审理，政策未知时不要默认可以后补。",
     });
   }
   if (
