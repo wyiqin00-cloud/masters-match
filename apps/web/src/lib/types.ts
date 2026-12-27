@@ -262,11 +262,13 @@ export interface StudentProfile {
     ieltsWriting: number | null;
     ieltsSpeaking: number | null;
     toeflOverall: number | null;
+    toeflScale?: "legacy" | "new"; // default "legacy" (0–120); "new" = 1–6 scale since 2026-01-21
     cet6Score: number | null;
     standardizedTest: "GMAT" | "GRE" | "未考" | null;
     gmatScore: number | null;
     greScore: number | null;
     greQuant: number | null;
+    greVerbal: number | null;
     prerequisites: string[]; // e.g., ["微积分", "线性代数", "概率统计", "计量经济学", "Python"]
   };
   // L2: 竞争力 (Competitiveness)
