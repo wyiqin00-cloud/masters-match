@@ -293,7 +293,7 @@ def _is_advisory_segment(text: str, start_pos: int, overall_seg: str) -> bool:
         text.rfind("；", 0, start_pos),
         text.rfind("\n", 0, start_pos),
     ) + 1
-    return bool(re.search(r"建议最低|建议分|指导线|指导性", text[clause_start:start_pos]))
+    return bool(re.search(r"建议|指导线|指导性", text[clause_start:start_pos]))
 
 
 def infer_ielts_min(text: str) -> tuple[float | None, float | None]:

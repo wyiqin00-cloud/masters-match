@@ -69,3 +69,13 @@ def test_advisory_toefl_conversion_not_hard_min():
     raw = "需TOEFL/IELTS/Duolingo/PTE。建议最低：TOEFL iBT至少5.0（新分制，相当于2026-01-21前旧分制100）、IELTS至少7.0。"
     assert infer_toefl_min(raw) is None
     assert infer_ielts_min(raw) == (None, None)
+
+
+def test_official_advisory_list_covers_following_ielts():
+    from pathlib import Path
+    progs = json.loads((Path(__file__).resolve().parents[1] / "apps/web/src/data/canonical/programs.json").read_text(encoding="utf-8"))
+    by_id = {p["id"]: p for p in progs}
+    for pid in ("masters.reczz28lQgITsVbg", "masters.reczz28lQgITsVfE"):
+        adm = by_id[pid]["admissions"]
+        assert adm["ieltsMin"] is None and adm["ieltsSubMin"] is None, pid
+    assert infer_ielts_min("官网建议：TOEFL每项25、IELTS总分7且各项7") == (None, None)
