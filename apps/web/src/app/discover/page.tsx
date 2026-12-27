@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import {
   Sparkles,
@@ -28,11 +28,16 @@ interface DiscoverPayload {
   totalEvaluated: number;
 }
 
-const TIER_STYLES: Record<DiscoverResultItem["tier"], string> = {
-  高度适配: "bg-status-passBg text-status-pass border-status-pass/25",
-  值得争取: "bg-oxford-soft text-oxford border-oxford-border",
-  需补硬项: "bg-status-failBg text-status-fail border-status-fail/25",
-  资料待核: "bg-status-pendingBg text-status-pending border-status-pending/30",
+const ELIGIBILITY_STYLES: Record<DiscoverResultItem["eligibility"]["status"], string> = {
+  符合: "bg-status-passBg text-status-pass border-status-pass/25",
+  不符合: "bg-status-failBg text-status-fail border-status-fail/25",
+  待核验: "bg-status-pendingBg text-status-pending border-status-pending/30",
+};
+
+const COMPETITIVENESS_STYLES: Record<DiscoverResultItem["competitiveness"], string> = {
+  冲刺: "bg-vermilion-soft text-vermilion border-vermilion-border",
+  匹配: "bg-oxford-soft text-oxford border-oxford-border",
+  相对稳妥: "bg-sage-soft text-sage border-sage/25",
 };
 
 export default function DiscoverPage() {
@@ -46,22 +51,52 @@ export default function DiscoverPage() {
 
   const { filled, total } = countProfileFilled(hasSavedProfile ? profile : null);
 
+  const [moreBusy, setMoreBusy] = useState(false);
+  const [error, setError] = useState("");
+  const controller = useRef<AbortController | null>(null);
+
+  async function load(offset: number) {
+    controller.current?.abort();
+    const request = new AbortController();
+    controller.current = request;
+    if (offset) setMoreBusy(true);
+    else {
+      setLoading(true);
+      setMoreBusy(false);
+      setData(null);
+    }
+    setError("");
+    try {
+      const response = await fetch("/api/discover", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ profile: toOutboundProfile(profile), tier: tierFilter, limit: 50, offset }),
+        signal: request.signal,
+      });
+      if (!response.ok) throw new Error();
+      const page: DiscoverPayload = await response.json();
+      if (request.signal.aborted) return;
+      setData((prev) => offset && prev
+        ? { ...prev, active: [...prev.active, ...page.active] }
+        : page);
+    } catch {
+      if (!request.signal.aborted) setError("项目暂时加载失败，请重试。");
+    } finally {
+      if (!request.signal.aborted) {
+        setLoading(false);
+        setMoreBusy(false);
+      }
+    }
+  }
+
   useEffect(() => {
-    setLoading(true);
-    fetch("/api/discover", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ profile: toOutboundProfile(profile), limit: 100 }),
-    })
-      .then((r) => r.json())
-      .then((d) => setData(d))
-      .finally(() => setLoading(false));
-  }, [profile]);
+    void load(0);
+    return () => controller.current?.abort();
+    // Each profile or tier starts its own ordered result set.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [profile, tierFilter]);
 
-  const activeItems = (data?.active ?? []).filter(
-    (x) => tierFilter === "全部" || x.tier === tierFilter
-  );
-
+  const activeItems = data?.active ?? [];
   const tierCounts = data?.tierCounts ?? {
     高度适配: (data?.active ?? []).filter((x) => x.tier === "高度适配").length,
     值得争取: (data?.active ?? []).filter((x) => x.tier === "值得争取").length,
@@ -160,9 +195,9 @@ export default function DiscoverPage() {
         <div className="pt-3 text-[11.5px] text-ink-muted">
           当前范围共{" "}
           <span className="font-mono tabular-nums text-ink">{totalForFilter}</span>{" "}
-          项，本次已加载{" "}
-          <span className="font-mono tabular-nums text-ink">{activeItems.length}</span>{" "}
-          项
+          项，{activeItems.length ? `当前展示第 1–${activeItems.length} 项` : "暂无展示项目"}。
+          另有 {data?.foldedClosed.length ?? 0} 项已截止、{data?.foldedIncomplete.length ?? 0} 项关键资料不足，
+          均已折叠，未计入全部或分档数量。
         </div>
       )}
 
@@ -192,10 +227,18 @@ export default function DiscoverPage() {
                         <span
                           className={cn(
                             "px-2 py-0.5 text-[10.5px] font-mono border rounded-[2px]",
-                            TIER_STYLES[res.tier]
+                            ELIGIBILITY_STYLES[res.eligibility.status]
                           )}
                         >
-                          {res.tier}
+                          申请资格 {res.eligibility.status}
+                        </span>
+                        <span
+                          className={cn(
+                            "px-2 py-0.5 text-[10.5px] font-mono border rounded-[2px]",
+                            COMPETITIVENESS_STYLES[res.competitiveness]
+                          )}
+                        >
+                          背景竞争力 {res.competitiveness}
                         </span>
                         <span className="font-mono text-[10.5px] text-ink-muted">
                           {p.region} · {p.country} · {p.route}
@@ -234,6 +277,21 @@ export default function DiscoverPage() {
                           </span>
                         )}
                       </div>
+                      {(res.eligibility.unmet.length > 0 ||
+                        res.eligibility.pending.length > 0) && (
+                        <div className="text-[11.5px] text-ink-secondary space-y-0.5">
+                          {res.eligibility.unmet.length > 0 && (
+                            <div className="text-status-fail">
+                              未满足：{res.eligibility.unmet.join("、")}
+                            </div>
+                          )}
+                          {res.eligibility.pending.length > 0 && (
+                            <div className="text-status-pending">
+                              待核验：{res.eligibility.pending.join("、")}
+                            </div>
+                          )}
+                        </div>
+                      )}
                       {res.keyBlocker && (
                         <div className="text-[11.5px] text-status-fail">
                           关键阻塞：{res.keyBlocker}
@@ -275,6 +333,14 @@ export default function DiscoverPage() {
               })
             )}
           </div>
+
+          {error && <p role="alert" className="mt-4 text-status-fail">{error}</p>}
+          {(error || activeItems.length < totalForFilter) && (
+            <button type="button" disabled={moreBusy} onClick={() => void load(activeItems.length)}
+              className="mt-4 px-5 py-2 border border-oxford rounded-full text-oxford disabled:opacity-50">
+              {moreBusy ? "加载中…" : error ? "重新加载" : `继续查看（剩余 ${totalForFilter - activeItems.length} 项）`}
+            </button>
+          )}
 
           {/* Folded Sections (As requested in memo & user confirmation!) */}
           <div className="mt-8 space-y-3">

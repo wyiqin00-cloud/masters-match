@@ -1,4 +1,10 @@
-import type { StudentProfile } from "./types";
+import type { InternshipItem, StudentProfile } from "./types";
+
+export function isSubstantiveInternship(
+  item: Pick<InternshipItem, "org" | "role" | "highlight">
+): boolean {
+  return Boolean(item.org?.trim() || item.role?.trim() || item.highlight?.trim());
+}
 
 export function createEmptyProfile(): StudentProfile {
   return {
@@ -17,11 +23,17 @@ export function createEmptyProfile(): StudentProfile {
       ieltsWriting: null,
       ieltsSpeaking: null,
       toeflOverall: null,
+      toeflReading: null,
+      toeflListening: null,
+      toeflWriting: null,
+      toeflSpeaking: null,
+      toeflScale: "legacy",
       cet6Score: null,
       standardizedTest: null,
       gmatScore: null,
       greScore: null,
       greQuant: null,
+      greVerbal: null,
       prerequisites: [],
     },
     competitiveness: {
@@ -36,9 +48,23 @@ export function createEmptyProfile(): StudentProfile {
       careerDirections: [],
       targetRegions: [],
       budgetMaxWan: null,
+      budgetIncludeLiving: false,
       preferredDurationMaxMonths: null,
       degreePreference: null,
     },
+  };
+}
+
+export function mergeProfileWithDefaults(
+  saved: Partial<StudentProfile> | null | undefined
+): StudentProfile {
+  const defaults = createEmptyProfile();
+  return {
+    ...defaults,
+    ...saved,
+    eligibility: { ...defaults.eligibility, ...(saved?.eligibility ?? {}) },
+    competitiveness: { ...defaults.competitiveness, ...(saved?.competitiveness ?? {}) },
+    preferences: { ...defaults.preferences, ...(saved?.preferences ?? {}) },
   };
 }
 
@@ -60,11 +86,16 @@ export function createDemoLingnanProfile(): StudentProfile {
       ieltsWriting: 6.5,
       ieltsSpeaking: 6.5,
       toeflOverall: null,
+      toeflReading: null,
+      toeflListening: null,
+      toeflWriting: null,
+      toeflSpeaking: null,
       cet6Score: 604,
       standardizedTest: "GRE",
       gmatScore: null,
       greScore: 325,
       greQuant: 168,
+      greVerbal: null,
       prerequisites: ["微积分", "线性代数", "概率统计", "计量经济学", "公司金融", "Python"],
     },
     competitiveness: {
@@ -130,6 +161,17 @@ export function toOutboundProfile(profile: StudentProfile): StudentProfile {
   return rest as StudentProfile;
 }
 
+export function normalizeProfile(profile: StudentProfile): StudentProfile {
+  const scale = profile.eligibility?.toeflScale;
+  return {
+    ...profile,
+    eligibility: {
+      ...profile.eligibility,
+      toeflScale: scale === "new" || scale === "legacy" ? scale : "legacy",
+    },
+  };
+}
+
 export function countProfileFilled(profile: StudentProfile | null): {
   filled: number;
   total: number;
@@ -143,7 +185,7 @@ export function countProfileFilled(profile: StudentProfile | null): {
     profile.eligibility.gmatScore !== null || profile.eligibility.greScore !== null || profile.eligibility.standardizedTest === "未考",
     profile.eligibility.prerequisites.length > 0,
     profile.competitiveness.gpa !== null,
-    profile.competitiveness.internships.length > 0,
+    profile.competitiveness.internships.some(isSubstantiveInternship),
     profile.competitiveness.research.length > 0 || profile.competitiveness.competitions.length > 0,
     profile.preferences.targetRegions.length > 0 || profile.preferences.budgetMaxWan !== null || profile.preferences.careerDirections.length > 0,
   ];
