@@ -356,7 +356,6 @@ def parse_cny_tuition_wan(text: str, region: str) -> dict[str, Any]:
             return {"minWan": wan, "maxWan": wan, "display": f"约 ¥{wan}万 (按A${int(v):,})", "note": "汇率参考 1 AUD≈4.7 CNY"}
     return {"minWan": None, "maxWan": None, "display": "待核", "note": ""}
 
-<<<<<<< HEAD
 def _is_term_unit_price(text: str, m: re.Match[str]) -> bool:
     if _TERM_UNIT_AFTER_RE.match(text, m.end()):
         return True
@@ -504,10 +503,7 @@ def _parse_na_dollar_tuition_wan(text: str) -> dict[str, Any] | None:
         return pending
     return None
 
-def infer_ielts_min(text: str) -> tuple[float | None, float | None]:
-=======
 def has_no_hard_language_min(text: str, exam: str | None = None) -> bool:
->>>>>>> origin/main
     if not text:
         return False
     clauses = [c for c in re.split(r"[；;。\n]", text) if c.strip()]
