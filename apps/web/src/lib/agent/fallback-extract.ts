@@ -98,10 +98,13 @@ export function extractDeterministicSlots(message: string, asked?: SlotKey, prev
   });
   if (regions.length) updated.regions_pref = [...new Set(regions)].join("、");
 
-  const amount = text.match(/预算\s*(?:上限|最多|不超过|是|为|大概|大约|约|就|[:：])?\s*(\d+(?:\.\d+)?(?:\s*[-–到至]\s*\d+(?:\.\d+)?)?\s*万?)(?![\d.万])/)
-    ?? (asked === "budget" ? text.match(/^(\d+(?:\.\d+)?\s*万?)(?:以内|以下)?$/) : null);
+  // Match the figure with its 元 suffix first so a following 以上/起 can be seen
+  // as a direction marker on the amount, not as unrelated text (#81 评审 P1:
+  // 预算30万元以上 must not become 30万以内).
+  const amount = text.match(/预算\s*(?:上限|最多|不超过|是|为|大概|大约|约|就|[:：])?\s*(\d+(?:\.\d+)?(?:\s*[-–到至]\s*\d+(?:\.\d+)?)?\s*万(?:元|块)?)(?![\d.万])/)
+    ?? (asked === "budget" ? text.match(/^(\d+(?:\.\d+)?\s*万(?:元|块)?)(?:以内|以下)?$|^(\d+(?:\.\d+)?)$/) : null);
   if (amount && !/^\s*(?:以上|起|到不了|或更多|左右|上下)/.test(text.slice((amount.index ?? 0) + amount[0].length))) {
-    const budget = parseBudgetWan(amount[1]);
+    const budget = parseBudgetWan(amount[1] ?? amount[2] ?? "");
     if (budget !== null) updated.budget = `${budget}万以内`;
   }
   if (/(?:不含|不算)生活费/.test(text)) updated.budget_scope = "只算学费";
