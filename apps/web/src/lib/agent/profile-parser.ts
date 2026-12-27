@@ -291,6 +291,7 @@ export function slotsToStudentProfile(
   if (slots.gpa) {
     const { gpa, gpaScale } = parseGpa(slots.gpa, slots.gpa_scale ?? "");
     if (gpa !== null) {
+      p.competitiveness.gpaRange = null;
       p.competitiveness.gpa = gpa;
       p.competitiveness.gpaScale = gpaScale;
     }
@@ -352,6 +353,10 @@ export function slotsToStudentProfile(
     if (b !== null) p.preferences.budgetMaxWan = b === 999 ? null : b;
   }
 
+  if (slots.budget_scope) {
+    if (/不含|仅学费|只算学费|只学费/.test(slots.budget_scope)) p.preferences.budgetIncludeLiving = false;
+    else if (/含生活|含总|总预算|总计/.test(slots.budget_scope)) p.preferences.budgetIncludeLiving = true;
+  }
   if (/一年/.test(slots.duration ?? "")) p.preferences.preferredDurationMaxMonths = 15;
   else if (/两年/.test(slots.duration ?? "")) p.preferences.preferredDurationMaxMonths = 28;
 

@@ -1,4 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
+import { z } from "zod";
+import { generateAIObject, isAIConfigured } from "@/lib/ai";
 import { getData } from "@/lib/data";
 import { classifyFeeStatus } from "@/lib/fee-status";
 import { findCityForSchool } from "@/lib/agent/cities";
@@ -14,6 +16,14 @@ import {
   deriveStudentStrengthSignals,
 } from "@/lib/tiering";
 import type { AgentDiagnosisPayload } from "@/lib/agent/types";
+
+const gapSchema = z.object({
+  biggestGap: z.string().trim().min(1),
+  gapAction: z.string().trim().min(1),
+  firstPriority: z.string().trim().min(1),
+  priorityReason: z.string().trim().min(1),
+});
+
 
 export async function POST(req: NextRequest) {
   const rl = checkRateLimit(req, { scope: "agent-diagnose", limit: 15, windowMs: 60_000 });
@@ -32,7 +42,7 @@ export async function POST(req: NextRequest) {
     const { cases, schoolById, programById } = getData();
 
     // Run our shared deterministic discovery engine across all 1,051 programs!
-    const disc = discoverPrograms(profile, { limit: 120 });
+    const disc = discoverPrograms(profile, { limit: getData().programs.length });
     const pool = disc.active;
 
     // Filter softly by lifestyle preferences if filled (keep city tags attached!)
@@ -233,47 +243,31 @@ export async function POST(req: NextRequest) {
       new Set([...reach, ...match, ...safety].map((e) => e.r.program.country))
     );
 
-    let providerUsed: "deepseek" | "deterministic" = "deterministic";
-    if (process.env.DEEPSEEK_API_KEY?.trim()) {
+    let providerUsed: AgentDiagnosisPayload["provider"] = "deterministic";
+    let aiModel: string | null = null;
+    if (isAIConfigured()) {
       try {
-        const baseUrl = (process.env.DEEPSEEK_BASE_URL || "https://api.deepseek.com").replace(/\/$/, "");
-        const res = await fetch(`${baseUrl}/chat/completions`, {
-          method: "POST",
-          headers: {
-            Authorization: `Bearer ${process.env.DEEPSEEK_API_KEY}`,
-            "Content-Type": "application/json",
-          },
-          body: JSON.stringify({
-            model: process.env.DEEPSEEK_MODEL || "deepseek-chat",
-            temperature: 0.2,
-            response_format: { type: "json_object" },
-            messages: [
-              {
-                role: "system",
-                content: `你是「寻津」的申请诊断引擎。严禁抒情套话（禁用别慌/太正常了/贴心/加油），严禁估算录取率。只基于给定槽位简明输出 JSON：
+        const { object: parsed, provider, model } = await generateAIObject({
+          schema: gapSchema,
+          system: `你是「寻津」的申请诊断引擎。严禁抒情套话（禁用别慌/太正常了/贴心/加油），严禁估算录取率。只基于给定槽位简明输出 JSON：
 {
   "biggestGap": "不超过24字",
   "gapAction": "不超过60字",
   "firstPriority": "不超过20字",
   "priorityReason": "不超过48字"
 }`,
-              },
-              { role: "user", content: JSON.stringify({ slots, defaultGap: biggestGap }) },
-            ],
-          }),
-          signal: AbortSignal.timeout(10000),
+          prompt: JSON.stringify({ slots, defaultGap: biggestGap }),
+          temperature: 0.2,
+          timeoutMs: 10000,
         });
-        if (res.ok) {
-          const d = await res.json();
-          const parsed = JSON.parse(d?.choices?.[0]?.message?.content ?? "{}");
-          biggestGap = sanitizeAgentText(parsed.biggestGap, biggestGap, { maxChars: 36 });
-          gapAction = sanitizeAgentText(parsed.gapAction, gapAction, { maxChars: 90 });
-          firstPriority = sanitizeAgentText(parsed.firstPriority, firstPriority, { maxChars: 30 });
-          priorityReason = sanitizeAgentText(parsed.priorityReason, priorityReason, { maxChars: 72 });
-          providerUsed = "deepseek";
-        }
+        biggestGap = sanitizeAgentText(parsed.biggestGap, biggestGap, { maxChars: 36 });
+        gapAction = sanitizeAgentText(parsed.gapAction, gapAction, { maxChars: 90 });
+        firstPriority = sanitizeAgentText(parsed.firstPriority, firstPriority, { maxChars: 30 });
+        priorityReason = sanitizeAgentText(parsed.priorityReason, priorityReason, { maxChars: 72 });
+        providerUsed = provider;
+        aiModel = model;
       } catch {
-        // use deterministic fallback
+        // deterministic fallback
       }
     }
 
@@ -325,6 +319,7 @@ export async function POST(req: NextRequest) {
       profileSnapshot: slots,
       matchingCountries,
       provider: providerUsed,
+      model: aiModel,
     };
 
     return NextResponse.json(payload);

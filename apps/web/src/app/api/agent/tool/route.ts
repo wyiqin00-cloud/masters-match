@@ -1,3 +1,4 @@
+import { getAIConfig } from "@/lib/ai";
 import { NextRequest, NextResponse } from "next/server";
 import { sanitizeToolOutput } from "@/lib/agent/guardrails";
 import { checkRateLimit } from "@/lib/agent/rate-limit";
@@ -48,17 +49,18 @@ export async function POST(req: NextRequest) {
     if (!parsedReq.ok) return parsedReq.response;
     const { kind, input, profile, targetProgram, stream } = parsedReq.data;
     const wantsStream = stream || (req.headers.get("accept") ?? "").includes("text/event-stream");
-    if (!process.env.DEEPSEEK_API_KEY?.trim()) {
+    const config = getAIConfig();
+    if (!config) {
       return NextResponse.json({
-        output: "未检测到 DEEPSEEK_API_KEY，请在 apps/web/.env.local 中配置后使用该工具。",
+        output: "当前部署未配置模型服务，草稿已保留。",
         provider: "none",
       });
     }
 
     const baseUrl = (
-      process.env.DEEPSEEK_BASE_URL || "https://api.deepseek.com"
+      config.baseUrl || "https://api.deepseek.com"
     ).replace(/\/$/, "");
-    const model = process.env.DEEPSEEK_MODEL || "deepseek-chat";
+    const model = config.model;
 
     // The 30s deadline covers a whole JSON reply, but only the first byte of a stream:
     // afterwards relayToolStream aborts when the upstream goes silent mid-stream.
@@ -68,7 +70,7 @@ export async function POST(req: NextRequest) {
       const upstream = await fetch(`${baseUrl}/chat/completions`, {
         method: "POST",
         headers: {
-          Authorization: `Bearer ${process.env.DEEPSEEK_API_KEY}`,
+          Authorization: `Bearer ${config.apiKey}`,
           "Content-Type": "application/json",
         },
         body: JSON.stringify({
@@ -91,7 +93,7 @@ export async function POST(req: NextRequest) {
       });
 
       if (!upstream.ok) {
-        throw new Error(`DeepSeek tool HTTP ${upstream.status}`);
+        throw new Error(`Model tool HTTP ${upstream.status}`);
       }
 
       if (wantsStream && upstream.body) {
@@ -109,7 +111,8 @@ export async function POST(req: NextRequest) {
       const rawOutput = data?.choices?.[0]?.message?.content ?? "未生成有效内容。";
       return NextResponse.json({
         output: sanitizeToolOutput(rawOutput),
-        provider: "deepseek",
+        provider: config.provider,
+            model,
       });
     } finally {
       clearTimeout(deadline);
