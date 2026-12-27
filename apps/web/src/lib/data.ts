@@ -67,11 +67,100 @@ function readJson<T>(filename: string): T {
   return JSON.parse(raw) as T;
 }
 
+const WINDOW_INTERVAL_RE =
+  /(\d{4})-(\d{1,2})-(\d{1,2})(?:\s+(\d{1,2}):(\d{2}))?\s*至\s*(?:(\d{4})-)?(\d{1,2})-(\d{1,2})(?:\s+(\d{1,2}):(\d{2}))?/g;
+const FULL_DATE_RE = /(\d{4})-(\d{1,2})-(\d{1,2})/g;
+
+function parseUtc8Ms(
+  year: number,
+  month: number,
+  day: number,
+  hour: number,
+  minute: number
+): number | null {
+  if (month < 1 || month > 12 || hour > 23 || minute > 59) return null;
+  const utcNaive = new Date(Date.UTC(year, month - 1, day, hour, minute));
+  if (
+    utcNaive.getUTCFullYear() !== year ||
+    utcNaive.getUTCMonth() !== month - 1 ||
+    utcNaive.getUTCDate() !== day
+  ) {
+    return null;
+  }
+  // Window times are China time (UTC+8), independent of server timezone.
+  return utcNaive.getTime() - 8 * 60 * 60 * 1000;
+}
+
+function extractWindowIntervals(text: string): {
+  ends: number[];
+  ranges: Array<[number, number]>;
+} {
+  const ends: number[] = [];
+  const ranges: Array<[number, number]> = [];
+  for (const m of text.matchAll(WINDOW_INTERVAL_RE)) {
+    const t = parseUtc8Ms(
+      m[6] ? Number(m[6]) : Number(m[1]),
+      Number(m[7]),
+      Number(m[8]),
+      m[9] ? Number(m[9]) : 23,
+      m[10] ? Number(m[10]) : 59
+    );
+    if (t !== null) {
+      ends.push(t);
+      if (m.index !== undefined) {
+        ranges.push([m.index, m.index + m[0].length]);
+      }
+    }
+  }
+  return { ends, ranges };
+}
+
+function singleRouteWindowsClosed(text: string, nowMs: number): boolean {
+  const { ends, ranges } = extractWindowIntervals(text);
+  if (ends.length === 0 || ends.some((t) => t > nowMs)) return false;
+  // A later round mentioned by full date keeps the program from closing early.
+  for (const m of text.matchAll(FULL_DATE_RE)) {
+    const idx = m.index ?? -1;
+    if (ranges.some(([start, end]) => idx >= start && idx < end)) continue;
+    const t = parseUtc8Ms(Number(m[1]), Number(m[2]), Number(m[3]), 23, 59);
+    if (t !== null && t > nowMs) return false;
+  }
+  return true;
+}
+
+export function resolveDeadlineStatus(
+  program: CanonicalProgram,
+  now: Date = new Date()
+): string {
+  const status = program.deadlineStatus;
+  if (status === "已截止" || status === "滚动招生") return status;
+  const nowMs = now.getTime();
+  const sections = program.routeRequirements;
+  if (!sections || sections.length === 0) {
+    return singleRouteWindowsClosed(program.admissions.deadlines, nowMs)
+      ? "已截止"
+      : status;
+  }
+
+  const allClosed = sections.every((section) => {
+    const text = section.lines.join(" ");
+    const { ends } = extractWindowIntervals(text);
+
+    if (ends.some((t) => t > nowMs)) return false;
+    return ends.length > 0 || /已结束|已截止/.test(text);
+  });
+
+  return allClosed ? "已截止" : status;
+}
+
 export function getData(): DataCache {
   if (cache) return cache;
   const schools = readJson<School[]>("schools.json");
   const schoolById = new Map(schools.map((s) => [s.id, s]));
-  const programs = readJson<CanonicalProgram[]>("programs.json");
+  const programs = readJson<CanonicalProgram[]>("programs.json").map((p) => {
+    const deadlineStatus = resolveDeadlineStatus(p);
+    return deadlineStatus === p.deadlineStatus ? p : { ...p, deadlineStatus };
+  });
   const programById = new Map(programs.map((p) => [p.id, p]));
   const rulesByProgram = readJson<Record<string, AtomicRule[]>>("rules.json");
   const cases = readJson<AlumniCase[]>("cases.json");
@@ -138,6 +227,8 @@ export function getData(): DataCache {
     };
   });
 
+  // Deadline status is computed once when the cache is first built; restarting or
+  // rebuilding is required to refresh it across an application window close time.
   cache = {
     schools,
     schoolById,
@@ -265,7 +356,7 @@ export function queryPrograms(params: ProgramQueryParams) {
     (i.caseCount > 0 ? 200 : 0) +
     (i.ruleCount > 0 ? 200 : 0) +
     (focusScore[i.focusLevel] ?? 0);
-  filtered.sort((a, b) => rank(b) - rank(a) || a.schoolNameEn.localeCompare(b.schoolNameEn));
+  filtered.sort((a, b) => rank(b) - rank(a) || a.schoolNameEn.localeCompare(b.schoolNameEn) || a.id.localeCompare(b.id));
 
   // Records with nothing collected yet sit in a separate pool so they never bury complete ones.
   const full = filtered.filter((i) => !i.isShell);

@@ -1,5 +1,7 @@
 "use client";
 
+import { EvaluationDraft } from "@/lib/agent/evaluation-draft";
+
 import React, { useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
 import { AnimatePresence, motion } from "framer-motion";
@@ -17,6 +19,7 @@ import {
   SlidersHorizontal,
 } from "lucide-react";
 import { useApp } from "./AppContext";
+import { DiaryProfileModal } from "./sandbox/DiaryProfileModal";
 import { SandboxDrawer } from "./sandbox/SandboxDrawer";
 import { SandboxSummaryScreen } from "./sandbox/SandboxSummaryScreen";
 import { SandboxTimelineScreen } from "./sandbox/SandboxTimelineScreen";
@@ -29,6 +32,8 @@ import {
   REGIONS,
   SCHOOL_ORIGIN_OPTIONS,
   tierDotColor,
+  competitivenessColor,
+  eligibilityBadgeClass,
   type DrawerTab,
   type Screen,
   type ToolKind,
@@ -43,6 +48,13 @@ import {
   type SandboxState,
 } from "@/lib/agent/sandbox-shared";
 import {
+  diaryFormToAgentState,
+  summarizeDiarySlots,
+  type DiaryProfileForm,
+} from "@/lib/agent/diary-profile";
+import {
+  applyAgentSlotsToSandbox,
+  mergeAgentSlotsIntoProfile,
   mergeSandboxIntoProfile,
   SANDBOX_STORAGE_KEY,
 } from "@/lib/profile-sync";
@@ -92,6 +104,7 @@ export function SandboxStudio({ initialEvaluation, atlasSchools, toolsAvailable,
   const [viaCurtain, setViaCurtain] = useState(false);
   const [state, setState] = useState<SandboxState>(DEFAULT_SANDBOX_STATE);
   const [evaluation, setEvaluation] = useState<SandboxEvaluation>(initialEvaluation);
+  const [evaluationError, setEvaluationError] = useState<{ retry: () => void } | null>(null);
   const [prevCount, setPrevCount] = useState<number>(initialEvaluation.matchedCount);
   const [insightText, setInsightText] = useState<string>(initialEvaluation.insight);
   const [insightBusy, setInsightBusy] = useState(false);
@@ -131,7 +144,8 @@ export function SandboxStudio({ initialEvaluation, atlasSchools, toolsAvailable,
   };
 
   const fileRef = useRef<HTMLInputElement>(null);
-  const evalReqId = useRef(0);
+  const draft = useRef(new EvaluationDraft(DEFAULT_SANDBOX_STATE));
+  const [customInput, setCustomInput] = useState<string | null>(null);
   const toolKindRef = useRef<ToolKind>("timeline");
   const toolReqId = useRef(0);
   const budgetTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
@@ -154,6 +168,7 @@ export function SandboxStudio({ initialEvaluation, atlasSchools, toolsAvailable,
   const [chatInput, setChatInput] = useState("");
   const [chatBusy, setChatBusy] = useState(false);
   const [showInlinePair, setShowInlinePair] = useState(false);
+  const [diaryOpen, setDiaryOpen] = useState(false);
   // CTA（开始按钮）入场用状态驱动 + CSS 过渡，不用 framer 的 delay 动画：
   // delay 动画对象在幕布卸载等时点可能被重建/节流而永久卡住，状态翻转没有这个问题。
   const [ctaIn, setCtaIn] = useState(false);
@@ -199,7 +214,6 @@ export function SandboxStudio({ initialEvaluation, atlasSchools, toolsAvailable,
       }
       if (saved.state && typeof saved.state === "object") {
         const merged: SandboxState = { ...DEFAULT_SANDBOX_STATE, ...saved.state };
-        setState(merged);
         if (merged.school === "其他" && merged.customSchool) {
           setShowCustomSchool(true);
         }
@@ -241,21 +255,35 @@ export function SandboxStudio({ initialEvaluation, atlasSchools, toolsAvailable,
 
   const reEvaluate = async (
     nextState: SandboxState,
-    options?: { askInsight?: string; overrideInsight?: string; resetPrevCount?: boolean }
+    options?: {
+      askInsight?: string;
+      overrideInsight?: string;
+      resetPrevCount?: boolean;
+      profileSlots?: Partial<Record<SlotKey, string>>;
+    }
   ) => {
-    const reqId = ++evalReqId.current;
+    const request = draft.current.begin(nextState);
     const oldMatched = evaluation.matchedCount;
-    setState(nextState);
-    setProfile(mergeSandboxIntoProfile(profile, nextState));
+    setEvaluationError(null);
+    setInsightBusy(false);
     try {
       const res = await fetch("/api/sandbox/evaluate", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ state: nextState, prevMatchedCount: oldMatched }),
       });
-      if (!res.ok) return;
+      if (!res.ok) throw new Error("evaluation");
       const data: SandboxEvaluation = await res.json();
-      if (reqId !== evalReqId.current) return;
+      if (!request.current()) return;
+      if (!Array.isArray(data.buckets) || !Number.isFinite(data.matchedCount)) throw new Error("evaluation");
+      if (!request.commit()) return;
+      setState(nextState);
+      const baseProfile = mergeSandboxIntoProfile(profile, nextState);
+      setProfile(
+        options?.profileSlots
+          ? mergeAgentSlotsIntoProfile(baseProfile, options.profileSlots)
+          : baseProfile
+      );
       setPrevCount(options?.resetPrevCount ? data.matchedCount : oldMatched);
       setEvaluation(data);
       setInsightText(options?.overrideInsight ?? data.insight);
@@ -274,17 +302,20 @@ export function SandboxStudio({ initialEvaluation, atlasSchools, toolsAvailable,
         })
           .then((r) => r.json())
           .then((d) => {
-            if (reqId === evalReqId.current && typeof d?.insight === "string" && d.insight.trim()) {
+            if (request.current() && typeof d?.insight === "string" && d.insight.trim()) {
               setInsightText(d.insight.trim());
             }
           })
           .catch(() => {})
           .finally(() => {
-            if (reqId === evalReqId.current) setInsightBusy(false);
+            if (request.current()) setInsightBusy(false);
           });
       }
     } catch {
-      // keep previous evaluation silently on transient cancel
+      if (!request.rollback()) return;
+      setCustomInput(null);
+      setSliderDraftBudget(draft.current.committed.budgetWan);
+      setEvaluationError({ retry: () => void reEvaluate(nextState, options) });
     }
   };
 
@@ -292,7 +323,7 @@ export function SandboxStudio({ initialEvaluation, atlasSchools, toolsAvailable,
     setSliderDraftBudget(val);
     if (budgetTimer.current) clearTimeout(budgetTimer.current);
     budgetTimer.current = setTimeout(() => {
-      reEvaluate({ ...state, budgetWan: val });
+      reEvaluate({ ...draft.current.pending, budgetWan: val });
     }, 100);
   };
 
@@ -303,7 +334,8 @@ export function SandboxStudio({ initialEvaluation, atlasSchools, toolsAvailable,
     else if (s.customSchool?.trim()) slots.school = s.customSchool.trim();
     else slots.school = s.school === "其他" ? "其他本科" : `${s.school}高校`;
     slots.gpa = s.gpaBand;
-    slots.language = s.language === "未考" ? "未考" : `雅思 ${s.language}`;
+    slots.language =
+      s.language === "未考" ? "未考" : s.language === "中文项目" ? "看中文项目" : `雅思 ${s.language}`;
     if (s.hasInternship) slots.internships = "有相关实习";
     if (s.discipline !== "全部") slots.target_major = s.discipline;
     if (s.regionFilter !== "全球") slots.regions_pref = s.regionFilter;
@@ -427,113 +459,50 @@ export function SandboxStudio({ initialEvaluation, atlasSchools, toolsAvailable,
 
   // Sync answered Q&A slots back into sandbox levers so adjusting sliders uses REAL profile!
   const syncSlotsToSandbox = (slots: Partial<Record<SlotKey, string>>) => {
-    const next: SandboxState = { ...state };
-    let changed = false;
-    const unrecognized: string[] = [];
-    if (slots.school) {
-      if (/中山|中大|SYSU/i.test(slots.school)) next.school = "中山大学";
-      else {
-        next.school = "其他";
-        next.customSchool = slots.school;
-      }
-      changed = true;
-    }
-    if (slots.gpa) {
-      const m = slots.gpa.match(/(\d+(?:\.\d+)?)/);
-      if (m) {
-        const g = parseFloat(m[1]);
-        const pct = g > 5 ? g : g <= 4 ? (g / 4) * 100 : (g / 5) * 100;
-        next.gpaBand = pct >= 90 ? "90+" : pct >= 85 ? "85-90" : pct >= 80 ? "80-85" : "<80";
-        changed = true;
-      }
-    }
-    if (slots.language || slots.language_score) {
-      const ls = `${slots.language ?? ""} ${slots.language_score ?? ""}`;
-      if (/未考|没考/.test(ls)) next.language = "未考";
-      else if (/7(\.\d)?|10\d/.test(ls)) next.language = "7.0+";
-      else if (/6\.5|6\.0|9\d/.test(ls)) next.language = "6.5";
-      changed = true;
-    }
-    if (slots.internships && !/没有|无|暂时/.test(slots.internships)) {
-      next.hasInternship = true;
-      changed = true;
-    }
-    if (slots.regions_pref) {
-      const regionText = slots.regions_pref;
-      const withoutSg = regionText.replace(/新加坡/g, "");
-      if (/英|欧|法|德|荷/.test(withoutSg)) next.regionFilter = "欧洲";
-      else if (/美|加拿大|加国|北美/.test(withoutSg)) next.regionFilter = "北美";
-      else if (/港/.test(withoutSg)) next.regionFilter = "香港";
-      else if (/新加坡|新国立|南洋|NUS|NTU|SMU/i.test(regionText))
-        next.regionFilter = "新加坡";
-      else if (/澳|悉尼|墨尔本|莫纳什|蒙纳什|昆士兰|UNSW/i.test(withoutSg))
-        next.regionFilter = "澳洲";
-      else if (/大陆|国内/.test(withoutSg)) next.regionFilter = "大陆";
-      changed = true;
-    }
-    if (slots.budget) {
-      const bm = slots.budget.match(/(\d{2,3})/);
-      if (bm) {
-        next.budgetWan = Math.min(100, Math.max(25, parseInt(bm[1], 10)));
-        changed = true;
-      }
-    }
-    if (slots.target_major) {
-      const tm = slots.target_major.trim();
-      let mapped: string | null = null;
-      if (/金融|投资|风险|证券/.test(tm)) mapped = "金融与投资";
-      else if (/商业分析|数据分析|量化|数据|BA/i.test(tm)) mapped = "商业分析与量化";
-      else if (/会计|税务|审计/.test(tm)) mapped = "会计与税务";
-      else if (/经济/.test(tm)) mapped = "经济学";
-      else if (/管理|MiM|商业|市场|营销/i.test(tm)) mapped = "管理与商业";
-      else if (/不确定|没想好|都可以|不限/.test(tm)) mapped = "全部";
-      if (mapped) {
-        next.discipline = mapped;
-        changed = true;
-      } else {
-        unrecognized.push(`专业方向「${tm}」`);
-      }
-    }
-    if (slots.budget_scope) {
-      const bs = slots.budget_scope.trim();
-      if (/含生活|含总|总预算|总计/.test(bs)) {
-        next.includeLiving = true;
-        changed = true;
-      } else if (/仅学费|只算学费|只学费|学费/.test(bs)) {
-        next.includeLiving = false;
-        changed = true;
-      } else if (!/不确定/.test(bs)) {
-        unrecognized.push(`预算口径「${bs}」`);
-      }
-    }
+    const { state: next, changed, unrecognized } = applyAgentSlotsToSandbox(draft.current.pending, slots);
     if (changed || unrecognized.length > 0) {
       reEvaluate(
         next,
         unrecognized.length > 0
           ? {
               overrideInsight: `以下内容未能对应到现有筛选项，请手动确认：${unrecognized.join("、")}。`,
+              profileSlots: slots,
             }
-          : undefined
+          : { profileSlots: slots }
       );
     }
   };
 
-  // Start straight from Intro into clean 1-on-1 Q&A (NO premature sliders!)
-  const startFreshChat = () => {
-    const empty: AgentProfileState = {
-      slots: {},
-      skipped: [],
-      askedIds: [],
-      stage: "core",
-      userPath: "default",
-    };
-    setAgentState(empty);
+  const handleDiarySubmit = (
+    form: DiaryProfileForm,
+    options: { deferUnfilled?: boolean } = {}
+  ) => {
+    const nextState = diaryFormToAgentState(form, options);
+    setDiaryOpen(false);
+    setAgentState(nextState);
     setTurnCount(0);
-    setMessages([]);
     setActiveQuestion(null);
+    setOtherSchoolMode(false);
+    setOtherSchoolText("");
+    setChatInput("");
     setShowInlinePair(false);
+    const summary = summarizeDiarySlots(nextState.slots);
+    setMessages([
+      {
+        id: `diary-${Date.now()}`,
+        role: "agent",
+        text: summary
+          ? `档案收好啦：${summary}。
+这些基础信息我不会再重复问你。接下来想先聊哪一块：申请竞争力、院校取舍，还是地区与专业比较？也可以直接说说你的顾虑。`
+          : "档案先空着也可以。接下来想先从申请竞争力、选校取舍，还是地区与专业比较聊起？",
+        insight: "基础信息已记入手账，接下来只聊真正影响选择的分析与建议。",
+        createdAt: Date.now(),
+      },
+    ]);
     setScreen("chat");
-    callChatTurn("", empty);
+    if (Object.keys(nextState.slots).length > 0) {
+      syncSlotsToSandbox(nextState.slots);
+    }
   };
 
   const handleChatSend = (overrideText?: string) => {
@@ -558,7 +527,7 @@ export function SandboxStudio({ initialEvaluation, atlasSchools, toolsAvailable,
 
     const nextRound = state.round + 1;
     const nextState: SandboxState = {
-      ...state,
+      ...draft.current.pending,
       chosenIds: Array.from(new Set([...state.chosenIds, chosen.id])),
       shownPairIds: Array.from(new Set([...state.shownPairIds, chosen.id, skipped.id])),
       preferences: [
@@ -595,7 +564,7 @@ export function SandboxStudio({ initialEvaluation, atlasSchools, toolsAvailable,
     const chosenIds = state.chosenIds.filter((id) =>
       id !== removed.chosenId || preferences.some((pick) => pick.chosenId === id)
     );
-    reEvaluate({ ...state, preferences, chosenIds, round: preferences.length }, {
+    reEvaluate({ ...draft.current.pending, preferences, chosenIds, round: preferences.length }, {
       overrideInsight: "已撤回这次选择，其他筛选条件已保留。",
     });
   };
@@ -604,7 +573,7 @@ export function SandboxStudio({ initialEvaluation, atlasSchools, toolsAvailable,
   const handleSkipPair = () => {
     if (!evaluation.pair) return;
     const next: SandboxState = {
-      ...state,
+      ...draft.current.pending,
       shownPairIds: Array.from(
         new Set([...state.shownPairIds, evaluation.pair.left.id, evaluation.pair.right.id])
       ),
@@ -630,7 +599,7 @@ export function SandboxStudio({ initialEvaluation, atlasSchools, toolsAvailable,
       const data = await res.json();
       if (!res.ok) throw new Error(data.error || "解析失败");
       const p = data.profile;
-      const next: SandboxState = { ...state };
+      const next: SandboxState = { ...draft.current.pending };
       const schoolStr: string = p.eligibility.undergradSchool || "";
       if (schoolStr) {
         if (/中山|中大|SYSU|Sun Yat-sen/i.test(schoolStr)) {
@@ -658,7 +627,7 @@ export function SandboxStudio({ initialEvaluation, atlasSchools, toolsAvailable,
         askInsight: `用户上传了简历，自动填入学校=${next.school}、均分=${next.gpaBand}、语言=${next.language}、实习=${next.hasInternship ? "有" : "无"}。请给一句尖锐点拨。`,
       });
     } catch (err) {
-      setResumeNote(err instanceof Error ? err.message : "读取失败");
+      setResumeNote("读取失败，请重新选择可读文件或到个人档案粘贴文字。" + (err instanceof Error ? err.message : ""));
     }
   };
 
@@ -779,6 +748,12 @@ export function SandboxStudio({ initialEvaluation, atlasSchools, toolsAvailable,
 
   return (
     <div className="relative min-h-[calc(100vh-64px)] overflow-x-hidden">
+      {evaluationError && (
+        <div role="alert" className="fixed top-20 inset-x-4 z-50 mx-auto max-w-lg bg-paper-card border border-rule p-4 rounded-xl shadow-paper">
+          本次筛选未完成，仍显示上次成功的条件和项目。
+          <button className="ml-3 underline" onClick={evaluationError.retry}>重新筛选</button>
+        </div>
+      )}
       <input
         ref={fileRef}
         type="file"
@@ -791,6 +766,12 @@ export function SandboxStudio({ initialEvaluation, atlasSchools, toolsAvailable,
         }}
       />
 
+      {resumeNote && screen !== "levers" && (
+        <div role="status" className="fixed top-20 inset-x-4 z-50 mx-auto max-w-xl rounded-xl border border-rule bg-paper-card p-4 text-sm shadow-paper">
+          {resumeNote} <Link href="/profile" className="underline">个人档案</Link>
+          <button className="ml-3 underline" onClick={() => setResumeNote("")}>关闭</button>
+        </div>
+      )}
       <AnimatePresence mode="wait">
         {/* ════════════════════════════════════════════════════════ */}
         {/* SCREEN 0 · 动效开场（幕布掀起后：小狮子走入 + 寻津 + 东西方校园插画） */}
@@ -858,7 +839,8 @@ export function SandboxStudio({ initialEvaluation, atlasSchools, toolsAvailable,
                 )}
               >
                 <button
-                  onClick={startFreshChat}
+                  onClick={() => setDiaryOpen(true)}
+                  aria-haspopup="dialog"
                   className="h-13 px-10 py-3.5 rounded-full bg-oxford text-paper-light text-[17px] font-medium shadow-float hover:bg-oxford-hover transition-all flex items-center gap-2 group"
                 >
                   <span>开始</span>
@@ -887,6 +869,14 @@ export function SandboxStudio({ initialEvaluation, atlasSchools, toolsAvailable,
                     全部项目
                   </Link>
                 </div>
+
+                <Link
+                  href="/plan"
+                  className="inline-flex items-center gap-2 px-4 py-2 rounded-full border border-oxford/25 bg-paper-card/85 text-[13px] text-oxford hover:border-oxford transition-colors"
+                >
+                  <span>四步申请流程：填背景 → 推荐 → 对比 → 行动清单</span>
+                  <ArrowRight className="w-3.5 h-3.5" />
+                </Link>
               </div>
             </div>
 
@@ -941,7 +931,7 @@ export function SandboxStudio({ initialEvaluation, atlasSchools, toolsAvailable,
                 <span className="text-rule-strong">·</span>
                 <span>均分 {state.gpaBand}</span>
                 <span className="text-rule-strong">·</span>
-                <span>雅思 {state.language}</span>
+                <span>{state.language === "中文项目" ? "中文授课" : `雅思 ${state.language}`}</span>
                 <span className="text-rule-strong">·</span>
                 <span>{discLabel}</span>
                 <span className="ml-1.5 text-oxford underline underline-offset-4 decoration-oxford/40 text-[13px]">
@@ -985,11 +975,12 @@ export function SandboxStudio({ initialEvaluation, atlasSchools, toolsAvailable,
                           <button
                             key={opt.value}
                             onClick={() => {
+                              setCustomInput(null);
                               setShowCustomSchool(opt.value === "其他");
                               reEvaluate({
-                                ...state,
+                                ...draft.current.pending,
                                 school: opt.value,
-                                customSchool: opt.value === "其他" ? state.customSchool : "",
+                                customSchool: opt.value === "其他" ? draft.current.pending.customSchool : "",
                               });
                             }}
                             className={cn(
@@ -1005,12 +996,15 @@ export function SandboxStudio({ initialEvaluation, atlasSchools, toolsAvailable,
                         ))}
                         {(showCustomSchool || state.school === "其他" || Boolean(state.customSchool)) && (
                           <input
-                            value={state.customSchool ?? ""}
+                            value={customInput ?? state.customSchool ?? ""}
                             onChange={(e) => {
                               const v = e.target.value;
-                              setState((s) => ({ ...s, customSchool: v }));
+                              setCustomInput(v);
                             }}
-                            onBlur={() => reEvaluate(state)}
+                            onBlur={() => {
+                              if (customInput !== null) reEvaluate({ ...draft.current.pending, customSchool: customInput });
+                              setCustomInput(null);
+                            }}
                             placeholder="具体校名（可选）"
                             className="h-8 w-32 px-3 rounded-full bg-paper-card border border-rule-strong text-[13px] focus:outline-none focus:border-oxford"
                           />
@@ -1022,7 +1016,7 @@ export function SandboxStudio({ initialEvaluation, atlasSchools, toolsAvailable,
                         {(["<80", "80-85", "85-90", "90+"] as GpaBand[]).map((g) => (
                           <button
                             key={g}
-                            onClick={() => reEvaluate({ ...state, gpaBand: g })}
+                            onClick={() => reEvaluate({ ...draft.current.pending, gpaBand: g })}
                             className={cn(
                               "px-2.5 py-1 rounded-full tabular-nums transition-colors",
                               state.gpaBand === g
@@ -1036,11 +1030,11 @@ export function SandboxStudio({ initialEvaluation, atlasSchools, toolsAvailable,
                       </div>
 
                       <div className="flex items-center gap-1">
-                        <span className="text-ink-muted mr-1">雅思</span>
-                        {(["未考", "6.5", "7.0+"] as LangStatus[]).map((l) => (
+                        <span className="text-ink-muted mr-1">语言</span>
+                        {(["未考", "6.5", "7.0+", "中文项目"] as LangStatus[]).map((l) => (
                           <button
                             key={l}
-                            onClick={() => reEvaluate({ ...state, language: l })}
+                            onClick={() => reEvaluate({ ...draft.current.pending, language: l })}
                             className={cn(
                               "px-2.5 py-1 rounded-full tabular-nums transition-colors",
                               state.language === l
@@ -1055,7 +1049,7 @@ export function SandboxStudio({ initialEvaluation, atlasSchools, toolsAvailable,
 
                       <button
                         onClick={() =>
-                          reEvaluate({ ...state, hasInternship: !state.hasInternship })
+                          reEvaluate({ ...draft.current.pending, hasInternship: !draft.current.pending.hasInternship })
                         }
                         className={cn(
                           "px-3 py-1 rounded-full transition-colors inline-flex items-center gap-1",
@@ -1075,7 +1069,7 @@ export function SandboxStudio({ initialEvaluation, atlasSchools, toolsAvailable,
                         {DISCIPLINES.map((d) => (
                           <button
                             key={d.id}
-                            onClick={() => reEvaluate({ ...state, discipline: d.id })}
+                            onClick={() => reEvaluate({ ...draft.current.pending, discipline: d.id })}
                             className={cn(
                               "px-2.5 py-1 rounded-full transition-colors",
                               state.discipline === d.id
@@ -1092,7 +1086,7 @@ export function SandboxStudio({ initialEvaluation, atlasSchools, toolsAvailable,
                         {REGIONS.map((r) => (
                           <button
                             key={r.value}
-                            onClick={() => reEvaluate({ ...state, regionFilter: r.value })}
+                            onClick={() => reEvaluate({ ...draft.current.pending, regionFilter: r.value })}
                             className={cn(
                               "px-2.5 py-1 rounded-full transition-colors",
                               state.regionFilter === r.value
@@ -1126,7 +1120,7 @@ export function SandboxStudio({ initialEvaluation, atlasSchools, toolsAvailable,
                     {RANKING_STEPS.map((st) => (
                       <button
                         key={st.value}
-                        onClick={() => reEvaluate({ ...state, rankingFloor: st.value })}
+                        onClick={() => reEvaluate({ ...draft.current.pending, rankingFloor: st.value })}
                         className={cn(
                           "flex-1 py-2.5 rounded-full text-[14.5px] font-medium transition-all",
                           state.rankingFloor === st.value
@@ -1147,7 +1141,7 @@ export function SandboxStudio({ initialEvaluation, atlasSchools, toolsAvailable,
                     <div className="flex items-baseline gap-3">
                       <button
                         onClick={() =>
-                          reEvaluate({ ...state, includeLiving: !state.includeLiving })
+                          reEvaluate({ ...draft.current.pending, includeLiving: !draft.current.pending.includeLiving })
                         }
                         className="text-[12.5px] text-ink-muted hover:text-oxford underline underline-offset-4 decoration-rule-strong"
                       >
@@ -1190,7 +1184,7 @@ export function SandboxStudio({ initialEvaluation, atlasSchools, toolsAvailable,
                     {CAREER_OPTIONS.map((c) => (
                       <button
                         key={c.value}
-                        onClick={() => reEvaluate({ ...state, careerGoal: c.value })}
+                        onClick={() => reEvaluate({ ...draft.current.pending, careerGoal: c.value })}
                         className={cn(
                           "flex-1 py-2.5 rounded-full text-[15px] font-medium transition-all",
                           state.careerGoal === c.value
@@ -1471,8 +1465,23 @@ export function SandboxStudio({ initialEvaluation, atlasSchools, toolsAvailable,
                                 <span>
                                   {card.country.replace("中国", "")} · {card.qsRank}
                                 </span>
-                                <span className={cn("font-semibold", tierDotColor(card.tier))}>
-                                  {card.tier}
+                                <span className="flex items-center gap-1.5">
+                                  <span
+                                    className={cn(
+                                      "px-1.5 py-0.5 rounded-full border font-mono text-[10px]",
+                                      eligibilityBadgeClass(card.eligibility.status)
+                                    )}
+                                  >
+                                    资格 {card.eligibility.status}
+                                  </span>
+                                  <span
+                                    className={cn(
+                                      "font-semibold",
+                                      competitivenessColor(card.competitiveness)
+                                    )}
+                                  >
+                                    竞争力 {card.competitiveness}
+                                  </span>
                                 </span>
                               </div>
                               <div className="font-display text-[18px] font-bold text-ink mt-0.5 leading-snug">
@@ -1599,6 +1608,11 @@ export function SandboxStudio({ initialEvaluation, atlasSchools, toolsAvailable,
         toolsUnavailableNote={toolsUnavailableNote}
         toolBusy={toolBusy}
         runTool={runTool}
+      />
+      <DiaryProfileModal
+        open={diaryOpen}
+        onClose={() => setDiaryOpen(false)}
+        onSubmit={handleDiarySubmit}
       />
     </div>
   );

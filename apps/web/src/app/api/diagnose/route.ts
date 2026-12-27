@@ -1,6 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import { resolveBYOKOverride } from "@/lib/ai";
-import { diagnoseProgram } from "@/lib/match-engine";
+import { diagnoseProgram, simulationChanges } from "@/lib/match-engine";
 import type { StudentProfile } from "@/lib/types";
 
 export async function POST(req: NextRequest) {
@@ -23,6 +23,9 @@ export async function POST(req: NextRequest) {
       return NextResponse.json({ error: "未找到对应项目" }, { status: 404 });
     }
 
+    if (!useRemoteAI && body.baseline) {
+      return NextResponse.json({ ...report, changes: simulationChanges(body.baseline, profile) });
+    }
     return NextResponse.json(report);
   } catch (err) {
     console.error("[diagnose]", err);

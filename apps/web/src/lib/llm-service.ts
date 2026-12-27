@@ -74,32 +74,19 @@ const extractedProfileSchema = z.object({
   unknownFields: z.array(z.string()).optional(),
 });
 
+const explanationBulletSchema = z
+  .object({
+    title: z.string().trim().min(1),
+    detail: z.string().trim().min(1),
+    studentFact: z.string().trim().min(1),
+    projectBasis: z.string().trim().min(1),
+  })
+  .passthrough();
+
 const explainerSchema = z.object({
   summaryReason: z.string().trim().min(1),
-  strengths: z
-    .array(
-      z
-        .object({
-          title: z.string().optional(),
-          detail: z.string().optional(),
-          studentFact: z.string().optional(),
-          projectBasis: z.string().optional(),
-        })
-        .passthrough()
-    )
-    .default([]),
-  optionalUpgrades: z
-    .array(
-      z
-        .object({
-          title: z.string().optional(),
-          detail: z.string().optional(),
-          studentFact: z.string().optional(),
-          projectBasis: z.string().optional(),
-        })
-        .passthrough()
-    )
-    .default([]),
+  strengths: z.array(explanationBulletSchema),
+  optionalUpgrades: z.array(explanationBulletSchema),
 });
 
 /**
@@ -146,11 +133,16 @@ export async function extractProfileFromText(
     "ieltsWriting": number|null,
     "ieltsSpeaking": number|null,
     "toeflOverall": number|null,
+    "toeflReading": number|null,
+    "toeflListening": number|null,
+    "toeflWriting": number|null,
+    "toeflSpeaking": number|null,
     "cet6Score": number|null,
     "standardizedTest": "GMAT"|"GRE"|"未考"|null,
     "gmatScore": number|null,
     "greScore": number|null,
     "greQuant": number|null,
+    "greVerbal": number|null,
     "prerequisites": string[]
   },
   "competitiveness": {
@@ -217,11 +209,17 @@ function mapExtractedProfile(
       ieltsWriting: parsed?.eligibility?.ieltsWriting ?? null,
       ieltsSpeaking: parsed?.eligibility?.ieltsSpeaking ?? null,
       toeflOverall: parsed?.eligibility?.toeflOverall ?? null,
+      toeflReading: parsed?.eligibility?.toeflReading ?? null,
+      toeflListening: parsed?.eligibility?.toeflListening ?? null,
+      toeflWriting: parsed?.eligibility?.toeflWriting ?? null,
+      toeflSpeaking: parsed?.eligibility?.toeflSpeaking ?? null,
+      toeflScale: parsed?.eligibility?.toeflScale === "new" ? "new" : "legacy",
       cet6Score: parsed?.eligibility?.cet6Score ?? null,
       standardizedTest: parsed?.eligibility?.standardizedTest ?? null,
       gmatScore: parsed?.eligibility?.gmatScore ?? null,
       greScore: parsed?.eligibility?.greScore ?? null,
       greQuant: parsed?.eligibility?.greQuant ?? null,
+      greVerbal: parsed?.eligibility?.greVerbal ?? null,
       prerequisites: Array.isArray(parsed?.eligibility?.prerequisites)
         ? parsed.eligibility.prerequisites
         : [],
@@ -342,32 +340,35 @@ strengths 与 optionalUpgrades 各 1–3 条即可，无依据时宁可少写。
       ? await generateAIObjectWith(byok, explainCommon)
       : await generateAIObject(explainCommon);
 
-    const strengths: DiagnosticBullet[] = parsed.strengths.slice(0, 3).map((b) => ({
-      title: b.title || "经历契合点",
-      detail: b.detail || "",
-      studentFact: b.studentFact || "",
-      projectBasis: b.projectBasis || "",
+    const validated = explainerSchema.parse(parsed);
+    const strengths: DiagnosticBullet[] = validated.strengths.slice(0, 3).map((b) => ({
+      title: b.title,
+      detail: b.detail,
+      studentFact: b.studentFact,
+      projectBasis: b.projectBasis,
       evidenceKind: "推论" as const,
       sourceIds: sids,
     }));
 
-    const optionalUpgrades: DiagnosticBullet[] = parsed.optionalUpgrades
+    const optionalUpgrades: DiagnosticBullet[] = validated.optionalUpgrades
       .slice(0, 3)
       .map((b) => ({
-        title: b.title || "可选强化方向",
-        detail: b.detail || "",
-        studentFact: b.studentFact || "",
-        projectBasis: b.projectBasis || "",
+        title: b.title,
+        detail: b.detail,
+        studentFact: b.studentFact,
+        projectBasis: b.projectBasis,
         evidenceKind: "推论" as const,
         sourceIds: sids,
       }));
 
+    if (strengths.length === 0 || optionalUpgrades.length === 0) {
+      return { ...templateFallback, used: "template", model: null };
+    }
+
     return {
-      strengths: strengths.length ? strengths : templateFallback.strengths,
-      optionalUpgrades: optionalUpgrades.length
-        ? optionalUpgrades
-        : templateFallback.optionalUpgrades,
-      summaryReason: parsed.summaryReason || templateFallback.summaryReason,
+      strengths,
+      optionalUpgrades,
+      summaryReason: validated.summaryReason,
       used: provider,
       model,
     };
@@ -506,11 +507,17 @@ function fallbackRegexExtract(text: string): StudentProfile {
       ieltsWriting: null,
       ieltsSpeaking: null,
       toeflOverall: toeflMatch ? parseInt(toeflMatch[1], 10) : null,
+      toeflReading: null,
+      toeflListening: null,
+      toeflWriting: null,
+      toeflSpeaking: null,
+      toeflScale: "legacy",
       cet6Score: null,
       standardizedTest: gmatMatch ? "GMAT" : greMatch ? "GRE" : null,
       gmatScore: gmatMatch ? parseInt(gmatMatch[1], 10) : null,
       greScore: greMatch ? parseInt(greMatch[1], 10) : null,
       greQuant: null,
+      greVerbal: null,
       prerequisites: prereqs,
     },
     competitiveness: {

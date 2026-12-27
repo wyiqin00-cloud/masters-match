@@ -1,6 +1,7 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { simulateProfile, type Simulation, type PoolChange } from "@/lib/simulation";
+import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import {
   ArrowLeft,
@@ -28,7 +29,7 @@ import type {
   SourceRecord,
   StudentProfile,
 } from "@/lib/types";
-import { cn } from "@/lib/utils";
+import { cn, extractSourceUrls } from "@/lib/utils";
 import {
   aiBlockedMessage,
   isAIBlockedRequest,
@@ -116,9 +117,13 @@ export function ProgramDetailClient({
     profile.preferences.budgetMaxWan ?? 50
   );
 
+  const [edits, setEdits] = useState<Simulation>({});
+  const [result, setResult] = useState<{ summary: string[]; changes: PoolChange[] } | null>(null);
+  const requestId = useRef(0);
   const runDiagnosis = async (
     targetProfile: StudentProfile,
-    useRemoteAI: boolean
+    useRemoteAI: boolean,
+    summary?: string[]
   ) => {
     // Deep diagnosis ("运行深度诊断") follows the user's model choice:
     // rules mode stays deterministic, personal mode attaches the BYOK
@@ -131,6 +136,7 @@ export function ProgramDetailClient({
       return;
     }
     setDiagError(null);
+    const id = ++requestId.current;
     setDiagLoading(true);
     try {
       const res = await fetch("/api/diagnose", {
@@ -139,19 +145,30 @@ export function ProgramDetailClient({
         body: JSON.stringify({
           programId: program.id,
           profile: targetProfile,
+          baseline: summary ? profile : undefined,
           ...aiParams,
         }),
       });
       if (res.ok) {
-        const d: DiagnosisReport = await res.json();
+        const d: DiagnosisReport & { changes?: PoolChange[] } = await res.json();
+        if (id !== requestId.current) return;
+        setResult(summary ? { summary, changes: d.changes ?? [] } : null);
         setReport(d);
       }
     } finally {
-      setDiagLoading(false);
+      if (id === requestId.current) setDiagLoading(false);
     }
   };
 
   useEffect(() => {
+    const id = ++requestId.current;
+    setResult(null);
+    setEdits({});
+    setDiagLoading(false);
+    setSimIelts(profile.eligibility.ieltsOverall ?? 6.5);
+    setSimGpa(profile.competitiveness.gpaScale === 4 ? profile.competitiveness.gpa ?? 3.6 : 3.6);
+    setSimHasTest(Boolean(profile.eligibility.greScore || profile.eligibility.gmatScore));
+    setSimBudget(profile.preferences.budgetMaxWan ?? 50);
     const ctrl = new AbortController();
     fetch("/api/diagnose", {
       method: "POST",
@@ -165,7 +182,7 @@ export function ProgramDetailClient({
     })
       .then((r) => (r.ok ? r.json() : null))
       .then((d: DiagnosisReport | null) => {
-        if (d) setReport(d);
+        if (d && requestId.current === id) setReport(d);
       })
       .catch(() => {
         // aborted on unmount/strict-mode remount
@@ -175,30 +192,8 @@ export function ProgramDetailClient({
   }, [program.id, profile]);
 
   const applySandbox = () => {
-    const sim: StudentProfile = {
-      ...profile,
-      eligibility: {
-        ...profile.eligibility,
-        englishTest: "IELTS",
-        ieltsOverall: simIelts,
-        ieltsListening: simIelts,
-        ieltsReading: simIelts,
-        ieltsWriting: Math.max(5.5, simIelts - 0.5),
-        ieltsSpeaking: Math.max(5.5, simIelts - 0.5),
-        greScore: simHasTest ? profile.eligibility.greScore ?? 325 : null,
-        standardizedTest: simHasTest ? "GRE" : "未考",
-      },
-      competitiveness: {
-        ...profile.competitiveness,
-        gpa: simGpa,
-        gpaScale: 4.0,
-      },
-      preferences: {
-        ...profile.preferences,
-        budgetMaxWan: simBudget,
-      },
-    };
-    runDiagnosis(sim, false);
+    const sim = simulateProfile(profile, edits);
+    void runDiagnosis(sim.profile, false, sim.summary);
   };
 
   const inCompare = compareIds.includes(program.id);
@@ -326,7 +321,7 @@ export function ProgramDetailClient({
           </button>
           {program.provenance.sourceUrl && (
             <a
-              href={program.provenance.sourceUrl}
+              href={extractSourceUrls(program.provenance.sourceUrl)[0]}
               target="_blank"
               rel="noopener noreferrer"
               className="h-8 px-3 rounded-full border border-rule bg-paper-card text-[12px] text-ink-secondary hover:border-oxford hover:text-oxford flex items-center gap-1.5"
@@ -335,6 +330,22 @@ export function ProgramDetailClient({
               <span>官方原页</span>
             </a>
           )}
+          {program.provenance.sourceUrl &&
+            extractSourceUrls(program.provenance.sourceUrl)
+              .slice(1)
+              .map((url, idx) => (
+                <a
+                  key={`${url}-${idx}`}
+                  href={url}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  title={url}
+                  className="h-8 px-3 rounded-full border border-rule bg-paper-card text-[12px] text-ink-secondary hover:border-oxford hover:text-oxford flex items-center gap-1.5"
+                >
+                  <ExternalLink className="w-3.5 h-3.5" />
+                  <span>来源 {idx + 2}</span>
+                </a>
+              ))}
         </div>
       </div>
 
@@ -687,7 +698,7 @@ export function ProgramDetailClient({
                   Counterfactual Simulator · 不会改动你的真实档案
                 </div>
                 <div className="text-[13.5px] text-ink font-medium mt-0.5">
-                  拨动下方推子，即时观察各项硬门槛如何跃迁
+                  仅修改拨动过的项目，点“重算”查看变化。未填写的单项保持未知。
                 </div>
               </div>
               <button
@@ -706,6 +717,7 @@ export function ProgramDetailClient({
                     )
                   );
                   setSimBudget(profile.preferences.budgetMaxWan ?? 50);
+                  setEdits({});
                   runDiagnosis(profile, false);
                 }}
                 className="text-[12px] text-ink-muted hover:text-oxford flex items-center gap-1"
@@ -728,7 +740,7 @@ export function ProgramDetailClient({
                   max={8.5}
                   step={0.5}
                   value={simIelts}
-                  onChange={(e) => setSimIelts(Number(e.target.value))}
+                  onChange={(e) => { const value = Number(e.target.value); setSimIelts(value); setEdits(old => ({ ...old, ielts: value })); }}
                   className="braun-slider w-full"
                 />
               </div>
@@ -745,7 +757,7 @@ export function ProgramDetailClient({
                   max={4.0}
                   step={0.05}
                   value={simGpa}
-                  onChange={(e) => setSimGpa(Number(e.target.value))}
+                  onChange={(e) => { const value = Number(e.target.value); setSimGpa(value); setEdits(old => ({ ...old, gpa: value })); }}
                   className="braun-slider w-full"
                 />
               </div>
@@ -762,7 +774,7 @@ export function ProgramDetailClient({
                   max={100}
                   step={5}
                   value={simBudget}
-                  onChange={(e) => setSimBudget(Number(e.target.value))}
+                  onChange={(e) => { const value = Number(e.target.value); setSimBudget(value); setEdits(old => ({ ...old, budget: value })); }}
                   className="braun-slider w-full"
                 />
               </div>
@@ -771,12 +783,13 @@ export function ProgramDetailClient({
                   <input
                     type="checkbox"
                     checked={simHasTest}
-                    onChange={(e) => setSimHasTest(e.target.checked)}
+                    onChange={(e) => { const value = e.target.checked; setSimHasTest(value); setEdits(old => ({ ...old, gre: value })); }}
                     className="accent-oxford w-4 h-4"
                   />
                   <span>假设已出 GRE 325</span>
                 </label>
                 <button
+                  disabled={diagLoading || Object.keys(edits).length === 0}
                   onClick={applySandbox}
                   className="h-8 px-3.5 bg-brass text-paper-light rounded-2xl text-[12px] font-medium hover:opacity-90"
                 >
@@ -787,14 +800,45 @@ export function ProgramDetailClient({
           </div>
         )}
 
+        {result && (
+          <section aria-live="polite" className="mb-5 text-sm space-y-2">
+            <strong>模拟结果 · 未写入档案</strong>
+            <p>{result.summary.join("，")}</p>
+            <details>
+              <summary className="cursor-pointer">在有效项目中，按无明确不符的硬门槛统计，新增 {result.changes.filter(c => c.direction === "新增").length} 项，移出 {result.changes.filter(c => c.direction === "移出").length} 项。待核项仍需确认。</summary>
+              <ul>{result.changes.map((c, i) => <li key={i}>{c.direction} · {c.name} · {c.reason}</li>)}</ul>
+            </details>
+          </section>
+        )}
         {report && (
           <div className="space-y-8">
             {/* Summary Banner */}
             <div className="vellum-card p-6 rounded-2xl flex flex-wrap items-center justify-between gap-6">
               <div className="max-w-[700px]">
                 <div className="flex flex-wrap items-center gap-2 mb-2">
-                  <span className="px-2.5 py-0.5 font-mono text-[11px] bg-oxford text-paper-light rounded-full">
-                    {report.signals.tier}
+                  <span
+                    className={cn(
+                      "px-2.5 py-0.5 font-mono text-[11px] border rounded-full",
+                      report.eligibility.status === "符合"
+                        ? "bg-status-passBg text-status-pass border-status-pass/25"
+                        : report.eligibility.status === "不符合"
+                          ? "bg-status-failBg text-status-fail border-status-fail/25"
+                          : "bg-status-pendingBg text-status-pending border-status-pending/30"
+                    )}
+                  >
+                    申请资格 {report.eligibility.status}
+                  </span>
+                  <span
+                    className={cn(
+                      "px-2.5 py-0.5 font-mono text-[11px] border rounded-full",
+                      report.competitiveness === "冲刺"
+                        ? "bg-vermilion-soft text-vermilion border-vermilion-border"
+                        : report.competitiveness === "匹配"
+                          ? "bg-oxford-soft text-oxford border-oxford-border"
+                          : "bg-sage-soft text-sage border-sage/25"
+                    )}
+                  >
+                    背景竞争力 {report.competitiveness}
                   </span>
                   <span className="font-mono text-[10.5px] text-ink-faint">
                     规则引擎：deterministic · 决策层：{report.providerUsed.systemOne} · 解释层：{report.providerUsed.explainer}
@@ -803,6 +847,21 @@ export function ProgramDetailClient({
                 <p className="font-display text-[20px] text-ink leading-snug">
                   {report.summaryReason}
                 </p>
+                {(report.eligibility.unmet.length > 0 ||
+                  report.eligibility.pending.length > 0) && (
+                  <div className="mt-2 text-[12.5px] text-ink-secondary space-y-0.5">
+                    {report.eligibility.unmet.length > 0 && (
+                      <div className="text-status-fail">
+                        未满足：{report.eligibility.unmet.join("、")}
+                      </div>
+                    )}
+                    {report.eligibility.pending.length > 0 && (
+                      <div className="text-status-pending">
+                        待核验：{report.eligibility.pending.join("、")}
+                      </div>
+                    )}
+                  </div>
+                )}
               </div>
 
               <div className="grid grid-cols-3 gap-5 font-mono text-center shrink-0">
