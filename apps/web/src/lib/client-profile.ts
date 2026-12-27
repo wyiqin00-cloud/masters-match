@@ -22,12 +22,17 @@ export function createEmptyProfile(): StudentProfile {
       ieltsWriting: null,
       ieltsSpeaking: null,
       toeflOverall: null,
+      toeflReading: null,
+      toeflListening: null,
+      toeflWriting: null,
+      toeflSpeaking: null,
       toeflScale: "legacy",
       cet6Score: null,
       standardizedTest: null,
       gmatScore: null,
       greScore: null,
       greQuant: null,
+      greVerbal: null,
       prerequisites: [],
     },
     competitiveness: {
@@ -42,9 +47,23 @@ export function createEmptyProfile(): StudentProfile {
       careerDirections: [],
       targetRegions: [],
       budgetMaxWan: null,
+      budgetIncludeLiving: false,
       preferredDurationMaxMonths: null,
       degreePreference: null,
     },
+  };
+}
+
+export function mergeProfileWithDefaults(
+  saved: Partial<StudentProfile> | null | undefined
+): StudentProfile {
+  const defaults = createEmptyProfile();
+  return {
+    ...defaults,
+    ...saved,
+    eligibility: { ...defaults.eligibility, ...(saved?.eligibility ?? {}) },
+    competitiveness: { ...defaults.competitiveness, ...(saved?.competitiveness ?? {}) },
+    preferences: { ...defaults.preferences, ...(saved?.preferences ?? {}) },
   };
 }
 
@@ -66,11 +85,16 @@ export function createDemoLingnanProfile(): StudentProfile {
       ieltsWriting: 6.5,
       ieltsSpeaking: 6.5,
       toeflOverall: null,
+      toeflReading: null,
+      toeflListening: null,
+      toeflWriting: null,
+      toeflSpeaking: null,
       cet6Score: 604,
       standardizedTest: "GRE",
       gmatScore: null,
       greScore: 325,
       greQuant: 168,
+      greVerbal: null,
       prerequisites: ["微积分", "线性代数", "概率统计", "计量经济学", "公司金融", "Python"],
     },
     competitiveness: {
