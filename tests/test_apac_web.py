@@ -27,6 +27,22 @@ class ApacWebTests(unittest.TestCase):
                     module.main()
                     cls.pages.append(json.loads((Path(tmp) / "programs.json").read_text()))
 
+    def test_preview_cannot_replace_published_ids(self):
+        self.assertEqual(build_from_unified.OUT_DIR, ROOT / "build/unified-preview")
+        self.assertNotEqual(build_canonical.OUT_DIR, build_from_unified.OUT_DIR)
+        published = json.loads((build_canonical.OUT_DIR / "programs.json").read_text())
+        def identities(rows):
+            return sorted((r["id"], r["schoolId"], r["name"]) for r in rows)
+        self.assertEqual(identities(self.pages[0]), identities(published))
+        self.assertIn("masters.eu-090bfbc46a81", {r["id"] for r in self.pages[0]})
+
+    def test_duration_ceiling_is_not_normal_duration(self):
+        parse = build_canonical.parse_duration_months
+        self.assertIsNone(parse("1学年（2学期；最长3年内完成）"))
+        self.assertIsNone(parse("最长 36 个月"))
+        self.assertEqual(parse("1年，最长36个月"), 12)
+        self.assertEqual(parse("标准4学期（2年，含第一、二学年之间的暑期实习）"), 24)
+
     def test_cityu_project_totals_from_published_fees(self):
         expected = {
             "MSc Professional Accounting and Corporate Governance": 348000,
