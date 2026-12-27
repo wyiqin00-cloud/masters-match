@@ -25,3 +25,12 @@ it.each([
 it.each(["预算30万左右", "预算30万上下"])("does not turn %s into a ceiling", text => {
   expect(extractDeterministicSlots(text, "budget").updated_slots.budget).toBeUndefined();
 });
+
+it.each(["目标GPA 3.8/4", "我希望 GPA 3.8/4", "我打算明年考雅思7分", "我希望雅思7.5"])(
+  "keeps future scores out of the profile for %s", message => {
+    expect(extractDeterministicSlots(message, message.includes("GPA") ? "gpa" : "language").updated_slots).toEqual({});
+  });
+it("preserves actual scores alongside plans", () => {
+  expect(extractDeterministicSlots("目前GPA 3.5/5，目标GPA 3.8/4，雅思6.5 计划明年再考").updated_slots)
+    .toMatchObject({ gpa: "3.5/5", gpa_scale: "5分制", language: "雅思 6.5" });
+});

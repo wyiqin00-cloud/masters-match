@@ -44,9 +44,12 @@ export function extractDeterministicSlots(message: string, asked?: SlotKey, prev
     }
   }
 
-  const resultText = text.match(/(?:GPA|绩点|均分)\s*[:：]?\s*(\d+(?:\.\d+)?(?:\s*[/／]\s*\d+(?:\.\d+)?)?)/i)?.[1]
+  const scores = text.split(/[,，。；;]/)
+    .map(part => part.split(/希望|目标|打算|计划|准备考|将来|明年|想考|预计|争取|力争|下次/)[0])
+    .join("，");
+  const resultText = scores.match(/(?:GPA|绩点|均分)\s*[:：]?\s*(\d+(?:\.\d+)?(?:\s*[/／]\s*\d+(?:\.\d+)?)?)/i)?.[1]
     ?? (asked === "gpa" && /^\d+(?:\.\d+)?(?:\s*[/／]\s*\d+(?:\.\d+)?)?$/.test(text) ? text : "");
-  const scale = text.match(/(?:百分制|满分\s*\d+(?:\.\d+)?|(?:4(?:\.[03])?|5(?:\.0)?|100)\s*分?制)/)?.[0];
+  const scale = scores.match(/(?:百分制|满分\s*\d+(?:\.\d+)?|(?:4(?:\.[03])?|5(?:\.0)?|100)\s*分?制)/)?.[0];
   const parsed = parseGpa(resultText, scale);
   if (parsed.gpa !== null) {
     updated.gpa = resultText;
@@ -60,8 +63,8 @@ export function extractDeterministicSlots(message: string, asked?: SlotKey, prev
       `请确认写法，如「88/100」「3.6/4.0」「3.6，满分5」。`;
   }
 
-  const exam = text.match(/(?:雅思|托福|IELTS|TOEFL)[^，,。；;]*(?:[，,、]\s*(?:小分|单项|最低|听力|阅读|写作|口语|[LRWS])\s*[:：]?\s*[\d.]+)*/i);
-  const raw = exam && !/(?:目标|想考|计划考)\s*$/.test(text.slice(0, exam.index))
+  const exam = scores.match(/(?:雅思|托福|IELTS|TOEFL)[^，,。；;]*(?:[，,、]\s*(?:小分|单项|最低|听力|阅读|写作|口语|[LRWS])\s*[:：]?\s*[\d.]+)*/i);
+  const raw = exam
     ? exam[0]
     : asked === "language_score" && /托福|TOEFL/i.test(previous.language ?? "") && /^\d{2,3}$/.test(text)
       ? "托福 " + text
