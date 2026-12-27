@@ -1,4 +1,4 @@
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import {
   diaryFormToAgentState,
   DEFAULT_DIARY_FORM,
@@ -11,7 +11,7 @@ import { createEmptyProfile } from "../client-profile";
 import { DEFAULT_SANDBOX_STATE } from "../agent/sandbox-shared";
 import { evaluateSandbox } from "../agent/sandbox";
 import { selectCandidateQuestions } from "../agent/state-machine";
-import { getData } from "../data";
+import * as data from "../data";
 
 const filledForm: DiaryProfileForm = {
   grade: "大三",
@@ -150,28 +150,48 @@ describe("diary profile form -> agent state", () => {
   });
 
   it("filters for Chinese-taught programs without adding an IELTS gap", () => {
-    const { listItems } = getData();
-    const chinese = listItems.find(
-      (item) => item.kind === "master" && item.teachingLanguage.includes("中文") && item.deadlineStatus !== "已截止"
-    );
-    const english = listItems.find(
-      (item) => item.kind === "master" && !item.teachingLanguage.includes("中文") && item.deadlineStatus !== "已截止"
-    );
-    expect(chinese).toBeTruthy();
-    expect(english).toBeTruthy();
-    const keep = new Set([chinese!.id, english!.id]);
-    const result = evaluateSandbox({
+    // Do not rely on an unverified project being tagged Chinese in the live catalog.
+    const catalog = data.getData();
+    const sample = catalog.listItems.find(
+      (item) => item.kind === "master" && item.deadlineStatus !== "已截止" && item.tuitionWan !== null && item.tuitionWan > 0
+    )!;
+    const listItems = ["中文", "英语", "待核"].map((teachingLanguage) => ({
+      ...sample, id: teachingLanguage, teachingLanguage,
+    }));
+    const spy = vi.spyOn(data, "getData").mockReturnValue({ ...catalog, listItems });
+    try {
+      const result = evaluateSandbox({
+        ...DEFAULT_SANDBOX_STATE,
+        language: "中文项目",
+        discipline: "全部",
+        regionFilter: "全球",
+        rankingFloor: 999,
+        budgetWan: 999,
+      });
+      expect(result.matchedCount).toBe(1);
+      expect(result.unknownFeeCount).toBe(0);
+      expect(result.buckets.flatMap((bucket) => bucket.items).map((item) => item.id)).toEqual(["中文"]);
+      expect(result.hardGaps.some((gap) => gap.id === "lang")).toBe(false);
+    } finally {
+      spy.mockRestore();
+    }
+  });
+
+  it("excludes Duke Kunshan Environmental Policy from the Chinese pending-fee pool (#149)", () => {
+    const id = "ao.79a333c83381";
+    const state = {
       ...DEFAULT_SANDBOX_STATE,
-      language: "中文项目",
-      discipline: "全部",
-      regionFilter: "全球",
+      regionFilter: "大陆",
+      discipline: "经济学",
       rankingFloor: 999,
-      budgetWan: 999,
-      rejectedIds: listItems.filter((item) => !keep.has(item.id)).map((item) => item.id),
-    });
-    expect(result.matchedCount).toBe(1);
-    expect(result.buckets.flatMap((bucket) => bucket.items).map((item) => item.id)).toEqual([chinese!.id]);
-    expect(result.hardGaps.some((gap) => gap.id === "lang")).toBe(false);
+      budgetWan: 25,
+      includeLiving: false,
+    } as const;
+    const pending = (language: "未考" | "中文项目", rejectedIds: string[]) =>
+      evaluateSandbox({ ...state, language, rejectedIds }).unknownFeeCount;
+    expect(pending("未考", []) - pending("未考", [id])).toBe(1);
+    expect(pending("中文项目", [])).toBe(pending("中文项目", [id]));
+    expect(data.getData().programById.get(id)?.teachingLanguage).toBe("英语");
   });
 
   it("defers a blank skipped form without marking every core slot as skipped", () => {
