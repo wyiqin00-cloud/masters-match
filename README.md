@@ -4,7 +4,7 @@
 
 ## 项目宣传片
 
-![Masters Match 项目宣传片](.github/assets/promo.mp4)
+🎬 [点击观看项目宣传片](https://github.com/wyiqin00-cloud/masters-match/blob/main/.github/assets/promo.mp4)
 
 ## 核心功能
 
