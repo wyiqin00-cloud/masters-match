@@ -77,7 +77,7 @@ function ProfileEditor() {
       });
       const data = await res.json();
       if (!res.ok) throw new Error(data.error || "解析失败");
-      setDraft(mergeProfileWithDefaults(data.profile));
+      setDraft({ ...mergeProfileWithDefaults(data.profile), nickname: draft.nickname ?? null });
       setRawPreview(data.rawPreview || resumeText);
       setExtractNote(
         `已完成结构化拆分（引擎：${data.provider}）。未提及的字段已留空标为「未知」，请你逐项核对纠错后再点击确认。`
@@ -103,7 +103,7 @@ function ProfileEditor() {
       });
       const data = await res.json();
       if (!res.ok) throw new Error(data.error || "PDF 解析失败");
-      setDraft(mergeProfileWithDefaults(data.profile));
+      setDraft({ ...mergeProfileWithDefaults(data.profile), nickname: draft.nickname ?? null });
       setRawPreview(data.rawPreview || "");
       setExtractNote(
         `已从 PDF 内存解析（引擎：${data.provider}）。${data.privacyNotice}`
@@ -227,6 +227,26 @@ function ProfileEditor() {
             <span>清空</span>
           </button>
         </div>
+      </div>
+
+      {/* Nickname — optional, local-only salutation (#156) */}
+      <div className="py-4 flex flex-wrap items-center gap-x-3 gap-y-2 border-b border-rule/60">
+        <label htmlFor="profile-nickname" className="text-[13px] font-medium text-ink">
+          怎么称呼你？
+        </label>
+        <input
+          id="profile-nickname"
+          value={draft.nickname ?? ""}
+          onChange={(e) =>
+            setDraft((d) => ({ ...d, nickname: e.target.value.trim() || null }))
+          }
+          placeholder="选填 · 如：小林。仅保存在本机，用于下次访问时欢迎你"
+          maxLength={20}
+          className="h-9 px-3 w-80 max-w-full bg-paper border border-dashed border-rule-strong rounded-[3px] text-[13px] text-ink placeholder:text-ink-faint focus:outline-none focus:border-oxford transition-colors"
+        />
+        <span className="text-[11.5px] text-ink-faint">
+          不计入完整度，也不影响匹配结果；旧档案没有昵称可继续留空。
+        </span>
       </div>
 
       {/* Mode Switch */}
