@@ -26,4 +26,5 @@ uploads/
 
 # Local Python and UUID preview outputs
 __pycache__/
+*.pyc
 /build/unified-preview/

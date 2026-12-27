@@ -68,38 +68,85 @@ function readJson<T>(filename: string): T {
   return JSON.parse(raw) as T;
 }
 
+const WINDOW_INTERVAL_RE =
+  /(\d{4})-(\d{1,2})-(\d{1,2})(?:\s+(\d{1,2}):(\d{2}))?\s*至\s*(?:(\d{4})-)?(\d{1,2})-(\d{1,2})(?:\s+(\d{1,2}):(\d{2}))?/g;
+const FULL_DATE_RE = /(\d{4})-(\d{1,2})-(\d{1,2})/g;
+
+function parseUtc8Ms(
+  year: number,
+  month: number,
+  day: number,
+  hour: number,
+  minute: number
+): number | null {
+  if (month < 1 || month > 12 || hour > 23 || minute > 59) return null;
+  const utcNaive = new Date(Date.UTC(year, month - 1, day, hour, minute));
+  if (
+    utcNaive.getUTCFullYear() !== year ||
+    utcNaive.getUTCMonth() !== month - 1 ||
+    utcNaive.getUTCDate() !== day
+  ) {
+    return null;
+  }
+  // Window times are China time (UTC+8), independent of server timezone.
+  return utcNaive.getTime() - 8 * 60 * 60 * 1000;
+}
+
+function extractWindowIntervals(text: string): {
+  ends: number[];
+  ranges: Array<[number, number]>;
+} {
+  const ends: number[] = [];
+  const ranges: Array<[number, number]> = [];
+  for (const m of text.matchAll(WINDOW_INTERVAL_RE)) {
+    const t = parseUtc8Ms(
+      m[6] ? Number(m[6]) : Number(m[1]),
+      Number(m[7]),
+      Number(m[8]),
+      m[9] ? Number(m[9]) : 23,
+      m[10] ? Number(m[10]) : 59
+    );
+    if (t !== null) {
+      ends.push(t);
+      if (m.index !== undefined) {
+        ranges.push([m.index, m.index + m[0].length]);
+      }
+    }
+  }
+  return { ends, ranges };
+}
+
+function singleRouteWindowsClosed(text: string, nowMs: number): boolean {
+  const { ends, ranges } = extractWindowIntervals(text);
+  if (ends.length === 0 || ends.some((t) => t > nowMs)) return false;
+  // A later round mentioned by full date keeps the program from closing early.
+  for (const m of text.matchAll(FULL_DATE_RE)) {
+    const idx = m.index ?? -1;
+    if (ranges.some(([start, end]) => idx >= start && idx < end)) continue;
+    const t = parseUtc8Ms(Number(m[1]), Number(m[2]), Number(m[3]), 23, 59);
+    if (t !== null && t > nowMs) return false;
+  }
+  return true;
+}
+
 export function resolveDeadlineStatus(
   program: CanonicalProgram,
   now: Date = new Date()
 ): string {
   const status = program.deadlineStatus;
   if (status === "已截止" || status === "滚动招生") return status;
-  const sections = program.routeRequirements;
-  if (!sections || sections.length === 0) return status;
-
   const nowMs = now.getTime();
+  const sections = program.routeRequirements;
+  if (!sections || sections.length === 0) {
+    return singleRouteWindowsClosed(program.admissions.deadlines, nowMs)
+      ? "已截止"
+      : status;
+  }
+
   const allClosed = sections.every((section) => {
     const text = section.lines.join(" ");
-    const ends: number[] = [];
-    for (const m of text.matchAll(
-      /(\d{4})-(\d{1,2})-(\d{1,2})(?:\s+(\d{1,2}):(\d{2}))?\s*至\s*(?:(\d{4})-)?(\d{1,2})-(\d{1,2})(?:\s+(\d{1,2}):(\d{2}))?/g
-    )) {
-      const year = m[6] ? Number(m[6]) : Number(m[1]);
-      const month = Number(m[7]);
-      const day = Number(m[8]);
-      const hour = m[9] ? Number(m[9]) : 23;
-      const minute = m[10] ? Number(m[10]) : 59;
-      if (month < 1 || month > 12 || hour > 23 || minute > 59) continue;
-      const utcNaive = new Date(Date.UTC(year, month - 1, day, hour, minute));
-      if (
-        utcNaive.getUTCFullYear() === year &&
-        utcNaive.getUTCMonth() === month - 1 &&
-        utcNaive.getUTCDate() === day
-      ) {
-        // Window times are China time (UTC+8), independent of server timezone.
-        ends.push(utcNaive.getTime() - 8 * 60 * 60 * 1000);
-      }
-    }
+    const { ends } = extractWindowIntervals(text);
+
     if (ends.some((t) => t > nowMs)) return false;
     return ends.length > 0 || /已结束|已截止/.test(text);
   });
@@ -256,10 +303,18 @@ export interface ProgramQueryParams {
   offset?: number;
 }
 
+// Only resolve whole search tokens, so 西北大学 and 芝加哥大学 stay intact.
+const exactSchoolTerms = new Map([
+  ["北大", "北京大学"],
+  ["哥大", "哥伦比亚大学"],
+  ["哥伦比亚大学", "哥伦比亚大学"], // Also a substring of 不列颠哥伦比亚大学.
+]);
+
 export function queryPrograms(params: ProgramQueryParams) {
   const { listItems, programById } = getData();
   const q = (params.q ?? "").trim().toLowerCase();
 
+  const tokens = q.split(/\s+/).filter(Boolean);
   const filtered = listItems.filter((item) => {
     if (params.region && params.region !== "全部" && item.region !== params.region)
       return false;
@@ -295,12 +350,15 @@ export function queryPrograms(params: ProgramQueryParams) {
         item.discipline,
         item.country,
         ...(full?.aliases ?? []),
+        ...(full?.tracks ?? []),
       ]
         .join(" ")
         .toLowerCase();
       // Match all whitespace-separated tokens
-      const tokens = q.split(/\s+/).filter(Boolean);
-      if (!tokens.every((t) => hay.includes(t))) return false;
+      if (!tokens.every((token) => {
+        const school = exactSchoolTerms.get(token);
+        return school ? item.schoolNameZh === school : hay.includes(token);
+      })) return false;
     }
     return true;
   });

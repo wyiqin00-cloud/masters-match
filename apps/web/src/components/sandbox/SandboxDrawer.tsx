@@ -12,11 +12,25 @@ import {
   Sparkles,
   X,
 } from "lucide-react";
-import { WorldAtlas } from "@/components/WorldAtlas";
+import dynamic from "next/dynamic";
 import type { AtlasSchoolItem } from "@/lib/geo";
 import type { SandboxEvaluation } from "@/lib/agent/sandbox-shared";
 import { cn } from "@/lib/utils";
 import type { DrawerTab, ToolKind } from "./shared";
+
+const WorldAtlas = dynamic(
+  () => import("@/components/WorldAtlas").then((mod) => mod.WorldAtlas),
+  {
+    ssr: false,
+    loading: ({ error, retry }) => (
+      <div role="status" className="grid min-h-64 place-content-center rounded-2xl border border-rule bg-paper text-sm text-ink-secondary">
+        {error ? (
+          <button className="underline" onClick={retry}>地图加载失败，点击重试</button>
+        ) : "正在加载世界地图…"}
+      </div>
+    ),
+  }
+);
 
 interface SandboxDrawerProps {
   open: boolean;
@@ -38,6 +52,7 @@ interface SandboxDrawerProps {
   toolError: string;
   setToolError: (error: string) => void;
   toolsAvailable: boolean;
+  aiDisplayName?: string | null;
   toolBusy: boolean;
   runTool: (kind: ToolKind) => void;
 }
@@ -62,6 +77,7 @@ export function SandboxDrawer({
   toolError,
   setToolError,
   toolsAvailable,
+  aiDisplayName,
   toolBusy,
   runTool,
 }: SandboxDrawerProps) {
@@ -180,9 +196,14 @@ export function SandboxDrawer({
                     <div className="p-4 rounded-xl border border-brass-border bg-brass-soft/60 text-[13px] leading-relaxed text-ink-secondary">
                       <div className="font-semibold text-ink">申请工具暂不可用</div>
                       <p className="mt-1">
-                        当前环境未配置模型服务，无需粘贴材料尝试。请在 apps/web/.env.local
-                        配置 DEEPSEEK_API_KEY 并重启服务后再使用。
+                        当前环境未配置默认模型，无需粘贴材料尝试。请由部署者设置
+                        AI_PROVIDER、AI_MODEL、AI_API_KEY（自定义接口再设置 AI_BASE_URL）并重启服务后再使用。
                       </p>
+                    </div>
+                  )}
+                  {toolsAvailable && aiDisplayName && (
+                    <div className="text-[11.5px] text-ink-muted">
+                      当前默认模型：{aiDisplayName}
                     </div>
                   )}
 

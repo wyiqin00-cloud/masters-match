@@ -13,6 +13,7 @@ verification status, and explicit unknown markers.
 
 from __future__ import annotations
 
+import datetime
 import csv
 import hashlib
 import json
@@ -146,6 +147,50 @@ def is_pending_text(text: str) -> bool:
     lower = text.strip()
     return bool(re.match(r"^(待核|待核验|官网未公开|未知|不适用|尚未公布)", lower)) and len(lower) < 40
 
+_PHD_FUNDING_NEGATIVE_RE = re.compile(
+    r"待核|待确认|未确认|未能|无法|"
+    r"竞争(?!力)|名额|未保证|不保证|非保证|非自动保证|非绝对|目标保证|不承诺|未承诺|"
+    r"goal is to provide|未公开统一保证|未公开[^。；\n]{0,20}保证年限|未列明[^。；\n]{0,12}保证|"
+    r"未公开学费减免|未公开[^。；\n]{0,20}学费减免|学费减免[^。；\n]{0,12}未公开|学费减免明细|"
+    r"申请后评定|择优|酌情|通常|典型|多数|大部分|高覆盖|部分学费|部分减免|merit-based",
+    re.I,
+)
+_PHD_TUITION_WAIVER_RE = re.compile(
+    r"学费全免|全免学费|免学费|全学费免除|全额学费减免|全额学费奖学金|全额学费覆盖|全额学费资助|"
+    r"全额学费(?=[＋+\s（(]|$)|全额学费支持|全额学费grant|覆盖全额学费|学费全额覆盖|学费与杂费全免|学费、杂费全免|"
+    r"100%学费减免|全额fellowship（含学费|"
+    r"tuition remission|full tuition (?:waiver|scholarship|remission|assistance|support|costs)|paid tuition",
+    re.I,
+)
+_PHD_GUARANTEE_RE = re.compile(
+    r"保证|所有录取|所有被录取|全部录取|所有获录|所有PhD|所有博士|所有学生|向所有|"
+    r"100%全额资助|100% Fully-funded|所有入学新生|All entering students|all admitted students",
+    re.I,
+)
+
+def phd_tuition_from_funding(fund: dict[str, Any]) -> dict[str, Any]:
+    guarantee_text = clean_text(fund.get("guaranteeAndDuration"))
+    waiver_text = clean_text(fund.get("tuitionWaiverAndStipend"))
+    combined = f"{guarantee_text}\n{waiver_text}"
+    guaranteed = (
+        not _PHD_FUNDING_NEGATIVE_RE.search(combined)
+        and bool(_PHD_TUITION_WAIVER_RE.search(combined))
+        and bool(_PHD_GUARANTEE_RE.search(combined))
+    )
+    if guaranteed:
+        return {
+            "minWan": 0,
+            "maxWan": 0,
+            "display": "全奖资助（学费全免，附条件）",
+            "note": guarantee_text[:60] or waiver_text[:60],
+        }
+    return {
+        "minWan": None,
+        "maxWan": None,
+        "display": "学费/资助待核",
+        "note": waiver_text[:60] or guarantee_text[:60],
+    }
+
 _ZH_DURATION_NUM = {"一": 1, "二": 2, "两": 2, "三": 3, "四": 4, "五": 5, "六": 6, "七": 7, "八": 8}
 _ZH_YEAR = re.compile(r"([一二两三四五六七八])\s*年\s*(半)?(?!级)")
 # Lower bound of "两到三年" / "两年到三年": like "2–3年" above, a range keeps the bound next to 年.
@@ -189,6 +234,59 @@ _CNY_UNIT_AFTER = re.compile(
 )
 _CNY_UNIT_BEFORE = re.compile(r"每\s*(?:学年|年|学期|学分|门|课程)\s*[:：]?\s*$")
 _CNY_NOT_TUITION = re.compile(r"生活费|预算|总费用")
+_FUNDING_CONTEXT_RE = re.compile(
+    r"奖学金|助教|助研|助管|津贴|学费奖|奖助|fellowship|scholarship|stipend|award|funding|\bTA\b|\bRA\b",
+    re.I,
+)
+_TERM_UNIT_AFTER_RE = re.compile(
+    r"\s*(?:[/／]\s*(?:期|学期|学分|credit|term|semester)(?![A-Za-z])|per\s+(?:term|semester|credit)\b)",
+    re.I,
+)
+_MIN_TERMS_RE = re.compile(
+    r"(?:最低|至少|最少)\s*(\d+)\s*(?:个\s*)?(?:期|学期)|minimum\s+(?:of\s+)?(\d+)\s*(?:terms?|semesters?)",
+    re.I,
+)
+
+_DOLLAR_UNIT_AFTER = re.compile(
+    r"\s*(?:元)?\s*(?:[/／]|每)\s*(?:学年|年|学期|期|学分|门|课程)"
+    r"|\s*(?:[/／]\s*|per\s+)(?:year|semester|term|credit|instalment|installment)s?\b",
+    re.I,
+)
+_DOLLAR_UNIT_BEFORE = re.compile(r"每\s*(?:学年|年|学期|期|学分|门|课程)\s*[:：]?\s*$")
+_DOLLAR_NOT_TUITION = re.compile(
+    r"生活费|生活成本|住宿|预算|总费用|押金|申请费|奖学金|stipend|保险|医保", re.I
+)
+
+_CAD_RATE = 4.67
+_CAD_RATE_NOTE = (
+    "汇率参考 1 CAD≈4.67 CNY（来源：中国银行外汇牌价 https://www.boc.cn/sourcedb/whpj/ "
+    "2026-12-24 中行折算价 466.75/100=4.6675）"
+)
+_USD_RATE = 7.2
+
+def is_program_total_dollar(text: str, start: int, end: int) -> bool:
+    if _DOLLAR_UNIT_AFTER.match(text, end):
+        return False
+    clause = re.split(r"[，；;。\n]", text[:start])[-1]
+    if _DOLLAR_UNIT_BEFORE.search(clause):
+        return False
+    if "学费" in clause or "tuition" in clause.lower():
+        return not re.search(r"奖学金|stipend|押金|申请费|生活费", clause[-10:], re.I)
+    return not _DOLLAR_NOT_TUITION.search(clause)
+
+def _match_label_tuition(text: str, label_pattern: str) -> tuple[str | None, str, bool] | None:
+    m = re.search(
+        rf"(?:{label_pattern})[^0-9]{{0,24}}?((?:USD|CAD)\s*\$?|US\$|C\$|\$)\s*([\d,]+(?:\.\d+)?)",
+        text,
+        re.I,
+    )
+    if not m:
+        return None
+    cur_tok = m.group(1).upper().replace(" ", "")
+    currency = "USD" if cur_tok.startswith(("USD", "US$")) else ("CAD" if cur_tok.startswith(("CAD", "C$")) else None)
+    amt_str = m.group(2)
+    is_periodic = bool(_DOLLAR_UNIT_AFTER.match(text, m.end()))
+    return currency, amt_str, is_periodic
 
 def is_program_total_cny(text: str, m: re.Match[str]) -> bool:
     """Whether a matched CNY amount is the program total, not a unit price or a budget line."""
@@ -222,14 +320,58 @@ def parse_cny_tuition_wan(text: str, region: str) -> dict[str, Any]:
         if yuan >= 1000:
             wan = round(yuan / 10000, 1)
             return {"minWan": wan, "maxWan": wan, "display": f"约 ¥{wan}万", "note": "原币"}
-    # USD approximate (1 USD ≈ 7.2 CNY)
-    usd_matches = re.findall(r"\$\s*([\d,]+(?:\.\d+)?)", text)
-    if usd_matches:
-        vals = [float(x.replace(",", "")) for x in usd_matches if float(x.replace(",", "")) >= 8000]
-        if vals:
-            v = vals[0]
-            wan = round(v * 7.2 / 10000, 1)
-            return {"minWan": wan, "maxWan": wan, "display": f"约 ¥{wan}万 (按${int(v):,})", "note": "汇率参考 1 USD≈7.2 CNY"}
+    # North America periodic unit prices / 合计总价: prorate explicit minimum terms and pick
+    # explicit program totals before generic international-pair and $ total rules.
+    if region == "北美":
+        na_wan = _parse_na_dollar_tuition_wan(text)
+        if na_wan is not None:
+            return na_wan
+    # Explicit domestic vs international pair: cross-border applicants pay the international
+    # amount. Periodic unit prices or unconfirmed currencies never fall through to $ fallback.
+    if "本地生" in text and ("国际生" in text or "国际学生" in text) and "学费" in text:
+        local = _match_label_tuition(text, r"本地生")
+        intl = _match_label_tuition(text, r"国际生|国际学生")
+        if local and intl:
+            local_cur, local_amt, local_periodic = local
+            intl_cur, intl_amt, intl_periodic = intl
+            currency = intl_cur or local_cur
+            if local_periodic or intl_periodic or not currency:
+                return {"minWan": None, "maxWan": None, "display": "待核", "note": ""}
+            v = float(intl_amt.replace(",", ""))
+            if v < 8000:
+                return {"minWan": None, "maxWan": None, "display": "待核", "note": ""}
+            rate = _CAD_RATE if currency == "CAD" else _USD_RATE
+            fx_note = _CAD_RATE_NOTE if currency == "CAD" else "汇率参考 1 USD≈7.2 CNY（沿用数据集既有粗估汇率）"
+            local_label = f"{local_cur or currency} ${local_amt}"
+            wan = round(v * rate / 10000, 1)
+            return {
+                "minWan": wan,
+                "maxWan": wan,
+                "display": f"约 ¥{wan}万 (国际生 {currency} ${intl_amt})",
+                "note": f"国际生学费口径（本地生 {local_label}）；{fx_note}",
+            }
+        return {"minWan": None, "maxWan": None, "display": "待核", "note": ""}
+
+    # Dollar amounts: keep full decimal token, require currency-specific rate, and never let
+    # per-term/per-year unit prices or non-tuition fee clauses enter program total tuition.
+    for m in re.finditer(r"((?:USD|CAD)\s*\$?|US\$|C\$|\$)\s*([\d,]+(?:\.\d+)?)", text, re.I):
+        amt_str = m.group(2)
+        v = float(amt_str.replace(",", ""))
+        if v < 8000:
+            continue
+        if not is_program_total_dollar(text, m.start(), m.end()):
+            return {"minWan": None, "maxWan": None, "display": "待核", "note": ""}
+        tok = m.group(1).upper().replace(" ", "")
+        if tok.startswith(("CAD", "C$")):
+            wan = round(v * _CAD_RATE / 10000, 1)
+            return {
+                "minWan": wan,
+                "maxWan": wan,
+                "display": f"约 ¥{wan}万 (CAD ${amt_str})",
+                "note": _CAD_RATE_NOTE,
+            }
+        wan = round(v * _USD_RATE / 10000, 1)
+        return {"minWan": wan, "maxWan": wan, "display": f"约 ¥{wan}万 (按${int(v):,})", "note": "汇率参考 1 USD≈7.2 CNY"}
     # GBP approximate (1 GBP ≈ 9.1 CNY)
     m = re.search(r"(?:GBP|£)\s*([\d,]+(?:\.\d+)?)", text)
     if m:
@@ -267,54 +409,367 @@ def parse_cny_tuition_wan(text: str, region: str) -> dict[str, Any]:
             return {"minWan": wan, "maxWan": wan, "display": f"约 ¥{wan}万 (按A${int(v):,})", "note": "汇率参考 1 AUD≈4.7 CNY"}
     return {"minWan": None, "maxWan": None, "display": "待核", "note": ""}
 
-def infer_ielts_min(text: str) -> tuple[float | None, float | None]:
+def _is_term_unit_price(text: str, m: re.Match[str]) -> bool:
+    if _TERM_UNIT_AFTER_RE.match(text, m.end()):
+        return True
+    before = text[max(0, m.start() - 12):m.start()]
+    return bool(re.search(r"(?:每\s*(?:期|学期|学分)|单期|每期|每学期)\s*[:：]?\s*(?:CAD|USD)?\s*$", before, re.I))
+
+def _is_funding_amount(text: str, m: re.Match[str]) -> bool:
+    before_seg = re.split(r"[，,；;。\n]|以及", text[max(0, m.start() - 60):m.start()])[-1]
+    if _FUNDING_CONTEXT_RE.search(before_seg):
+        return True
+    after_seg = text[m.end():m.end() + 24]
+    return bool(
+        re.match(
+            r"\s*(?:/[^\s（(]{1,8}\s*)?[（(]?\s*(?:stipend|scholarship|fellowship|award|funding)\b",
+            after_seg,
+            re.I,
+        )
+    )
+
+def _parse_na_dollar_tuition_wan(text: str) -> dict[str, Any] | None:
+    matches = list(re.finditer(r"(?:(CAD|USD)\s*)?\$\s*([\d,]+(?:\.\d+)?)", text, re.I))
+    if not matches:
+        return None
+    pending = {"minWan": None, "maxWan": None, "display": "待核", "note": ""}
+    rates = [
+        m for m in matches
+        if _is_term_unit_price(text, m) and not _is_funding_amount(text, m)
+    ]
+
+    min_terms_m = _MIN_TERMS_RE.search(text)
+    if min_terms_m:
+        min_terms = int(min_terms_m.group(1) or min_terms_m.group(2))
+        if min_terms > 0 and rates:
+            def is_intl(m: re.Match[str]) -> bool:
+                seg = re.split(r"[、，,；;（）()]", text[:m.start()])[-1]
+                return bool(re.search(r"国际|international", seg, re.I))
+
+            intl_rates = [m for m in rates if is_intl(m)]
+            chosen = intl_rates[0] if intl_rates else rates[0]
+            scope_label = "国际生" if intl_rates else "标准费率"
+            cur = (chosen.group(1) or "USD").upper()
+            rate = float(chosen.group(2).replace(",", ""))
+            total = rate * min_terms
+            fx_rate = _CAD_RATE if cur == "CAD" else _USD_RATE
+            fx_note = _CAD_RATE_NOTE if cur == "CAD" else "汇率参考 1 USD≈7.2 CNY"
+            wan = round(total * fx_rate / 10000, 1)
+            return {
+                "minWan": wan,
+                "maxWan": wan,
+                "display": f"约 ¥{wan}万 (按 {min_terms} 期核算（{cur} 单价 × 期数）)",
+                "note": (
+                    f"期数假设：按最少 {min_terms} 期核算（{scope_label}{cur} ${rate:,.2f}/期 × {min_terms}"
+                    f" = {cur} ${total:,.2f}，未含杂费，延长学制另计）；{fx_note}"
+                ),
+            }
+        return pending
+
+    total_sum_m = None
+    mixed_total = False
+    for cand in re.finditer(r"合计约\s*(?:CAD|USD)?\s*\$?\s*(\d[\d,]*(?:\.\d+)?)(?:\s*/\s*\$?\s*(\d[\d,]*(?:\.\d+)?))?", text, re.I):
+        c_start = max(text.rfind("；", 0, cand.start()), text.rfind("。", 0, cand.start())) + 1
+        c_end_m = re.search(r"[；;。]", text[cand.end():])
+        c_end = cand.end() + c_end_m.start() if c_end_m else len(text)
+        clause = text[c_start:c_end]
+        if not _FUNDING_CONTEXT_RE.search(clause) and "分摊" not in clause and "生活费" not in clause and "杂费" not in clause:
+            total_sum_m = cand
+            break
+        mixed_total = True
+    if mixed_total and total_sum_m is None:
+        return pending
+    if total_sum_m:
+        cur = "CAD" if "CAD" in total_sum_m.group(0).upper() else "USD"
+        amt_str = total_sum_m.group(2) if total_sum_m.group(2) and ("非居民" in text or "国际生" in text) else total_sum_m.group(1)
+        v = float(amt_str.replace(",", ""))
+        if v >= 8000:
+            fx_rate = _CAD_RATE if cur == "CAD" else _USD_RATE
+            fx_note = _CAD_RATE_NOTE if cur == "CAD" else "汇率参考 1 USD≈7.2 CNY"
+            wan = round(v * fx_rate / 10000, 1)
+            return {
+                "minWan": wan,
+                "maxWan": wan,
+                "display": f"约 ¥{wan}万 (按合计总价 {cur} ${int(v):,})",
+                "note": f"项目合计学费口径；{fx_note}",
+            }
+
+    # Explicit residency-tier totals (only when >=2 distinct tiers with explicit $ totals).
+    def tier_rank(label: str) -> int:
+        if "国际" in label:
+            return 0
+        if "非居民" in label:
+            return 1
+        return 2
+    total_tiers = []
+    for m in re.finditer(r"(国际生|国际学生|非居民|州内居民|德州居民|本州居民)\s*(?:USD|CAD)?\s*\$\s*([\d,]{5,}(?:\.\d+)?)(?![\d.])", text):
+        after = text[m.end():m.end() + 12]
+        if _TERM_UNIT_AFTER_RE.match(after):
+            continue
+        if _FUNDING_CONTEXT_RE.search(text[max(0, m.start() - 20):m.start()]):
+            continue
+        cur = "CAD" if "CAD" in m.group(0) else "USD"
+        total_tiers.append((tier_rank(m.group(1)), float(m.group(2).replace(",", "")), cur))
+    tier_ranks = {t[0] for t in total_tiers}
+
+    if total_tiers and len(tier_ranks) >= 2:
+        total_tiers.sort(key=lambda x: x[0])
+        _, v, cur = total_tiers[0]
+        fx_rate = _CAD_RATE if cur == "CAD" else _USD_RATE
+        fx_note = _CAD_RATE_NOTE if cur == "CAD" else "汇率参考 1 USD≈7.2 CNY"
+        wan = round(v * fx_rate / 10000, 1)
+        return {
+            "minWan": wan,
+            "maxWan": wan,
+            "display": f"约 ¥{wan}万 (国际/非居民档 {cur} ${int(v):,})",
+            "note": f"国际申请人群档位口径（非州内居民档）；{fx_note}",
+        }
+
+    def is_na_candidate_total(m: re.Match[str]) -> bool:
+        before = text[max(0, m.start() - 20):m.start()]
+        if re.search(r"(?:\b(?:Fall|Spring|Summer|Winter)|第?[一二三四]\s*学期)\s*$", before, re.I):
+            return False
+        if is_program_total_dollar(text, m.start(), m.end()):
+            return True
+        after = text[m.end():m.end() + 16]
+        return bool(re.match(r"\s*/学年", after) and "（Fall" in text[m.end():m.end() + 60])
+
+    vals = [
+        (float(m.group(2).replace(",", "")), (m.group(1) or "USD").upper())
+        for m in matches
+        if float(m.group(2).replace(",", "")) >= 8000
+        and is_na_candidate_total(m)
+    ]
+    has_pair_labels = "本地生" in text and ("国际生" in text or "国际学生" in text)
+    if vals and not has_pair_labels:
+        v, cur = vals[0]
+        fx_rate = _CAD_RATE if cur == "CAD" else _USD_RATE
+        fx_note = _CAD_RATE_NOTE if cur == "CAD" else "汇率参考 1 USD≈7.2 CNY"
+        wan = round(v * fx_rate / 10000, 1)
+        return {
+            "minWan": wan,
+            "maxWan": wan,
+            "display": f"约 ¥{wan}万 (按{cur} ${int(v):,})" if cur == "CAD" else f"约 ¥{wan}万 (按${int(v):,})",
+            "note": fx_note,
+        }
+    if rates:
+        return pending
+    return None
+EXAM_KEYWORD_RE = re.compile(
+    r"(?<![A-Za-z])(?:IELTS|TOEFL|PTE)(?![A-Za-z])|雅思|托福|Duolingo|多邻国",
+    re.I,
+)
+
+
+def exam_segments(text: str, exam_pattern: str) -> list[tuple[str, str, str, int]]:
+    matches = list(EXAM_KEYWORD_RE.finditer(text))
+    segments: list[tuple[str, str, str]] = []
+    for i, m in enumerate(matches):
+        if not re.fullmatch(exam_pattern, m.group(0), re.I):
+            continue
+        start = m.end()
+        end = matches[i + 1].start() if i + 1 < len(matches) else len(text)
+        overall_end = end
+        clause_stop = re.search(r"[；;。\n]", text[start:end])
+        if clause_stop:
+            overall_end = start + clause_stop.start()
+        prefix = text[max(0, m.start() - 24):m.start()]
+        segments.append((text[start:overall_end], text[start:end], prefix, m.start()))
+    return segments
+
+
+def _is_ielts_band(val: float) -> bool:
+    return 4.5 <= val <= 9.0 and abs(val * 2 - round(val * 2)) < 1e-9
+
+
+def _is_advisory_segment(text: str, start_pos: int, overall_seg: str) -> bool:
+    clause_start = max(
+        text.rfind("。", 0, start_pos),
+        text.rfind("；", 0, start_pos),
+        text.rfind("\n", 0, start_pos),
+    ) + 1
+    prefix = text[clause_start:start_pos]
+    labels = list(re.finditer(r"(?:建议|指导线|指导性)[^。；\n]{0,4}[:：]", prefix))
+    if labels:
+        after_label = prefix[labels[-1].end():]
+        if re.search(r"(?:但|然而|不过|而)[^。；\n]{0,16}(?:强制|必须|必需|要求|硬(?:性)?)", after_label):
+            return False
+        return True
+    return bool(re.search(r"(?:建议|指导线|指导性)[^。；\n]{0,4}[:：]", overall_seg[:16]))
+
+
+def has_no_hard_language_min(text: str, exam: str | None = None) -> bool:
     if not text:
+        return False
+    clauses = [c for c in re.split(r"[；;。\n]", text) if c.strip()]
+    has_prog_min = any(
+        (re.search(r"(?:本项目|该项目|项目|专业)[^；;。]{0,15}(?:要求|最低)", c)
+         or re.search(r"requires?\s+|minimum\s*(?:of\s*)?", c, re.I))
+        and re.search(r"(?:IELTS|雅思|TOEFL|托福)[^\d]{0,6}\d", c, re.I)
+        for c in clauses
+    )
+    for c in clauses:
+        m = re.search(
+            r"无硬性最低|无最低分要求|不设(?:全校)?最低分|没有最低分要求|no\s+(?:hard\s+|official\s+)?minimum\b",
+            c,
+            re.I,
+        )
+        if not m:
+            continue
+        before_m = c[:m.start()]
+        has_ielts_before = bool(re.search(r"IELTS|雅思", before_m, re.I))
+        has_toefl_before = bool(re.search(r"TOEFL|托福", before_m, re.I))
+        applies_to = None
+        if has_toefl_before and not has_ielts_before:
+            applies_to = "toefl"
+        elif has_ielts_before and not has_toefl_before:
+            applies_to = "ielts"
+        if exam and applies_to and applies_to != exam:
+            continue
+        if ("全校" in c or "university level" in c.lower()) and has_prog_min:
+            continue
+        return True
+    return False
+
+
+def infer_ielts_min(text: str) -> tuple[float | None, float | None]:
+    if not text or has_no_hard_language_min(text, "ielts"):
         return None, None
     overall = None
     sub = None
-    m = re.search(r"(?:IELTS|雅思)[^\n；。]{0,24}?(\d(?:\.\d)?)", text, re.I)
-    if m:
-        val = float(m.group(1))
-        if 4.5 <= val <= 9.0:
-            overall = val
-    m2 = re.search(r"(?:单项|各项|四项)[^\d]{0,8}(\d(?:\.\d)?)", text)
-    if m2:
-        val = float(m2.group(1))
-        if 4.5 <= val <= 9.0:
-            sub = val
+    for overall_seg, full_seg, prefix, pos in exam_segments(text, r"IELTS|雅思"):
+        if re.search(r"(?:平均|均分)[^；;。]{0,20}$", prefix):
+            continue
+        if _is_advisory_segment(text, pos, overall_seg):
+            continue
+        if overall is None:
+            for m in re.finditer(r"(?<!\d)(\d(?:\.\d)?)(?![\d.年月日])", overall_seg):
+                if re.search(r"(?:单项|各项|四项)[^\d]{0,8}$", overall_seg[:m.start()]):
+                    continue
+                val = float(m.group(1))
+                if _is_ielts_band(val):
+                    overall = val
+                    break
+        if sub is None:
+            m2 = re.search(r"(?:单项|各项|四项)[^\d]{0,8}(\d(?:\.\d)?)(?![\d.])", full_seg)
+            if m2:
+                val = float(m2.group(1))
+                if _is_ielts_band(val):
+                    sub = val
+    if overall is None and sub is not None and "待核" not in text:
+        overall = sub
     return overall, sub
 
 def infer_toefl_min(text: str) -> int | None:
-    if not text:
+    if not text or has_no_hard_language_min(text, "toefl"):
         return None
-    m = re.search(r"(?:TOEFL|托福)[^\d]{0,20}(\d{2,3})", text, re.I)
-    if m:
-        val = int(m.group(1))
-        if 60 <= val <= 120:
-            return val
+    for overall_seg, _, prefix, pos in exam_segments(text, r"TOEFL|托福"):
+        if re.search(r"(?:平均|均分)[^；;。]{0,20}$", prefix):
+            continue
+        if _is_advisory_segment(text, pos, overall_seg):
+            continue
+        for m in re.finditer(r"(?<![\d.])(\d{2,3})(?!\d)", overall_seg):
+            before = overall_seg[:m.start()]
+            after = overall_seg[m.end():]
+            if before and before[-1] in "-–—":
+                continue
+            if re.match(r"\s*分制", after) or re.search(r"(?:代码|送分码|系码|机构码)[^，。；、]{0,12}$", before) or re.search(r"满分\s*$", before):
+                continue
+            val = int(m.group(1))
+            if 60 <= val <= 120:
+                return val
     return None
 
 def infer_test_policy(text: str) -> str:
     if not text:
         return "待核"
-    if any(k in text for k in ["不要求", "无需", "不适用", "exempt", "免考"]):
+    lower = text.lower()
+    if re.search(r"未列明[^；。]{0,12}强制要求|未明确是否必须", text):
+        return "待核"
+    no_waiver = bool(re.search(
+        r"不可豁免|不提供豁免|无豁免|不能豁免|不豁免|不接受(?:任何)?豁免"
+        r"|waivers?\s+(?:is\s+|are\s+)?not\s+available|no\s+waiver|not\s+waivable"
+        r"|not\s+eligible\s+for\s+(?:a\s+)?waiver|cannot\s+be\s+waived|do\s+not\s+waive",
+        lower,
+    ))
+    if no_waiver:
+        if any(k in text for k in ["必需", "必须", "强制", "强烈优先", "必交"]) or "required" in lower:
+            if not any(k in text for k in ["不要求", "不强制", "非必需", "非强制"]) and "not required" not in lower:
+                return "必需"
+        return "待核"
+    cleaned = re.sub(r"豁免[^；。，,]{0,8}不适用", "", text)
+    cleaned_en = re.sub(r"waivers?[^.;]{0,30}(?:not applicable|does not apply|do not apply)", "", cleaned, flags=re.I).lower()
+    if any(k in cleaned for k in ["不要求", "无需", "不适用", "exempt", "免考"]):
         return "免除/不要求"
-    if any(k in text for k in ["可选", "optional", "不强制", "waiver", "可豁免", "非必需"]):
+    if "自愿提交" in cleaned or "voluntary" in cleaned_en or "optional submission" in cleaned_en:
         return "可选/可豁免"
-    if any(k in text for k in ["必需", "必须", "required", "强制", "强烈优先"]):
-        if "可选" in text or "豁免" in text:
+    if any(k in cleaned for k in ["可选", "optional", "不强制", "waiver", "可豁免", "非必需"]):
+        return "可选/可豁免"
+    if any(k in cleaned for k in ["必需", "必须", "required", "强制", "强烈优先"]):
+        if "可选" in cleaned or "豁免" in cleaned:
             return "可选/可豁免"
         return "必需"
-    if "待核" in text or "未公开" in text:
+    if "待核" in cleaned or "未公开" in cleaned:
         return "待核"
     return "待核"
+
+_APAC_NEG_WAIVER_RE = re.compile(
+    r"不可豁免|不提供豁免|不能豁免|无豁免|no\s+waiver|waiver\s+(?:not\s+allowed|not\s+available)|not\s+waivable",
+    re.I,
+)
+
+
+def infer_apac_test_policy(exam_text: str, lang_text: str) -> str:
+    if exam_text:
+        neg_waiver = bool(_APAC_NEG_WAIVER_RE.search(exam_text))
+        if neg_waiver:
+            if any(k in exam_text for k in ("必需", "必须", "required", "强制", "须")):
+                return "必需"
+            return "待核"
+        if infer_test_policy(exam_text) == "可选/可豁免":
+            return "可选/可豁免"
+    return infer_test_policy(lang_text)
 
 def infer_deadline_status(intake_text: str, deadline_text: str, eu_availability: str | None = None) -> str:
     if eu_availability == "closed":
         return "已截止"
     joined = f"{intake_text} {deadline_text}"
-    if "已截止" in joined or "关闭" in joined and "满额后可能关闭" not in joined:
+    if "已截止" in joined or "已关闭" in joined:
         return "已截止"
+    today = datetime.date.today()
+    # Explicit close date or range end date already in the past (no "已关闭" wording needed).
+    for m in re.finditer(r"(?:(20\d{2})\s*年\s*)?(\d{1,2})\s*月\s*(\d{1,2})\s*日\s*(?:23:\d{2}\s*(?:PT|ET|UTC)?\s*)?\s*(?:关闭|截止|结束)", joined):
+        if m.group(1):
+            yr = int(m.group(1))
+        else:
+            prior_years = re.findall(r"(20\d{2})\s*年", joined[:m.start()])
+            yr = int(prior_years[-1]) if prior_years else today.year
+        try:
+            dt = datetime.date(yr, int(m.group(2)), int(m.group(3)))
+        except ValueError:
+            continue
+        if dt < today:
+            has_future_close = False
+            for fm in re.finditer(r"截止\s*(?:(20\d{2})\s*年\s*)?(\d{1,2})\s*月\s*(\d{1,2})\s*日|截止\s*(20\d{2})-(\d{1,2})-(\d{1,2})|(?:(20\d{2})\s*年\s*)?(\d{1,2})\s*月\s*(\d{1,2})\s*日\s*(?:\d{1,2}:\d{2}\s*)?截止", joined):
+                try:
+                    if fm.group(4):
+                        fdt = datetime.date(int(fm.group(4)), int(fm.group(5)), int(fm.group(6)))
+                    elif fm.group(8):
+                        fyr = int(fm.group(7)) if fm.group(7) else today.year
+                        fdt = datetime.date(fyr, int(fm.group(8)), int(fm.group(9)))
+                    else:
+                        fyr = int(fm.group(1)) if fm.group(1) else today.year
+                        fdt = datetime.date(fyr, int(fm.group(2)), int(fm.group(3)))
+                except ValueError:
+                    continue
+                if fdt >= today:
+                    has_future_close = True
+                    break
+            if not has_future_close:
+                return "已截止"
+    # Not recruiting in the current Fall 2027 cycle (next cohort later): not "当届有效".
+    if re.search(r"(?:Fall\s*2027|2027\s*秋(?:季)?)[^。；]{0,12}(?:预计)?(?:不招生|不接收申请|不接受申请)", joined):
+        return "待核"
     if "滚动" in joined or "rolling" in joined.lower():
         return "滚动招生"
     if "2027" in joined or "2026-" in joined or "2027-" in joined:
@@ -573,7 +1028,7 @@ def main() -> None:
             "format": "全日制博士（直博）",
             "teachingLanguage": "英语",
             "stem": "",
-            "tuition": {"minWan": 0, "maxWan": 0, "display": "全奖资助/待核", "note": clean_text(fund.get("tuitionWaiverAndStipend"))[:60]},
+            "tuition": phd_tuition_from_funding(fund),
             "tuitionRaw": clean_text(fund.get("tuitionWaiverAndStipend")) or clean_text(fund.get("guaranteeAndDuration")),
             "admissions": {
                 "gpaHard": clean_text(adm.get("gpaRequirement")),
@@ -886,7 +1341,7 @@ def main() -> None:
             "format": "全日制博士（直博）",
             "teachingLanguage": "英语",
             "stem": "",
-            "tuition": {"minWan": 0, "maxWan": 0, "display": "奖学金/免学费待核", "note": ""},
+            "tuition": phd_tuition_from_funding(fund),
             "tuitionRaw": clean_text(fund.get("tuitionWaiverAndStipend")) or clean_text(fund.get("guaranteeAndDuration")),
             "admissions": {
                 "gpaHard": clean_text(adm.get("gpaRequirement")),
@@ -1076,12 +1531,8 @@ def main() -> None:
         if "/项目" in tuition_raw and "待" not in tuition_raw:
             tuition = parse_cny_tuition_wan(tuition_raw, region)
             tuition["note"] = tuition_raw
-        # School-wide options and conditional routes are display evidence only.
-        lang_raw = "；".join(dict.fromkeys(
-            clean_text(ev["fields"]["语言"]) for ev in evs
-            if "语言" in merged_fields and "语言" in ev["fields"]
-            and not re.search("校级|学院|通用|特殊项目|项目可加严|国际申请人|限非英语", ev["scope"])
-        ))
+        lang_raw = mf("语言")
+        exam_raw = mf("统考初试", "考试", "考核", "考试方式")
         ielts_min, ielts_sub = infer_ielts_min(lang_raw)
         toefl_min = infer_toefl_min(lang_raw)
         sids = list(dict.fromkeys(sids))
@@ -1154,8 +1605,8 @@ def main() -> None:
                 "ieltsMin": ielts_min,
                 "ieltsSubMin": ielts_sub,
                 "toeflMin": toefl_min,
-                "standardizedTests": mf("统考初试", "考试", "考核", "考试方式"),
-                "testPolicy": "按路径核对" if sections else infer_test_policy(lang_raw),
+                "standardizedTests": exam_raw,
+                "testPolicy": "按路径核对" if sections else infer_apac_test_policy(exam_raw, lang_raw),
                 "research": "",
                 "internship": "",
                 "recommendations": mf("推荐"),

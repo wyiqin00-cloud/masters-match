@@ -38,6 +38,10 @@ interface Props {
   programCases: AlumniCase[];
   schoolCases: AlumniCase[];
   sources: Record<string, SourceRecord>;
+  aiStatus?: {
+    available: boolean;
+    displayName: string | null;
+  };
 }
 
 const STATUS_BADGE: Record<
@@ -80,6 +84,7 @@ export function ProgramDetailClient({
   programCases,
   schoolCases,
   sources,
+  aiStatus,
 }: Props) {
   const { profile, setProfile, hasSavedProfile, compareIds, toggleCompare } =
     useApp();
@@ -198,7 +203,7 @@ export function ProgramDetailClient({
             : `${program.degreeType} · ${program.cultivationType}`,
         ],
         ["学科", program.disciplineRaw || program.discipline],
-        ["细分方向", program.tracks.length ? program.tracks.slice(0, 8).join(" / ") : ""],
+        ["细分方向", program.tracks.length ? program.tracks.join(" / ") : ""],
       ]),
     },
     {
@@ -647,15 +652,25 @@ export function ProgramDetailClient({
               <SlidersHorizontal className="w-3.5 h-3.5" />
               <span>What-If 背景沙盒</span>
             </button>
+            <span
+              className="text-[11.5px] text-ink-faint"
+              title={
+                aiStatus?.available
+                  ? `默认模型：${aiStatus.displayName ?? "已配置"}`
+                  : "未配置默认模型，将返回规则决策与模板解释"
+              }
+            >
+              {aiStatus?.available && aiStatus.displayName
+                ? `默认模型：${aiStatus.displayName}`
+                : "未配置默认模型 · 规则/模板模式"}
+            </span>
             <button
               onClick={() => runDiagnosis(profile, true)}
               disabled={diagLoading}
               className="h-9 px-4 rounded-full bg-oxford text-paper-light text-[12.5px] font-medium hover:bg-oxford-hover disabled:opacity-50 flex items-center gap-1.5 transition-colors"
             >
               <Sparkles className="w-3.5 h-3.5" />
-              <span>
-                {diagLoading ? "Agent 分析中..." : "运行 DeepSeek 深度诊断"}
-              </span>
+              <span>{diagLoading ? "诊断中..." : "运行深度诊断"}</span>
             </button>
           </div>
         </div>
@@ -787,8 +802,29 @@ export function ProgramDetailClient({
             <div className="vellum-card p-6 rounded-2xl flex flex-wrap items-center justify-between gap-6">
               <div className="max-w-[700px]">
                 <div className="flex flex-wrap items-center gap-2 mb-2">
-                  <span className="px-2.5 py-0.5 font-mono text-[11px] bg-oxford text-paper-light rounded-full">
-                    {report.signals.tier}
+                  <span
+                    className={cn(
+                      "px-2.5 py-0.5 font-mono text-[11px] border rounded-full",
+                      report.eligibility.status === "符合"
+                        ? "bg-status-passBg text-status-pass border-status-pass/25"
+                        : report.eligibility.status === "不符合"
+                          ? "bg-status-failBg text-status-fail border-status-fail/25"
+                          : "bg-status-pendingBg text-status-pending border-status-pending/30"
+                    )}
+                  >
+                    申请资格 {report.eligibility.status}
+                  </span>
+                  <span
+                    className={cn(
+                      "px-2.5 py-0.5 font-mono text-[11px] border rounded-full",
+                      report.competitiveness === "冲刺"
+                        ? "bg-vermilion-soft text-vermilion border-vermilion-border"
+                        : report.competitiveness === "匹配"
+                          ? "bg-oxford-soft text-oxford border-oxford-border"
+                          : "bg-sage-soft text-sage border-sage/25"
+                    )}
+                  >
+                    背景竞争力 {report.competitiveness}
                   </span>
                   <span className="font-mono text-[10.5px] text-ink-faint">
                     规则引擎：deterministic · 决策层：{report.providerUsed.systemOne} · 解释层：{report.providerUsed.explainer}
@@ -797,6 +833,21 @@ export function ProgramDetailClient({
                 <p className="font-display text-[20px] text-ink leading-snug">
                   {report.summaryReason}
                 </p>
+                {(report.eligibility.unmet.length > 0 ||
+                  report.eligibility.pending.length > 0) && (
+                  <div className="mt-2 text-[12.5px] text-ink-secondary space-y-0.5">
+                    {report.eligibility.unmet.length > 0 && (
+                      <div className="text-status-fail">
+                        未满足：{report.eligibility.unmet.join("、")}
+                      </div>
+                    )}
+                    {report.eligibility.pending.length > 0 && (
+                      <div className="text-status-pending">
+                        待核验：{report.eligibility.pending.join("、")}
+                      </div>
+                    )}
+                  </div>
+                )}
               </div>
 
               <div className="grid grid-cols-3 gap-5 font-mono text-center shrink-0">
