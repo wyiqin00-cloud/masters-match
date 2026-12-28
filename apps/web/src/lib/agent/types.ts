@@ -218,4 +218,6 @@ export interface AgentDiagnosisPayload {
   matchingCountries: string[];
   provider: "deepseek" | "openai-compatible" | "deterministic";
   model?: string | null;
+  /** Present when a personal (BYOK) model call failed; the rule-based result stays. */
+  byokError?: string;
 }

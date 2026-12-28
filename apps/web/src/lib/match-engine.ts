@@ -7,6 +7,7 @@ import { computeLocalHeuristic, evaluateSystemOne } from "./decision-provider";
 import { generateStructuredExplanation } from "./llm-service";
 import { assessEligibility, deriveCompetitiveness } from "./eligibility";
 import { evaluateRulesDeterministic } from "./rule-engine";
+import type { AIConfig } from "./ai";
 import type {
   DiagnosisReport,
   DiscoverResultItem,
@@ -46,7 +47,7 @@ function usableCareerEvidence(raw: string): string | null {
 export async function diagnoseProgram(
   programId: string,
   profile: StudentProfile,
-  options?: { useRemoteAI?: boolean }
+  options?: { useRemoteAI?: boolean; byok?: AIConfig }
 ): Promise<DiagnosisReport | null> {
   const { programById, rulesByProgram } = getData();
   const program = programById.get(programId);
@@ -62,7 +63,8 @@ export async function diagnoseProgram(
     program,
     profile,
     ruleRes.hardRequirements,
-    useRemote
+    useRemote,
+    options?.byok
   );
   const eligibility = assessEligibility(ruleRes.hardRequirements);
   const competitiveness = deriveCompetitiveness(signals, eligibility.status);
@@ -73,7 +75,7 @@ export async function diagnoseProgram(
     profile,
     ruleRes.hardRequirements,
     signals,
-    { useRemoteAI: useRemote }
+    { useRemoteAI: useRemote, byok: options?.byok }
   );
 
   // Goal fit matrix (NEVER infer unstated preferences)
