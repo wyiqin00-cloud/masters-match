@@ -16,7 +16,7 @@ export function mergeSandboxIntoProfile(
   base: StudentProfile,
   state: SandboxState
 ): StudentProfile {
-  const gpaRanges: Record<SandboxState["gpaBand"], { min: number; max: number }> = {
+  const gpaRanges: Record<Exclude<SandboxState["gpaBand"], "未知">, { min: number; max: number }> = {
     "<80": { min: 0, max: 79.9 },
     "80-85": { min: 80, max: 85 },
     "85-90": { min: 85, max: 90 },

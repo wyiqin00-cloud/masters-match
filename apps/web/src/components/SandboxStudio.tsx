@@ -81,6 +81,8 @@ import {
   requestAgentTurn,
   toAgentHistory,
 } from "@/lib/agent/turn-client";
+import { useResumeReview } from "@/lib/resume-review";
+import { ResumeReviewPanel } from "./ResumeReviewPanel";
 import type {
   AgentProfileState,
   AgentTurnQuestion,
@@ -138,6 +140,9 @@ export function SandboxStudio({ initialEvaluation, atlasSchools, toolsAvailable,
   const [baselineOpen, setBaselineOpen] = useState(false);
   const [showCustomSchool, setShowCustomSchool] = useState(false);
   const [resumeNote, setResumeNote] = useState("");
+  const resumeReview = useResumeReview();
+  // Levers filled from a resume, awaiting the user's explicit re-run (#72).
+  const [pendingResumeState, setPendingResumeState] = useState<SandboxState | null>(null);
   const [sliderDraftBudget, setSliderDraftBudget] = useState<number>(DEFAULT_SANDBOX_STATE.budgetWan);
   // Welcome-back strip (#156): shown once per visit for returning users,
   // dismissible, and reappears on the next visit — never persisted.
@@ -648,24 +653,18 @@ export function SandboxStudio({ initialEvaluation, atlasSchools, toolsAvailable,
     reEvaluate(next, { overrideInsight: "换了一组差异更鲜明的项目。" });
   };
 
+  // #72 (评审补充)：选文件只做浏览器本地读取，正文进入可编辑预览；
+  // 用户确认后才按当前模式发送，取消则零请求。
   const handleResumeUpload = async (file: File) => {
-    const aiParams = buildAIRequestBase();
-    if (isAIBlockedRequest(aiParams)) {
-      setResumeNote(aiBlockedMessage(aiParams.blocked));
-      return;
-    }
-    setResumeNote("读取中...");
-    try {
-      const fd = new FormData();
-      fd.append("file", file);
-      fd.set("useRemoteAI", String(aiParams.useRemoteAI));
-      if ("byok" in aiParams && aiParams.byok) {
-        fd.append("byok", JSON.stringify(aiParams.byok));
-      }
-      const res = await fetch("/api/extract-profile", { method: "POST", body: fd });
-      const data = await res.json();
-      if (!res.ok) throw new Error(data.error || "解析失败");
-      const p: StudentProfile = data.profile;
+    setResumeNote("");
+    await resumeReview.session.selectFile(file);
+    const st = resumeReview.session.getState();
+    if (st.status === "idle" && st.error) setResumeNote(st.error);
+  };
+
+  /** Map a reviewed-and-extracted profile onto sandbox levers. Runs only
+   * after the user confirms the reviewed text (#72). */
+  const applyExtractedLevers = (p: import("@/lib/types").StudentProfile, fileName: string) => {
       const imported = mergeExtractedProfile(profileRef.current, p);
       const next = restoreSandboxProfile(stateRef.current, imported);
       if (!imported.eligibility.undergradSchool) {
@@ -701,13 +700,19 @@ export function SandboxStudio({ initialEvaluation, atlasSchools, toolsAvailable,
       setChatError(null);
       setChatRetry(null);
       setMessages(prev => [...prev, { id: `resume-${Date.now()}`, role: "agent", text: recap, createdAt: Date.now() }]);
-      setResumeNote(imported.eligibility.undergradSchool ? "已读取简历，请核对原值" : "学校未识别，请补充校名");
-      setBaselineOpen(false);
-      setScreen("levers");
-      reEvaluate(next, { viewOnly: true });
-    } catch (err) {
-      setResumeNote("读取失败，请重新选择可读文件或到个人档案粘贴文字。" + (err instanceof Error ? err.message : ""));
-    }
+    // Import stops here — the extracted levers stay in this tab and the
+    // shortlist is NOT re-evaluated automatically. The user triggers the
+    // re-run so nothing derived from the resume leaves silently (#72).
+    setPendingResumeState(next);
+    setResumeNote(`已填入 ${fileName}，清单未变。`);
+    setBaselineOpen(false);
+    setScreen("levers");
+  };
+
+  const confirmResumeReview = async () => {
+    const fileName = resumeReview.state.fileName ?? "简历";
+    const profile = await resumeReview.session.confirm();
+    if (profile) applyExtractedLevers(profile, fileName);
   };
 
   const openDrawer = (tab: DrawerTab) => {
@@ -784,6 +789,18 @@ export function SandboxStudio({ initialEvaluation, atlasSchools, toolsAvailable,
 
   return (
     <div className="relative min-h-[calc(100vh-64px)] overflow-x-hidden">
+      {/* Pre-send resume review (#72): nothing is sent before 确认. */}
+      {resumeReview.state.status !== "idle" && (
+        <div className="fixed bottom-6 left-1/2 -translate-x-1/2 z-[70] w-[min(92vw,768px)]">
+          <ResumeReviewPanel
+            state={resumeReview.state}
+            onTextChange={resumeReview.session.setText.bind(resumeReview.session)}
+            onConfirm={() => void confirmResumeReview()}
+            onCancel={() => resumeReview.session.cancel()}
+            confirmLabel="确认发送并填入沙盘"
+          />
+        </div>
+      )}
       {evaluationError && (
         <div role="alert" className="fixed top-20 inset-x-4 z-50 mx-auto max-w-lg bg-paper-card border border-rule p-4 rounded-xl shadow-paper">
           本次筛选未完成，仍显示上次成功的条件和项目。
@@ -1026,6 +1043,22 @@ export function SandboxStudio({ initialEvaluation, atlasSchools, toolsAvailable,
 
               <div className="flex items-center gap-3 text-[13px] text-ink-muted">
                 {resumeNote && <span className="text-sage font-medium">{resumeNote}</span>}
+                {pendingResumeState && (
+                  <button
+                    type="button"
+                    onClick={() => {
+                      const next = pendingResumeState;
+                      setPendingResumeState(null);
+                      setResumeNote("");
+                      reEvaluate(next, { viewOnly: true,
+                        askInsight: `用户确认按简历新资料重算：学校=${next.school}、均分=${next.gpaBand}、语言=${next.language}、实习=${next.hasInternship ? "有" : "无"}。请给一句尖锐点拨。`,
+                      });
+                    }}
+                    className="text-oxford underline underline-offset-4 decoration-oxford/40 hover:decoration-oxford whitespace-nowrap"
+                  >
+                    按新资料重算清单
+                  </button>
+                )}
                 <button
                   onClick={() => fileRef.current?.click()}
                   className="hover:text-oxford flex items-center gap-1 transition-colors"
@@ -1090,15 +1123,13 @@ export function SandboxStudio({ initialEvaluation, atlasSchools, toolsAvailable,
                             onBlur={() => {
                               if (customInput !== null) reEvaluate({ ...draft.current.pending, customSchool: customInput });
                               setCustomInput(null);
-                            }}
-                            onBlur={() => {
-                              const school = state.customSchool?.trim();
+                              const school = (customInput ?? state.customSchool)?.trim();
                               const saved = profileRef.current;
                               if (school && !saved.confirmed && !saved.eligibility.undergradSchool) {
                                 setProfile({ ...saved, eligibility: { ...saved.eligibility, undergradSchool: school } });
                                 setAgentState(prev => ({ ...prev, slots: { ...prev.slots, school } }));
                               }
-                              reEvaluate(state);
+
                             }}
                             placeholder="具体校名（可选）"
                             className="h-8 w-32 px-3 rounded-full bg-paper-card border border-rule-strong text-[13px] focus:outline-none focus:border-oxford"
@@ -1647,7 +1678,7 @@ export function SandboxStudio({ initialEvaluation, atlasSchools, toolsAvailable,
                 <button
                   onClick={() => fileRef.current?.click()}
                   className="w-9 h-9 rounded-full flex items-center justify-center text-ink-muted hover:text-vermilion hover:bg-paper-well shrink-0"
-                  title="上传简历 PDF"
+                  title="选择简历文件（浏览器本地读取，不上传）"
                 >
                   <Paperclip className="w-4 h-4" />
                 </button>

@@ -17,7 +17,7 @@ it.each(["json", "form"])("never calls the configured model for a rules-only %s 
     method: "POST", body: kind === "form" ? form : JSON.stringify({ text, useRemoteAI: false }),
   });
   const response = await POST(req);
-  expect(response.status).toBe(200);
-  expect((await response.json()).provider).toBe("local-regex");
+  expect(response.status).toBe(kind === "form" ? 415 : 200);
+  if (kind === "json") expect((await response.json()).provider).toBe("local-regex");
   expect(calls).not.toHaveBeenCalled();
 });

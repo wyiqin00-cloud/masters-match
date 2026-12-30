@@ -39,6 +39,7 @@ import {
   buildAIRequestBase,
   useModelSettings,
 } from "@/lib/model-settings";
+
 interface Props {
   program: CanonicalProgram;
   school: School | null;
@@ -142,6 +143,7 @@ export function ProgramDetailClient({
       setDiagError(aiBlockedMessage(aiParams.blocked));
       return;
     }
+    setDiagError(null);
     const id = ++requestId.current;
     setDiagError(null);
     setDiagLoading(true);
@@ -152,7 +154,9 @@ export function ProgramDetailClient({
         body: JSON.stringify({
           programId: program.id,
           profile: targetProfile,
-          ...aiParams,        }),
+          baseline: summary ? profile : undefined,
+          ...aiParams,
+        }),
       });
       if (res.ok) {
         const d: DiagnosisReport & { changes?: PoolChange[] } = await res.json();
