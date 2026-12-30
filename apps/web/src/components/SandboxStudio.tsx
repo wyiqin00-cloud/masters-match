@@ -106,6 +106,7 @@ export function SandboxStudio({ initialEvaluation, atlasSchools, toolsAvailable,
     profile,
     setProfile,
     hasSavedProfile,
+    account,
     compareIds,
     setCompareOpen,
   } = useApp();
@@ -245,6 +246,7 @@ export function SandboxStudio({ initialEvaluation, atlasSchools, toolsAvailable,
   useEffect(() => {
     if (hydratedRef.current) return;
     hydratedRef.current = true;
+    if (account) return;
     try {
       const returning = location.hash.startsWith("#shortlist-");
       if (returning) setScreen("summary");
@@ -282,7 +284,7 @@ export function SandboxStudio({ initialEvaluation, atlasSchools, toolsAvailable,
   useEffect(() => {
     if (!hydratedRef.current) return;
     try {
-      localStorage.setItem(
+      if (!account) localStorage.setItem(
         SANDBOX_STORAGE_KEY,
         JSON.stringify({ state, timelinePlacement })
       );
@@ -789,7 +791,7 @@ export function SandboxStudio({ initialEvaluation, atlasSchools, toolsAvailable,
     setResumeNote("");
     setShowCustomSchool(false);
     try {
-      localStorage.removeItem(SANDBOX_STORAGE_KEY);
+      if (!account) localStorage.removeItem(SANDBOX_STORAGE_KEY);
     } catch {
       // ignore
     }
@@ -1013,8 +1015,8 @@ export function SandboxStudio({ initialEvaluation, atlasSchools, toolsAvailable,
                     {profile.nickname ? `${profile.nickname}，` : ""}欢迎回来！
                   </strong>{" "}
                   {compareIds.length > 0
-                    ? `上次你选了 ${compareIds.length} 个项目做对比，资料仍保存在本机。`
-                    : "上次的档案资料还在本机，可以继续选校。"}
+                    ? `上次你选了 ${compareIds.length} 个项目做对比。`
+                    : "可以从上次保存的档案继续选校。"}
                 </span>
                 <div className="flex flex-wrap items-center gap-2">
                   {compareIds.length > 0 ? (

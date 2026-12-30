@@ -1,6 +1,7 @@
 "use client";
 
 import { useRef, useState } from "react";
+import Link from "next/link";
 import { useRouter } from "next/navigation";
 import {
   Upload,
@@ -58,7 +59,7 @@ export default function ProfilePage() {
 
 function ProfileEditor() {
   const router = useRouter();
-  const { profile, setProfile, resetProfile } = useApp();
+  const { profile, setProfile, resetProfile, account } = useApp();
   const [draft, setDraft] = useState<StudentProfile>(profile);
   const [mode, setMode] = useState<"resume" | "manual">("resume");
   const [resumeText, setResumeText] = useState("");
@@ -255,6 +256,12 @@ function ProfileEditor() {
         </div>
       </div>
 
+      <div className="my-4 flex flex-wrap items-center justify-between gap-2 text-sm">
+        <span>{account ? "账号模式 · 本次修改需手动同步，刷新后请重新登录" : "游客模式 · 仅保存在此浏览器"}</span>
+        <Link href="/account" className="underline underline-offset-4 text-oxford">
+          {account ? "同步档案或退出账号" : "登录找回档案"}
+        </Link>
+      </div>
       {/* Nickname — optional, local-only salutation (#156) */}
       <div className="py-4 flex flex-wrap items-center gap-x-3 gap-y-2 border-b border-rule/60">
         <label htmlFor="profile-nickname" className="text-[13px] font-medium text-ink">
@@ -1186,7 +1193,7 @@ function ProfileEditor() {
             {savedToast ? (
               <span className="text-status-pass font-medium flex items-center gap-1">
                 <CheckCircle2 className="w-4 h-4" />
-                档案已保存到本地浏览器
+                {account ? "档案已暂存，请到账号页同步" : "档案已保存到本地浏览器"}
               </span>
             ) : (
               <span>
@@ -1194,7 +1201,7 @@ function ProfileEditor() {
                 <strong className="font-mono text-oxford tabular-nums">
                   {filled}/{total}
                 </strong>{" "}
-                项关键字段 · 数据仅保存在本机浏览器
+                项关键字段 · {account ? "账号页可手动同步" : "数据仅保存在本机浏览器"}
               </span>
             )}
           </div>
