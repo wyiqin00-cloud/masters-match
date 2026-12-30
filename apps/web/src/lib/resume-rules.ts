@@ -10,6 +10,8 @@ function examResult(text: string, exam: RegExp, low: number, high: number): numb
     const token = clean.slice(match.index! + match[0].length)
       .match(/^\s*(?:总分|成绩|得分|分数)?\s*[:：为]?\s*(\d+(?:\.\d+)?)(?![\d.]|\s*[月年日])/);
     if (!token) continue;
+    const suffix = clean.slice(match.index! + match[0].length + token[0].length);
+    if (/^\s*分?\s*(?:就?是|算作?|作为)?\s*(?:目标|理想分?数?|期望)/.test(suffix)) continue;
     const value = Number(token[1]);
     if (value >= low && value <= high && Number.isInteger(value * (high === 9 ? 2 : 1))) return value;
   }
