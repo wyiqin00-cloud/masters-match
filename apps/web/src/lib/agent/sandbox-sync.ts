@@ -73,8 +73,8 @@ export function applyAgentSlotsToSandbox(
     } else unrecognized.push("语言成绩");
   }
 
-  if (slots.internships && !/没有|无|暂时/.test(slots.internships)) {
-    next.hasInternship = true;
+  if (slots.internships) {
+    next.hasInternship = !/没有|无|暂时/.test(slots.internships);
     changed = true;
   }
 
