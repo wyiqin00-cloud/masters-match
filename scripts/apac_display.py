@@ -8,6 +8,8 @@ LABELS = {"national_exam": "统考", "recommendation_exemption": "推免"}
 def teaching_language(field: str, description: str) -> str:
     """Only project-wide statements count, not test waivers or individual tracks."""
     if field and field.strip():
+        if re.search("中文|汉语", field) and re.search("英语|英文", field):
+            return "待核"
         return field.strip()
     languages = set()
     for clause in re.split(r"[，,；;。\n]", description or ""):

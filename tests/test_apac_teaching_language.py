@@ -35,6 +35,7 @@ class TeachingLanguageTests(unittest.TestCase):
     def test_explicit_language_wins_and_unsupported_inferences_stay_unknown(self):
         for field, note, expected in [
             ("全英文", "中文授课", "全英文"),
+            ("中文授课；英语授课", "", "待核"),
             ("", "本科不限专业，英语授课，2年48学分", "英语"),
             ("", "本项目采用中文授课。", "中文"),
             ("", "非英语授课核英语成绩", "待核"),
