@@ -1456,11 +1456,11 @@ def main() -> None:
                 tracks_idx[key].append(t)
 
     if __package__:
-        from .apac_display import route_sections, scoped_path, unit_quote
+        from .apac_display import route_sections, scoped_path, teaching_language, unit_quote
         from .unified.asia_oceania import route_types, route_fields
         from .unified.asia_review import evidence_status
     else:
-        from apac_display import route_sections, scoped_path, unit_quote
+        from apac_display import route_sections, scoped_path, teaching_language, unit_quote
         from unified.asia_oceania import route_types, route_fields
         from unified.asia_review import evidence_status
 
@@ -1601,7 +1601,7 @@ def main() -> None:
             "durationMonths": parse_duration_months(dur_raw),
             "campus": mf("校区") or region,
             "format": mf("修读") or route,
-            "teachingLanguage": mf("授课语言") or ("中文为主" if region == "大陆" else "待核"),
+            "teachingLanguage": teaching_language(mf("授课语言"), clean_text(r.get("说明"))),
             "stem": "",
             "tuition": tuition,
             "tuitionRaw": tuition_raw,
