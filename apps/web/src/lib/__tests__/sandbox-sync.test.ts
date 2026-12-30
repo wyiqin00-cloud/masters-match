@@ -56,9 +56,9 @@ describe("sandbox levers follow the unified parser", () => {
     expect(apply({ budget: "60 万（含参考生活费）" }).state.budgetWan).toBe(60);
   });
 
-  it("snaps a budget onto the slider and treats 100万+ as 不限", () => {
-    expect(apply({ budget: "120万" }).state.budgetWan).toBe(999);
-    expect(apply({ budget: "20万" }).state.budgetWan).toBe(25);
+  it("keeps exact budget limits separate from slider ticks", () => {
+    expect(apply({ budget: "120万" }).state.budgetWan).toBe(120);
+    expect(apply({ budget: "20万" }).state.budgetWan).toBe(20);
     expect(apply({ budget: "不限" }).state.budgetWan).toBe(999);
     expect([80, 63, 10, 95, 100].map(toSandboxBudgetWan)).toEqual([80, 65, 25, 95, 999]);
   });
