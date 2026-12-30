@@ -102,7 +102,7 @@ AI_BASE_URL=https://your-provider.example/v1
 
 ### 2. 本机启动
 
-从仓库根目录开始，推荐 Node.js 24 和 npm 11。首次编译和生产构建会访问 Google Fonts，请确保网络可达。
+从仓库根目录开始，推荐 Node.js 24 和 npm 11。英文字体随 npm 依赖安装，构建时无需连接 Google Fonts。页面加载中文字体需要访问 CDN，离线时使用系统字体。
 
 ```bash
 cd apps/web
