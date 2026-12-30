@@ -620,6 +620,12 @@ def main() -> None:
             "note": str(s.get("notes") or "")[:160],
         }
 
+    if __package__:
+        from .hk_study_dates import apply_hk_dates
+    else:
+        from hk_study_dates import apply_hk_dates
+    apply_hk_dates(programs_out, sources_out)
+
     stats_out = {
         "generatedAt": "2026-12-19",
         "schoolCount": len(schools_out),

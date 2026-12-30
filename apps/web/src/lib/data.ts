@@ -61,6 +61,11 @@ interface DataCache {
 
 let cache: DataCache | null = null;
 let snapshotTime = 0;
+let cacheDay = "";
+
+function hongKongDay(now: Date): string {
+  return new Date(now.getTime() + 8 * 3600_000).toISOString().slice(0, 10);
+}
 
 function readJson<T>(filename: string): T {
   const dir = path.join(process.cwd(), "src", "data", "canonical");
@@ -134,6 +139,12 @@ export function resolveDeadlineStatus(
   now: Date = new Date()
 ): string {
   const status = program.deadlineStatus;
+  if (program.finalDeadline || program.nextRoundDate) {
+    const today = hongKongDay(now);
+    if (program.finalDeadline && today > program.finalDeadline) return "已截止";
+    if (program.nextRoundDate && today > program.nextRoundDate) return "待核";
+    return status;
+  }
   if (status === "已截止" || status === "滚动招生") return status;
   const nowMs = now.getTime();
   const sections = program.routeRequirements;
@@ -161,7 +172,9 @@ export function getData(): DataCache {
     if (stamp !== snapshotTime) cache = null;
     snapshotTime = stamp;
   }
-  if (cache) return cache;
+  const today = hongKongDay(new Date());
+  if (cache && cacheDay === today) return cache;
+  cacheDay = today;
   const schools = readJson<School[]>("schools.json");
   const schoolById = new Map(schools.map((s) => [s.id, s]));
   const programs = readJson<CanonicalProgram[]>("programs.json").map((p) => {
