@@ -15,3 +15,12 @@ it("does not turn a resume goal into an exam result", () => {
   expect(fallbackRegexExtract("雅思7分是目标").eligibility.ieltsOverall).toBeNull();
   expect(fallbackRegexExtract("雅思7分是目标，目前雅思6.5").eligibility.ieltsOverall).toBe(6.5);
 });
+
+import { restoreSandboxProfile } from "../profile-sync";
+import { DEFAULT_SANDBOX_STATE } from "../agent/sandbox-shared";
+it("keeps exact IELTS and never infers a band for an unscaled resume GPA", () => {
+  const draft = fallbackRegexExtract("GPA 4.50 IELTS 6.0");
+  const restored = restoreSandboxProfile(DEFAULT_SANDBOX_STATE, draft);
+  expect(restored.gpaBand).toBe("未知");
+  expect(restored.languageScore).toEqual({ exam: "IELTS", overall: 6 });
+});

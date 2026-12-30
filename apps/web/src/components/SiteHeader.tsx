@@ -28,19 +28,19 @@ export function SiteHeader() {
 
   return (
     <header className="sticky top-0 z-40 h-16 bg-paper/95 backdrop-blur-md border-b border-rule/80">
-      <div className="max-w-[1400px] w-full h-full mx-auto px-4 sm:px-6 flex items-center justify-between gap-2 sm:gap-4">
+      <div className="max-w-[1400px] w-full h-full mx-auto px-2 sm:px-6 flex items-center justify-between gap-2 sm:gap-4">
         <Link href="/" className="flex items-center gap-2 sm:gap-2.5 group shrink-0">
           <span className="w-7 h-7 rounded-[6px] bg-vermilion text-paper-light flex items-center justify-center font-display text-[13.5px] font-bold shadow-sm">
             寻
           </span>
-          <span className="font-display text-[18px] sm:text-[19px] font-bold tracking-wide text-oxford leading-none">
+          <span className="hidden min-[365px]:inline font-display text-[18px] sm:text-[19px] font-bold tracking-wide text-oxford leading-none">
             {SITE.nameZh}
           </span>
         </Link>
 
         <nav
           aria-label="主导航"
-          className="flex items-center gap-2.5 sm:gap-4 shrink-0"
+          className="flex items-center gap-1.5 sm:gap-4 shrink-0"
         >
           {navLinks.map((item) => {
             const active = pathname === item.href;
@@ -64,7 +64,7 @@ export function SiteHeader() {
           <Link
             href="/profile"
             className={cn(
-              "h-8 px-2.5 sm:px-3 rounded-full border text-[12px] flex items-center gap-1 transition-colors whitespace-nowrap",
+              "h-8 px-2 sm:px-3 rounded-full border text-[12px] flex items-center gap-1 transition-colors whitespace-nowrap",
               pathname === "/profile"
                 ? "bg-oxford text-paper-light border-oxford"
                 : "bg-paper-card border-rule text-ink-secondary hover:border-oxford hover:text-oxford"
@@ -93,7 +93,7 @@ export function SiteHeader() {
           </Link>
           <button
             onClick={() => setPaletteOpen(true)}
-            className="h-8 px-2.5 sm:px-3 rounded-full bg-paper-card border border-rule text-[12px] text-ink-secondary hover:border-oxford flex items-center gap-1.5 transition-colors"
+            className="h-8 px-2 sm:px-3 rounded-full bg-paper-card border border-rule text-[12px] text-ink-secondary hover:border-oxford flex items-center gap-1.5 transition-colors"
             aria-label={`全局搜索（${shortcutLabel}）`}
             title={`全局搜索（${shortcutLabel}）`}
           >
@@ -107,7 +107,7 @@ export function SiteHeader() {
           {compareIds.length > 0 && (
             <button
               onClick={() => setCompareOpen(true)}
-              className="h-8 px-2.5 sm:px-3 rounded-full bg-oxford text-paper-light text-[12px] flex items-center gap-1.5"
+              className="h-8 px-2 sm:px-3 rounded-full bg-oxford text-paper-light text-[12px] flex items-center gap-1.5"
               aria-label={`打开项目对比（已选 ${compareIds.length} 项）`}
             >
               <Scale className="w-3.5 h-3.5" />

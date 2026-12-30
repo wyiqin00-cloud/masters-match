@@ -397,6 +397,16 @@ export function SandboxStudio({ initialEvaluation, atlasSchools, toolsAvailable,
     }, 100);
   };
 
+  const languageLabel = (s: SandboxState) => {
+    if (s.languageScore) {
+      const { exam, overall } = s.languageScore;
+      return exam === "TOEFL" ? `托福 ${overall}` : `雅思 ${overall.toFixed(1)}`;
+    }
+    if (s.language === "未知") return "语言待填";
+    if (s.language === "中文项目") return "中文授课";
+    return s.language === "未考" ? "未考" : `雅思 ${s.language}`;
+  };
+
   // Bridge sandbox levers straight into 1-on-1 Q&A without re-asking filled info!
   const buildSlotsFromSandbox = (s: SandboxState): Partial<Record<SlotKey, string>> => {
     const slots: Partial<Record<SlotKey, string>> = {};
@@ -405,7 +415,7 @@ export function SandboxStudio({ initialEvaluation, atlasSchools, toolsAvailable,
     else if (s.school !== "未知") slots.school = s.school === "其他" ? "其他本科" : `${s.school}高校`;
     if (s.gpaBand !== "未知") slots.gpa = s.gpaBand;
     if (s.language !== "未知") slots.language =
-      s.language === "未考" ? "未考" : s.language === "中文项目" ? "看中文项目" : `雅思 ${s.language}`;
+      languageLabel(s);
     Object.assign(slots, internshipAnswers(s.hasInternship));
     if (s.discipline !== "全部") slots.target_major = s.discipline;
     if (s.regionFilter !== "全球") slots.regions_pref = regionLabel(s);
@@ -696,7 +706,7 @@ export function SandboxStudio({ initialEvaluation, atlasSchools, toolsAvailable,
       const imported = mergeExtractedProfile(profileRef.current, p);
       const next = restoreSandboxProfile(stateRef.current, imported);
       if (!imported.eligibility.undergradSchool) {
-        next.school = "其他";
+        next.school = "未知";
         next.customSchool = "";
       }
       setShowCustomSchool(next.school === "其他");
@@ -1063,7 +1073,7 @@ export function SandboxStudio({ initialEvaluation, atlasSchools, toolsAvailable,
                 <span className="text-rule-strong">·</span>
                 <span>均分 {state.gpaBand}</span>
                 <span className="text-rule-strong">·</span>
-                <span>{state.language === "未知" ? "语言待填" : state.language === "中文项目" ? "中文授课" : `雅思 ${state.language}`}</span>
+                <span>{languageLabel(state)}</span>
                 <span className="text-rule-strong">·</span>
                 <span>{discLabel}</span>
                 <span className="ml-1.5 text-oxford underline underline-offset-4 decoration-oxford/40 text-[13px]">
@@ -1081,7 +1091,7 @@ export function SandboxStudio({ initialEvaluation, atlasSchools, toolsAvailable,
                       setPendingResumeState(null);
                       setResumeNote("");
                       reEvaluate(next, { viewOnly: true,
-                        askInsight: `用户确认按简历新资料重算：学校=${next.school}、均分=${next.gpaBand}、语言=${next.language}、实习=${next.hasInternship ? "有" : "无"}。请给一句尖锐点拨。`,
+                        askInsight: `用户确认按简历新资料重算：学校=${next.school}、均分=${next.gpaBand}、语言=${languageLabel(next)}、实习=${next.hasInternship == null ? "待填" : next.hasInternship ? "有" : "无"}。请给一句尖锐点拨。`,
                       });
                     }}
                     className="text-oxford underline underline-offset-4 decoration-oxford/40 hover:decoration-oxford whitespace-nowrap"

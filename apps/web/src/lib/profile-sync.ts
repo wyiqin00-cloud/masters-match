@@ -105,9 +105,10 @@ export function restoreSandboxProfile(state: SandboxState, profile: StudentProfi
   const e = profile.eligibility;
   const c = profile.competitiveness;
   const prefs = profile.preferences;
-  return applyAgentSlotsToSandbox(state, {
+  const pendingScale = c.gpa != null && c.gpaScale == null;
+  return applyAgentSlotsToSandbox(pendingScale ? { ...state, gpaBand: "未知" } : state, {
     school: e.undergradSchool ?? undefined,
-    gpa: c.gpa != null ? `${c.gpa}${c.gpaScale ? `/${c.gpaScale}` : ""}` : undefined,
+    gpa: c.gpa != null && c.gpaScale ? `${c.gpa}/${c.gpaScale}` : undefined,
     language: e.englishTest === "未考" ? "未考"
       : e.englishTest === "TOEFL" && e.toeflOverall != null ? `托福 ${e.toeflOverall}`
       : e.ieltsOverall != null ? `雅思 ${e.ieltsOverall}` : undefined,
