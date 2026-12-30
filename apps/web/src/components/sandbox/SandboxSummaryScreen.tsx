@@ -51,7 +51,7 @@ function SummaryProgramRow({
   rememberRow: (id: string) => void;
   state: SandboxState;
 }) {
-  const { account, compareIds, toggleCompare } = useApp();
+  const { compareIds, toggleCompare } = useApp();
   const note = programKeyNote(item, state);
   const href = `/programs/${encodeURIComponent(item.id)}`;
   return (
@@ -215,6 +215,7 @@ export function SandboxSummaryScreen({
     }
     navigate(screen);
   };
+  const { account } = useApp();
   const rememberRow = (id: string) => {
     const hash = "#shortlist-" + encodeURIComponent(id);
     try {
