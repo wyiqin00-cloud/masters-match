@@ -4,7 +4,7 @@
 
 `unified-data-api.openapi.json` 是 OpenAPI 3.1 契约，包含 9 个路径、9 个操作和 4 组来自真实统一数据的响应示例。`scripts/validate_unified_contract.py` 校验结构、引用、响应 Schema、关键枚举以及示例与真实构建结果的一致性。
 
-当前尚未实现 Next.js Route Handlers 或前端页面；接口示例不代表服务已经启动。
+此处描述统一数据层契约。网站已实现 Next.js 页面及独立的 [Route Handlers](../../apps/web/src/app/api/)，请勿将契约示例当作网站已上线的接口。
 
 ## 校验命令
 
