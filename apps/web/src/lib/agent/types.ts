@@ -132,6 +132,7 @@ export interface AgentTurnResponse {
   model?: string | null;
   persona: PersonaSnapshot;
   summary_note?: string;
+  citedProgramIds?: string[];
 }
 
 export interface ChatMessage {

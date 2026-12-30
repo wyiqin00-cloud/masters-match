@@ -1,4 +1,8 @@
 import { NextRequest, NextResponse } from "next/server";
+import { sanitizeAgentText } from "@/lib/agent/guardrails";
+import { checkRateLimit } from "@/lib/agent/rate-limit";
+import { parseRequest } from "@/lib/agent/request";
+import { SandboxInsightRequestSchema } from "@/lib/agent/schemas";
 import { z } from "zod";
 import {
   classifyAIError,
@@ -21,16 +25,27 @@ const insightSchema = z.object({
 });
 
 export async function POST(req: NextRequest) {
-  try {
-    const body = await req.json();
-    const state = body?.state as SandboxState | undefined;
-    const evalData = body?.evaluation as Partial<SandboxEvaluation> | undefined;
-    const actionSummary = String(body?.actionSummary ?? "").trim();
-    const byok = resolveBYOKOverride(body?.byok);
+  const rl = checkRateLimit(req, { scope: "sandbox-insight", limit: 40, windowMs: 60_000 });
+  if (!rl.allowed) {
+    return NextResponse.json(
+      { error: "请求过于频繁，请稍后再试" },
+      { status: 429, headers: { "Retry-After": String(rl.retryAfterSec) } }
+    );
+  }
 
-    if ((!byok && !isAIConfigured()) || !actionSummary) {
+  try {
+    // Levers and the evaluation snapshot are bounded here before anything reaches the model.
+    const parsedReq = await parseRequest(req, SandboxInsightRequestSchema, "请求参数无效");
+    if (!parsedReq.ok) return parsedReq.response;
+    const byok = resolveBYOKOverride(parsedReq.data.byok);
+    const { state, evaluation: evalData, actionSummary } = parsedReq.data;
+    const fallbackInsight =
+      evalData.insight || "候选池已按你的动作重算，可以继续下一组对比。";
+    const hasBaseline = Object.keys(state).length > 0;
+
+    if ((!byok && !(parsedReq.data.useRemoteAI !== false && isAIConfigured())) || !actionSummary) {
       return NextResponse.json({
-        insight: evalData?.insight ?? "候选池已按你的动作重算，可以继续下一组对比。",
+        insight: fallbackInsight,
         provider: "heuristic",
       });
     }
@@ -79,10 +94,10 @@ export async function POST(req: NextRequest) {
         : await generateAIObject(insightCommon);
 
       return NextResponse.json({
-        insight: parsed.insight,
+        insight: sanitizeAgentText(parsed.insight, fallbackInsight, { maxChars: 160 }),
         inferred_pref:
           typeof parsed.inferred_pref === "string" && parsed.inferred_pref.trim()
-            ? parsed.inferred_pref.trim()
+            ? sanitizeAgentText(parsed.inferred_pref, "", { maxChars: 24 })
             : undefined,
         provider,
         model,
