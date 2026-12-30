@@ -118,7 +118,7 @@ export default function DiscoverPage() {
             发现适合我的项目
           </h1>
           <p className="text-[13px] text-ink-secondary mt-1.5 max-w-[660px]">
-            与「项目专页诊断」共用同一套硬规则与语义评估逻辑（已扫描{" "}
+            推荐范围为{profile.preferences.targetRegions.join("、") || "全部地区"}（已扫描{" "}
             <span className="font-mono tabular-nums text-ink">
               {data?.totalEvaluated ?? "—"}
             </span>{" "}
