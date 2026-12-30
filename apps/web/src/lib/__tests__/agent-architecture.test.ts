@@ -71,7 +71,7 @@ describe("agent profile parser (P0-2)", () => {
     expect(profile.eligibility.ieltsOverall).toBe(7.0);
     expect(profile.eligibility.ieltsWriting).toBe(6.5);
     expect(profile.competitiveness.internships).toHaveLength(2);
-    expect(profile.preferences.targetRegions).toEqual(["欧洲", "新加坡"]);
+    expect(profile.preferences.targetRegions).toEqual(["英国", "新加坡"]);
     expect(profile.preferences.budgetMaxWan).toBe(80);
   });
 });

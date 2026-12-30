@@ -440,7 +440,9 @@ export function evaluateSandbox(
   // Instant sharp 1-sentence insight (real trade-off, zero fluff)
   let insight = "";
   const effectiveShown = strictMatched.length > 0 ? strictMatched : unknownFeePool;
-  if (strictMatched.length === 0 && unknownFeePool.length > 0) {
+  if (state.language === "中文项目" && !effectiveShown.length) {
+    insight = "当前条件下没有已核实中文授课的项目。授课语言待核的项目未计入，请放宽语言筛选并查看项目官网。";
+  } else if (strictMatched.length === 0 && unknownFeePool.length > 0) {
     insight = `当前条件下「费用已核验」的项目归零了，但还有 ${unknownFeePool.length} 个费用待核项目保留着——可以把预算滑宽一档对比看看。`;
   } else if (overBudgetCount > 0 && state.budgetWan <= 45) {
     insight = `预算压在 ${state.budgetWan} 万${state.includeLiving ? "（含生活费）" : "（仅学费）"}挡掉了 ${overBudgetCount} 个已知费用项目${londonCutCount > 0 ? `（含 ${londonCutCount} 个伦敦项目）` : ""}；放宽到 60 万可以救回一批头部选项。`;

@@ -105,7 +105,7 @@ export function SandboxStudio({ initialEvaluation, atlasSchools, toolsAvailable,
   const {
     profile,
     setProfile,
-    hasSavedProfile,
+    resetProfile, hasSavedProfile,
     account,
     compareIds,
     setCompareOpen,

@@ -264,7 +264,7 @@ export function OpeningCurtain() {
             </span>
           </div>
           <div className="text-[10px] sm:text-[11px] tracking-[0.3em] text-ink-muted">
-            {PROGRAM_COUNT_LABEL} 硕博路径 · {SOURCE_COUNT_LABEL} 官方信源
+            {PROGRAM_COUNT_LABEL} 硕博路径 · {SOURCE_COUNT_LABEL} 条来源
           </div>
         </motion.div>
 

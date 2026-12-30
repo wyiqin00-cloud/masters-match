@@ -34,6 +34,15 @@ export function parseTargetRegions(raw: string): string[] {
   return regs;
 }
 
+export function preferenceRegions(raw: string) {
+  const broad = parseTargetRegions(raw);
+  if (raw.includes("欧洲")) return broad;
+  const precise: string[] = [];
+  if (/英国|英校|英格兰|英港|港英/.test(raw)) precise.push("英国");
+  if (/欧陆|北欧|西欧|法国|德国|荷兰|瑞士|瑞典|丹麦|意大利|西班牙|爱尔兰/.test(raw)) precise.push("欧陆");
+  return broad.flatMap(region => region === "欧洲" && precise.length ? precise : [region]);
+}
+
 function normalizeScale(scale: number): number | null {
   if (scale === 4.3) return 4.3;
   return scale === 4 || scale === 5 || scale === 100 ? scale : null;
@@ -348,7 +357,7 @@ export function slotsToStudentProfile(
   }
 
   if (slots.regions_pref) {
-    const regs = parseTargetRegions(slots.regions_pref);
+    const regs = preferenceRegions(slots.regions_pref);
     if (regs.length > 0) p.preferences.targetRegions = regs;
   }
 

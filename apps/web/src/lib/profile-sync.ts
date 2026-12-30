@@ -72,6 +72,7 @@ export function mergeSandboxIntoProfile(
     competitiveness: {
       ...base.competitiveness,
       gpa: state.gpaBand === "未知" ? base.competitiveness.gpa : GPA_BAND_MIDPOINTS[state.gpaBand],
+      gpaRange: state.gpaBand === "未知" ? base.competitiveness.gpaRange : gpaRanges[state.gpaBand],
       gpaScale: state.gpaBand === "未知" ? base.competitiveness.gpaScale : 100,
       internships,
     },
@@ -111,7 +112,7 @@ export function restoreSandboxProfile(state: SandboxState, profile: StudentProfi
       : e.englishTest === "TOEFL" && e.toeflOverall != null ? `托福 ${e.toeflOverall}`
       : e.ieltsOverall != null ? `雅思 ${e.ieltsOverall}` : undefined,
     internships: c.internships.length ? "有相关实习" : undefined,
-    regions_pref: prefs.targetRegions.length === 1 ? prefs.targetRegions[0] : undefined,
+    regions_pref: prefs.targetRegions.length ? prefs.targetRegions.join("、") : undefined,
     budget: prefs.budgetMaxWan != null ? `${prefs.budgetMaxWan}万` : undefined,
   }).state;
 }
@@ -120,7 +121,7 @@ export function restoreSandboxProfile(state: SandboxState, profile: StudentProfi
 export function mergeSandboxChanges(base: StudentProfile, before: SandboxState, after: SandboxState) {
   const preferences = { ...base.preferences };
   if (before.budgetWan !== after.budgetWan) preferences.budgetMaxWan = after.budgetWan === 999 ? null : after.budgetWan;
-  if (before.regionFilter !== after.regionFilter) preferences.targetRegions = after.regionFilter === "全球" ? [] : [after.regionFilter];
+  if (selectedRegions(before).join() !== selectedRegions(after).join()) preferences.targetRegions = selectedRegions(after);
   if (before.discipline !== after.discipline) preferences.careerDirections = after.discipline === "全部" ? [] : [after.discipline];
   if (JSON.stringify(preferences) === JSON.stringify(base.preferences)) return base;
   return { ...base, preferences };

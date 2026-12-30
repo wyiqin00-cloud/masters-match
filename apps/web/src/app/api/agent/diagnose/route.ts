@@ -339,7 +339,7 @@ export async function POST(req: NextRequest) {
 
     return NextResponse.json(payload);
   } catch (err) {
-    console.error("[/api/agent/diagnose]", err);
+    console.error("[/api/agent/diagnose]");
     return NextResponse.json({ error: "诊断生成失败" }, { status: 500 });
   }
 }

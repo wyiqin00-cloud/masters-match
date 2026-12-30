@@ -281,7 +281,7 @@ export function discoverPrograms(
   const foldedIncomplete: DiscoverResultItem[] = [];
 
   const regions = new Set(profile.preferences.targetRegions);
-  const candidates = regions.size ? programs.filter(p => regions.has(p.region)) : programs;
+  const candidates = regions.size ? programs.filter(p => matchesRegions([...regions], p)) : programs;
   for (const program of candidates) {
     const item = listById.get(program.id);
     if (!item) continue;

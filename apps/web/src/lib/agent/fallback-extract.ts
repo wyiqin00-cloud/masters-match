@@ -51,6 +51,7 @@ export function extractDeterministicSlots(message: string, asked?: SlotKey, prev
   }
 
   const scores = text.split(/[,，。；;]/)
+    .filter(part => !/(?:雅思|托福|IELTS|TOEFL)[\d.\s]{0,6}分?\s*(?:就?是|算作?|作为)?\s*(?:目标|理想分?数?|期望)/i.test(part))
     .map(part => part.split(/希望|目标|打算|计划|准备考|将来|明年|想考|想拿|想要|争取|预计|力争|下次/)[0])
     .join("，");
   const resultText = scores.match(/(?:GPA|绩点|均分)\s*[:：]?\s*(\d+(?:\.\d+)?(?:\s*[/／]\s*\d+(?:\.\d+)?)?)/i)?.[1]
@@ -72,14 +73,7 @@ export function extractDeterministicSlots(message: string, asked?: SlotKey, prev
   // A goal statement about a score is not an achieved result (#82 评审 P1):
   // 目标雅思7分 / 雅思想拿7分 / 雅思7分是目标，不是成绩 must never create or
   // overwrite a real score, while 目前雅思6.5，目标雅思7分 keeps the real 6.5.
-  // Plan A: match on `scores` (everything after a goal word is already cut),
-  // but the cut can leave a dangling "雅思7分是" when the goal word follows the
-  // figure — so also reject any raw-text form where the exam phrase turns into
-  // a goal (score followed by 是目标/算目标 and similar).
-  const examIsGoal = /(?:雅思|托福|IELTS|TOEFL)[\d.\s]{0,6}分?\s*(?:就?是|算作?|作为)?\s*(?:目标|理想分?数?|期望)/i.test(text);
-  const exam = examIsGoal
-    ? null
-    : scores.match(/(?:雅思|托福|IELTS|TOEFL)[^，,。；;]*(?:[，,、]\s*(?:小分|单项|最低|听力|阅读|写作|口语|[LRWS])\s*[:：]?\s*[\d.]+)*/i);
+  const exam = scores.match(/(?:雅思|托福|IELTS|TOEFL)[^，,。；;]*(?:[，,、]\s*(?:小分|单项|最低|听力|阅读|写作|口语|[LRWS])\s*[:：]?\s*[\d.]+)*/i);
   const raw = exam
     ? exam[0]
     : asked === "language_score" && /托福|TOEFL/i.test(previous.language ?? "") && /^\d{2,3}$/.test(text)
@@ -113,7 +107,7 @@ export function extractDeterministicSlots(message: string, asked?: SlotKey, prev
   // 预算30万元以上 must not become 30万以内).
   const amount = text.match(/预算\s*(?:上限|最多|不超过|是|为|大概|大约|约|就|[:：])?\s*(\d+(?:\.\d+)?(?:\s*[-–到至]\s*\d+(?:\.\d+)?)?\s*万(?:元|块)?)(?![\d.万])/)
     ?? (asked === "budget" ? text.match(/^(\d+(?:\.\d+)?\s*万(?:元|块)?)(?:以内|以下)?$|^(\d+(?:\.\d+)?)$/) : null);
-  if (amount && !/^\s*(?:以上|起|到不了|或更多|左右|上下)/.test(text.slice((amount.index ?? 0) + amount[0].length))) {
+  if (amount && !/^\s*(?:及以上|或以上|以上|起|到不了|或更多|左右|上下)/.test(text.slice((amount.index ?? 0) + amount[0].length))) {
     const budget = parseBudgetWan(amount[1] ?? amount[2] ?? "");
     if (budget !== null) updated.budget = `${budget}万以内`;
   }

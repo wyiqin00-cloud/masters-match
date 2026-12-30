@@ -342,7 +342,7 @@ export async function POST(req: NextRequest) {
             { status: 502 }
           );
         }
-        console.warn("[/api/agent/turn] AI fallback:", err);
+        console.warn("[/api/agent/turn] AI fallback:");
       }
     }
 
@@ -378,7 +378,7 @@ export async function POST(req: NextRequest) {
       persona: computePersona(mergedState.slots, turnCount),
     });
   } catch (err) {
-    console.error("[/api/agent/turn]", err);
+    console.error("[/api/agent/turn]");
     return NextResponse.json({ error: "对话调度失败，请重试" }, { status: 500 });
   }
 }

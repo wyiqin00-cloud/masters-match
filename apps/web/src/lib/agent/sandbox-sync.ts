@@ -4,7 +4,7 @@ import {
   parseBudgetWan,
   parseGpa,
   parseLanguage,
-  parseTargetRegions,
+  preferenceRegions,
 } from "./profile-parser";
 import type { GpaBand, LangStatus, SandboxState } from "./sandbox-shared";
 
@@ -69,6 +69,10 @@ export function applyAgentSlotsToSandbox(
       /中文项目|中文授课/.test(slots.language ?? "") ? "中文项目" : lang.englishTest === "未考" ? "未考" : toSandboxLanguage(lang);
     if (status) {
       next.language = status;
+      const bands = [lang.ieltsListening,lang.ieltsReading,lang.ieltsWriting,lang.ieltsSpeaking].filter((x): x is number => x != null);
+      next.languageScore = status === "中文项目" ? undefined : lang.toeflOverall != null
+        ? { exam:"TOEFL", overall:lang.toeflOverall }
+        : lang.ieltsOverall != null ? { exam:"IELTS", overall:lang.ieltsOverall, lowestBand: bands.length ? Math.min(...bands) : undefined } : undefined;
       changed = true;
     } else unrecognized.push("语言成绩");
   }
@@ -79,8 +83,9 @@ export function applyAgentSlotsToSandbox(
   }
 
   if (slots.regions_pref) {
-    const parsedRegs = parseTargetRegions(slots.regions_pref);
+    const parsedRegs = preferenceRegions(slots.regions_pref);
     if (parsedRegs.length > 0) {
+      next.regionFilters = parsedRegs as SandboxState["regionFilters"];
       next.regionFilter = parsedRegs[0] as SandboxState["regionFilter"];
       changed = true;
     }

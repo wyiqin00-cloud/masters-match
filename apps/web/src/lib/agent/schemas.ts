@@ -156,6 +156,7 @@ export const AgentDiagnoseRequestSchema = z.object({
 });
 
 export const AgentToolRequestSchema = z.object({
+  byok: z.unknown().optional(), useRemoteAI: z.boolean().optional(),
   // The only field that can fail: an unknown tool kind has no safe reading.
   kind: z.preprocess((v) => (v === undefined || v === null || v === "" ? "timeline" : v), z.enum(TOOL_KINDS)),
   input: text(MAX_TOOL_INPUT_CHARS),
@@ -178,6 +179,7 @@ export const SandboxStateSchema = z
       school: orDrop(z.enum(["未知", "中山大学", "985", "211", "双非", "海本", "其他"])),
       customSchool: nonEmptyText(80),
       gpaBand: orDrop(z.enum(["未知", "<80", "80-85", "85-90", "90+"])),
+      languageScore: orDrop(z.object({exam:z.enum(["IELTS","TOEFL"]),overall:z.number().finite(),lowestBand:z.number().finite().optional()})),
       language: orDrop(z.enum(["未知", "未考", "6.5", "7.0+", "中文项目"])),
       hasInternship: orDrop(z.boolean().nullable()),
       discipline: nonEmptyText(60),

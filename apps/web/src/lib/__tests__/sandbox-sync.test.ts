@@ -91,7 +91,7 @@ describe("sandbox levers follow the unified parser", () => {
     expect(applied.changed).toBe(true);
     expect(applied.state.school).toBe("中山大学");
     expect(applied.state.hasInternship).toBe(true);
-    expect(applied.state.regionFilter).toBe("欧洲");
+    expect(applied.state.regionFilter).toBe("英国");
 
     const custom = apply({ school: "复旦大学经济学院" });
     expect(custom.state.school).toBe("其他");
