@@ -1,3 +1,4 @@
+import { applyAgentSlotsToSandbox } from "./agent/sandbox-sync";
 import { GPA_BAND_MIDPOINTS, slotsToStudentProfile } from "./agent/profile-parser";
 import { DEFAULT_SANDBOX_STATE, selectedRegions, type RegionFilter } from "./agent/sandbox-shared";
 import type { StudentProfile } from "@/lib/types";
@@ -85,7 +86,7 @@ export function mergeSandboxIntoProfile(
   };
 }
 
-export { applyAgentSlotsToSandbox } from "./agent/sandbox-sync";
+export { applyAgentSlotsToSandbox };
 
 /**
  * Sync AgentStudio slots into the shared StudentProfile stored in AppContext.
@@ -97,4 +98,31 @@ export function mergeAgentSlotsIntoProfile(
   slots: Partial<Record<SlotKey, string>>
 ): StudentProfile {
   return slotsToStudentProfile(slots, base);
+}
+
+/** Hydration is read-only. Saved results take precedence over an older what-if scenario. */
+export function restoreSandboxProfile(state: SandboxState, profile: StudentProfile): SandboxState {
+  const e = profile.eligibility;
+  const c = profile.competitiveness;
+  const prefs = profile.preferences;
+  return applyAgentSlotsToSandbox(state, {
+    school: e.undergradSchool ?? undefined,
+    gpa: c.gpa != null ? `${c.gpa}${c.gpaScale ? `/${c.gpaScale}` : ""}` : undefined,
+    language: e.englishTest === "未考" ? "未考"
+      : e.englishTest === "TOEFL" && e.toeflOverall != null ? `托福 ${e.toeflOverall}`
+      : e.ieltsOverall != null ? `雅思 ${e.ieltsOverall}` : undefined,
+    internships: c.internships.length ? "有相关实习" : undefined,
+    regions_pref: prefs.targetRegions.length === 1 ? prefs.targetRegions[0] : undefined,
+    budget: prefs.budgetMaxWan != null ? `${prefs.budgetMaxWan}万` : undefined,
+  }).state;
+}
+
+/** A what-if grade or language band is never an exact score for the archive. */
+export function mergeSandboxChanges(base: StudentProfile, before: SandboxState, after: SandboxState) {
+  const preferences = { ...base.preferences };
+  if (before.budgetWan !== after.budgetWan) preferences.budgetMaxWan = after.budgetWan === 999 ? null : after.budgetWan;
+  if (before.regionFilter !== after.regionFilter) preferences.targetRegions = after.regionFilter === "全球" ? [] : [after.regionFilter];
+  if (before.discipline !== after.discipline) preferences.careerDirections = after.discipline === "全部" ? [] : [after.discipline];
+  if (JSON.stringify(preferences) === JSON.stringify(base.preferences)) return base;
+  return { ...base, preferences };
 }

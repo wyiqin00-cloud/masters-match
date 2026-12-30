@@ -56,7 +56,8 @@ import {
 } from "@/lib/agent/diary-profile";
 import {
   mergeAgentSlotsIntoProfile,
-  mergeSandboxIntoProfile,
+  mergeSandboxChanges,
+  restoreSandboxProfile,
   SANDBOX_STORAGE_KEY,
 } from "@/lib/profile-sync";
 import {
@@ -70,6 +71,7 @@ import {
   toSandboxGpaBand,
   toSandboxLanguage,
 } from "@/lib/agent/sandbox-sync";
+import { DEFAULT_PROFILE_STORAGE_KEY } from "@/lib/config";
 import { streamAgentTool } from "@/lib/agent/stream-tool";
 import {
   agentTurnErrorMessage,
@@ -238,8 +240,9 @@ export function SandboxStudio({ initialEvaluation, atlasSchools, toolsAvailable,
       const returning = location.hash.startsWith("#shortlist-");
       if (returning) setScreen("summary");
       const raw = (returning && sessionStorage.getItem(location.hash)) || localStorage.getItem(SANDBOX_STORAGE_KEY);
-      if (!raw) return;
-      const saved = JSON.parse(raw) as {
+      const archive = localStorage.getItem(DEFAULT_PROFILE_STORAGE_KEY);
+      if (!raw && !archive) return;
+      const saved = JSON.parse(raw ?? "{}") as {
         state?: SandboxState;
         timelinePlacement?: Record<string, string>;
       };
@@ -251,12 +254,14 @@ export function SandboxStudio({ initialEvaluation, atlasSchools, toolsAvailable,
       if (saved.timelinePlacement && typeof saved.timelinePlacement === "object") {
         setTimelinePlacement(saved.timelinePlacement);
       }
-      if (saved.state && typeof saved.state === "object") {
-        const merged: SandboxState = { ...DEFAULT_SANDBOX_STATE, ...saved.state };
+      if (saved.state || archive) {
+        const cached = { ...DEFAULT_SANDBOX_STATE, ...saved.state };
+        const merged = archive ? restoreSandboxProfile(cached, JSON.parse(archive)) : cached;
+        setState(merged);
         if (merged.school === "其他" && merged.customSchool) {
           setShowCustomSchool(true);
         }
-        reEvaluate(merged, { resetPrevCount: true, restoring: true });
+        reEvaluate(merged, { resetPrevCount: true, viewOnly: true });
       }
     } catch {
       // ignore corrupted storage
@@ -300,6 +305,7 @@ export function SandboxStudio({ initialEvaluation, atlasSchools, toolsAvailable,
       resetPrevCount?: boolean;
       restoring?: boolean;
       profileSlots?: Partial<Record<SlotKey, string>>;
+      viewOnly?: boolean;
     }
   ) => {
     const request = draft.current.begin(nextState);
@@ -322,8 +328,8 @@ export function SandboxStudio({ initialEvaluation, atlasSchools, toolsAvailable,
       if (!request.commit()) return;
       evalCountRef.current = data.matchedCount;
       setState(nextState);
-      if (!options?.restoring) {
-        const baseProfile = mergeSandboxIntoProfile(profile, nextState);
+      if (!options?.restoring && !options?.viewOnly) {
+        const baseProfile = mergeSandboxChanges(profileRef.current, previous, nextState);
         setProfile(
           options?.profileSlots
             ? mergeAgentSlotsIntoProfile(baseProfile, options.profileSlots)
@@ -458,7 +464,10 @@ export function SandboxStudio({ initialEvaluation, atlasSchools, toolsAvailable,
         stage: data.stage,
       });
       if (Object.keys(data.updated_slots ?? {}).length > 0) {
-        syncSlotsToSandbox(nextSlots);
+        const changes = { ...data.updated_slots };
+        if (changes.gpa_scale && !changes.gpa) changes.gpa = nextSlots.gpa;
+        if (changes.language_score && !changes.language) changes.language = nextSlots.language;
+        syncSlotsToSandbox(changes);
       }
 
       setMessages((prev) => [
@@ -507,6 +516,9 @@ export function SandboxStudio({ initialEvaluation, atlasSchools, toolsAvailable,
 
   // Sync answered Q&A slots back into sandbox levers so adjusting sliders uses REAL profile!
   const syncSlotsToSandbox = (slots: Partial<Record<SlotKey, string>>) => {
+    // Diary and chat answers update an unconfirmed draft. A confirmed archive
+    // is read-only here, including its preferences; manual filters opt in separately.
+    if (!profileRef.current.confirmed) setProfile(mergeAgentSlotsIntoProfile(profileRef.current, slots));
     const { state: next, changed, unrecognized } = applyAgentSlotsToSandbox(draft.current.pending, slots);
     if (changed || unrecognized.length > 0) {
       reEvaluate(
@@ -514,9 +526,9 @@ export function SandboxStudio({ initialEvaluation, atlasSchools, toolsAvailable,
         unrecognized.length > 0
           ? {
               overrideInsight: `以下内容未能对应到现有筛选项，请手动确认：${unrecognized.join("、")}。`,
-              profileSlots: slots,
+              viewOnly: true,
             }
-          : { profileSlots: slots }
+          : { viewOnly: true }
       );
     }
   };
@@ -758,6 +770,7 @@ export function SandboxStudio({ initialEvaluation, atlasSchools, toolsAvailable,
       // ignore
     }
     reEvaluate(DEFAULT_SANDBOX_STATE, {
+      viewOnly: true,
       overrideInsight: "拖动预算或排名，看看候选池怎么动。",
       resetPrevCount: true,
     });
@@ -1048,6 +1061,7 @@ export function SandboxStudio({ initialEvaluation, atlasSchools, toolsAvailable,
                   className="overflow-hidden border-b border-rule/80"
                 >
                   <div className="py-5 space-y-3.5 text-[13.5px]">
+                    <p className="text-ink-secondary">学校和成绩档位仅供试算。要修改已保存的成绩，请到<a className="underline" href="/profile">个人档案</a>核对原值。</p>
                     <div className="flex flex-wrap items-center gap-x-5 gap-y-2.5">
                       <div className="flex flex-wrap items-center gap-1.5">
                         <span className="text-ink-muted mr-1">学校</span>
