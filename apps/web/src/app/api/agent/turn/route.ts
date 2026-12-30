@@ -114,7 +114,7 @@ export async function POST(req: NextRequest) {
     const byok = resolveBYOKOverride(parsedReq.data.byok);
     const config = parsedReq.data.useRemoteAI === false ? null : byok ?? getAIConfig();
 
-    if (config && lastMessage.length > 0) {
+    if (explicitAction !== "skip_slot" && config && lastMessage.length > 0) {
       try {
         const prePick = selectCandidateQuestions(preSlots, lastMessage, 5);
         const baseUrl = (
@@ -322,6 +322,11 @@ export async function POST(req: NextRequest) {
             provider: config.provider,
             model,
             persona,
+            cited_programs: getData().listItems.filter(item => citedIds.has(item.id)).map(item => ({
+              id: item.id, schoolName: item.schoolNameZh || item.schoolNameEn, name: item.name,
+              tuitionDisplay: item.tuitionDisplay, verificationStatus: item.verificationStatus,
+              sourceUrl: item.sourceUrl,
+            })),
             citedProgramIds: citedIds.size > 0 ? Array.from(citedIds) : undefined,
           });
         }
@@ -341,7 +346,9 @@ export async function POST(req: NextRequest) {
       }
     }
 
-    const extracted = extractDeterministicSlots(lastMessage, lastAskedSlot, preSlots.slots);
+    const extracted = extractDeterministicSlots(
+      explicitAction === "skip_slot" ? "先跳过" : lastMessage, lastAskedSlot, preSlots.slots
+    );
     const mergedState: AgentProfileState = {
       ...preSlots,
       slots: { ...preSlots.slots, ...extracted.updated_slots },
@@ -350,6 +357,7 @@ export async function POST(req: NextRequest) {
     const nextPick = selectCandidateQuestions(mergedState, lastMessage, 1);
     const q = nextPick.questions[0];
     return NextResponse.json<AgentTurnResponse>({
+      fallback_reason: explicitAction === "skip_slot" ? "skip_local" : config ? "llm_error" : "no_key",
       ack: buildFallbackAck(extracted, lastMessage),
       questions: q
         ? [

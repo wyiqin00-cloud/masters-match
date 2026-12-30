@@ -1,6 +1,8 @@
 import { evaluateSandbox } from "./sandbox";
 import { DEFAULT_SANDBOX_STATE } from "./sandbox-shared";
 import { applyAgentSlotsToSandbox } from "./sandbox-sync";
+import { MUST_ASK_SLOTS } from "./state-machine";
+import { getData } from "@/lib/data";
 import type { PersonaSnapshot, SlotKey } from "./types";
 
 /**
@@ -114,8 +116,7 @@ export function computePersona(
     roast = llmPersona.roast.trim();
   }
 
-  const mustDone = ["grade", "school", "major", "gpa", "language", "internships", "regions_pref", "target_major", "budget"]
-    .every((k) => Boolean(slots[k as SlotKey]));
+  const mustDone = MUST_ASK_SLOTS.every(k => Boolean(slots[k]));
 
   return {
     code,

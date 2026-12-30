@@ -1,7 +1,7 @@
 import { BRANCH_RULES, QUESTION_BANK } from "./question-bank";
 import type { AgentProfileState, AgentStage, QuestionItem, SlotKey } from "./types";
 
-export const CORE_REQUIRED_SLOTS: SlotKey[] = [
+export const MUST_ASK_SLOTS: SlotKey[] = [
   "grade",
   "school",
   "major",
@@ -11,8 +11,9 @@ export const CORE_REQUIRED_SLOTS: SlotKey[] = [
   "regions_pref",
   "target_major",
   "budget",
-  "intake",
 ];
+
+export const CORE_REQUIRED_SLOTS: SlotKey[] = [...MUST_ASK_SLOTS, "intake"];
 
 export const LIFESTYLE_CORE_SLOTS: SlotKey[] = [
   "city_size_pref",

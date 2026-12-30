@@ -418,7 +418,7 @@ export function SandboxStudio({ initialEvaluation, atlasSchools, toolsAvailable,
   const callChatTurn = async (
     text: string,
     overrideState?: AgentProfileState,
-    options?: { hidden?: boolean }
+    options?: { hidden?: boolean; skip?: boolean }
   ) => {
     const current = overrideState ?? agentState;
     const baseState = { ...current, slots: { ...internshipAnswers(state.hasInternship), ...current.slots } };
@@ -454,6 +454,7 @@ export function SandboxStudio({ initialEvaluation, atlasSchools, toolsAvailable,
         state: baseState,
         turnCount: nextTurn,
         lastAskedSlot: pendingQuestion?.slot,
+        action: options?.skip ? "skip_slot" : undefined,
         lastUserMessage: text.trim(),
         history: toAgentHistory(messages),
       });
@@ -487,6 +488,7 @@ export function SandboxStudio({ initialEvaluation, atlasSchools, toolsAvailable,
           role: "agent",
           text: nextQ ? `${data.ack}\n${nextQ.text}` : data.ack,
           insight: data.insight,
+          citedPrograms: data.cited_programs,
           createdAt: Date.now(),
         },
       ]);
@@ -586,12 +588,8 @@ export function SandboxStudio({ initialEvaluation, atlasSchools, toolsAvailable,
 
   const handleSkipCurrentQ = () => {
     if (!activeQuestion || chatBusy) return;
-    const merged: AgentProfileState = {
-      ...agentState,
-      skipped: Array.from(new Set([...agentState.skipped, activeQuestion.slot])),
-    };
-    setAgentState(merged);
-    callChatTurn("这项先跳过", merged);
+    // Commit the skip only after a successful response.
+    callChatTurn("这项先跳过", agentState, { skip: true });
   };
 
   const handlePickCard = (chosen: SandboxProgramCard, skipped: SandboxProgramCard, dimension: string) => {
@@ -1484,6 +1482,11 @@ export function SandboxStudio({ initialEvaluation, atlasSchools, toolsAvailable,
                         </div>
                       )}
                       <div>{m.text}</div>
+                      {m.citedPrograms?.map(item => (
+                        <Link key={item.id} href={"/programs/" + encodeURIComponent(item.id)} className="block underline text-sm">
+                          {item.schoolName} · {item.name} · {item.verificationStatus}
+                        </Link>
+                      ))}
                     </div>
                   </motion.div>
                 ))}

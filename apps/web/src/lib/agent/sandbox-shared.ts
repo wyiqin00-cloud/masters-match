@@ -254,6 +254,16 @@ export interface SandboxBudgetExit {
   overByWan: number;
 }
 
+export interface SandboxCitedProgram {
+  id: string;
+  schoolName: string;
+  name: string;
+  tuitionDisplay: string;
+  qsRank: string;
+  verificationStatus: string;
+  sourceUrl?: string;
+}
+
 export interface SandboxEvaluation {
   totalBase: number;
   matchedCount: number;
@@ -267,6 +277,7 @@ export interface SandboxEvaluation {
   countryCounts: Record<string, number>;
   hardGaps: HardGap[];
   insight: string;
+  citedPrograms?: SandboxCitedProgram[];
   pair: ContrastPair | null;
   buckets: {
     label: "冲刺" | "匹配" | "保底";
