@@ -60,6 +60,8 @@ cp .env.example apps/web/.env.local
 
 不配置 `AI_API_KEY` 也能启动：规则匹配、发现页、背景沙盘和项目详情仍可用，申请工具会在输入前提示缺少模型，诊断会标明规则决策与模板解释。
 
+账号同步默认关闭。启用方式见 [Supabase 配置](apps/web/supabase/README.md)。未启用时使用游客档案。简历文件在浏览器中读取。选择「仅使用规则匹配」可在本机解析正文；使用默认模型会在确认后将正文发给本站后端，使用个人模型则由浏览器直连所选服务。清空本机档案不会删除已同步的云端副本。
+
 | 变量 | 说明 |
 | --- | --- |
 | `AI_PROVIDER` | `deepseek` 或 `openai-compatible`（默认 `deepseek`） |

@@ -291,5 +291,3 @@ function buildTemplateExplanation(
 
   return { strengths, optionalUpgrades, summaryReason };
 }
-
-

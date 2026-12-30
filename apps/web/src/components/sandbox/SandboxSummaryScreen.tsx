@@ -51,7 +51,7 @@ function SummaryProgramRow({
   rememberRow: (id: string) => void;
   state: SandboxState;
 }) {
-  const { compareIds, toggleCompare } = useApp();
+  const { account, compareIds, toggleCompare } = useApp();
   const note = programKeyNote(item, state);
   const href = `/programs/${encodeURIComponent(item.id)}`;
   return (
@@ -218,7 +218,7 @@ export function SandboxSummaryScreen({
   const rememberRow = (id: string) => {
     const hash = "#shortlist-" + encodeURIComponent(id);
     try {
-      sessionStorage.setItem(hash, JSON.stringify({ state, limits, scroll: window.scrollY }));
+      if (!account) sessionStorage.setItem(hash, JSON.stringify({ state, limits, scroll: window.scrollY }));
     } catch { /* The sandbox also persists its latest filters separately. */ }
     history.replaceState(history.state, "", hash);
   };
@@ -233,7 +233,7 @@ export function SandboxSummaryScreen({
   useLayoutEffect(() => {
     if (!location.hash.startsWith("#shortlist-")) return;
     try {
-      const saved = JSON.parse(sessionStorage.getItem(location.hash) ?? "{}");
+      const saved = account ? {} : JSON.parse(sessionStorage.getItem(location.hash) ?? "{}");
       if (saved.limits && typeof saved.limits === "object") setLimits(saved.limits);
     } catch { /* Start with the first page. */ }
   }, []);
@@ -246,7 +246,7 @@ export function SandboxSummaryScreen({
       restored.current = true;
       row.focus({ preventScroll: true });
       try {
-        const saved = JSON.parse(sessionStorage.getItem(location.hash) ?? "{}");
+        const saved = account ? {} : JSON.parse(sessionStorage.getItem(location.hash) ?? "{}");
         if (Number.isFinite(saved.scroll)) window.scrollTo({ top: saved.scroll, behavior: "instant" });
       } catch { /* Fall back to the selected row. */ }
       row.scrollIntoView({ block: "nearest", behavior: "instant" });

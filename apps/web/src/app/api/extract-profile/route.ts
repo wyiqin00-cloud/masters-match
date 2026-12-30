@@ -1,5 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
-import { classifyAIError, resolveBYOKOverride } from "@/lib/ai";
+import { classifyAIError } from "@/lib/ai";
 import { extractProfileFromText } from "@/lib/llm-service";
 
 /**

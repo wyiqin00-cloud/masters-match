@@ -61,19 +61,24 @@ async function extractPdfTextInBrowser(file: File): Promise<string> {
 
   const data = new Uint8Array(await file.arrayBuffer());
   const loadingTask = pdfjs.getDocument({ data });
-  const doc = await loadingTask.promise;
-  const chunks: string[] = [];
-  for (let i = 1; i <= doc.numPages; i += 1) {
-    const page = await doc.getPage(i);
-    const content = await page.getTextContent();
-    chunks.push(
-      content.items
-        .map((item) => ("str" in item ? item.str : ""))
-        .join(" ")
-    );
+  try {
+    const doc = await loadingTask.promise;
+    const chunks: string[] = [];
+    for (let i = 1; i <= doc.numPages; i += 1) {
+      const page = await doc.getPage(i);
+      const content = await page.getTextContent();
+      chunks.push(
+        content.items
+          .map((item) => ("str" in item ? item.str : ""))
+          .join(" ")
+      );
+    }
+    return chunks.join("\n");
+  } catch {
+    throw new Error("无法在本机读取该 PDF。请使用无密码、可复制文字的 PDF 或粘贴正文。");
+  } finally {
+    await loadingTask.destroy();
   }
-  await loadingTask.destroy();
-  return chunks.join("\n");
 }
 
 export type ExtractionVia = "browser-direct" | "site-api" | "local-regex";

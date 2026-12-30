@@ -44,6 +44,9 @@ export async function POST(req: NextRequest) {
     const parsedReq = await parseRequest(req, AgentDiagnoseRequestSchema, "请求参数无效");
     if (!parsedReq.ok) return parsedReq.response;
     const byok = resolveBYOKOverride(parsedReq.data.byok);
+    if (parsedReq.data.byok != null && !byok) {
+      return NextResponse.json({ error: "个人模型配置无效，请重新核对设置。" }, { status: 400 });
+    }
     const slots = parsedReq.data.slots;
     const profile = slotsToStudentProfile(slots);
     const { cases, schoolById, programById } = getData();
@@ -252,7 +255,7 @@ export async function POST(req: NextRequest) {
     let providerUsed: AgentDiagnosisPayload["provider"] = "deterministic";
     let aiModel: string | null = null;
     let byokErrorNote: string | null = null;
-    if (byok || (parsedReq.data.useRemoteAI !== false && isAIConfigured())) {
+    if (parsedReq.data.useRemoteAI !== false && (byok || isAIConfigured())) {
       try {
         const gapCommon = {
           schema: gapSchema,

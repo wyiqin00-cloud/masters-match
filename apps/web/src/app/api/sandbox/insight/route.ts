@@ -38,12 +38,15 @@ export async function POST(req: NextRequest) {
     const parsedReq = await parseRequest(req, SandboxInsightRequestSchema, "请求参数无效");
     if (!parsedReq.ok) return parsedReq.response;
     const byok = resolveBYOKOverride(parsedReq.data.byok);
+    if (parsedReq.data.byok != null && !byok) {
+      return NextResponse.json({ error: "个人模型配置无效，请重新核对设置。" }, { status: 400 });
+    }
     const { state, evaluation: evalData, actionSummary } = parsedReq.data;
     const fallbackInsight =
       evalData.insight || "候选池已按你的动作重算，可以继续下一组对比。";
     const hasBaseline = Object.keys(state).length > 0;
 
-    if ((!byok && !(parsedReq.data.useRemoteAI !== false && isAIConfigured())) || !actionSummary) {
+    if (parsedReq.data.useRemoteAI === false || (!byok && !isAIConfigured()) || !actionSummary) {
       return NextResponse.json({
         insight: fallbackInsight,
         provider: "heuristic",

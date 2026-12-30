@@ -112,6 +112,9 @@ export async function POST(req: NextRequest) {
       userPath: detectUserPath(state.slots),
     };
     const byok = resolveBYOKOverride(parsedReq.data.byok);
+    if (parsedReq.data.byok != null && !byok) {
+      return NextResponse.json({ error: "个人模型配置无效，请重新核对设置。" }, { status: 400 });
+    }
     const config = parsedReq.data.useRemoteAI === false ? null : byok ?? getAIConfig();
 
     if (explicitAction !== "skip_slot" && config && lastMessage.length > 0) {

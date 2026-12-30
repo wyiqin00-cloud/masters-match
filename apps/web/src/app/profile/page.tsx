@@ -1,5 +1,6 @@
 "use client";
 
+import { AGENT_STORAGE_KEY, SANDBOX_STORAGE_KEY } from "@/lib/profile-sync";
 import { useRef, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
@@ -243,6 +244,15 @@ function ProfileEditor() {
               setNewResearch("");
               setNewComp("");
               setNewCareer("");
+              if (!account) {
+                try {
+                  localStorage.removeItem(AGENT_STORAGE_KEY);
+                  localStorage.removeItem(SANDBOX_STORAGE_KEY);
+                  for (const key of Object.keys(sessionStorage)) {
+                    if (key.startsWith("#shortlist-")) sessionStorage.removeItem(key);
+                  }
+                } catch { /* Storage may be disabled. Still clear in-memory data. */ }
+              }
               resetProfile();
               setDraft(createEmptyProfile());
               setRawPreview(null);

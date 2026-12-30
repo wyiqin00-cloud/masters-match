@@ -77,7 +77,7 @@ import { DEFAULT_PROFILE_STORAGE_KEY } from "@/lib/config";
 import { selectCandidateQuestions } from "@/lib/agent/state-machine";
 import { streamAgentTool } from "@/lib/agent/stream-tool";
 import {
-  agentTurnErrorMessage,
+  AgentTurnError, agentTurnErrorMessage,
   requestAgentTurn,
   toAgentHistory,
 } from "@/lib/agent/turn-client";
@@ -121,7 +121,8 @@ export function SandboxStudio({ initialEvaluation, atlasSchools, toolsAvailable,
   const toolsUnavailableNote =
     modelSettings.mode === "rules"
       ? "已在「设置 → AI 模型」选择「仅使用规则匹配」，依赖模型的申请工具不发起调用。可到设置页更换模式。"
-      : undefined;  const [screen, setScreen] = useState<Screen>("intro");
+      : undefined;
+  const [screen, setScreen] = useState<Screen>("intro");
   const hydratedRef = useRef(false);
   // 开场幕布（OpeningCurtain）掀起时才开始播放首页入场动画，形成无缝交接。
   // viaCurtain 区分两种入场：紧接幕布 → 整页落定 + 只补新元素；独立进入 → 完整入场。
@@ -474,7 +475,7 @@ export function SandboxStudio({ initialEvaluation, atlasSchools, toolsAvailable,
       const nextTurn = turnCount + (shown ? 1 : 0);
       setTurnCount(nextTurn);
       const aiParams = buildAIRequestBase();
-      if (isAIBlockedRequest(aiParams)) throw new Error(aiBlockedMessage(aiParams.blocked));
+      if (isAIBlockedRequest(aiParams)) throw new AgentTurnError(400, aiBlockedMessage(aiParams.blocked));
       const data = await requestAgentTurn({ ...aiParams,
         state: baseState,
         turnCount: nextTurn,

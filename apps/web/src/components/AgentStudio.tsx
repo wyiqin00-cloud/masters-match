@@ -34,7 +34,7 @@ import {
 } from "@/lib/profile-sync";
 import { streamAgentTool } from "@/lib/agent/stream-tool";
 import {
-  agentTurnErrorMessage,
+  AgentTurnError, agentTurnErrorMessage,
   requestAgentTurn,
   toAgentHistory,
 } from "@/lib/agent/turn-client";
@@ -290,7 +290,7 @@ export function AgentStudio({ stats, atlasSchools }: Props) {
       const nextTurn = action ? turnCount : turnCount + (shownText ? 1 : 0);
       setTurnCount(nextTurn);
       const aiParams = buildAIRequestBase();
-      if (isAIBlockedRequest(aiParams)) throw new Error(aiBlockedMessage(aiParams.blocked));
+      if (isAIBlockedRequest(aiParams)) throw new AgentTurnError(400, aiBlockedMessage(aiParams.blocked));
       const data = await requestAgentTurn({ ...aiParams,
         state: baseState,
         turnCount: nextTurn,
