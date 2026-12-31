@@ -1,6 +1,22 @@
 """APAC display boundaries shared by the two web data builders."""
 
+import re
+
 LABELS = {"national_exam": "统考", "recommendation_exemption": "推免"}
+
+
+def teaching_language(field: str, description: str) -> str:
+    """Only project-wide statements count, not test waivers or individual tracks."""
+    if field and field.strip():
+        if re.search("中文|汉语", field) and re.search("英语|英文", field):
+            return "待核"
+        return field.strip()
+    languages = set()
+    for clause in re.split(r"[，,；;。\n]", description or ""):
+        match = re.fullmatch(r"(?:本项目|该项目|课程)?(?:采用|使用)?全?(英语|英文|中文|汉语)(?:授课|教学)", clause.strip())
+        if match:
+            languages.add("英语" if match[1] in ("英语", "英文") else "中文")
+    return languages.pop() if len(languages) == 1 else "待核"
 
 
 def scoped_path(path):

@@ -232,9 +232,9 @@ def build_tuition(costs: list[dict[str, Any]]) -> tuple[float | None, float | No
 
 def main() -> None:
     if __package__:
-        from .apac_display import apac_costs, route_sections, scoped_path
+        from .apac_display import apac_costs, route_sections, scoped_path, teaching_language
     else:
-        from apac_display import apac_costs, route_sections, scoped_path
+        from apac_display import apac_costs, route_sections, scoped_path, teaching_language
 
     apac_routes = defaultdict(list)
     for route in load_json("admissionRoutes.json"):
@@ -399,8 +399,17 @@ def main() -> None:
         it_costs = costs_by_intake.get(it_id) or []
         routes = apac_routes.get(it_id, [])
         quote = None
+        language = main_it.get("teachingLanguage") or "待核"
         if routes:
             it_costs, quote = apac_costs(it_costs)
+            fields = [
+                block["授课语言"] for route in routes for block in route["details"]["evidenceFields"]
+                if block.get("授课语言")
+            ]
+            notes = (main_it.get("regionalDetails") or {}).get("descriptions") or []
+            language = teaching_language(
+                main_it.get("teachingLanguage") or "；".join(dict.fromkeys(fields)), "；".join(notes)
+            )
         it_rules = rules_by_intake.get(it_id) or []
         sections = []
         if len(routes) > 1 or any(scoped_path(r["details"]["originalPath"]) for r in routes):
@@ -546,7 +555,7 @@ def main() -> None:
             "durationMonths": dur_months,
             "campus": main_it.get("campusText") or "",
             "format": main_it.get("attendanceMode") or "",
-            "teachingLanguage": main_it.get("teachingLanguage") or "待核",
+            "teachingLanguage": language,
             "stem": "",
             "tuition": {
                 "minWan": min_wan,
@@ -619,6 +628,12 @@ def main() -> None:
             "checkedAt": "2026-12",
             "note": str(s.get("notes") or "")[:160],
         }
+
+    if __package__:
+        from .hk_study_dates import apply_hk_dates
+    else:
+        from hk_study_dates import apply_hk_dates
+    apply_hk_dates(programs_out, sources_out)
 
     stats_out = {
         "generatedAt": "2026-12-19",

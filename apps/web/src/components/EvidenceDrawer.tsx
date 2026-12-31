@@ -1,6 +1,7 @@
 "use client";
 
-import { AnimatePresence, motion } from "framer-motion";
+import { useEffect, useRef } from "react";
+import { motion } from "framer-motion";
 import { X, ExternalLink, ShieldCheck, Calendar } from "lucide-react";
 import { useApp } from "./AppContext";
 import { extractSourceUrls } from "@/lib/utils";
@@ -8,69 +9,86 @@ import { extractSourceUrls } from "@/lib/utils";
 export function EvidenceDrawer() {
   const { evidence, closeEvidence } = useApp();
 
+  const dialog = useRef<HTMLDialogElement>(null);
+  useEffect(() => {
+    const node = dialog.current;
+    if (!evidence || !node) return;
+    const trigger = document.activeElement;
+    node.showModal();
+    node.querySelector("button")?.focus();
+    return () => {
+      node.close();
+      if (trigger instanceof HTMLElement && trigger.isConnected) trigger.focus({ preventScroll: true });
+    };
+  }, [evidence]);
+
+  if (!evidence) return null;
   return (
-    <AnimatePresence>
-      {evidence && (
-        <>
-          <motion.div
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            exit={{ opacity: 0 }}
-            onClick={closeEvidence}
-            className="fixed inset-0 z-50 bg-ink/20 backdrop-blur-[2px]"
-          />
-          <motion.aside
-            role="dialog"
-            aria-modal="true"
-            aria-label={evidence.title}
-            initial={{ x: "100%" }}
-            animate={{ x: 0 }}
-            exit={{ x: "100%" }}
-            transition={{ type: "spring", stiffness: 320, damping: 32 }}
-            className="fixed top-0 right-0 bottom-0 z-50 w-full max-w-[440px] bg-paper-card border-l border-rule shadow-drawer flex flex-col"
-          >
-            <div className="px-6 py-4 border-b border-rule flex items-start justify-between gap-4 bg-paper-light">
-              <div>
-                <div className="flex items-center gap-2 mb-1">
-                  <span className="font-mono text-[10px] uppercase tracking-[0.14em] text-brass border border-brass-border bg-brass-soft px-1.5 py-0.5 rounded-[2px]">
-                    证据印章 · {evidence.kind}
-                  </span>
-                </div>
-                <h3 className="font-serif text-[19px] text-ink leading-snug">
-                  {evidence.title}
-                </h3>
-              </div>
-              <button
-                onClick={closeEvidence}
-                className="p-1.5 rounded-full text-ink-muted hover:text-ink hover:bg-paper-well transition-colors"
-                aria-label="关闭证据抽屉"
-              >
-                <X className="w-4 h-4" />
-              </button>
+    <dialog
+      ref={dialog}
+      aria-label={evidence.title}
+      onCancel={(event) => { event.preventDefault(); closeEvidence(); }}
+      onClick={(event) => { if (event.target === event.currentTarget) closeEvidence(); }}
+      onKeyDown={(event) => {
+        if (event.key !== "Tab") return;
+        const targets = event.currentTarget.querySelectorAll<HTMLElement>("button:not(:disabled), a[href]");
+        const first = targets[0];
+        const last = targets[targets.length - 1];
+        if (document.activeElement === (event.shiftKey ? first : last)) {
+          event.preventDefault();
+          (event.shiftKey ? last : first)?.focus();
+        }
+      }}
+      className="fixed inset-0 m-0 h-dvh max-h-none w-full max-w-none p-0 bg-transparent backdrop:bg-ink/20 backdrop:backdrop-blur-[2px]"
+    >
+      <motion.aside
+        initial={{ x: "100%" }}
+        animate={{ x: 0 }}
+        transition={{ type: "spring", stiffness: 320, damping: 32 }}
+        className="ml-auto h-full w-full max-w-[440px] bg-paper-card border-l border-rule shadow-drawer flex flex-col"
+      >
+        <div className="px-6 py-4 border-b border-rule flex items-start justify-between gap-4 bg-paper-light">
+          <div>
+            <div className="flex items-center gap-2 mb-1">
+              <span className="font-mono text-[10px] uppercase tracking-[0.14em] text-brass border border-brass-border bg-brass-soft px-1.5 py-0.5 rounded-[2px]">
+                证据印章 · {evidence.kind}
+              </span>
             </div>
+            <h3 className="font-serif text-[19px] text-ink leading-snug">
+              {evidence.title}
+            </h3>
+          </div>
+          <button
+            onClick={closeEvidence}
+            className="p-1.5 rounded-full text-ink-muted hover:text-ink hover:bg-paper-well transition-colors"
+            aria-label="关闭证据抽屉"
+          >
+            <X className="w-4 h-4" />
+          </button>
+        </div>
 
-            <div className="flex-1 overflow-y-auto px-6 py-5 space-y-6">
-              {evidence.excerpt && (
-                <div>
-                  <div className="font-mono text-[10.5px] uppercase tracking-[0.14em] text-ink-muted mb-2">
-                    记录原文 / 依据摘录
-                  </div>
-                  <div className="p-4 bg-paper border-l-2 border-oxford text-[13.5px] leading-relaxed text-ink whitespace-pre-line">
-                    {evidence.excerpt}
-                  </div>
-                </div>
-              )}
+        <div className="flex-1 overflow-y-auto px-6 py-5 space-y-6">
+          {evidence.excerpt && (
+            <div>
+              <div className="font-mono text-[10.5px] uppercase tracking-[0.14em] text-ink-muted mb-2">
+                记录原文 / 依据摘录
+              </div>
+              <div className="p-4 bg-paper border-l-2 border-oxford text-[13.5px] leading-relaxed text-ink whitespace-pre-line">
+                {evidence.excerpt}
+              </div>
+            </div>
+          )}
 
-              {evidence.note && (
-                <div className="p-3.5 bg-brass-soft/60 border border-brass-border/70 rounded-[3px] text-[12.5px] leading-relaxed text-ink-secondary">
-                  {evidence.note}
-                </div>
-              )}
+          {evidence.note && (
+            <div className="p-3.5 bg-brass-soft/60 border border-brass-border/70 rounded-[3px] text-[12.5px] leading-relaxed text-ink-secondary">
+              {evidence.note}
+            </div>
+          )}
 
-              <div>
-                <div className="font-mono text-[10.5px] uppercase tracking-[0.14em] text-ink-muted mb-3 flex items-center gap-1.5">
-                  <ShieldCheck className="w-3.5 h-3.5 text-oxford" />
-                  <span>关联信源（{evidence.sources.length}）</span>
+          <div>
+            <div className="font-mono text-[10.5px] uppercase tracking-[0.14em] text-ink-muted mb-3 flex items-center gap-1.5">
+              <ShieldCheck className="w-3.5 h-3.5 text-oxford" />
+              <span>关联信源（{evidence.sources.length}）</span>
                 </div>
                 {evidence.sources.length > 0 ? (
                   <div className="divide-y divide-rule border-t border-b border-rule">
@@ -150,11 +168,9 @@ export function EvidenceDrawer() {
 
               <div className="pt-3 border-t border-rule text-[11.5px] text-ink-faint leading-relaxed">
                 原则声明：寻津将「官方要求」「公开案例（含自报）」与「主观经验/访谈」严格分层展示，不以个案推算录取率。
-              </div>
-            </div>
-          </motion.aside>
-        </>
-      )}
-    </AnimatePresence>
+          </div>
+        </div>
+      </motion.aside>
+    </dialog>
   );
 }

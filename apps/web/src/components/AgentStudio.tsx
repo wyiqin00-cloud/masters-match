@@ -26,15 +26,22 @@ import {
   isAIBlockedRequest,
   buildAIRequestBase,
 } from "@/lib/model-settings";
+import { useResumeReview } from "@/lib/resume-review";
+import { ResumeReviewPanel } from "./ResumeReviewPanel";
 import {
   AGENT_STORAGE_KEY,
   mergeAgentSlotsIntoProfile,
 } from "@/lib/profile-sync";
+import { streamAgentTool } from "@/lib/agent/stream-tool";
+import {
+  AgentTurnError, agentTurnErrorMessage,
+  requestAgentTurn,
+  toAgentHistory,
+} from "@/lib/agent/turn-client";
 import type {
   AgentDiagnosisPayload,
   AgentProfileState,
   AgentTurnQuestion,
-  AgentTurnResponse,
   ChatMessage,
   PersonaSnapshot,
   SlotKey,
@@ -77,7 +84,7 @@ function LionAvatar({ size = "sm" }: { size?: "sm" | "md" }) {
 }
 
 export function AgentStudio({ stats, atlasSchools }: Props) {
-  const { profile, setProfile } = useApp();
+  const { profile, setProfile, account } = useApp();
   const [started, setStarted] = useState(false);
   const [agentState, setAgentState] = useState<AgentProfileState>(INITIAL_STATE);
   const hydratedRef = useRef(false);
@@ -100,6 +107,10 @@ export function AgentStudio({ stats, atlasSchools }: Props) {
   const [otherSchoolText, setOtherSchoolText] = useState("");
   const [input, setInput] = useState("");
   const [busy, setBusy] = useState(false);
+  // Why the last turn (or diagnosis) did not go through; cleared on the next attempt.
+  const [turnError, setTurnError] = useState<string | null>(null);
+  // Re-runs the turn / diagnosis that just failed, without duplicating the user's bubble.
+  const [turnRetry, setTurnRetry] = useState<{ run: () => void } | null>(null);
 
   const [drawerOpen, setDrawerOpen] = useState(false);
   const [drawerTab, setDrawerTab] = useState<DrawerTab>("profile");
@@ -123,6 +134,7 @@ export function AgentStudio({ stats, atlasSchools }: Props) {
   };
 
   const fileRef = useRef<HTMLInputElement>(null);
+  const resumeReview = useResumeReview();
   const inputRef = useRef<HTMLInputElement>(null);
   const endRef = useRef<HTMLDivElement>(null);
   const toolKindRef = useRef<ToolKind>("timeline");
@@ -137,6 +149,7 @@ export function AgentStudio({ stats, atlasSchools }: Props) {
     if (hydratedRef.current) return;
     hydratedRef.current = true;
     try {
+      if (account) return;
       const raw = localStorage.getItem(AGENT_STORAGE_KEY);
       if (!raw) return;
       const saved = JSON.parse(raw) as {
@@ -160,7 +173,7 @@ export function AgentStudio({ stats, atlasSchools }: Props) {
   useEffect(() => {
     if (!hydratedRef.current) return;
     try {
-      localStorage.setItem(
+      if (!account) localStorage.setItem(
         AGENT_STORAGE_KEY,
         JSON.stringify({ agentState, messages, turnCount, started })
       );
@@ -220,24 +233,29 @@ export function AgentStudio({ stats, atlasSchools }: Props) {
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ slots, ...aiParams }),
       });
-      if (res.ok) {
-        const d: AgentDiagnosisPayload = await res.json();
-        setDiagnosis(d);
-        setMessages((prev) => [
-          ...prev,
-          {
-            id: `msg-${Date.now()}-diag`,
-            role: "agent",
-            text: `结果整理好了。眼下最优先抓的是「${d.threeMonthPriority.first}」。点右上角「诊断结果」可以看冲稳保和避坑，或者接着跟我聊生活、文书和邮件。`,
-            createdAt: Date.now(),
-            kind: "results_banner",
-          },
-        ]);
-      }
+      if (!res.ok) throw new Error(`diagnose HTTP ${res.status}`);
+      const d: AgentDiagnosisPayload = await res.json();
+      setDiagnosis(d);
+      setMessages((prev) => [
+        ...prev,
+        {
+          id: `msg-${Date.now()}-diag`,
+          role: "agent",
+          text: `结果整理好了。眼下最优先抓的是「${d.threeMonthPriority.first}」。点右上角「诊断结果」可以看冲稳保和避坑，或者接着跟我聊生活、文书和邮件。`,
+          createdAt: Date.now(),
+          kind: "results_banner",
+        },
+      ]);
+    } catch {
+      setTurnError("诊断没生成成功，请稍后再点一次「出结果」。");
+      setTurnRetry({ run: () => runDiagnoseRef.current(slots) });
     } finally {
       setDiagLoading(false);
     }
   };
+  // The retry button outlives re-renders, so it must reach the latest handlers.
+  const runDiagnoseRef = useRef(runDiagnose);
+  runDiagnoseRef.current = runDiagnose;
 
   const callTurn = async (
     text: string,
@@ -245,14 +263,20 @@ export function AgentStudio({ stats, atlasSchools }: Props) {
     action?: "ask_lifestyle"
   ) => {
     const baseState = overrideState ?? agentState;
+    const pendingQuestion = activeQuestion;
+    const prevTurnCount = turnCount;
+    const shownText = text.trim();
+    const userMsgId = `u-${Date.now()}`;
     setStarted(true);
-    if (text.trim()) {
+    setTurnError(null);
+    setTurnRetry(null);
+    if (shownText) {
       setMessages((prev) => [
         ...prev,
         {
-          id: `u-${Date.now()}`,
+          id: userMsgId,
           role: "user",
-          text: text.trim(),
+          text: shownText,
           createdAt: Date.now(),
         },
       ]);
@@ -263,46 +287,18 @@ export function AgentStudio({ stats, atlasSchools }: Props) {
     setOtherSchoolText("");
 
     try {
-      const nextTurn = action ? turnCount : turnCount + (text.trim() ? 1 : 0);
+      const nextTurn = action ? turnCount : turnCount + (shownText ? 1 : 0);
       setTurnCount(nextTurn);
       const aiParams = buildAIRequestBase();
-      if (isAIBlockedRequest(aiParams)) {
-        setMessages((prev) => [
-          ...prev,
-          {
-            id: `a-${Date.now()}`,
-            role: "agent",
-            text: aiBlockedMessage(aiParams.blocked),
-            createdAt: Date.now(),
-          },
-        ]);
-        return;
-      }
-      const res = await fetch("/api/agent/turn", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          state: baseState,
-          turnCount: nextTurn,
-          lastAskedSlot: activeQuestion?.slot,
-          lastUserMessage: text.trim(),
-          action,
-          ...aiParams,
-        }),
+      if (isAIBlockedRequest(aiParams)) throw new AgentTurnError(400, aiBlockedMessage(aiParams.blocked));
+      const data = await requestAgentTurn({ ...aiParams,
+        state: baseState,
+        turnCount: nextTurn,
+        lastAskedSlot: pendingQuestion?.slot,
+        lastUserMessage: shownText,
+        history: toAgentHistory(messages),
+        action,
       });
-      const data: (AgentTurnResponse & { error?: string }) = await res.json();
-      if (!res.ok) {
-        setMessages((prev) => [
-          ...prev,
-          {
-            id: `a-${Date.now()}-err`,
-            role: "agent",
-            text: data.error ?? "本轮对话失败，请稍后重试。",
-            createdAt: Date.now(),
-          },
-        ]);
-        return;
-      }
       const nextSlots = { ...baseState.slots, ...data.updated_slots };
       const filledNow = Object.keys(nextSlots).length;
       const shouldRefreshCard =
@@ -347,10 +343,29 @@ export function AgentStudio({ stats, atlasSchools }: Props) {
         setActiveQuestion(nextQ);
         setTimeout(() => inputRef.current?.focus(), 80);
       }
+    } catch (err) {
+      // The turn never happened: drop the unsent bubble, leave stage/slots untouched,
+      // and bring the pending question back so the user can simply retry.
+      setTurnCount(prevTurnCount);
+      if (shownText) {
+        setMessages((prev) => prev.filter((m) => m.id !== userMsgId));
+        setInput(shownText);
+      }
+      setActiveQuestion(pendingQuestion);
+      setTurnError(agentTurnErrorMessage(err));
+      setTurnRetry({
+        // Retrying sends the same turn once: the composer text it restores is cleared again.
+        run: () => {
+          setInput((current) => (current.trim() === shownText ? "" : current));
+          callTurnRef.current(text, overrideState, action);
+        },
+      });
     } finally {
       setBusy(false);
     }
   };
+  const callTurnRef = useRef(callTurn);
+  callTurnRef.current = callTurn;
 
   const handleSend = (overrideText?: string) => {
     const txt = (overrideText ?? input).trim();
@@ -369,106 +384,97 @@ export function AgentStudio({ stats, atlasSchools }: Props) {
     callTurn(`这项先跳过`, merged);
   };
 
+  // #72 (评审补充)：选文件只做浏览器本地读取，正文进入可编辑预览；
+  // 用户确认后才按当前模式发送，取消则零请求。
   const handleResumeUpload = async (file: File) => {
     setStarted(true);
-    setBusy(true);
     setMessages((prev) => [
       ...prev,
       {
         id: `u-file-${Date.now()}`,
         role: "user",
-        text: `已上传简历：${file.name}`,
+        text: `已选择简历文件：${file.name}`,
         createdAt: Date.now(),
       },
     ]);
-    const aiParams = buildAIRequestBase();
-    if (isAIBlockedRequest(aiParams)) {
-      setMessages((prev) => [
-        ...prev,
-        {
-          id: `a-file-${Date.now()}-blocked`,
-          role: "agent",
-          text: aiBlockedMessage(aiParams.blocked),
-          createdAt: Date.now(),
-        },
-      ]);
-      return;
-    }
-    try {
-      const fd = new FormData();
-      fd.append("file", file);
-      fd.set("useRemoteAI", String(aiParams.useRemoteAI));
-      if ("byok" in aiParams && aiParams.byok) {
-        fd.append("byok", JSON.stringify(aiParams.byok));
-      }
-      const res = await fetch("/api/extract-profile", { method: "POST", body: fd });
-      const data = await res.json();
-      if (!res.ok) throw new Error(data.error || "解析失败");
-      const p = data.profile;
-      const extracted: Partial<Record<SlotKey, string>> = {};
-      if (p.eligibility.undergradSchool) extracted.school = p.eligibility.undergradSchool;
-      if (p.eligibility.major) extracted.major = p.eligibility.major;
-      if (p.eligibility.baoyanStatus) extracted.path = p.eligibility.baoyanStatus;
-      if (p.eligibility.rankPercent) extracted.rank = `前 ${p.eligibility.rankPercent}%`;
-      if (p.eligibility.prerequisites?.length)
-        extracted.courses = p.eligibility.prerequisites.join("、");
-      if (p.eligibility.ieltsOverall) {
-        extracted.language = "雅思已出分";
-        extracted.language_score = `IELTS ${p.eligibility.ieltsOverall}`;
-      } else if (p.eligibility.toeflOverall) {
-        extracted.language = "托福已出分";
-        extracted.language_score = `TOEFL ${p.eligibility.toeflOverall}`;
-      }
-      if (p.eligibility.gmatScore) extracted.gmat_gre = `GMAT ${p.eligibility.gmatScore}`;
-      else if (p.eligibility.greScore) extracted.gmat_gre = `GRE ${p.eligibility.greScore}`;
-      if (p.competitiveness.gpa !== null) {
-        extracted.gpa = String(p.competitiveness.gpa);
-        extracted.gpa_scale = `${p.competitiveness.gpaScale ?? 4} 制`;
-      }
-      if (p.competitiveness.internships?.length) {
-        extracted.internships = p.competitiveness.internships
-          .map((i: { org: string; role: string }) => `${i.org} ${i.role}`)
-          .join("；");
-      }
-      if (p.competitiveness.research?.length)
-        extracted.research = p.competitiveness.research.join("；");
-      if (p.competitiveness.competitions?.length)
-        extracted.awards = p.competitiveness.competitions.join("；");
-      if (p.competitiveness.overseasExperience)
-        extracted.overseas = p.competitiveness.overseasExperience;
-      if (p.preferences.targetRegions?.length)
-        extracted.regions_pref = p.preferences.targetRegions.join("、");
-      if (p.preferences.budgetMaxWan)
-        extracted.budget = `${p.preferences.budgetMaxWan} 万`;
-
-      const nextState: AgentProfileState = {
-        ...agentState,
-        slots: { ...agentState.slots, ...extracted },
-        stage: "goals",
-      };
-      setAgentState(nextState);
-      setMessages((prev) => [
-        ...prev,
-        {
-          id: `a-resume-${Date.now()}`,
-          role: "agent",
-          text: `读完了，已提取 ${Object.keys(extracted).length} 项信息（右上角「档案」里可改）。`,
-          createdAt: Date.now(),
-        },
-      ]);
-      await callTurn("根据简历继续问我还缺的最关键一项", nextState);
-    } catch (err) {
+    await resumeReview.session.selectFile(file);
+    const st = resumeReview.session.getState();
+    if (st.status === "idle" && st.error) {
+      // Read failed locally — nothing was sent; tell the user in-chat.
       setMessages((prev) => [
         ...prev,
         {
           id: `a-err-${Date.now()}`,
           role: "agent",
-          text: err instanceof Error ? err.message : "简历没读取成功，直接打字说说也行。",
+          text: st.error ?? "简历没读取成功，直接打字说说也行。",
           createdAt: Date.now(),
         },
       ]);
-      setBusy(false);
     }
+  };
+
+  /** Slot extraction from an already-parsed profile (runs only after the
+   * user confirms the reviewed text — never automatically on file select). */
+  const applyExtractedProfile = (p: import("@/lib/types").StudentProfile) => {
+    const extracted: Partial<Record<SlotKey, string>> = {};
+    if (p.eligibility.undergradSchool) extracted.school = p.eligibility.undergradSchool;
+    if (p.eligibility.major) extracted.major = p.eligibility.major;
+    if (p.eligibility.baoyanStatus) extracted.path = p.eligibility.baoyanStatus;
+    if (p.eligibility.rankPercent) extracted.rank = `前 ${p.eligibility.rankPercent}%`;
+    if (p.eligibility.prerequisites?.length)
+      extracted.courses = p.eligibility.prerequisites.join("、");
+    if (p.eligibility.ieltsOverall) {
+      extracted.language = "雅思已出分";
+      extracted.language_score = `IELTS ${p.eligibility.ieltsOverall}`;
+    } else if (p.eligibility.toeflOverall) {
+      extracted.language = "托福已出分";
+      extracted.language_score = `TOEFL ${p.eligibility.toeflOverall}`;
+    }
+    if (p.eligibility.gmatScore) extracted.gmat_gre = `GMAT ${p.eligibility.gmatScore}`;
+    else if (p.eligibility.greScore) extracted.gmat_gre = `GRE ${p.eligibility.greScore}`;
+    if (p.competitiveness.gpa !== null) {
+      extracted.gpa = String(p.competitiveness.gpa);
+      extracted.gpa_scale = `${p.competitiveness.gpaScale ?? 4} 制`;
+    }
+    if (p.competitiveness.internships?.length) {
+      extracted.internships = p.competitiveness.internships
+        .map((i) => `${i.org} ${i.role}`)
+        .join("；");
+    }
+    if (p.competitiveness.research?.length)
+      extracted.research = p.competitiveness.research.join("；");
+    if (p.competitiveness.competitions?.length)
+      extracted.awards = p.competitiveness.competitions.join("；");
+    if (p.competitiveness.overseasExperience)
+      extracted.overseas = p.competitiveness.overseasExperience;
+    if (p.preferences.targetRegions?.length)
+      extracted.regions_pref = p.preferences.targetRegions.join("、");
+    if (p.preferences.budgetMaxWan)
+      extracted.budget = `${p.preferences.budgetMaxWan} 万`;
+
+    const nextState: AgentProfileState = {
+      ...agentState,
+      slots: { ...agentState.slots, ...extracted },
+      stage: "goals",
+    };
+    setAgentState(nextState);
+    // #72: the follow-up turn is user-triggered, not automatic — the
+    // extracted fields stay in this tab until the user sends them onward.
+    setMessages((prev) => [
+      ...prev,
+      {
+        id: `a-resume-${Date.now()}`,
+        role: "agent",
+        text: `读完了，已提取 ${Object.keys(extracted).length} 项信息（右上角「档案」里可改）。需要我基于档案继续问缺的信息吗？`,
+        kind: "resume_followup",
+        createdAt: Date.now(),
+      },
+    ]);
+  };
+
+  const confirmResumeReview = async () => {
+    const profile = await resumeReview.session.confirm();
+    if (profile) applyExtractedProfile(profile);
   };
 
   const changeToolKind = (kind: ToolKind) => {
@@ -493,21 +499,17 @@ export function AgentStudio({ stats, atlasSchools }: Props) {
     setToolBusy(true);
     setToolOutput("");
     try {
-      const res = await fetch("/api/agent/tool", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
+      await streamAgentTool(
+        { ...aiParams,
           kind,
           input: promptOverride ?? toolDrafts[kind],
           targetProgram: toolTarget,
           profile: agentState.slots,
-          ...aiParams,
-        }),
-      });
-      const data = await res.json();
-      if (reqId === toolReqId.current && toolKindRef.current === kind) {
-        setToolOutput(data.output || data.error || "暂无返回");
-      }
+        },
+        (text) => {
+          if (reqId === toolReqId.current && toolKindRef.current === kind) setToolOutput(text);
+        }
+      );
     } finally {
       if (reqId === toolReqId.current) setToolBusy(false);
     }
@@ -518,7 +520,7 @@ export function AgentStudio({ stats, atlasSchools }: Props) {
     setDrawerOpen(false);
     setAgentState(INITIAL_STATE);
     try {
-      localStorage.removeItem(AGENT_STORAGE_KEY);
+      if (!account) localStorage.removeItem(AGENT_STORAGE_KEY);
     } catch {
       // ignore
     }
@@ -536,6 +538,8 @@ export function AgentStudio({ stats, atlasSchools }: Props) {
     });
     setMessages([]);
     setActiveQuestion(null);
+    setTurnError(null);
+    setTurnRetry(null);
     setDiagnosis(null);
     setToolOutput("");
     setInput("");
@@ -631,7 +635,7 @@ export function AgentStudio({ stats, atlasSchools }: Props) {
                   <button
                     onClick={() => fileRef.current?.click()}
                     className="w-11 h-11 rounded-full flex items-center justify-center text-ink-muted hover:text-vermilion hover:bg-paper-well transition-colors shrink-0"
-                    title="上传简历 PDF"
+                    title="选择简历文件（浏览器本地读取，不上传）"
                   >
                     <Paperclip className="w-5 h-5" />
                   </button>
@@ -807,6 +811,20 @@ export function AgentStudio({ stats, atlasSchools }: Props) {
                         </div>
                       )}
                       <div>{m.text}</div>
+                      {m.kind === "resume_followup" && (
+                        <div className="pt-1">
+                          <button
+                            type="button"
+                            disabled={busy}
+                            onClick={() =>
+                              callTurn("根据简历继续问我还缺的最关键一项")
+                            }
+                            className="px-4 py-2 rounded-full bg-oxford text-paper-light text-[14px] hover:bg-oxford-hover disabled:opacity-50 transition-colors"
+                          >
+                            基于档案继续提问
+                          </button>
+                        </div>
+                      )}
                     </div>
                   </motion.div>
                 ))}
@@ -945,13 +963,43 @@ export function AgentStudio({ stats, atlasSchools }: Props) {
               </div>
             </div>
 
+            {/* Pre-send resume review (#72): nothing is sent before 确认. */}
+            {resumeReview.state.status !== "idle" && (
+              <div className="px-5 pb-2">
+                <ResumeReviewPanel
+                  state={resumeReview.state}
+                  onTextChange={resumeReview.session.setText.bind(resumeReview.session)}
+                  onConfirm={() => void confirmResumeReview()}
+                  onCancel={() => resumeReview.session.cancel()}
+                />
+              </div>
+            )}
+
             {/* Big Comfortable Centered Composer */}
             <div className="border-t border-rule/80 bg-paper/95 backdrop-blur-md px-5 py-4">
+              {turnError && (
+                <p
+                  role="alert"
+                  className="flex flex-wrap items-center gap-x-3 gap-y-1 max-w-[780px] mx-auto mb-2.5 text-[14px] leading-relaxed text-vermilion"
+                >
+                  <span>{turnError}</span>
+                  {turnRetry && (
+                    <button
+                      type="button"
+                      onClick={turnRetry.run}
+                      disabled={busy}
+                      className="underline underline-offset-4 decoration-vermilion/50 hover:decoration-vermilion disabled:opacity-50"
+                    >
+                      重试
+                    </button>
+                  )}
+                </p>
+              )}
               <div className="max-w-[780px] mx-auto flex items-center gap-2.5 p-2 pl-3 rounded-full bg-paper-card border-2 border-rule-strong shadow-paper focus-within:border-oxford transition-colors">
                 <button
                   onClick={() => fileRef.current?.click()}
                   className="w-10 h-10 rounded-full flex items-center justify-center text-ink-muted hover:text-vermilion hover:bg-paper-well shrink-0"
-                  title="上传简历 PDF"
+                  title="选择简历文件（浏览器本地读取，不上传）"
                 >
                   <Paperclip className="w-5 h-5" />
                 </button>

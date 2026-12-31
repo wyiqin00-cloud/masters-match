@@ -39,6 +39,7 @@ import {
   buildAIRequestBase,
   useModelSettings,
 } from "@/lib/model-settings";
+
 interface Props {
   program: CanonicalProgram;
   school: School | null;
@@ -96,6 +97,11 @@ export function ProgramDetailClient({
 }: Props) {
   const { profile, setProfile, hasSavedProfile, compareIds, toggleCompare } =
     useApp();
+  const [mapHref, setMapHref] = useState("/map");
+  useEffect(() => {
+    const fromMap = new URLSearchParams(window.location.search).get("from") === "map";
+    setMapHref(fromMap ? "/map#map-row-" + encodeURIComponent(program.id) : "/map");
+  }, [program.id]);
   const [tab, setTab] = useState<"official" | "cases" | "rules">("official");
   const [report, setReport] = useState<DiagnosisReport | null>(null);
   const [diagLoading, setDiagLoading] = useState(false);
@@ -137,6 +143,7 @@ export function ProgramDetailClient({
       setDiagError(aiBlockedMessage(aiParams.blocked));
       return;
     }
+    setDiagError(null);
     const id = ++requestId.current;
     setDiagError(null);
     setDiagLoading(true);
@@ -147,7 +154,9 @@ export function ProgramDetailClient({
         body: JSON.stringify({
           programId: program.id,
           profile: targetProfile,
-          ...aiParams,        }),
+          baseline: summary ? profile : undefined,
+          ...aiParams,
+        }),
       });
       if (res.ok) {
         const d: DiagnosisReport & { changes?: PoolChange[] } = await res.json();
@@ -300,7 +309,7 @@ export function ProgramDetailClient({
       {/* Top breadcrumb */}
       <div className="pt-6 pb-4 flex flex-wrap items-center justify-between gap-3">
         <Link
-          href="/map"
+          href={mapHref}
           className="inline-flex items-center gap-1.5 text-[12.5px] text-ink-muted hover:text-oxford transition-colors"
         >
           <ArrowLeft className="w-3.5 h-3.5" />

@@ -1,3 +1,7 @@
+import { evaluateSandbox } from "./sandbox";
+import { DEFAULT_SANDBOX_STATE } from "./sandbox-shared";
+import { applyAgentSlotsToSandbox } from "./sandbox-sync";
+import { MUST_ASK_SLOTS } from "./state-machine";
 import { getData } from "@/lib/data";
 import type { PersonaSnapshot, SlotKey } from "./types";
 
@@ -10,59 +14,13 @@ export function computePersona(
   turnCount: number,
   llmPersona?: { title?: string; roast?: string }
 ): PersonaSnapshot {
-  const { listItems } = getData();
-  const totalPool = listItems.length;
-
-  // Real database filtering for live pool counter
+  // Use exactly the shortlist filters. Never add a budget cushion or a minimum count.
+  const { state } = applyAgentSlotsToSandbox(DEFAULT_SANDBOX_STATE, slots);
+  const pool = evaluateSandbox(state);
   const regStr = slots.regions_pref ?? "";
-  const wantRegs: string[] = [];
-  if (/北美|美|加/.test(regStr)) wantRegs.push("北美");
-  if (/欧|英|法|德|荷|瑞/.test(regStr)) wantRegs.push("欧洲");
-  if (/港|HK/i.test(regStr)) wantRegs.push("香港");
-  if (/大陆|国内|清北|中大/.test(regStr)) wantRegs.push("大陆");
-
-  const tm = (slots.target_major ?? "").toLowerCase();
-  const budgetM = (slots.budget ?? "").match(/(\d{2,3})/);
-  const budgetMax = /30\s*万以内|30万内/.test(slots.budget ?? "")
-    ? 30
-    : /30[–-]50/.test(slots.budget ?? "")
-      ? 50
-      : /50[–-]80/.test(slots.budget ?? "")
-        ? 80
-        : budgetM
-          ? parseInt(budgetM[1], 10)
-          : null;
-
-  const filtered = listItems.filter((item) => {
-    if (wantRegs.length > 0 && !wantRegs.includes(item.region)) return false;
-    if (tm && !/不确定/.test(tm)) {
-      if (
-        (tm.includes("金融") && !item.discipline.includes("金融")) &&
-        (tm.includes("经济") && !item.discipline.includes("经济")) &&
-        (tm.includes("管理") && !item.discipline.includes("管理")) &&
-        (tm.includes("分析") && !item.discipline.includes("分析")) &&
-        (tm.includes("会计") && !item.discipline.includes("会计"))
-      ) {
-        return false;
-      }
-    }
-    if (budgetMax !== null && item.tuitionWan !== null && item.tuitionWan > budgetMax + 8) {
-      return false;
-    }
-    return true;
-  });
-
-  const poolCount = Math.max(filtered.length, wantRegs.length || tm ? 12 : totalPool);
-
-  // Extract top representative countries/regions
-  const countMap: Record<string, number> = {};
-  for (const x of filtered.slice(0, 120)) {
-    countMap[x.country] = (countMap[x.country] ?? 0) + 1;
-  }
-  const topCities = Object.entries(countMap)
-    .sort((a, b) => b[1] - a[1])
-    .slice(0, 3)
-    .map(([k]) => k.replace("中国", ""));
+  const { matchedCount: poolCount, totalBase: totalPool } = pool;
+  const budgetMax = slots.budget && state.budgetWan < 999 ? state.budgetWan : null;
+  const topCities = pool.topCountries.slice(0, 3).map(({ country }) => country.replace("中国", ""));
 
   // ── 4 MBTI-like axes (null until signal appears → shown as dashed "待解锁"!) ──
   // 1. Strategy: 稳妥 (0) ↔ 敢冲 (100)
@@ -132,7 +90,7 @@ export function computePersona(
   if (/不开车|地铁|公交/.test(slots.car_need ?? "")) tags.push("不开车");
   if (budgetMax !== null) tags.push(`${budgetMax}万内`);
   if (/头部|券商|投行|咨询/.test(slots.internships ?? "")) tags.push("实习加分");
-  else if (!slots.internships || /没有|无/.test(slots.internships)) {
+  else if (slots.internships && /没有|无/.test(slots.internships)) {
     if (Object.keys(slots).length >= 3) tags.push("实习待补");
   }
   if (/量化|分析|数/.test(`${slots.target_major ?? ""} ${slots.major ?? ""}`)) tags.push("量化路线");
@@ -158,8 +116,7 @@ export function computePersona(
     roast = llmPersona.roast.trim();
   }
 
-  const mustDone = ["grade", "school", "major", "gpa", "language", "internships", "regions_pref", "target_major", "budget"]
-    .every((k) => Boolean(slots[k as SlotKey]));
+  const mustDone = MUST_ASK_SLOTS.every(k => Boolean(slots[k]));
 
   return {
     code,
@@ -168,6 +125,8 @@ export function computePersona(
     tags: tags.slice(0, 4),
     axes: { strategy, focus, city, pace },
     poolCount,
+    unknownFeeCount: pool.unknownFeeCount,
+    overBudgetCount: pool.overBudgetCount,
     totalPool,
     topCities,
     stamped: mustDone,

@@ -11,6 +11,7 @@ import {
   Globe,
   SlidersHorizontal,
 } from "lucide-react";
+import { useApp } from "../AppContext";
 import { FeeStatusBadge } from "@/components/FeeStatusBadge";
 import {
   regionLabel,
@@ -50,6 +51,7 @@ function SummaryProgramRow({
   rememberRow: (id: string) => void;
   state: SandboxState;
 }) {
+  const { compareIds, toggleCompare } = useApp();
   const note = programKeyNote(item, state);
   const href = `/programs/${encodeURIComponent(item.id)}`;
   return (
@@ -76,6 +78,10 @@ function SummaryProgramRow({
           )}
           <span>·</span>
           <span>{item.durationText}</span>
+          <button onClick={() => toggleCompare(item.id)} aria-pressed={compareIds.includes(item.id)}
+            aria-label={"对比 " + item.schoolName + " " + item.name} className="underline">
+            {compareIds.includes(item.id) ? "已选" : "对比"}
+          </button>
         </div>
       </div>
 
@@ -194,6 +200,8 @@ export function SandboxSummaryScreen({
       ? "预算不限"
       : `预算 ${state.budgetWan} 万${state.includeLiving ? "（含生活费）" : "（仅学费）"}`;
   const conditions = [
+    state.customSchool || (state.school === "未知" ? "学校待填" : state.school),
+    state.gpaBand === "未知" ? "成绩待填" : "均分 " + state.gpaBand,
     budgetLabel,
     state.rankingFloor >= 999 ? "排名不限" : `QS 前 ${state.rankingFloor}`,
     regionLabel(state),
@@ -207,10 +215,11 @@ export function SandboxSummaryScreen({
     }
     navigate(screen);
   };
+  const { account } = useApp();
   const rememberRow = (id: string) => {
     const hash = "#shortlist-" + encodeURIComponent(id);
     try {
-      sessionStorage.setItem(hash, JSON.stringify({ state, limits, scroll: window.scrollY }));
+      if (!account) sessionStorage.setItem(hash, JSON.stringify({ state, limits, scroll: window.scrollY }));
     } catch { /* The sandbox also persists its latest filters separately. */ }
     history.replaceState(history.state, "", hash);
   };
@@ -225,7 +234,7 @@ export function SandboxSummaryScreen({
   useLayoutEffect(() => {
     if (!location.hash.startsWith("#shortlist-")) return;
     try {
-      const saved = JSON.parse(sessionStorage.getItem(location.hash) ?? "{}");
+      const saved = account ? {} : JSON.parse(sessionStorage.getItem(location.hash) ?? "{}");
       if (saved.limits && typeof saved.limits === "object") setLimits(saved.limits);
     } catch { /* Start with the first page. */ }
   }, []);
@@ -238,7 +247,7 @@ export function SandboxSummaryScreen({
       restored.current = true;
       row.focus({ preventScroll: true });
       try {
-        const saved = JSON.parse(sessionStorage.getItem(location.hash) ?? "{}");
+        const saved = account ? {} : JSON.parse(sessionStorage.getItem(location.hash) ?? "{}");
         if (Number.isFinite(saved.scroll)) window.scrollTo({ top: saved.scroll, behavior: "instant" });
       } catch { /* Fall back to the selected row. */ }
       row.scrollIntoView({ block: "nearest", behavior: "instant" });
@@ -273,7 +282,7 @@ export function SandboxSummaryScreen({
       <div className="flex flex-wrap items-start justify-between gap-4">
         <div className="max-w-[600px]">
           <h2 ref={heading} tabIndex={-1} className="font-display text-[32px] sm:text-[36px] font-bold text-oxford leading-tight">
-            你的初筛清单
+            {state.gpaBand === "未知" || state.school === "未知" ? "项目浏览清单（背景待补，分档仅供参考）" : "你的初筛清单"}
           </h2>
           <p className="text-[15.5px] text-ink-secondary mt-2 leading-relaxed">
             {insightText}
