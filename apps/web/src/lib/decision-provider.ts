@@ -1,9 +1,10 @@
+import { matchesRegions } from "./regions";
 import { z } from "zod";
-import { generateAIObject, getAIConfig, isAIConfigured } from "./ai";
+import { generateAIObjectWith, getAIConfig, isAIConfigured, type AIConfig } from "./ai";
 import { findCityForSchool } from "./agent/cities";
 import { estimateAnnualLivingWan, estimateTotalCostWan } from "./agent/sandbox-shared";
 import { isSubstantiveInternship } from "./client-profile";
-
+import { classifyFeeStatus } from "./fee-status";
 import type { CanonicalProgram, DecisionSignals, GateCheckItem, StudentProfile } from "./types";
 
 const systemOneSchema = z.object({
@@ -25,16 +26,28 @@ export async function evaluateSystemOne(
   program: CanonicalProgram,
   profile: StudentProfile,
   gates: GateCheckItem[],
-  allowRemote = true
+  allowRemote = true,
+  byok?: AIConfig
 ): Promise<DecisionSignals> {
   const rawMode = (process.env.DECISION_PROVIDER ?? "auto").toLowerCase();
   const mode =
     rawMode === "deepseek" || rawMode === "model" ? "ai" : rawMode;
   const hasJev = Boolean(process.env.JEV_API_KEY?.trim());
-  const hasAI = isAIConfigured();
+  const hasAI = isAIConfigured() || Boolean(byok);
 
   if (!allowRemote) {
     return computeLocalHeuristic(program, profile, gates);
+  }
+
+  // A personal model (#63) must never silently use Jev or the deployment
+  // default model — only the user's own config, then the local heuristic.
+  if (byok) {
+    try {
+      return await callAISystemOneAdapter(program, profile, gates, byok);
+    } catch (err) {
+      console.warn("[DecisionProvider] BYOK adapter failed, using local heuristic:", err);
+      return computeLocalHeuristic(program, profile, gates);
+    }
   }
 
   if (mode === "jev" || (mode === "auto" && hasJev)) {
@@ -129,12 +142,13 @@ async function callJevApi(
 async function callAISystemOneAdapter(
   program: CanonicalProgram,
   profile: StudentProfile,
-  gates: GateCheckItem[]
+  gates: GateCheckItem[],
+  byok?: AIConfig
 ): Promise<DecisionSignals> {
-  const config = getAIConfig();
+  const config = byok ?? getAIConfig();
   if (!config) throw new Error("默认模型未配置");
   const base = computeLocalHeuristic(program, profile, gates);
-  const { object: parsed, provider, model } = await generateAIObject({
+  const { object: parsed, provider, model } = await generateAIObjectWith(config, {
     schema: systemOneSchema,
     system: `你是「寻津 · Masters Index」的 System One 决策适配器（模拟 Jev 校准概率判断）。
 严格规则：
@@ -259,30 +273,37 @@ export function computeLocalHeuristic(
     let pTotal = 0;
     if (pref.targetRegions.length > 0) {
       pTotal++;
-      if (pref.targetRegions.includes(program.region)) pHits++;
+      if (matchesRegions(pref.targetRegions, program)) pHits++;
     }
     if (pref.budgetMaxWan !== null) {
+      const fee = classifyFeeStatus({
+        display: program.tuition.display,
+        note: program.tuition.note,
+        tuitionWan: program.tuition.minWan,
+        kind: program.kind,
+      });
+      const budgetTuition = fee.budgetWan;
       const costWan =
-        program.tuition.minWan !== null
+        budgetTuition !== null
           ? pref.budgetIncludeLiving
             ? estimateTotalCostWan(
-                program.tuition.minWan,
+                budgetTuition,
                 estimateAnnualLivingWan(
                   findCityForSchool(program.schoolId, program.country),
                   program.country
                 ),
                 program.durationMonths
               ).totalWan
-            : program.tuition.minWan
+            : budgetTuition
           : null;
       if (costWan !== null) {
         pTotal++;
         if (costWan <= pref.budgetMaxWan) pHits++;
       } else {
         budgetPendingReason =
-          program.tuition.minWan !== null && program.durationMonths === null
+          budgetTuition !== null && program.durationMonths === null
             ? "预算总价待核（学制未知）"
-            : "预算金额待核（学费未确认）";
+            : fee.budgetPendingReason ?? "预算金额待核（学费未确认）";
       }
     }
     if (pref.preferredDurationMaxMonths !== null && program.durationMonths !== null) {

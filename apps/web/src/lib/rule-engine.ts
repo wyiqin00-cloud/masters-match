@@ -3,6 +3,7 @@ import type {
   CanonicalProgram,
   GateCheckItem,
   GateStatus,
+  StandardizedTestOption,
   StudentProfile,
 } from "./types";
 
@@ -508,7 +509,8 @@ export function evaluateRulesDeterministic(
   const toeflNewScaleMin = parseToeflNewScaleMin(engText);
 
   if (
-    program.teachingLanguage.includes("中文") &&
+    (program.teachingLanguage.includes("中文") ||
+      (!engText?.trim() && /^(?:专硕|学硕|硕士|博士|本科)?(?:统考|推免)(?:及统考|及推免)?$/.test(program.route))) &&
     !ieltsMin &&
     !toeflMin &&
     !toeflNewScaleMin
@@ -517,7 +519,7 @@ export function evaluateRulesDeterministic(
       id: "english-gate",
       label: "语言要求",
       studentFact: ev.cet6Score ? `六级 ${ev.cet6Score}` : ev.ieltsOverall ? `雅思 ${ev.ieltsOverall}` : "未填写英语成绩",
-      projectBasis: engText ? engText.slice(0, 140) : "中文授课为主，具体英语线以院系推免/统考通知为准",
+      projectBasis: engText ? engText.slice(0, 140) : "未列出独立雅思或托福门槛，外语考核以当年招生通知为准",
       status: engText ? "待核" : "不适用",
       alternativeNote: null,
       evidenceKind: engText ? "官网" : "待核",
@@ -525,7 +527,7 @@ export function evaluateRulesDeterministic(
       changeable: true,
       nextStep: engText ? "核对六级/雅思/托福是否满足当年豁免线" : null,
     });
-  } else if (!engText || isUnknownText(engText)) {
+  } else if (!engText || isUnknownText(engText) || (program.hasApacDetails && !ieltsMin && !toeflMin)) {
     programMissing.add("官方英语成绩门槛（雅思/托福总分及单项）");
     gates.push({
       id: "english-gate",
@@ -538,6 +540,49 @@ export function evaluateRulesDeterministic(
       sourceIds: gateSourceIds(["语言"]),
       changeable: true,
       nextStep: "待项目侧核实当年语言最低要求与豁免条件",
+    });
+  } else if (ieltsMin === null && toeflMin === null && hasNoHardEnglishMinimum(engText)) {
+    const advisory = parseAdvisoryEnglishScores(engText);
+    const advisoryParts: string[] = [];
+    if (advisory.ielts !== null) advisoryParts.push(`IELTS ${advisory.ielts.toFixed(1)}`);
+    if (advisory.toefl !== null) advisoryParts.push(`TOEFL ${advisory.toefl}`);
+    const advisoryText = advisoryParts.length ? advisoryParts.join(" / ") : "见项目说明";
+    const gapNotes: string[] = [];
+    if (ev.ieltsOverall !== null && advisory.ielts !== null) {
+      if (ev.ieltsOverall < advisory.ielts) {
+        const gap = Math.round((advisory.ielts - ev.ieltsOverall) * 10) / 10;
+        gapNotes.push(`当前雅思 ${ev.ieltsOverall} 低于建议 ${advisory.ielts.toFixed(1)}（差 ${gap} 分，仅作参考，非硬线缺口）`);
+      } else {
+        gapNotes.push(`当前雅思 ${ev.ieltsOverall} 已达建议参考 ${advisory.ielts.toFixed(1)}`);
+      }
+    }
+    if (ev.toeflOverall !== null && advisory.toefl !== null) {
+      if (ev.toeflOverall < advisory.toefl) {
+        gapNotes.push(`当前托福 ${ev.toeflOverall} 低于建议 ${advisory.toefl}（仅作参考，非硬线缺口）`);
+      } else {
+        gapNotes.push(`当前托福 ${ev.toeflOverall} 已达建议参考 ${advisory.toefl}`);
+      }
+    }
+    const hasScore = ev.ieltsOverall !== null || ev.toeflOverall !== null;
+    if (!hasScore) studentMissing.add("语言成绩或豁免证明");
+    // 无硬性最低分但文本仍区分提交义务与豁免资格，分数项与提交要求分开说明，
+    // 已填成绩也保守判“待核”（待核对证明提交/豁免资格），不因建议分差距判“不符合”。
+    const submissionNote = engText.includes("豁免")
+      ? "提交要求：需提交语言成绩证明，或核对是否符合英语授课等豁免条件（无分数硬线）"
+      : "提交要求：按项目要求提交语言证明（无分数硬线）";
+    gates.push({
+      id: "english-gate",
+      label: "语言要求 · 雅思 / 托福",
+      studentFact: formatEnglishFact(ev),
+      projectBasis: engText.slice(0, 150),
+      status: "待核",
+      alternativeNote: `无硬性最低分；建议参考 ${advisoryText}（非硬门槛）${gapNotes.length ? `；${gapNotes.join("；")}` : ""}`,
+      evidenceKind: atomicRules.some((r) => r.category === "语言") ? "规则" : "官网",
+      sourceIds: sids,
+      changeable: true,
+      nextStep: hasScore
+        ? `${submissionNote}${gapNotes.length ? `；${gapNotes.join("；")}` : `；建议参考 ${advisoryText}`}`
+        : `${submissionNote}；建议参考 ${advisoryText}（非硬门槛）`,
     });
   } else {
     let status: GateStatus = "待核";
@@ -567,9 +612,22 @@ export function evaluateRulesDeterministic(
       const knownSubScores = subScores.filter((x): x is number => x !== null);
       const minSub = knownSubScores.length > 0 ? Math.min(...knownSubScores) : null;
       if (minSub !== null && ieltsSubMin !== null && minSub < ieltsSubMin) {
+        const weakSubs = (
+          [
+            ["听力", ev.ieltsListening],
+            ["阅读", ev.ieltsReading],
+            ["写作", ev.ieltsWriting],
+            ["口语", ev.ieltsSpeaking],
+          ] as Array<[string, number | null]>
+        ).filter((x): x is [string, number] => x[1] !== null && x[1] < ieltsSubMin);
+        const detail = weakSubs.length
+          ? weakSubs
+              .map(([label, s]) => `${label} ${s} < ${ieltsSubMin}（低 ${+(ieltsSubMin - s).toFixed(1)}）`)
+              .join("、")
+          : `单项最低 ${minSub} < ${ieltsSubMin}`;
         ieltsOption = {
           status: "不符合",
-          nextStep: `雅思单项最低 ${minSub} < ${ieltsSubMin}，建议重考或单项重考`,
+          nextStep: `总分达标但${detail}，建议重考或单项重考`,
           missing: [],
         };
       } else if (ieltsRange.max < ieltsMin) {
@@ -801,6 +859,75 @@ export function evaluateRulesDeterministic(
       changeable: true,
       nextStep,
     });
+  } else if (
+    policy === "必需" &&
+    parseTestOptionGroup(program.admissions).some((o) => o.optionType !== "exam")
+  ) {
+    const options = parseTestOptionGroup(program.admissions);
+    const { examTypes, greAllowed, gmatAllowed } = requiredExamAccess(testText);
+    const hasAcceptedScore =
+      (greAllowed && ev.greScore !== null) ||
+      (gmatAllowed && ev.gmatScore !== null);
+    let examState: "met" | "pending" | "unmet" = "pending";
+    let examDetail = "";
+    if (hasAcceptedScore) {
+      const checks = [
+        ...(ev.greScore !== null && greAllowed ? [checkExamMinimums("GRE", testText, ev)] : []),
+        ...(ev.gmatScore !== null && gmatAllowed ? [checkExamMinimums("GMAT", testText, ev)] : []),
+      ];
+      const failed = checks.filter((c) => c.below.length > 0);
+      const pendingChecks = checks.filter((c) => c.missing.length > 0);
+      const passingAlternative = checks.some(
+        (c) => c.hasMinimum && c.below.length === 0 && c.missing.length === 0
+      );
+      if (failed.length > 0 && !passingAlternative) {
+        examState = "unmet";
+        examDetail = failed.flatMap((c) => c.below.map((item) => `${c.exam} ${item}`)).join("；");
+      } else if (failed.length > 0 || pendingChecks.length > 0) {
+        examState = "pending";
+      } else {
+        examState = "met";
+      }
+    }
+
+    const nonExamLabels = options.filter((o) => o.optionType !== "exam").map((o) => o.label);
+    const completedAlternative = ev.quantAssessmentCompleted === true ? nonExamLabels[0] : null;
+    const allLabels = options.map((o) => o.label).join(" 或 ");
+    let status: GateStatus = "待核";
+    let nextStep: string;
+    let alternativeNote: string;
+
+    if (examState === "met" || completedAlternative !== null) {
+      status = "符合";
+      alternativeNote = "各路径为 OR 替代关系，任一可验证选项满足即符合";
+      if (completedAlternative && examState !== "met") {
+        nextStep = `已完成 ${completedAlternative}，无需再考 ${examTypes.label}；按项目要求提交完成凭证并核对后续材料`;
+      } else if (completedAlternative) {
+        nextStep = `已完成 ${completedAlternative} 且持有认可标化成绩，任选其一提交验证即可`;
+      } else {
+        nextStep = `已通过 ${examTypes.label} 成绩路径满足要求，无需再完成 ${nonExamLabels.join("、")}；核对成绩有效期及官方送分要求`;
+      }
+    } else {
+      alternativeNote = "各路径为 OR 替代关系：任一选项完成即满足，当前均未确认完成";
+      nextStep =
+        examState === "unmet"
+          ? `${examDetail}；但仍可选择其他替代路径（${nonExamLabels.join("、")}）或补交达标标化成绩，完成其中任意一项即可`
+          : `该项目提供替代路径任选其一：${allLabels}（信息待补而非已不达标）；完成其中任意一项即可满足，无需同时参加所有路径`;
+      studentMissing.add(`${allLabels}（任选其一）`);
+    }
+
+    gates.push({
+      id: "test-gate",
+      label: `标化门槛 · ${options.map((o) => o.label).join(" / ")}`,
+      studentFact: formatTestFact(ev),
+      projectBasis: testText.slice(0, 140),
+      status,
+      alternativeNote,
+      evidenceKind: atomicRules.some((r) => r.category === "标化") ? "规则" : "官网",
+      sourceIds: gateSourceIds(["标化"]),
+      changeable: true,
+      nextStep,
+    });
   } else if (policy === "必需") {
     const examTypes = parseAcceptedExamTypes(testText);
     const gmatBlocked =
@@ -1020,6 +1147,48 @@ export function evaluateRulesDeterministic(
   };
 }
 
+function hasNoHardEnglishMinimum(
+  text: string,
+  exam?: "ielts" | "toefl"
+): boolean {
+  const clauses = text.split(/[；;。\n]/).filter((c) => c.trim());
+  const hasProgramMin = clauses.some(
+    (c) =>
+      (/(?:本项目|该项目|项目|专业)[^；;。]{0,15}(?:要求|最低)/.test(c) || /requires?\s+|minimum\s*(?:of\s*)?/i.test(c)) &&
+      /(?:IELTS|雅思|TOEFL|托福)[^\d]{0,6}\d/i.test(c)
+  );
+  for (const c of clauses) {
+    const m = c.match(
+      /无硬性最低|无最低分要求|不设(?:全校)?最低分|没有最低分要求|no\s+(?:hard\s+|official\s+)?minimum\b/i
+    );
+    if (!m || m.index === undefined) continue;
+    const before = c.slice(0, m.index);
+    const ieltsBefore = /IELTS|雅思/i.test(before);
+    const toeflBefore = /TOEFL|托福/i.test(before);
+    const scope = toeflBefore && !ieltsBefore ? "toefl" : ieltsBefore && !toeflBefore ? "ielts" : null;
+    if (exam && scope && scope !== exam) continue;
+    if ((/全校/.test(c) || /university level/i.test(c)) && hasProgramMin) continue;
+    return true;
+  }
+  return false;
+}
+
+function parseAdvisoryEnglishScores(text: string): { ielts: number | null; toefl: number | null } {
+  let ielts: number | null = null;
+  let toefl: number | null = null;
+  const mi = text.match(/(?:IELTS|雅思)[^\d]{0,12}?(\d(?:\.\d)?)(?![\d.])/i);
+  if (mi) {
+    const v = parseFloat(mi[1]);
+    if (v >= 4.5 && v <= 9) ielts = v;
+  }
+  const mt = text.match(/(?:TOEFL|托福)[^\d]{0,12}?(\d{2,3})(?!\d)/i);
+  if (mt) {
+    const v = parseInt(mt[1], 10);
+    if (v >= 60 && v <= 120) toefl = v;
+  }
+  return { ielts, toefl };
+}
+
 function parseToeflSectionMinimums(text: string): {
   reading: number | null;
   listening: number | null;
@@ -1070,6 +1239,7 @@ function parseToeflSectionMinimums(text: string): {
     }
   }
   return mins;
+
 }
 
 function hasPrerequisiteRequirement(text: string): boolean {
@@ -1217,15 +1387,59 @@ function hasExplicitWaiverCondition(text: string): boolean {
   );
 }
 
+export function parseTestOptionGroup(
+  admissions: { standardizedTests: string; testOptions?: StandardizedTestOption[] }
+): StandardizedTestOption[] {
+  if (admissions.testOptions && admissions.testOptions.length > 0) {
+    return admissions.testOptions;
+  }
+  const text = admissions.standardizedTests || "";
+  const examLabel = parseAcceptedExamTypes(text).label;
+  const m = text.match(/((?:[A-Za-z]{2,20}\s+)?Quantitative Assessment|量化测评|定量测评)/i);
+  const orWithExam =
+    /(?:或|or|either)[^。；]{0,25}(?:GRE|GMAT)|(GRE|GMAT)[^。；]{0,25}(?:或|or)/i.test(text);
+  if (m && orWithExam) {
+    return [
+      { optionType: "assessment", label: m[1] },
+      { optionType: "exam", label: examLabel },
+    ];
+  }
+  return [{ optionType: "exam", label: examLabel }];
+}
+
+function requiredExamAccess(testText: string): {
+  examTypes: ReturnType<typeof parseAcceptedExamTypes>;
+  greAllowed: boolean;
+  gmatAllowed: boolean;
+} {
+  const examTypes = parseAcceptedExamTypes(testText);
+  const gmatBlocked =
+    /GMAT\s+(?:scores?\s+)?(?:is\s+|are\s+)?(?:not\s+accepted|n\/a)|(?:不接受|未列|不认可)[^。；]{0,12}GMAT|GMAT[^。；]{0,6}(?:不(?:接受|可替代|被接受)|n\/a)|仅(?:接受|认可)?\s*GRE|只(?:接受|认可)?\s*GRE/i.test(testText);
+  const greBlocked =
+    /GRE\s+(?:General\s+)?(?:scores?\s+)?(?:is\s+|are\s+)?(?:not\s+accepted|n\/a)|(?:不接受|未列|不认可)[^。；]{0,12}GRE(?!\s*Subject)|GRE[^。；]{0,6}(?:不(?:接受|可替代|被接受)|n\/a)|仅(?:接受|认可)?\s*GMAT|只(?:接受|认可)?\s*GMAT/i.test(testText);
+  const greAllowed =
+    examTypes.greGeneral ||
+    (!greBlocked && !/GRE/i.test(testText) && !/GMAT\s*(?:必需|required)|(?:必须|须)\s*(?:提交)?\s*GMAT/i.test(testText));
+  const gmatAllowed =
+    examTypes.gmat ||
+    (!gmatBlocked && !/GMAT/i.test(testText) && !/GRE\s*(?:必需|required)|(?:必须|须)\s*(?:提交)?\s*GRE/i.test(testText));
+  return { examTypes, greAllowed, gmatAllowed };
+}
+
 function formatTestFact(ev: StudentProfile["eligibility"]): string {
-  if (ev.gmatScore !== null) return `GMAT ${ev.gmatScore}`;
-  if (ev.greScore !== null) {
+  const parts: string[] = [];
+  if (ev.gmatScore !== null) parts.push(`GMAT ${ev.gmatScore}`);
+  else if (ev.greScore !== null) {
     const subs = [
       ev.greQuant !== null ? `Q${ev.greQuant}` : null,
       ev.greVerbal !== null ? `V${ev.greVerbal}` : null,
     ].filter(Boolean);
-    return `GRE ${ev.greScore}${subs.length ? ` (${subs.join("/")})` : ""}`;
+    parts.push(`GRE ${ev.greScore}${subs.length ? ` (${subs.join("/")})` : ""}`);
+  } else if (ev.standardizedTest === "未考") {
+    parts.push("尚未参加标化考试");
+  } else {
+    parts.push("未填写标化成绩");
   }
-  if (ev.standardizedTest === "未考") return "尚未参加标化考试";
-  return "未填写标化成绩";
+  if (ev.quantAssessmentCompleted === true) parts.push("已完成 Quantitative Assessment");
+  return parts.join("；");
 }

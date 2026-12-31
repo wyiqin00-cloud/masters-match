@@ -1,3 +1,4 @@
+import { matchesRegions } from "../regions";
 import { getData } from "../data";
 import { classifyFeeStatus } from "../fee-status";
 import { createEmptyProfile } from "../client-profile";
@@ -6,10 +7,11 @@ import { mergeSandboxIntoProfile } from "../profile-sync";
 import { evaluateRulesDeterministic } from "../rule-engine";
 import { findCityForSchool } from "./cities";
 import {
+  selectedRegions,
+  onlyMainland,
   durationBucket,
   estimateAnnualLivingWan,
   estimateTotalCostWan,
-  ieltsShortfall,
   parseQsRank,
 } from "./sandbox-shared";
 import type { CityLifestyle } from "./types";
@@ -67,12 +69,34 @@ function computeTier(
   return "保底";
 }
 
-function cleanTuitionDisplay(item: ProgramListItem): string {
-  const raw = (item.tuitionDisplay ?? "").trim();
-  if (!raw || /待核验|待补充|未知/.test(raw) || raw === "¥0.0万") {
-    return "费用待核验";
+export function languageCheck(item: ProgramListItem, state: SandboxState) {
+  if (state.language === "中文项目") return {};
+  const score = state.languageScore;
+  const ielts = score?.exam !== "TOEFL";
+  const min = ielts ? item.ieltsMin : item.toeflMin;
+  const policy = item.englishSummary ?? "";
+  const exception = /可后补|允许后补|可补交|后补语言|可后交|可在录取后|可豁免|可申请豁免|免交语言|waiver|may be waived/i.test(policy)
+    ? "，请核对后补或豁免的适用条件" : "";
+  const actual = score?.overall ?? (state.language === "6.5" ? 6.5 : null);
+  if (ielts && score?.lowestBand != null) {
+    const sub = getData().programById.get(item.id)?.admissions.ieltsSubMin;
+    if (sub != null && score.lowestBand < sub) return {
+      languageGap: true, languageNote: `雅思最低单项 ${score.lowestBand}，要求 ${sub}，还差 ${(sub - score.lowestBand).toFixed(1)} 分${exception}`,
+    };
   }
-  return raw;
+  if (min == null) return {};
+  const exam = ielts ? "雅思" : "托福";
+  const required = min.toFixed(ielts ? 1 : 0);
+  if (actual == null) {
+    if (state.language !== "未考" || min < 7) return {};
+    const label = "语言成绩待确认";
+    return { languageNote: `${label} · ${exam}要求 ${required}${exception}` };
+  }
+  if (actual < min) {
+    return { languageGap: true, languageNote:
+      `${exam} ${actual.toFixed(ielts ? 1 : 0)}，要求 ${required}，还差 ${(min - actual).toFixed(ielts ? 1 : 0)} 分${exception}` };
+  }
+  return {};
 }
 
 function toCard(
@@ -89,14 +113,9 @@ function toCard(
     tuitionWan: item.tuitionWan,
     kind: item.kind,
   });
-  const tuitionWan =
-    fee.kind === "free"
-      ? 0
-      : item.tuitionWan !== null && item.tuitionWan > 0
-        ? item.tuitionWan
-        : null;
+  const tuitionWan = fee.budgetWan;
   const cost = estimateTotalCostWan(
-    fee.kind === "free" ? 0 : tuitionWan,
+    tuitionWan,
     estimateAnnualLivingWan(cityInfo, item.country),
     item.durationMonths
   );
@@ -111,8 +130,9 @@ function toCard(
         ).hardRequirements
       )
     : { status: "待核验" as const, unmet: [], pending: ["项目规则待核"] };
+  const language = languageCheck(item, state);
   let tier = computeTier(item, qsNum, state);
-  if (eligibility.status === "不符合") tier = "冲刺";
+  if (language.languageGap || eligibility.status === "不符合") tier = "冲刺";
   else if (eligibility.status === "待核验" && tier === "保底") tier = "匹配";
   const competitiveness = competitivenessFromTier(tier, eligibility.status);
 
@@ -129,7 +149,7 @@ function toCard(
   if (qsNum !== null && qsNum <= 50) tags.push(qs.label);
   if (cityInfo?.carNeeded === "不需要（地铁/公交便利）") tags.push("免开车");
   if (cityInfo?.carNeeded === "建议或需要开车") tags.push("需开车");
-  if (item.hasLingnan) tags.push("有岭南关联");
+  if (item.hasLingnan) tags.push("岭院记录仅供参考");
 
   return {
     id: item.id,
@@ -155,6 +175,7 @@ function toCard(
     testPolicy: item.testPolicy,
     ieltsMin: item.ieltsMin,
     deadlineStatus: item.deadlineStatus,
+    ...language,
     verificationStatus: item.verificationStatus,
     sourceUrl: item.sourceUrl,
     tier,
@@ -268,6 +289,7 @@ export function evaluateSandbox(
   let closedCount = 0;
 
   // 1. Base filter: degree kind (phd -> doctoral or research, else master) + discipline + region + rejected
+  const regions = selectedRegions(state);
   const baseEligible = listItems.filter((item) => {
     if (rejectedSet.has(item.id) || rejectedSchoolSet.has(item.schoolId)) return false;
     if (state.careerGoal === "phd") {
@@ -277,7 +299,7 @@ export function evaluateSandbox(
     }
     if (state.discipline !== "全部" && item.discipline !== state.discipline) return false;
     if (state.language === "中文项目" && !item.teachingLanguage.includes("中文")) return false;
-    if (state.regionFilter !== "全球" && item.region !== state.regionFilter) return false;
+    if (!matchesRegions(regions, item)) return false;
     if (
       state.dislikedTags.includes("需开车") &&
       findCityForSchool(item.schoolId, item.country)?.carNeeded === "建议或需要开车"
@@ -377,38 +399,20 @@ export function evaluateSandbox(
 
   // Real, honest Hard Gaps computed from baseline + pool
   const hardGaps: HardGap[] = [];
-  if (state.language === "未考" && state.regionFilter !== "大陆") {
+  if (state.language === "未考" && !onlyMainland(state)) {
     hardGaps.push({
       id: "lang",
       label: "语言未考",
       detail: "英港欧美多数项目要雅思 6.5–7.0（部分需带语言申请），建议优先锁考试时间。",
       severity: "high",
     });
-  } else if (state.language === "6.5") {
-    const need7Cards = strictMatched.filter(
-      (x) => x.ieltsMin !== null && x.ieltsMin >= 7
-    );
-    if (need7Cards.length > 0) {
-      hardGaps.push({
-        id: "lang-7",
-        label: `${need7Cards.length} 项卡雅思 7.0+`,
-        detail: "6.5 可先递部分学校，但头部项目有小分/总分硬线。",
-        severity: "mid",
-        items: need7Cards.map((card) => {
-          const required = card.ieltsMin ?? 0;
-          const gap = ieltsShortfall(required, state.language);
-          return {
-            id: card.id,
-            schoolName: card.schoolName,
-            name: card.name,
-            note:
-              gap !== null
-                ? `雅思要求 ${required.toFixed(1)}，还差 ${gap.toFixed(1)} 分`
-                : `雅思要求 ${required.toFixed(1)}`,
-          };
-        }),
-      });
-    }
+  } else {
+    const gaps = strictMatched.filter((item) => item.languageGap);
+    if (gaps.length) hardGaps.push({
+      id: "lang-7", label: `${gaps.length} 项语言成绩未达标`,
+      items: gaps.map(({ id, schoolName, name, languageNote }) => ({ id, schoolName, name, note: languageNote! })),
+      detail: "逐项核对分数差距、允许补交的时间及豁免资格。", severity: "mid",
+    });
   }
   if (gmatRequiredInPool > 0) {
     hardGaps.push({

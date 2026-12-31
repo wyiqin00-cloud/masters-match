@@ -13,6 +13,7 @@ verification status, and explicit unknown markers.
 
 from __future__ import annotations
 
+import datetime
 import csv
 import hashlib
 import json
@@ -146,13 +147,66 @@ def is_pending_text(text: str) -> bool:
     lower = text.strip()
     return bool(re.match(r"^(待核|待核验|官网未公开|未知|不适用|尚未公布)", lower)) and len(lower) < 40
 
+_PHD_FUNDING_NEGATIVE_RE = re.compile(
+    r"待核|待确认|未确认|未能|无法|"
+    r"竞争(?!力)|名额|未保证|不保证|非保证|非自动保证|非绝对|目标保证|不承诺|未承诺|"
+    r"goal is to provide|未公开统一保证|未公开[^。；\n]{0,20}保证年限|未列明[^。；\n]{0,12}保证|"
+    r"未公开学费减免|未公开[^。；\n]{0,20}学费减免|学费减免[^。；\n]{0,12}未公开|学费减免明细|"
+    r"申请后评定|择优|酌情|通常|典型|多数|大部分|高覆盖|部分学费|部分减免|merit-based",
+    re.I,
+)
+_PHD_TUITION_WAIVER_RE = re.compile(
+    r"学费全免|全免学费|免学费|全学费免除|全额学费减免|全额学费奖学金|全额学费覆盖|全额学费资助|"
+    r"全额学费(?=[＋+\s（(]|$)|全额学费支持|全额学费grant|覆盖全额学费|学费全额覆盖|学费与杂费全免|学费、杂费全免|"
+    r"100%学费减免|全额fellowship（含学费|"
+    r"tuition remission|full tuition (?:waiver|scholarship|remission|assistance|support|costs)|paid tuition",
+    re.I,
+)
+_PHD_GUARANTEE_RE = re.compile(
+    r"保证|所有录取|所有被录取|全部录取|所有获录|所有PhD|所有博士|所有学生|向所有|"
+    r"100%全额资助|100% Fully-funded|所有入学新生|All entering students|all admitted students",
+    re.I,
+)
+
+def phd_tuition_from_funding(fund: dict[str, Any]) -> dict[str, Any]:
+    guarantee_text = clean_text(fund.get("guaranteeAndDuration"))
+    waiver_text = clean_text(fund.get("tuitionWaiverAndStipend"))
+    combined = f"{guarantee_text}\n{waiver_text}"
+    guaranteed = (
+        not _PHD_FUNDING_NEGATIVE_RE.search(combined)
+        and bool(_PHD_TUITION_WAIVER_RE.search(combined))
+        and bool(_PHD_GUARANTEE_RE.search(combined))
+    )
+    if guaranteed:
+        return {
+            "minWan": 0,
+            "maxWan": 0,
+            "display": "全奖资助（学费全免，附条件）",
+            "note": guarantee_text[:60] or waiver_text[:60],
+        }
+    return {
+        "minWan": None,
+        "maxWan": None,
+        "display": "学费/资助待核",
+        "note": waiver_text[:60] or guarantee_text[:60],
+    }
+
 _ZH_DURATION_NUM = {"一": 1, "二": 2, "两": 2, "三": 3, "四": 4, "五": 5, "六": 6, "七": 7, "八": 8}
 _ZH_YEAR = re.compile(r"([一二两三四五六七八])\s*年\s*(半)?(?!级)")
 # Lower bound of "两到三年" / "两年到三年": like "2–3年" above, a range keeps the bound next to 年.
 _ZH_RANGE_START = re.compile(r"[一二两三四五六七八]\s*年?\s*(?:到|至|[~～–—－-])\s*(?=[一二两三四五六七八]\s*年)")
 
+def source_urls(raw: str) -> list[str]:
+    return list(dict.fromkeys(u.rstrip(";,；，。") for u in
+        re.findall(r"https?://(?:(?!https?://)[^\s<>|；，])+",
+                   raw or "")))
+
+
 def parse_duration_months(text: str) -> int | None:
     if not text:
+        return None
+    text = re.split(r"最长|最迟|上限|maximum|must be completed within", text, flags=re.I)[0]
+    if re.search(r"(?:\d+|[一二两三四])\s*学年", text) and not re.search(r"\d\s*(?:年|个月)", text):
         return None
     m = re.search(r"(\d+(?:\.\d+)?)\s*个月", text)
     if m:
@@ -180,6 +234,18 @@ _CNY_UNIT_AFTER = re.compile(
 )
 _CNY_UNIT_BEFORE = re.compile(r"每\s*(?:学年|年|学期|学分|门|课程)\s*[:：]?\s*$")
 _CNY_NOT_TUITION = re.compile(r"生活费|预算|总费用")
+_FUNDING_CONTEXT_RE = re.compile(
+    r"奖学金|助教|助研|助管|津贴|学费奖|奖助|fellowship|scholarship|stipend|award|funding|\bTA\b|\bRA\b",
+    re.I,
+)
+_TERM_UNIT_AFTER_RE = re.compile(
+    r"\s*(?:[/／]\s*(?:期|学期|学分|credit|term|semester)(?![A-Za-z])|per\s+(?:term|semester|credit)\b)",
+    re.I,
+)
+_MIN_TERMS_RE = re.compile(
+    r"(?:最低|至少|最少)\s*(\d+)\s*(?:个\s*)?(?:期|学期)|minimum\s+(?:of\s+)?(\d+)\s*(?:terms?|semesters?)",
+    re.I,
+)
 
 _DOLLAR_UNIT_AFTER = re.compile(
     r"\s*(?:元)?\s*(?:[/／]|每)\s*(?:学年|年|学期|期|学分|门|课程)"
@@ -254,6 +320,12 @@ def parse_cny_tuition_wan(text: str, region: str) -> dict[str, Any]:
         if yuan >= 1000:
             wan = round(yuan / 10000, 1)
             return {"minWan": wan, "maxWan": wan, "display": f"约 ¥{wan}万", "note": "原币"}
+    # North America periodic unit prices / 合计总价: prorate explicit minimum terms and pick
+    # explicit program totals before generic international-pair and $ total rules.
+    if region == "北美":
+        na_wan = _parse_na_dollar_tuition_wan(text)
+        if na_wan is not None:
+            return na_wan
     # Explicit domestic vs international pair: cross-border applicants pay the international
     # amount. Periodic unit prices or unconfirmed currencies never fall through to $ fallback.
     if "本地生" in text and ("国际生" in text or "国际学生" in text) and "学费" in text:
@@ -337,45 +409,307 @@ def parse_cny_tuition_wan(text: str, region: str) -> dict[str, Any]:
             return {"minWan": wan, "maxWan": wan, "display": f"约 ¥{wan}万 (按A${int(v):,})", "note": "汇率参考 1 AUD≈4.7 CNY"}
     return {"minWan": None, "maxWan": None, "display": "待核", "note": ""}
 
-def infer_ielts_min(text: str) -> tuple[float | None, float | None]:
+def _is_term_unit_price(text: str, m: re.Match[str]) -> bool:
+    if _TERM_UNIT_AFTER_RE.match(text, m.end()):
+        return True
+    before = text[max(0, m.start() - 12):m.start()]
+    return bool(re.search(r"(?:每\s*(?:期|学期|学分)|单期|每期|每学期)\s*[:：]?\s*(?:CAD|USD)?\s*$", before, re.I))
+
+def _is_funding_amount(text: str, m: re.Match[str]) -> bool:
+    before_seg = re.split(r"[，,；;。\n]|以及", text[max(0, m.start() - 60):m.start()])[-1]
+    if _FUNDING_CONTEXT_RE.search(before_seg):
+        return True
+    after_seg = text[m.end():m.end() + 24]
+    return bool(
+        re.match(
+            r"\s*(?:/[^\s（(]{1,8}\s*)?[（(]?\s*(?:stipend|scholarship|fellowship|award|funding)\b",
+            after_seg,
+            re.I,
+        )
+    )
+
+def _parse_na_dollar_tuition_wan(text: str) -> dict[str, Any] | None:
+    matches = list(re.finditer(r"(?:(CAD|USD)\s*)?\$\s*([\d,]+(?:\.\d+)?)", text, re.I))
+    if not matches:
+        return None
+    pending = {"minWan": None, "maxWan": None, "display": "待核", "note": ""}
+    rates = [
+        m for m in matches
+        if _is_term_unit_price(text, m) and not _is_funding_amount(text, m)
+    ]
+
+    min_terms_m = _MIN_TERMS_RE.search(text)
+    if min_terms_m:
+        min_terms = int(min_terms_m.group(1) or min_terms_m.group(2))
+        if min_terms > 0 and rates:
+            def is_intl(m: re.Match[str]) -> bool:
+                seg = re.split(r"[、，,；;（）()]", text[:m.start()])[-1]
+                return bool(re.search(r"国际|international", seg, re.I))
+
+            intl_rates = [m for m in rates if is_intl(m)]
+            chosen = intl_rates[0] if intl_rates else rates[0]
+            scope_label = "国际生" if intl_rates else "标准费率"
+            cur = (chosen.group(1) or "USD").upper()
+            rate = float(chosen.group(2).replace(",", ""))
+            total = rate * min_terms
+            fx_rate = _CAD_RATE if cur == "CAD" else _USD_RATE
+            fx_note = _CAD_RATE_NOTE if cur == "CAD" else "汇率参考 1 USD≈7.2 CNY"
+            wan = round(total * fx_rate / 10000, 1)
+            return {
+                "minWan": wan,
+                "maxWan": wan,
+                "display": f"约 ¥{wan}万 (按 {min_terms} 期核算（{cur} 单价 × 期数）)",
+                "note": (
+                    f"期数假设：按最少 {min_terms} 期核算（{scope_label}{cur} ${rate:,.2f}/期 × {min_terms}"
+                    f" = {cur} ${total:,.2f}，未含杂费，延长学制另计）；{fx_note}"
+                ),
+            }
+        return pending
+
+    total_sum_m = None
+    mixed_total = False
+    for cand in re.finditer(r"合计约\s*(?:CAD|USD)?\s*\$?\s*(\d[\d,]*(?:\.\d+)?)(?:\s*/\s*\$?\s*(\d[\d,]*(?:\.\d+)?))?", text, re.I):
+        c_start = max(text.rfind("；", 0, cand.start()), text.rfind("。", 0, cand.start())) + 1
+        c_end_m = re.search(r"[；;。]", text[cand.end():])
+        c_end = cand.end() + c_end_m.start() if c_end_m else len(text)
+        clause = text[c_start:c_end]
+        if not _FUNDING_CONTEXT_RE.search(clause) and "分摊" not in clause and "生活费" not in clause and "杂费" not in clause:
+            total_sum_m = cand
+            break
+        mixed_total = True
+    if mixed_total and total_sum_m is None:
+        return pending
+    if total_sum_m:
+        cur = "CAD" if "CAD" in total_sum_m.group(0).upper() else "USD"
+        amt_str = total_sum_m.group(2) if total_sum_m.group(2) and ("非居民" in text or "国际生" in text) else total_sum_m.group(1)
+        v = float(amt_str.replace(",", ""))
+        if v >= 8000:
+            fx_rate = _CAD_RATE if cur == "CAD" else _USD_RATE
+            fx_note = _CAD_RATE_NOTE if cur == "CAD" else "汇率参考 1 USD≈7.2 CNY"
+            wan = round(v * fx_rate / 10000, 1)
+            return {
+                "minWan": wan,
+                "maxWan": wan,
+                "display": f"约 ¥{wan}万 (按合计总价 {cur} ${int(v):,})",
+                "note": f"项目合计学费口径；{fx_note}",
+            }
+
+    # Explicit residency-tier totals (only when >=2 distinct tiers with explicit $ totals).
+    def tier_rank(label: str) -> int:
+        if "国际" in label:
+            return 0
+        if "非居民" in label:
+            return 1
+        return 2
+    total_tiers = []
+    for m in re.finditer(r"(国际生|国际学生|非居民|州内居民|德州居民|本州居民)\s*(?:USD|CAD)?\s*\$\s*([\d,]{5,}(?:\.\d+)?)(?![\d.])", text):
+        after = text[m.end():m.end() + 12]
+        if _TERM_UNIT_AFTER_RE.match(after):
+            continue
+        if _FUNDING_CONTEXT_RE.search(text[max(0, m.start() - 20):m.start()]):
+            continue
+        cur = "CAD" if "CAD" in m.group(0) else "USD"
+        total_tiers.append((tier_rank(m.group(1)), float(m.group(2).replace(",", "")), cur))
+    tier_ranks = {t[0] for t in total_tiers}
+
+    if total_tiers and len(tier_ranks) >= 2:
+        total_tiers.sort(key=lambda x: x[0])
+        _, v, cur = total_tiers[0]
+        fx_rate = _CAD_RATE if cur == "CAD" else _USD_RATE
+        fx_note = _CAD_RATE_NOTE if cur == "CAD" else "汇率参考 1 USD≈7.2 CNY"
+        wan = round(v * fx_rate / 10000, 1)
+        return {
+            "minWan": wan,
+            "maxWan": wan,
+            "display": f"约 ¥{wan}万 (国际/非居民档 {cur} ${int(v):,})",
+            "note": f"国际申请人群档位口径（非州内居民档）；{fx_note}",
+        }
+
+    def is_na_candidate_total(m: re.Match[str]) -> bool:
+        before = text[max(0, m.start() - 20):m.start()]
+        if re.search(r"(?:\b(?:Fall|Spring|Summer|Winter)|第?[一二三四]\s*学期)\s*$", before, re.I):
+            return False
+        if is_program_total_dollar(text, m.start(), m.end()):
+            return True
+        after = text[m.end():m.end() + 16]
+        return bool(re.match(r"\s*/学年", after) and "（Fall" in text[m.end():m.end() + 60])
+
+    vals = [
+        (float(m.group(2).replace(",", "")), (m.group(1) or "USD").upper())
+        for m in matches
+        if float(m.group(2).replace(",", "")) >= 8000
+        and is_na_candidate_total(m)
+    ]
+    has_pair_labels = "本地生" in text and ("国际生" in text or "国际学生" in text)
+    if vals and not has_pair_labels:
+        v, cur = vals[0]
+        fx_rate = _CAD_RATE if cur == "CAD" else _USD_RATE
+        fx_note = _CAD_RATE_NOTE if cur == "CAD" else "汇率参考 1 USD≈7.2 CNY"
+        wan = round(v * fx_rate / 10000, 1)
+        return {
+            "minWan": wan,
+            "maxWan": wan,
+            "display": f"约 ¥{wan}万 (按{cur} ${int(v):,})" if cur == "CAD" else f"约 ¥{wan}万 (按${int(v):,})",
+            "note": fx_note,
+        }
+    if rates:
+        return pending
+    return None
+EXAM_KEYWORD_RE = re.compile(
+    r"(?<![A-Za-z])(?:IELTS|TOEFL|PTE)(?![A-Za-z])|雅思|托福|Duolingo|多邻国",
+    re.I,
+)
+
+
+def exam_segments(text: str, exam_pattern: str) -> list[tuple[str, str, str, int]]:
+    matches = list(EXAM_KEYWORD_RE.finditer(text))
+    segments: list[tuple[str, str, str]] = []
+    for i, m in enumerate(matches):
+        if not re.fullmatch(exam_pattern, m.group(0), re.I):
+            continue
+        start = m.end()
+        end = matches[i + 1].start() if i + 1 < len(matches) else len(text)
+        overall_end = end
+        clause_stop = re.search(r"[；;。\n]", text[start:end])
+        if clause_stop:
+            overall_end = start + clause_stop.start()
+        prefix = text[max(0, m.start() - 24):m.start()]
+        segments.append((text[start:overall_end], text[start:end], prefix, m.start()))
+    return segments
+
+
+def _is_ielts_band(val: float) -> bool:
+    return 4.5 <= val <= 9.0 and abs(val * 2 - round(val * 2)) < 1e-9
+
+
+def _is_advisory_segment(text: str, start_pos: int, overall_seg: str) -> bool:
+    clause_start = max(
+        text.rfind("。", 0, start_pos),
+        text.rfind("；", 0, start_pos),
+        text.rfind("\n", 0, start_pos),
+    ) + 1
+    prefix = text[clause_start:start_pos]
+    labels = list(re.finditer(r"(?:建议|指导线|指导性)[^。；\n]{0,4}[:：]", prefix))
+    if labels:
+        after_label = prefix[labels[-1].end():]
+        if re.search(r"(?:但|然而|不过|而)[^。；\n]{0,16}(?:强制|必须|必需|要求|硬(?:性)?)", after_label):
+            return False
+        return True
+    return bool(re.search(r"(?:建议|指导线|指导性)[^。；\n]{0,4}[:：]", overall_seg[:16]))
+
+
+def has_no_hard_language_min(text: str, exam: str | None = None) -> bool:
     if not text:
+        return False
+    clauses = [c for c in re.split(r"[；;。\n]", text) if c.strip()]
+    has_prog_min = any(
+        (re.search(r"(?:本项目|该项目|项目|专业)[^；;。]{0,15}(?:要求|最低)", c)
+         or re.search(r"requires?\s+|minimum\s*(?:of\s*)?", c, re.I))
+        and re.search(r"(?:IELTS|雅思|TOEFL|托福)[^\d]{0,6}\d", c, re.I)
+        for c in clauses
+    )
+    for c in clauses:
+        m = re.search(
+            r"无硬性最低|无最低分要求|不设(?:全校)?最低分|没有最低分要求|no\s+(?:hard\s+|official\s+)?minimum\b",
+            c,
+            re.I,
+        )
+        if not m:
+            continue
+        before_m = c[:m.start()]
+        has_ielts_before = bool(re.search(r"IELTS|雅思", before_m, re.I))
+        has_toefl_before = bool(re.search(r"TOEFL|托福", before_m, re.I))
+        applies_to = None
+        if has_toefl_before and not has_ielts_before:
+            applies_to = "toefl"
+        elif has_ielts_before and not has_toefl_before:
+            applies_to = "ielts"
+        if exam and applies_to and applies_to != exam:
+            continue
+        if ("全校" in c or "university level" in c.lower()) and has_prog_min:
+            continue
+        return True
+    return False
+
+
+def infer_ielts_min(text: str) -> tuple[float | None, float | None]:
+    if not text or has_no_hard_language_min(text, "ielts"):
         return None, None
     overall = None
     sub = None
-    m = re.search(r"(?:IELTS|雅思)[^\n；。]{0,24}?(\d(?:\.\d)?)", text, re.I)
-    if m:
-        val = float(m.group(1))
-        if 4.5 <= val <= 9.0:
-            overall = val
-    m2 = re.search(r"(?:单项|各项|四项)[^\d]{0,8}(\d(?:\.\d)?)", text)
-    if m2:
-        val = float(m2.group(1))
-        if 4.5 <= val <= 9.0:
-            sub = val
+    for overall_seg, full_seg, prefix, pos in exam_segments(text, r"IELTS|雅思"):
+        if re.search(r"(?:平均|均分)[^；;。]{0,20}$", prefix):
+            continue
+        if _is_advisory_segment(text, pos, overall_seg):
+            continue
+        if overall is None:
+            for m in re.finditer(r"(?<!\d)(\d(?:\.\d)?)(?![\d.年月日])", overall_seg):
+                if re.search(r"(?:单项|各项|四项)[^\d]{0,8}$", overall_seg[:m.start()]):
+                    continue
+                val = float(m.group(1))
+                if _is_ielts_band(val):
+                    overall = val
+                    break
+        if sub is None:
+            m2 = re.search(r"(?:单项|各项|四项)[^\d]{0,8}(\d(?:\.\d)?)(?![\d.])", full_seg)
+            if m2:
+                val = float(m2.group(1))
+                if _is_ielts_band(val):
+                    sub = val
+    if overall is None and sub is not None and "待核" not in text:
+        overall = sub
     return overall, sub
 
 def infer_toefl_min(text: str) -> int | None:
-    if not text:
+    if not text or has_no_hard_language_min(text, "toefl"):
         return None
-    m = re.search(r"(?:TOEFL|托福)[^\d]{0,20}(\d{2,3})", text, re.I)
-    if m:
-        val = int(m.group(1))
-        if 60 <= val <= 120:
-            return val
+    for overall_seg, _, prefix, pos in exam_segments(text, r"TOEFL|托福"):
+        if re.search(r"(?:平均|均分)[^；;。]{0,20}$", prefix):
+            continue
+        if _is_advisory_segment(text, pos, overall_seg):
+            continue
+        for m in re.finditer(r"(?<![\d.])(\d{2,3})(?!\d)", overall_seg):
+            before = overall_seg[:m.start()]
+            after = overall_seg[m.end():]
+            if before and before[-1] in "-–—":
+                continue
+            if re.match(r"\s*分制", after) or re.search(r"(?:代码|送分码|系码|机构码)[^，。；、]{0,12}$", before) or re.search(r"满分\s*$", before):
+                continue
+            val = int(m.group(1))
+            if 60 <= val <= 120:
+                return val
     return None
 
 def infer_test_policy(text: str) -> str:
     if not text:
         return "待核"
-    if any(k in text for k in ["不要求", "无需", "不适用", "exempt", "免考"]):
+    lower = text.lower()
+    if re.search(r"未列明[^；。]{0,12}强制要求|未明确是否必须", text):
+        return "待核"
+    no_waiver = bool(re.search(
+        r"不可豁免|不提供豁免|无豁免|不能豁免|不豁免|不接受(?:任何)?豁免"
+        r"|waivers?\s+(?:is\s+|are\s+)?not\s+available|no\s+waiver|not\s+waivable"
+        r"|not\s+eligible\s+for\s+(?:a\s+)?waiver|cannot\s+be\s+waived|do\s+not\s+waive",
+        lower,
+    ))
+    if no_waiver:
+        if any(k in text for k in ["必需", "必须", "强制", "强烈优先", "必交"]) or "required" in lower:
+            if not any(k in text for k in ["不要求", "不强制", "非必需", "非强制"]) and "not required" not in lower:
+                return "必需"
+        return "待核"
+    cleaned = re.sub(r"豁免[^；。，,]{0,8}不适用", "", text)
+    cleaned_en = re.sub(r"waivers?[^.;]{0,30}(?:not applicable|does not apply|do not apply)", "", cleaned, flags=re.I).lower()
+    if any(k in cleaned for k in ["不要求", "无需", "不适用", "exempt", "免考"]):
         return "免除/不要求"
-    if any(k in text for k in ["可选", "optional", "不强制", "waiver", "可豁免", "非必需"]):
+    if "自愿提交" in cleaned or "voluntary" in cleaned_en or "optional submission" in cleaned_en:
         return "可选/可豁免"
-    if any(k in text for k in ["必需", "必须", "required", "强制", "强烈优先"]):
-        if "可选" in text or "豁免" in text:
+    if any(k in cleaned for k in ["可选", "optional", "不强制", "waiver", "可豁免", "非必需"]):
+        return "可选/可豁免"
+    if any(k in cleaned for k in ["必需", "必须", "required", "强制", "强烈优先"]):
+        if "可选" in cleaned or "豁免" in cleaned:
             return "可选/可豁免"
         return "必需"
-    if "待核" in text or "未公开" in text:
+    if "待核" in cleaned or "未公开" in cleaned:
         return "待核"
     return "待核"
 
@@ -400,8 +734,42 @@ def infer_deadline_status(intake_text: str, deadline_text: str, eu_availability:
     if eu_availability == "closed":
         return "已截止"
     joined = f"{intake_text} {deadline_text}"
-    if "已截止" in joined or "关闭" in joined and "满额后可能关闭" not in joined:
+    if "已截止" in joined or "已关闭" in joined:
         return "已截止"
+    today = datetime.date.today()
+    # Explicit close date or range end date already in the past (no "已关闭" wording needed).
+    for m in re.finditer(r"(?:(20\d{2})\s*年\s*)?(\d{1,2})\s*月\s*(\d{1,2})\s*日\s*(?:23:\d{2}\s*(?:PT|ET|UTC)?\s*)?\s*(?:关闭|截止|结束)", joined):
+        if m.group(1):
+            yr = int(m.group(1))
+        else:
+            prior_years = re.findall(r"(20\d{2})\s*年", joined[:m.start()])
+            yr = int(prior_years[-1]) if prior_years else today.year
+        try:
+            dt = datetime.date(yr, int(m.group(2)), int(m.group(3)))
+        except ValueError:
+            continue
+        if dt < today:
+            has_future_close = False
+            for fm in re.finditer(r"截止\s*(?:(20\d{2})\s*年\s*)?(\d{1,2})\s*月\s*(\d{1,2})\s*日|截止\s*(20\d{2})-(\d{1,2})-(\d{1,2})|(?:(20\d{2})\s*年\s*)?(\d{1,2})\s*月\s*(\d{1,2})\s*日\s*(?:\d{1,2}:\d{2}\s*)?截止", joined):
+                try:
+                    if fm.group(4):
+                        fdt = datetime.date(int(fm.group(4)), int(fm.group(5)), int(fm.group(6)))
+                    elif fm.group(8):
+                        fyr = int(fm.group(7)) if fm.group(7) else today.year
+                        fdt = datetime.date(fyr, int(fm.group(8)), int(fm.group(9)))
+                    else:
+                        fyr = int(fm.group(1)) if fm.group(1) else today.year
+                        fdt = datetime.date(fyr, int(fm.group(2)), int(fm.group(3)))
+                except ValueError:
+                    continue
+                if fdt >= today:
+                    has_future_close = True
+                    break
+            if not has_future_close:
+                return "已截止"
+    # Not recruiting in the current Fall 2027 cycle (next cohort later): not "当届有效".
+    if re.search(r"(?:Fall\s*2027|2027\s*秋(?:季)?)[^。；]{0,12}(?:预计)?(?:不招生|不接收申请|不接受申请)", joined):
+        return "待核"
     if "滚动" in joined or "rolling" in joined.lower():
         return "滚动招生"
     if "2027" in joined or "2026-" in joined or "2027-" in joined:
@@ -409,6 +777,17 @@ def infer_deadline_status(intake_text: str, deadline_text: str, eu_availability:
     return "待核"
 
 def infer_discipline_tag(raw: str, name: str) -> str:
+    # A named degree takes priority over incidental skills and career tracks in raw tags.
+    # "stat" in "estate" and analytics coursework in retailing are not BA degrees.
+    title = name.strip().lower()
+    if re.search(r"^(?:master (?:in|of) management|mim)\s*(?:[（(](?:mim|mm|mmgt)[）)]|$)", title):
+        return "管理与商业"
+    if re.search(r"\bmanagement in retailing\b", title):
+        return "管理与商业"
+    if re.search(r"\b(?:mps|master of professional studies) in real estate\b", title):
+        return "交叉商科/其他"
+    if re.search(r"\b(?:ms|msc|master of science) in computer science\s*(?:[（(]m?s?cs[）)])?$", title):
+        return "信息与科技管理"
     s = f"{raw} {name}".lower()
     if any(k in s for k in ["fin", "金融", "mif", "risk", "asset", "wealth", "fintech"]):
         return "金融与投资"
@@ -432,6 +811,9 @@ def main() -> None:
     cases_list: list[dict[str, Any]] = []
     sources_map: dict[str, dict[str, Any]] = {}
 
+    def register_sources(raw: str, title: str, checked: str, usage: str) -> list[str]:
+        return [register_source(u, title, checked, usage) for u in source_urls(raw)]
+
     def register_source(url: str, title: str = "", checked: str = "", evidence_class: str = "official") -> str:
         u = url.strip()
         if not u or not u.startswith("http"):
@@ -445,10 +827,27 @@ def main() -> None:
                 "host": host,
                 "title": title or host,
                 "checkedAt": checked or "",
-                "evidenceClass": evidence_class,
+                "uses": [],
+                "evidenceClass": "unknown",
             }
         elif not sources_map[sid]["checkedAt"] and checked:
             sources_map[sid]["checkedAt"] = checked
+        record = sources_map[sid]
+        record["uses"] = sorted(set(record["uses"]) | {evidence_class})
+        # A catalog entry alone says nothing about authority.
+        host = record["host"].lower()
+        if "case" in record["uses"]:
+            record["evidenceClass"] = "case"
+        elif "official" in record["uses"]:
+            record["evidenceClass"] = "official"
+        if host == "login.microsoftonline.com":
+            record["evidenceClass"] = "unknown"
+        if any(host == d or host.endswith("." + d) for d in (
+            "reddit.com", "compassedu.hk", "xdf.cn", "chasedream.com", "jjl.cn",
+            "quantnet.com", "sohu.com", "middlebury.cn", "beehiiv.com", "igo.cn",
+            "gmatclub.com", "study-in-europe.net",
+        )):
+            record["evidenceClass"] = "third_party"
         return sid
 
     # ─────────────────────────────────────────────────────────
@@ -457,7 +856,7 @@ def main() -> None:
     na_root = RAW_BASE / "north-america"
     na_sources = json.load(open(na_root / "sources.json", encoding="utf-8"))
     for s in na_sources:
-        register_source(s.get("url", ""), s.get("host", ""), "2026-12", "official")
+        register_sources(s.get("url", ""), s.get("host", ""), "2026-12", "official")
 
     na_schools = json.load(open(na_root / "schools.json", encoding="utf-8"))
     for s in na_schools:
@@ -499,17 +898,11 @@ def main() -> None:
         checked = prov.get("fieldsVerifiedAt") or prov.get("pageVerifiedAt") or ""
         sids = []
         for u in adm.get("sources") or []:
-            x = register_source(u, "", checked, "official")
-            if x:
-                sids.append(x)
+            sids.extend(register_sources(u, "", checked, "official"))
         if prov.get("sourceUrl"):
-            x = register_source(prov["sourceUrl"], "", checked, "official")
-            if x and x not in sids:
-                sids.append(x)
+            sids.extend(register_sources(prov["sourceUrl"], "", checked, "official"))
         for u in outc.get("sources") or []:
-            x = register_source(u, "", checked, "official")
-            if x and x not in sids:
-                sids.append(x)
+            sids.extend(register_sources(u, "", checked, "official"))
 
         tuition_raw = clean_text(deliv.get("tuitionAndCosts2027"))
         ielts_min, ielts_sub = infer_ielts_min(clean_text(adm.get("englishProficiency")))
@@ -590,7 +983,7 @@ def main() -> None:
             "provenance": {
                 "checkedAt": checked,
                 "sourceUrl": prov.get("sourceUrl") or "",
-                "sourceIds": list(dict.fromkeys(sids))[:8],
+                "sourceIds": sids,
                 "ruleCount": 0,
                 "caseCount": 0,
             },
@@ -608,9 +1001,7 @@ def main() -> None:
         checked = prov.get("fieldsVerifiedAt") or prov.get("pageVerifiedAt") or ""
         sids = []
         if prov.get("sourceUrl"):
-            x = register_source(prov["sourceUrl"], "", checked, "official")
-            if x:
-                sids.append(x)
+            sids.extend(register_sources(prov["sourceUrl"], "", checked, "official"))
         disp_raw = clean_text(p.get("discipline"))
         elig = clean_text(adm.get("directBachelorEligibility"))
         ver_status = "待核验" if "待核" in elig else "已核验"
@@ -648,7 +1039,7 @@ def main() -> None:
             "format": "全日制博士（直博）",
             "teachingLanguage": "英语",
             "stem": "",
-            "tuition": {"minWan": 0, "maxWan": 0, "display": "全奖资助/待核", "note": clean_text(fund.get("tuitionWaiverAndStipend"))[:60]},
+            "tuition": phd_tuition_from_funding(fund),
             "tuitionRaw": clean_text(fund.get("tuitionWaiverAndStipend")) or clean_text(fund.get("guaranteeAndDuration")),
             "admissions": {
                 "gpaHard": clean_text(adm.get("gpaRequirement")),
@@ -687,7 +1078,7 @@ def main() -> None:
             "provenance": {
                 "checkedAt": checked,
                 "sourceUrl": prov.get("sourceUrl") or "",
-                "sourceIds": sids[:8],
+                "sourceIds": sids,
                 "ruleCount": 0,
                 "caseCount": 0,
             },
@@ -701,7 +1092,7 @@ def main() -> None:
     eu_root = RAW_BASE / "europe"
     eu_sources = json.load(open(eu_root / "sources.json", encoding="utf-8"))
     for s in eu_sources:
-        register_source(s.get("url", ""), s.get("host", ""), "2026-12-14", "official")
+        register_sources(s.get("url", ""), s.get("host", ""), "2026-12-14", "catalog")
 
     eu_schools = json.load(open(eu_root / "schools.json", encoding="utf-8"))
     for s in eu_schools:
@@ -738,9 +1129,7 @@ def main() -> None:
             continue
         r_sids = []
         for u in r.get("sources") or []:
-            x = register_source(u, r.get("sourceTitle", ""), r.get("checkedOn", ""), "official")
-            if x:
-                r_sids.append(x)
+            r_sids.extend(register_sources(u, r.get("sourceTitle", ""), r.get("checkedOn", ""), "official"))
         rules_by_program[pid].append({
             "id": r["id"],
             "programId": pid,
@@ -767,16 +1156,20 @@ def main() -> None:
     eu_cases = json.load(open(eu_root / "cases_and_partnerships.json", encoding="utf-8"))
     case_count_by_prog: Counter[str] = Counter()
     for c in eu_cases:
-        pid = c.get("programId") or c.get("candidateProgramId") or ""
+        pid = c.get("programId") or ""
+        confirmed = bool(pid and c.get("evidenceType") in {"案例", "第三方机构录取案例"}
+                         and c.get("verificationStatus") in {"已核实", "已核对公开自报", "已核对公开披露"})
         c_sids = []
         for u in c.get("sources") or []:
-            x = register_source(u, "岭院公开升学/合作资料", c.get("verifiedAt", ""), "case")
-            if x:
-                c_sids.append(x)
+            c_sids.extend(register_sources(u, "公开案例或合作参考", c.get("verifiedAt", ""), "case"))
         cases_list.append({
             "id": c["id"],
             "schoolId": c.get("schoolId") or "",
             "programId": pid,
+            "candidateProgramId": c.get("candidateProgramId") or "",
+            "isProgramCase": confirmed,
+            "thirdParty": "第三方" in (c.get("evidenceClass") or "")
+                          or any(sources_map[sid]["evidenceClass"] == "third_party" for sid in c_sids),
             "evidenceType": c.get("evidenceType") or "案例",
             "verificationStatus": c.get("verificationStatus") or "待核",
             "relationshipType": c.get("relationshipType") or "",
@@ -791,7 +1184,7 @@ def main() -> None:
             "sourceIds": c_sids,
             "anonymized": True,
         })
-        if pid:
+        if confirmed:
             case_count_by_prog[pid] += 1
 
     eu_programs = json.load(open(eu_root / "programs.json", encoding="utf-8"))
@@ -808,13 +1201,9 @@ def main() -> None:
         checked = prov.get("fieldsVerifiedAt") or prov.get("pageVerifiedAt") or ""
         sids = []
         for u in adm.get("sources") or []:
-            x = register_source(u, "", checked, "official")
-            if x:
-                sids.append(x)
+            sids.extend(register_sources(u, "", checked, "official"))
         if prov.get("sourceUrl"):
-            x = register_source(prov["sourceUrl"], "", checked, "official")
-            if x and x not in sids:
-                sids.append(x)
+            sids.extend(register_sources(prov["sourceUrl"], "", checked, "official"))
         tuition_raw = clean_text(deliv.get("tuitionAndCosts2027"))
         ielts_min, ielts_sub = infer_ielts_min(clean_text(adm.get("englishProficiency")))
         toefl_min = infer_toefl_min(clean_text(adm.get("englishProficiency")))
@@ -828,6 +1217,9 @@ def main() -> None:
         lingnan_obj = None
         if ln and any(clean_text(ln.get(k)) for k in ["relationshipSummary", "caseSummary", "fitAnalysis"]):
             lingnan_obj = {
+                "supported": any("lingnan.sysu.edu.cn/" in clean_text(ln.get(k))
+                                 for k in ("relationshipSummary", "evidenceStatus"))
+                             and not clean_text(ln.get("evidenceStatus")).startswith("未核实"),
                 "relationship": clean_text(ln.get("relationshipSummary")),
                 "caseSummary": clean_text(ln.get("caseSummary")),
                 "fitAnalysis": clean_text(ln.get("fitAnalysis")),
@@ -904,7 +1296,7 @@ def main() -> None:
             "provenance": {
                 "checkedAt": checked,
                 "sourceUrl": prov.get("sourceUrl") or "",
-                "sourceIds": list(dict.fromkeys(sids))[:8],
+                "sourceIds": sids,
                 "ruleCount": len(rules_by_program.get(pid, [])),
                 "caseCount": case_count_by_prog.get(pid, 0),
             },
@@ -922,9 +1314,7 @@ def main() -> None:
         checked = prov.get("fieldsVerifiedAt") or prov.get("pageVerifiedAt") or ""
         sids = []
         if prov.get("sourceUrl"):
-            x = register_source(prov["sourceUrl"], "", checked, "official")
-            if x:
-                sids.append(x)
+            sids.extend(register_sources(prov["sourceUrl"], "", checked, "official"))
         disp_raw = clean_text(p.get("discipline"))
         elig = clean_text(adm.get("directBachelorEligibility"))
         ver_status = "待核验" if "待核" in elig else "已核验"
@@ -962,7 +1352,7 @@ def main() -> None:
             "format": "全日制博士（直博）",
             "teachingLanguage": "英语",
             "stem": "",
-            "tuition": {"minWan": 0, "maxWan": 0, "display": "奖学金/免学费待核", "note": ""},
+            "tuition": phd_tuition_from_funding(fund),
             "tuitionRaw": clean_text(fund.get("tuitionWaiverAndStipend")) or clean_text(fund.get("guaranteeAndDuration")),
             "admissions": {
                 "gpaHard": clean_text(adm.get("gpaRequirement")),
@@ -1001,7 +1391,7 @@ def main() -> None:
             "provenance": {
                 "checkedAt": checked,
                 "sourceUrl": prov.get("sourceUrl") or "",
-                "sourceIds": sids[:8],
+                "sourceIds": sids,
                 "ruleCount": len(rules_by_program.get(pid, [])),
                 "caseCount": case_count_by_prog.get(pid, 0),
             },
@@ -1107,9 +1497,7 @@ def main() -> None:
         checked = clean_text(r.get("查阅日"))
         base_url = clean_text(r.get("来源"))
         if base_url:
-            x = register_source(base_url, f"{sch.get('nameZh','')} {prog_name}", checked, "official")
-            if x:
-                sids.append(x)
+            sids.extend(register_sources(base_url, f"{sch.get('nameZh','')} {prog_name}", checked, "official"))
 
         sections = []
         if scoped_path(route):
@@ -1126,9 +1514,7 @@ def main() -> None:
             ev_url = clean_text(ev.get("source"))
             ev_chk = clean_text(ev.get("checked")) or checked
             if ev_url:
-                x = register_source(ev_url, ev.get("section", ""), ev_chk, "official")
-                if x and x not in sids:
-                    sids.append(x)
+                sids.extend(register_sources(ev_url, ev.get("section", ""), ev_chk, "official"))
             for fk, fv in (ev.get("fields") or {}).items():
                 if sections and fk not in {"学费", "学制", "学位类型", "校区", "修读", "授课语言"}:
                     continue
@@ -1160,9 +1546,28 @@ def main() -> None:
         exam_raw = mf("统考初试", "考试", "考核", "考试方式")
         ielts_min, ielts_sub = infer_ielts_min(lang_raw)
         toefl_min = infer_toefl_min(lang_raw)
+        sids = list(dict.fromkeys(sids))
+        # Keep scoped alternatives out of numeric eligibility thresholds.
+        def scoped_notes(pattern: str) -> str:
+            notes = []
+            for ev in evs:
+                for key, value in ev["fields"].items():
+                    if key not in merged_fields or not re.search(pattern, key):
+                        continue
+                    status = "已核验" if evidence_status(ev) == "verified" else "待核验"
+                    refs = [str(sids.index(src_id_for_url(u)) + 1) for u in source_urls(ev.get("source"))]
+                    citation = "来源 " + "、".join(refs) if refs else "来源待核"
+                    notes.append(f"【{ev['scope']} · {status} · {key} · {citation}】{value}")
+            return "；".join(dict.fromkeys(notes))
+
+        english_notes = scoped_notes("英语|截止与语言|^语言|标化和语言")
         dur_raw = mf("学制")
         is_doc = "直博" in route or "硕博" in route
-        dl_text = "；".join(f"{e['label']} {e['date']} {e['time']}" for e in events) if events else mf("截止", "申请窗口", "时间", "申请轮次")
+        dl_text = "；".join(f"{e['label']} {e['date']} {e['time']}" for e in events)
+        # Display annotations must never change deadline eligibility.
+        status_text = dl_text or mf("截止", "申请窗口", "时间", "申请轮次")
+        extra_dates = scoped_notes("四轮申请截止|全日制轮次|学制与轮次|截止与语言|材料与截止|资格与申请窗口")
+        dl_text = "；".join(filter(None, [status_text, extra_dates]))
         reviewed = evs and all(evidence_status(ev) == "verified" for ev in evs)
         ver_status = "已核验" if reviewed else "待核验"
         display_title = f"{name_en} ({name_zh})" if name_en and name_en != name_zh else name_zh
@@ -1191,7 +1596,7 @@ def main() -> None:
             "focusLevel": "重点关注" if (sc_code in AO_FOCUS_SCHOOLS and evs) else ("有条件关注" if evs else "待核验"),
             "riskNotes": mf("截止冲突"),
             "intake": clean_text(r.get("适用期")) + (" " + mf("入学季") if mf("入学季") else ""),
-            "deadlineStatus": infer_deadline_status(clean_text(r.get("适用期")), dl_text),
+            "deadlineStatus": infer_deadline_status(clean_text(r.get("适用期")), status_text),
             "durationText": dur_raw or "待核",
             "durationMonths": parse_duration_months(dur_raw),
             "campus": mf("校区") or region,
@@ -1207,7 +1612,7 @@ def main() -> None:
                 "gpaCompetitive": "",
                 "majorRestriction": mf("背景", "范围", "限报") or ("" if sections else clean_text(r.get("说明"))),
                 "prerequisites": "",
-                "english": lang_raw,
+                "english": english_notes,
                 "ieltsMin": ielts_min,
                 "ieltsSubMin": ielts_sub,
                 "toeflMin": toefl_min,
@@ -1223,7 +1628,9 @@ def main() -> None:
                 "evidenceExcerpt": "" if sections else clean_text(r.get("说明")),
             },
             "curriculum": {
-                "overview": mf("开课", "学分", "联合培养", "方向规则", "版本"),
+                "overview": "；".join(filter(None, [
+                    mf("开课", "学分", "联合培养", "方向规则", "版本"), scoped_notes("^课程"),
+                ])),
                 "practicum": mf("后续选拔", "复试"),
                 "classProfile": "",
             },
@@ -1239,13 +1646,21 @@ def main() -> None:
             "provenance": {
                 "checkedAt": checked,
                 "sourceUrl": base_url,
-                "sourceIds": list(dict.fromkeys(sids))[:8],
+                "sourceIds": sids,
                 "ruleCount": 0,
                 "caseCount": 0,
             },
             "events": events,
-            "lingnan": {"relationship": "岭南学院本院/同校路径", "caseSummary": "", "fitAnalysis": clean_text(r.get("说明")), "evidenceStatus": "官方通知"} if sc_code == "S34" else None,
+            "lingnan": {"supported": True, "relationship": "岭南学院本院/同校路径", "caseSummary": "", "fitAnalysis": clean_text(r.get("说明")), "evidenceStatus": "官方通知"} if sc_code == "S34" else None,
         })
+
+    for program in programs_list:
+        prov = program["provenance"]
+        urls = source_urls(prov["sourceUrl"])
+        prov["sourceUrl"] = urls[0] if urls else ""
+        prov["sourceIds"] = list(dict.fromkeys(
+            [src_id_for_url(u) for u in urls] + prov["sourceIds"]
+        ))
 
     # Write canonical files
     schools_out = sorted(schools_map.values(), key=lambda x: (x["region"], x["nameEn"]))
@@ -1257,7 +1672,7 @@ def main() -> None:
         "doctoralCount": sum(1 for p in programs_list if p["kind"] == "doctoral"),
         "verifiedCount": sum(1 for p in programs_list if p["verificationStatus"] == "已核验"),
         "ruleCount": sum(len(v) for v in rules_by_program.values()),
-        "caseCount": len(cases_list),
+        "caseCount": sum(case_count_by_prog.values()),
         "sourceCount": len(sources_map),
         "byRegion": dict(Counter(p["region"] for p in programs_list)),
         "byCountry": dict(Counter(p["country"] for p in programs_list)),

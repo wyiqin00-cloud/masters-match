@@ -8,7 +8,17 @@ LABELS = {"national_exam": "统考", "recommendation_exemption": "推免"}
 def teaching_language(field: str, description: str) -> str:
     """Only project-wide statements count, not test waivers or individual tracks."""
     if field and field.strip():
-        return field.strip()
+        parts = {s.strip() for s in re.split(r"[；;]", field) if s.strip()}
+        if len(parts) == 1:
+            return parts.pop()
+        aliases = {"英语": "英语", "英文": "英语", "中文": "中文", "汉语": "中文"}
+        values = set()
+        for part in parts:
+            m = re.fullmatch(r"全?(中文|汉语|英文|英语)(?:授课|教学)?", part)
+            if not m:
+                return "待核"
+            values.add(aliases[m[1]])
+        return values.pop() if len(values) == 1 else "待核"
     languages = set()
     for clause in re.split(r"[，,；;。\n]", description or ""):
         match = re.fullmatch(r"(?:本项目|该项目|课程)?(?:采用|使用)?全?(英语|英文|中文|汉语)(?:授课|教学)", clause.strip())

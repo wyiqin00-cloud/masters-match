@@ -1,10 +1,13 @@
+import { matchesRegions } from "./regions";
 import { getData } from "./data";
+import { classifyFeeStatus } from "./fee-status";
 import { findCityForSchool } from "./agent/cities";
 import { estimateAnnualLivingWan, estimateTotalCostWan } from "./agent/sandbox-shared";
 import { computeLocalHeuristic, evaluateSystemOne } from "./decision-provider";
 import { generateStructuredExplanation } from "./llm-service";
 import { assessEligibility, deriveCompetitiveness } from "./eligibility";
 import { evaluateRulesDeterministic } from "./rule-engine";
+import type { AIConfig } from "./ai";
 import type {
   DiagnosisReport,
   DiscoverResultItem,
@@ -44,7 +47,7 @@ function usableCareerEvidence(raw: string): string | null {
 export async function diagnoseProgram(
   programId: string,
   profile: StudentProfile,
-  options?: { useRemoteAI?: boolean }
+  options?: { useRemoteAI?: boolean; byok?: AIConfig }
 ): Promise<DiagnosisReport | null> {
   const { programById, rulesByProgram } = getData();
   const program = programById.get(programId);
@@ -60,7 +63,8 @@ export async function diagnoseProgram(
     program,
     profile,
     ruleRes.hardRequirements,
-    useRemote
+    useRemote,
+    options?.byok
   );
   const eligibility = assessEligibility(ruleRes.hardRequirements);
   const competitiveness = deriveCompetitiveness(signals, eligibility.status);
@@ -71,7 +75,7 @@ export async function diagnoseProgram(
     profile,
     ruleRes.hardRequirements,
     signals,
-    { useRemoteAI: useRemote }
+    { useRemoteAI: useRemote, byok: options?.byok }
   );
 
   // Goal fit matrix (NEVER infer unstated preferences)
@@ -92,7 +96,7 @@ export async function diagnoseProgram(
     });
   } else {
     if (pref.targetRegions.length > 0) {
-      const hit = pref.targetRegions.includes(program.region);
+      const hit = matchesRegions(pref.targetRegions, program);
       dimensions.push({
         label: "目标地区",
         status: hit ? "契合" : "冲突",
@@ -103,7 +107,14 @@ export async function diagnoseProgram(
     }
     if (pref.budgetMaxWan !== null) {
       const includeLiving = Boolean(pref.budgetIncludeLiving);
-      if (program.tuition.minWan === null) {
+      const fee = classifyFeeStatus({
+        display: program.tuition.display,
+        note: program.tuition.note,
+        tuitionWan: program.tuition.minWan,
+        kind: program.kind,
+      });
+      const budgetTuition = fee.budgetWan;
+      if (budgetTuition === null) {
         dimensions.push({
           label: "学费预算",
           status: "项目待核",
@@ -113,7 +124,7 @@ export async function diagnoseProgram(
         });
       } else if (includeLiving) {
         const estimate = estimateTotalCostWan(
-          program.tuition.minWan,
+          budgetTuition,
           estimateAnnualLivingWan(
             findCityForSchool(program.schoolId, program.country),
             program.country
@@ -143,7 +154,7 @@ export async function diagnoseProgram(
             }（含生活费）`,
           });
         }
-      } else if (program.tuition.minWan <= pref.budgetMaxWan) {
+      } else if (budgetTuition <= pref.budgetMaxWan) {
         dimensions.push({
           label: "学费预算",
           status: "契合",

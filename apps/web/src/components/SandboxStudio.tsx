@@ -1,6 +1,7 @@
 "use client";
 
-import { EvaluationDraft } from "@/lib/agent/evaluation-draft";
+import { regionLabel, selectedRegions, toggleRegion } from "@/lib/agent/sandbox-shared";
+import { EvaluationDraft, changedFiltersFor } from "@/lib/agent/evaluation-draft";
 
 import React, { useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
@@ -17,6 +18,7 @@ import {
   Send,
   Shuffle,
   SlidersHorizontal,
+  X,
 } from "lucide-react";
 import { useApp } from "./AppContext";
 import { DiaryProfileModal } from "./sandbox/DiaryProfileModal";
@@ -58,6 +60,12 @@ import {
   mergeSandboxIntoProfile,
   SANDBOX_STORAGE_KEY,
 } from "@/lib/profile-sync";
+import {
+  aiBlockedMessage,
+  isAIBlockedRequest,
+  buildAIRequestBase,
+  useModelSettings,
+} from "@/lib/model-settings";
 import type {
   AgentProfileState,
   AgentTurnQuestion,
@@ -77,8 +85,25 @@ interface Props {
 }
 
 export function SandboxStudio({ initialEvaluation, atlasSchools, toolsAvailable, aiDisplayName }: Props) {
-  const { profile, setProfile } = useApp();
-  const [screen, setScreen] = useState<Screen>("intro");
+  const {
+    profile,
+    setProfile,
+    hasSavedProfile,
+    compareIds,
+    setCompareOpen,
+  } = useApp();
+  const { settings: modelSettings } = useModelSettings();
+  // The user's model choice (#63) decides whether model-backed tools can run:
+  // rules mode never calls a model; personal mode is ready whenever its config
+  // is complete (a missing key surfaces guidance inside the tool instead).
+  const effectiveToolsAvailable =
+    modelSettings.mode === "rules"
+      ? false
+      : toolsAvailable || modelSettings.mode === "personal";
+  const toolsUnavailableNote =
+    modelSettings.mode === "rules"
+      ? "已在「设置 → AI 模型」选择「仅使用规则匹配」，依赖模型的申请工具不发起调用。可到设置页更换模式。"
+      : undefined;  const [screen, setScreen] = useState<Screen>("intro");
   const hydratedRef = useRef(false);
   // 开场幕布（OpeningCurtain）掀起时才开始播放首页入场动画，形成无缝交接。
   // viaCurtain 区分两种入场：紧接幕布 → 整页落定 + 只补新元素；独立进入 → 完整入场。
@@ -87,6 +112,7 @@ export function SandboxStudio({ initialEvaluation, atlasSchools, toolsAvailable,
   const [state, setState] = useState<SandboxState>(DEFAULT_SANDBOX_STATE);
   const [evaluation, setEvaluation] = useState<SandboxEvaluation>(initialEvaluation);
   const [evaluationError, setEvaluationError] = useState<{ retry: () => void } | null>(null);
+  const [changedFilters, setChangedFilters] = useState<string[]>([]);
   const [prevCount, setPrevCount] = useState<number>(initialEvaluation.matchedCount);
   const [insightText, setInsightText] = useState<string>(initialEvaluation.insight);
   const [insightBusy, setInsightBusy] = useState(false);
@@ -95,6 +121,9 @@ export function SandboxStudio({ initialEvaluation, atlasSchools, toolsAvailable,
   const [showCustomSchool, setShowCustomSchool] = useState(false);
   const [resumeNote, setResumeNote] = useState("");
   const [sliderDraftBudget, setSliderDraftBudget] = useState<number>(DEFAULT_SANDBOX_STATE.budgetWan);
+  // Welcome-back strip (#156): shown once per visit for returning users,
+  // dismissible, and reappears on the next visit — never persisted.
+  const [welcomeHidden, setWelcomeHidden] = useState(false);
 
   // Timeline puzzle
   const [activeTaskId, setActiveTaskId] = useState<string>("ielts");
@@ -185,12 +214,19 @@ export function SandboxStudio({ initialEvaluation, atlasSchools, toolsAvailable,
     if (hydratedRef.current) return;
     hydratedRef.current = true;
     try {
-      const raw = localStorage.getItem(SANDBOX_STORAGE_KEY);
+      const returning = location.hash.startsWith("#shortlist-");
+      if (returning) setScreen("summary");
+      const raw = (returning && sessionStorage.getItem(location.hash)) || localStorage.getItem(SANDBOX_STORAGE_KEY);
       if (!raw) return;
       const saved = JSON.parse(raw) as {
         state?: SandboxState;
         timelinePlacement?: Record<string, string>;
       };
+      if (returning && !saved.timelinePlacement) {
+        try {
+          saved.timelinePlacement = JSON.parse(localStorage.getItem(SANDBOX_STORAGE_KEY) ?? "{}").timelinePlacement;
+        } catch { /* A damaged timeline should not discard the shortlist. */ }
+      }
       if (saved.timelinePlacement && typeof saved.timelinePlacement === "object") {
         setTimelinePlacement(saved.timelinePlacement);
       }
@@ -199,7 +235,7 @@ export function SandboxStudio({ initialEvaluation, atlasSchools, toolsAvailable,
         if (merged.school === "其他" && merged.customSchool) {
           setShowCustomSchool(true);
         }
-        reEvaluate(merged, { resetPrevCount: true });
+        reEvaluate(merged, { resetPrevCount: true, restoring: true });
       }
     } catch {
       // ignore corrupted storage
@@ -241,6 +277,7 @@ export function SandboxStudio({ initialEvaluation, atlasSchools, toolsAvailable,
       askInsight?: string;
       overrideInsight?: string;
       resetPrevCount?: boolean;
+      restoring?: boolean;
       profileSlots?: Partial<Record<SlotKey, string>>;
     }
   ) => {
@@ -258,14 +295,18 @@ export function SandboxStudio({ initialEvaluation, atlasSchools, toolsAvailable,
       const data: SandboxEvaluation = await res.json();
       if (!request.current()) return;
       if (!Array.isArray(data.buckets) || !Number.isFinite(data.matchedCount)) throw new Error("evaluation");
+      const previous = draft.current.committed;
       if (!request.commit()) return;
       setState(nextState);
-      const baseProfile = mergeSandboxIntoProfile(profile, nextState);
-      setProfile(
-        options?.profileSlots
-          ? mergeAgentSlotsIntoProfile(baseProfile, options.profileSlots)
-          : baseProfile
-      );
+      if (!options?.restoring) {
+        const baseProfile = mergeSandboxIntoProfile(profile, nextState);
+        setProfile(
+          options?.profileSlots
+            ? mergeAgentSlotsIntoProfile(baseProfile, options.profileSlots)
+            : baseProfile
+        );
+      }
+      setChangedFilters(options?.resetPrevCount ? [] : changedFiltersFor(previous, nextState));
       setPrevCount(options?.resetPrevCount ? data.matchedCount : oldMatched);
       setEvaluation(data);
       setInsightText(options?.overrideInsight ?? data.insight);
@@ -279,6 +320,7 @@ export function SandboxStudio({ initialEvaluation, atlasSchools, toolsAvailable,
             state: nextState,
             evaluation: data,
             actionSummary: options.askInsight,
+            ...buildAIRequestBase(),
           }),
         })
           .then((r) => r.json())
@@ -319,7 +361,7 @@ export function SandboxStudio({ initialEvaluation, atlasSchools, toolsAvailable,
       s.language === "未考" ? "未考" : s.language === "中文项目" ? "看中文项目" : `雅思 ${s.language}`;
     if (s.hasInternship) slots.internships = "有相关实习";
     if (s.discipline !== "全部") slots.target_major = s.discipline;
-    if (s.regionFilter !== "全球") slots.regions_pref = s.regionFilter;
+    if (s.regionFilter !== "全球") slots.regions_pref = regionLabel(s);
     if (s.rankingFloor < 999) slots.ranking_floor = `QS 前 ${s.rankingFloor}`;
     if (s.budgetWan < 999) {
       slots.budget = `${s.budgetWan} 万（${s.includeLiving ? "含参考生活费" : "仅学费"}）`;
@@ -356,6 +398,20 @@ export function SandboxStudio({ initialEvaluation, atlasSchools, toolsAvailable,
     try {
       const nextTurn = turnCount + (shown ? 1 : 0);
       setTurnCount(nextTurn);
+      const aiParams = buildAIRequestBase();
+      if (isAIBlockedRequest(aiParams)) {
+        setMessages((prev) => [
+          ...prev,
+          {
+            id: `a-${Date.now()}-blocked`,
+            role: "agent",
+            text: aiBlockedMessage(aiParams.blocked),
+            createdAt: Date.now(),
+          },
+        ]);
+        setChatBusy(false);
+        return;
+      }
       const res = await fetch("/api/agent/turn", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
@@ -364,9 +420,23 @@ export function SandboxStudio({ initialEvaluation, atlasSchools, toolsAvailable,
           turnCount: nextTurn,
           lastAskedSlot: activeQuestion?.slot,
           lastUserMessage: text.trim(),
+          ...aiParams,
         }),
       });
-      const data: AgentTurnResponse = await res.json();
+      const data: (AgentTurnResponse & { error?: string }) = await res.json();
+      if (!res.ok) {
+        setMessages((prev) => [
+          ...prev,
+          {
+            id: `a-${Date.now()}-err`,
+            role: "agent",
+            text: data.error ?? "本轮对话失败，请稍后重试。",
+            createdAt: Date.now(),
+          },
+        ]);
+        setChatBusy(false);
+        return;
+      }
       const nextSlots = { ...baseState.slots, ...data.updated_slots };
       const nextSkipped = Array.from(
         new Set([...baseState.skipped, ...(data.skipped_slots ?? [])])
@@ -535,10 +605,19 @@ export function SandboxStudio({ initialEvaluation, atlasSchools, toolsAvailable,
   };
 
   const handleResumeUpload = async (file: File) => {
+    const aiParams = buildAIRequestBase();
+    if (isAIBlockedRequest(aiParams)) {
+      setResumeNote(aiBlockedMessage(aiParams.blocked));
+      return;
+    }
     setResumeNote("读取中...");
     try {
       const fd = new FormData();
       fd.append("file", file);
+      fd.set("useRemoteAI", String(aiParams.useRemoteAI));
+      if ("byok" in aiParams && aiParams.byok) {
+        fd.append("byok", JSON.stringify(aiParams.byok));
+      }
       const res = await fetch("/api/extract-profile", { method: "POST", body: fd });
       const data = await res.json();
       if (!res.ok) throw new Error(data.error || "解析失败");
@@ -559,9 +638,13 @@ export function SandboxStudio({ initialEvaluation, atlasSchools, toolsAvailable,
         next.gpaBand = pct >= 90 ? "90+" : pct >= 85 ? "85-90" : pct >= 80 ? "80-85" : "<80";
       }
       if (p.eligibility.ieltsOverall) {
+        const e = p.eligibility;
+        const bands = [e.ieltsReading, e.ieltsWriting, e.ieltsListening, e.ieltsSpeaking].filter((v): v is number => v != null);
+        next.languageScore = { exam: "IELTS", overall: p.eligibility.ieltsOverall, lowestBand: bands.length ? Math.min(...bands) : undefined };
         next.language = p.eligibility.ieltsOverall >= 7 ? "7.0+" : "6.5";
       } else if (p.eligibility.toeflOverall) {
-        next.language = p.eligibility.toeflOverall >= 98 ? "7.0+" : "6.5";
+        next.languageScore = { exam: "TOEFL", overall: p.eligibility.toeflOverall };
+        next.language = p.eligibility.toeflOverall >= 100 ? "7.0+" : "6.5";
       }
       if (p.competitiveness.internships?.length) next.hasInternship = true;
       setResumeNote(`已填入 ${file.name}`);
@@ -590,7 +673,7 @@ export function SandboxStudio({ initialEvaluation, atlasSchools, toolsAvailable,
   };
 
   const runTool = async (kind: ToolKind) => {
-    if (!toolsAvailable) return;
+    if (!effectiveToolsAvailable) return;
     const reqId = toolReqId.current + 1;
     toolReqId.current = reqId;
     toolKindRef.current = kind;
@@ -609,7 +692,7 @@ export function SandboxStudio({ initialEvaluation, atlasSchools, toolsAvailable,
         language: state.language,
         internships: state.hasInternship ? "有相关实习" : "暂无",
         target_major: state.discipline,
-        regions_pref: state.regionFilter,
+        regions_pref: regionLabel(state),
         budget: state.budgetWan === 999 ? "不限" : `${state.budgetWan} 万`,
         career_goal:
           state.careerGoal === "return"
@@ -618,6 +701,13 @@ export function SandboxStudio({ initialEvaluation, atlasSchools, toolsAvailable,
               ? "留当地"
               : "读博",
       };
+      const toolAIParams = buildAIRequestBase();
+      if (isAIBlockedRequest(toolAIParams)) {
+        if (reqId !== toolReqId.current) return;
+        setToolError(aiBlockedMessage(toolAIParams.blocked));
+        setToolBusy(false);
+        return;
+      }
       const res = await fetch("/api/agent/tool", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
@@ -626,6 +716,7 @@ export function SandboxStudio({ initialEvaluation, atlasSchools, toolsAvailable,
           input: toolDrafts[kind],
           targetProgram: toolTarget,
           profile: profileSlots,
+          ...toolAIParams,
         }),
       });
       const data = await res.json().catch(() => ({}));
@@ -793,6 +884,7 @@ export function SandboxStudio({ initialEvaluation, atlasSchools, toolsAvailable,
                   <span className="text-rule-strong">·</span>
                   <Link
                     href="/atlas"
+                    prefetch={false}
                     className="hover:text-oxford underline underline-offset-4 decoration-rule-strong hover:decoration-oxford transition-colors"
                   >
                     世界地图
@@ -857,6 +949,54 @@ export function SandboxStudio({ initialEvaluation, atlasSchools, toolsAvailable,
             transition={{ duration: 0.4, ease: EASE }}
             className="max-w-[980px] mx-auto px-6 py-8 sm:py-14"
           >
+            {/* Welcome-back strip for returning users (#156) */}
+            {hasSavedProfile && profile.confirmed && !welcomeHidden && (
+              <div
+                role="status"
+                className="mb-6 flex flex-wrap items-center justify-between gap-x-4 gap-y-2.5 rounded-xl border border-brass-border bg-brass-soft/50 px-4 py-3"
+              >
+                <span className="text-[13.5px] text-ink-secondary leading-relaxed">
+                  <strong className="font-serif text-[15px] text-ink">
+                    {profile.nickname ? `${profile.nickname}，` : ""}欢迎回来！
+                  </strong>{" "}
+                  {compareIds.length > 0
+                    ? `上次你选了 ${compareIds.length} 个项目做对比，资料仍保存在本机。`
+                    : "上次的档案资料还在本机，可以继续选校。"}
+                </span>
+                <div className="flex flex-wrap items-center gap-2">
+                  {compareIds.length > 0 ? (
+                    <button
+                      onClick={() => setCompareOpen(true)}
+                      className="h-8 px-3.5 rounded-full bg-oxford text-paper-light text-[12.5px] font-medium hover:bg-oxford-hover transition-colors"
+                    >
+                      继续对比
+                    </button>
+                  ) : (
+                    <button
+                      onClick={() => setScreen("summary")}
+                      className="h-8 px-3.5 rounded-full bg-oxford text-paper-light text-[12.5px] font-medium hover:bg-oxford-hover transition-colors"
+                    >
+                      继续选校
+                    </button>
+                  )}
+                  <Link
+                    href="/profile"
+                    className="h-8 leading-8 px-3.5 rounded-full border border-rule bg-paper-card text-[12.5px] text-ink hover:border-oxford transition-colors"
+                  >
+                    编辑档案
+                  </Link>
+                  <button
+                    onClick={() => setWelcomeHidden(true)}
+                    aria-label="关闭欢迎提示"
+                    title="本次访问不再显示，下次访问仍会出现"
+                    className="text-ink-faint hover:text-ink transition-colors px-1"
+                  >
+                    <X className="w-3.5 h-3.5" />
+                  </button>
+                </div>
+              </div>
+            )}
+
             {/* Whisper-quiet single-line baseline summary */}
             <div className="flex flex-wrap items-center justify-between gap-3 pb-5 border-b border-rule/80 text-[14px]">
               <button
@@ -867,7 +1007,7 @@ export function SandboxStudio({ initialEvaluation, atlasSchools, toolsAvailable,
                 <span className="text-rule-strong">·</span>
                 <span>均分 {state.gpaBand}</span>
                 <span className="text-rule-strong">·</span>
-                <span>{state.language === "中文项目" ? "中文授课" : `雅思 ${state.language}`}</span>
+                <span>{state.language === "中文项目" ? "仅看已核实的中文授课项目" : `雅思 ${state.language}`}</span>
                 <span className="text-rule-strong">·</span>
                 <span>{discLabel}</span>
                 <span className="ml-1.5 text-oxford underline underline-offset-4 decoration-oxford/40 text-[13px]">
@@ -967,10 +1107,15 @@ export function SandboxStudio({ initialEvaluation, atlasSchools, toolsAvailable,
 
                       <div className="flex items-center gap-1">
                         <span className="text-ink-muted mr-1">语言</span>
+                        {state.language === "中文项目" && (
+                          <span role="status" className="text-xs text-ink-secondary">
+                            仅匹配已确认中文授课的项目。暂无结果时，请切换语言条件；授课语言待核的项目不计入。
+                          </span>
+                        )}
                         {(["未考", "6.5", "7.0+", "中文项目"] as LangStatus[]).map((l) => (
                           <button
                             key={l}
-                            onClick={() => reEvaluate({ ...draft.current.pending, language: l })}
+                            onClick={() => reEvaluate({ ...draft.current.pending, language: l, languageScore: undefined })}
                             className={cn(
                               "px-2.5 py-1 rounded-full tabular-nums transition-colors",
                               state.language === l
@@ -1018,14 +1163,15 @@ export function SandboxStudio({ initialEvaluation, atlasSchools, toolsAvailable,
                         ))}
                       </div>
                       <div className="flex flex-wrap items-center gap-1">
-                        <span className="text-ink-muted mr-1">地区</span>
+                        <span className="text-ink-muted mr-1">地区（可多选）</span>
                         {REGIONS.map((r) => (
                           <button
                             key={r.value}
-                            onClick={() => reEvaluate({ ...draft.current.pending, regionFilter: r.value })}
+                            aria-pressed={r.value === "全球" ? !selectedRegions(state).length : selectedRegions(state).includes(r.value)}
+                            onClick={() => reEvaluate(toggleRegion(draft.current.pending, r.value))}
                             className={cn(
                               "px-2.5 py-1 rounded-full transition-colors",
-                              state.regionFilter === r.value
+                              (r.value === "全球" ? !selectedRegions(state).length : selectedRegions(state).includes(r.value))
                                 ? "bg-brass text-white"
                                 : "text-ink-secondary hover:bg-paper-well"
                             )}
@@ -1428,6 +1574,7 @@ export function SandboxStudio({ initialEvaluation, atlasSchools, toolsAvailable,
                               </div>
                               <div className="text-[12.5px] text-ink-secondary mt-1.5">
                                 {card.tuitionDisplay} · {card.durationText}
+                                {card.languageNote && <span className="block mt-1 text-status-fail">{card.languageNote}</span>}
                               </div>
                             </div>
                             <button
@@ -1500,6 +1647,7 @@ export function SandboxStudio({ initialEvaluation, atlasSchools, toolsAvailable,
             setMapFilteredOnly={setMapFilteredOnly}
             openDrawer={openDrawer}
             removePick={removePick}
+            changedFilters={changedFilters}
             previousMatchedCount={prevCount}
           />
         )}
@@ -1535,8 +1683,13 @@ export function SandboxStudio({ initialEvaluation, atlasSchools, toolsAvailable,
         setToolOutput={setToolOutput}
         toolError={toolError}
         setToolError={setToolError}
-        toolsAvailable={toolsAvailable}
-        aiDisplayName={aiDisplayName}
+        toolsAvailable={effectiveToolsAvailable}
+        aiDisplayName={
+          modelSettings.mode === "personal"
+            ? `个人模型 ${modelSettings.model}`
+            : aiDisplayName
+        }
+        toolsUnavailableNote={toolsUnavailableNote}
         toolBusy={toolBusy}
         runTool={runTool}
       />

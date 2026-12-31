@@ -1,6 +1,12 @@
 import { NextRequest, NextResponse } from "next/server";
 import { z } from "zod";
-import { generateAIObject, isAIConfigured } from "@/lib/ai";
+import {
+  classifyAIError,
+  generateAIObject,
+  generateAIObjectWith,
+  isAIConfigured,
+  resolveBYOKOverride,
+} from "@/lib/ai";
 import { getData } from "@/lib/data";
 import { classifyFeeStatus } from "@/lib/fee-status";
 import { findCityForSchool } from "@/lib/agent/cities";
@@ -129,6 +135,7 @@ export async function POST(req: NextRequest) {
   try {
     const body = await req.json();
     const slots = (body?.slots ?? {}) as Partial<Record<SlotKey, string>>;
+    const byok = resolveBYOKOverride(body?.byok);
     const profile = slotsToStudentProfile(slots);
     const { cases, schoolById, programById } = getData();
 
@@ -295,18 +302,17 @@ export async function POST(req: NextRequest) {
       };
     });
 
-    // Comparable anonymized cases (from repo's 213 cases — never invent rejection samples!)
+    // Only confirmed links to the selected programs are comparable.
     const pickedIds = new Set([...reach, ...match, ...safety].map((x) => x.r.program.id));
-    const pickedSchools = new Set([...reach, ...match, ...safety].map((x) => x.r.program.schoolId));
     const matchedCases = cases
-      .filter((c) => pickedIds.has(c.programId) || pickedSchools.has(c.schoolId))
+      .filter((c) => c.isProgramCase && pickedIds.has(c.programId))
       .slice(0, 4)
       .map((c) => ({
         id: c.id,
         school: schoolById.get(c.schoolId)?.nameZh || schoolById.get(c.schoolId)?.nameEn || c.schoolId,
         program: programById.get(c.programId)?.name || "相关项目",
         background: c.undergraduateBackground || "公开记录",
-        summary: c.summary,
+        summary: `${c.thirdParty ? "第三方来源 · 非校方确认 · " : ""}${c.verificationStatus} · ${c.summary}`,
         sourceId: c.sourceIds[0] || "",
       }));
 
@@ -342,9 +348,10 @@ export async function POST(req: NextRequest) {
 
     let providerUsed: AgentDiagnosisPayload["provider"] = "deterministic";
     let aiModel: string | null = null;
-    if (isAIConfigured()) {
+    let byokErrorNote: string | null = null;
+    if (byok || isAIConfigured()) {
       try {
-        const { object: parsed, provider, model } = await generateAIObject({
+        const gapCommon = {
           schema: gapSchema,
           system: `你是「寻津」的申请诊断引擎。严禁抒情套话（禁用别慌/太正常了/贴心/加油），严禁估算录取率。只基于给定槽位简明输出 JSON：
 {
@@ -356,15 +363,22 @@ export async function POST(req: NextRequest) {
           prompt: JSON.stringify({ slots, defaultGap: biggestGap }),
           temperature: 0.2,
           timeoutMs: 10000,
-        });
+        };
+        const { object: parsed, provider, model } = byok
+          ? await generateAIObjectWith(byok, gapCommon)
+          : await generateAIObject(gapCommon);
         biggestGap = parsed.biggestGap;
         gapAction = parsed.gapAction;
         firstPriority = parsed.firstPriority;
         priorityReason = parsed.priorityReason;
         providerUsed = provider;
         aiModel = model;
-      } catch {
-        // deterministic fallback
+      } catch (err) {
+        // The deterministic buckets stay valid; only the AI summary layer is
+        // skipped — never swapped to the deployment model (#63).
+        if (byok) {
+          byokErrorNote = `个人模型摘要生成失败：${classifyAIError(err).label}，已保留规则诊断结果。`;
+        }
       }
     }
 
@@ -402,8 +416,8 @@ export async function POST(req: NextRequest) {
       comparableCases: matchedCases,
       caseNote:
         matchedCases.length > 0
-          ? "以上为仓库内已去标识的公开升学/合作记录。当前案例库不包含拒信对照样本，不能据此推算录取率。"
-          : "当前选出的院校暂无录入可比案例（也没有拒信对照样本），判断主要依据官方要求字段。",
+          ? "以上为仓库内已去标识的项目升学记录，含第三方自报和机构披露。当前案例库不包含拒信对照样本，不能据此推算录取率。"
+          : "当前选出的项目暂无录入可比案例（也没有拒信对照样本），判断主要依据官方要求字段。",
       unresolvedRisks: [
         "官网招生要求、轮次日期和学费可能随时调整，递交前需点回原页二次确认。",
         "面试临场表现、文书真实度与推荐信分量无法由数据库提前量化。",
@@ -414,6 +428,7 @@ export async function POST(req: NextRequest) {
       matchingCountries,
       provider: providerUsed,
       model: aiModel,
+      byokError: byokErrorNote ?? undefined,
     };
 
     return NextResponse.json(payload);

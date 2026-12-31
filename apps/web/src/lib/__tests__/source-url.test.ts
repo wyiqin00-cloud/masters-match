@@ -29,19 +29,29 @@ describe("extractSourceUrls", () => {
   });
 });
 
-describe("canonical multi-source URLs", () => {
-  it("extracts clean, ordered URLs for all 72 multi-URL programs", () => {
-    const multi = programs.filter(
-      (p) => extractSourceUrls(p.provenance.sourceUrl).length > 1
-    );
-    expect(multi).toHaveLength(72);
+describe("legacy multi-source URL defense (pre-split fixture)", () => {
+  // Fixture uses legacy concatenated strings so it still passes after the
+  // canonical snapshot splits multi-URL source fields at the source (#131/#197).
+  const legacyCases: Array<[string, string[]]> = [
+    [
+      "https://mscfin.nus.edu.sg/admissions/admission-requirements/ https://mscfin.nus.edu.sg/admissions/application-process/",
+      ["https://mscfin.nus.edu.sg/admissions/admission-requirements/", "https://mscfin.nus.edu.sg/admissions/application-process/"],
+    ],
+    [
+      "https://example.edu/requirements; https://example.edu/dates",
+      ["https://example.edu/requirements", "https://example.edu/dates"],
+    ],
+    [
+      "https://example.edu/tuition\nhttps://example.edu/scholarships",
+      ["https://example.edu/tuition", "https://example.edu/scholarships"],
+    ],
+  ];
+  const legacyMultiUrls = legacyCases.map(([raw]) => raw);
 
-    for (const p of multi) {
-      const raw = p.provenance.sourceUrl;
+  it("extracts clean, ordered URLs for legacy concatenated strings", () => {
+    for (const [raw, expected] of legacyCases) {
       const urls = extractSourceUrls(raw);
-      const expectedCount = (raw.match(/https?:\/\//gi) ?? []).length;
-      expect(urls).toHaveLength(expectedCount);
-      expect(urls[0]).toBe(raw.match(/https?:\/\/[^\s]+/i)![0]);
+      expect(urls).toEqual(expected);
       for (const url of urls) {
         expect(url).toMatch(/^https?:\/\/[^\s]+$/);
         expect(url.slice(url.indexOf("://") + 3)).not.toMatch(/https?:\/\//i);
@@ -50,13 +60,19 @@ describe("canonical multi-source URLs", () => {
     }
   });
 
-  it("splits the NUS MSc in Finance sample into admission and application links", () => {
-    const nus = programs.find((p) => p.id === "ao.89f006538485");
-    expect(nus).toBeDefined();
-    const urls = extractSourceUrls(nus!.provenance.sourceUrl);
-    expect(urls).toEqual([
+  it("splits the NUS admission/application legacy sample into two clean links", () => {
+    expect(extractSourceUrls(legacyMultiUrls[0])).toEqual([
       "https://mscfin.nus.edu.sg/admissions/admission-requirements/",
       "https://mscfin.nus.edu.sg/admissions/application-process/",
     ]);
+  });
+
+  it("keeps current canonical primary sourceUrl fields clean and linkable", () => {
+    for (const p of programs) {
+      if (!p.provenance.sourceUrl) continue;
+      const urls = extractSourceUrls(p.provenance.sourceUrl);
+      expect(urls).toHaveLength(1);
+      expect(urls[0]).not.toMatch(/\s/);
+    }
   });
 });

@@ -13,6 +13,7 @@ import {
 } from "lucide-react";
 import { FeeStatusBadge } from "@/components/FeeStatusBadge";
 import {
+  regionLabel,
   programKeyNote,
   type SandboxEvaluation,
   type SandboxProgramCard,
@@ -36,14 +37,17 @@ interface SandboxSummaryScreenProps {
   setMapFilteredOnly: (v: boolean) => void;
   openDrawer: (tab: DrawerTab) => void;
   removePick: (index: number) => void;
+  changedFilters?: string[];
   previousMatchedCount?: number;
 }
 
 function SummaryProgramRow({
   item,
+  rememberRow,
   state,
 }: {
   item: SandboxProgramCard;
+  rememberRow: (id: string) => void;
   state: SandboxState;
 }) {
   const note = programKeyNote(item, state);
@@ -51,7 +55,7 @@ function SummaryProgramRow({
   return (
     <div className="py-3.5 px-2 -mx-2 rounded-xl hover:bg-paper-well/40 transition-colors">
       <div className="flex flex-wrap items-baseline justify-between gap-3">
-        <Link href={href} className="min-w-0 group">
+        <Link href={href} id={"shortlist-" + encodeURIComponent(item.id)} onNavigate={() => rememberRow(item.id)} className="min-w-0 group">
           <span className="font-semibold text-[16px] text-ink group-hover:text-oxford">
             {item.schoolName}
           </span>
@@ -131,7 +135,7 @@ function SummaryProgramRow({
           <div>截止状态：{item.deadlineStatus || "待核"}</div>
           <div>核验状态：{item.verificationStatus}</div>
           <div className="pt-1 flex flex-wrap gap-3">
-            <Link href={href} className="underline hover:text-oxford">
+            <Link href={href} onNavigate={() => rememberRow(item.id)} className="underline hover:text-oxford">
               完整项目详情
             </Link>
             {item.sourceUrl && (
@@ -170,10 +174,11 @@ export function SandboxSummaryScreen({
   evaluation,
   insightText,
   state,
-  setScreen,
+  setScreen: navigate,
   setMapFilteredOnly,
   openDrawer,
   removePick,
+  changedFilters = [],
   previousMatchedCount,
 }: SandboxSummaryScreenProps) {
   const [showBudgetExits, setShowBudgetExits] = useState(false);
@@ -191,11 +196,24 @@ export function SandboxSummaryScreen({
   const conditions = [
     budgetLabel,
     state.rankingFloor >= 999 ? "排名不限" : `QS 前 ${state.rankingFloor}`,
-    state.regionFilter === "全球" ? "全球" : state.regionFilter,
+    regionLabel(state),
     state.discipline === "全部" ? "全部专业" : state.discipline,
     `语言 ${state.language}`,
   ];
   const canShowBudgetExits = evaluation.budgetExits.length > 0;
+  const setScreen = (screen: Screen) => {
+    if (location.hash.startsWith("#shortlist-")) {
+      history.replaceState(history.state, "", location.pathname + location.search);
+    }
+    navigate(screen);
+  };
+  const rememberRow = (id: string) => {
+    const hash = "#shortlist-" + encodeURIComponent(id);
+    try {
+      sessionStorage.setItem(hash, JSON.stringify({ state, limits, scroll: window.scrollY }));
+    } catch { /* The sandbox also persists its latest filters separately. */ }
+    history.replaceState(history.state, "", hash);
+  };
   const heading = useRef<HTMLHeadingElement>(null);
   useLayoutEffect(() => {
     if (window.location.hash.startsWith("#shortlist-")) return;
@@ -204,6 +222,29 @@ export function SandboxSummaryScreen({
   }, []);
 
   const [limits, setLimits] = React.useState<Record<string, number>>({});
+  useLayoutEffect(() => {
+    if (!location.hash.startsWith("#shortlist-")) return;
+    try {
+      const saved = JSON.parse(sessionStorage.getItem(location.hash) ?? "{}");
+      if (saved.limits && typeof saved.limits === "object") setLimits(saved.limits);
+    } catch { /* Start with the first page. */ }
+  }, []);
+  const restored = useRef(false);
+  useLayoutEffect(() => {
+    if (restored.current || !location.hash.startsWith("#shortlist-")) return;
+    const row = document.getElementById(location.hash.slice(1));
+    if (!row) return;
+    const frame = requestAnimationFrame(() => {
+      restored.current = true;
+      row.focus({ preventScroll: true });
+      try {
+        const saved = JSON.parse(sessionStorage.getItem(location.hash) ?? "{}");
+        if (Number.isFinite(saved.scroll)) window.scrollTo({ top: saved.scroll, behavior: "instant" });
+      } catch { /* Fall back to the selected row. */ }
+      row.scrollIntoView({ block: "nearest", behavior: "instant" });
+    });
+    return () => cancelAnimationFrame(frame);
+  }, [evaluation, limits]);
   return (
     <motion.section
       key="summary"
@@ -250,32 +291,19 @@ export function SandboxSummaryScreen({
             ))}
           </div>
           <div className="mt-3 flex flex-wrap items-center gap-3 text-[13.5px]">
-            {delta < 0 ? (
-              canShowBudgetExits ? (
-                <button
-                  aria-expanded={showBudgetExits}
-                  onClick={() => setShowBudgetExits((v) => !v)}
-                  className="inline-flex items-center gap-1 text-oxford hover:underline"
-                >
-                  <span>这次少了 {-delta} 项</span>
-                  {showBudgetExits ? (
-                    <ChevronDown className="w-3.5 h-3.5" />
-                  ) : (
-                    <ChevronRight className="w-3.5 h-3.5" />
-                  )}
-                </button>
-              ) : (
-                <span className="text-ink-secondary">这次少了 {-delta} 项</span>
-              )
-            ) : delta > 0 ? (
-              <span className="text-ink-secondary">这次多了 {delta} 项</span>
-            ) : evaluation.overBudgetCount > 0 && canShowBudgetExits ? (
+            {delta !== 0 && (
+              <span className="text-ink-secondary">
+                {changedFilters.length ? "调整" + changedFilters.join("、") + "后，" : ""}
+                这次{delta < 0 ? "少" : "多"}了 {Math.abs(delta)} 项
+              </span>
+            )}
+            {evaluation.overBudgetCount > 0 && canShowBudgetExits ? (
               <button
                 aria-expanded={showBudgetExits}
                 onClick={() => setShowBudgetExits((v) => !v)}
                 className="inline-flex items-center gap-1 text-oxford hover:underline"
               >
-                <span>预算挡住 {evaluation.overBudgetCount} 项</span>
+                <span>当前超预算 {evaluation.overBudgetCount} 项（单独统计）</span>
                 {showBudgetExits ? (
                   <ChevronDown className="w-3.5 h-3.5" />
                 ) : (
@@ -458,7 +486,7 @@ export function SandboxSummaryScreen({
             ) : (
               <div className="divide-y divide-rule/70 border-t border-rule/70">
                 {b.items.slice(0, limits[b.label] ?? 3).map((item) => (
-                  <SummaryProgramRow key={item.id} item={item} state={state} />
+                  <SummaryProgramRow rememberRow={rememberRow} key={item.id} item={item} state={state} />
                 ))}
                 {b.items.length > (limits[b.label] ?? 3) && (
                   <button type="button" className="py-3 text-sm text-oxford hover:underline"

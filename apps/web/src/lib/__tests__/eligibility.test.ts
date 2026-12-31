@@ -268,7 +268,11 @@ describe("eligibility boundary regressions", () => {
     const toronto = programById.get("masters.reczz28mcAKhXwHC")!;
     const gtech = programById.get("masters.reczz28lQgITsZhW")!;
     expect(toronto.admissions.testPolicy).toBe("可选/可豁免");
-    expect(gtech.admissions.testPolicy).toBe("可选/可豁免");
+    expect(gtech.admissions.testPolicy).toBe("必需");
+    const gtechConflict: typeof gtech = {
+      ...gtech,
+      admissions: { ...gtech.admissions, testPolicy: "可选/可豁免" },
+    };
 
     const empty = createEmptyProfile();
     const torontoEmpty = hardGate(toronto, empty, "test-gate");
@@ -278,12 +282,13 @@ describe("eligibility boundary regressions", () => {
       evaluateRulesDeterministic(toronto, [], empty).studentMissing.length
     ).toBeGreaterThan(0);
 
-    const gtechEmpty = hardGate(gtech, empty, "test-gate");
+    const gtechEmpty = hardGate(gtechConflict, empty, "test-gate");
     expect(gtechEmpty.gate.status).toBe("待核");
     expect(assessEligibility(gtechEmpty.gates).status).toBe("待核验");
 
     const withGre = createEmptyProfile();
     withGre.eligibility.greScore = 320;
+    expect(hardGate(gtechConflict, withGre, "test-gate").gate.status).toBe("符合");
     expect(hardGate(gtech, withGre, "test-gate").gate.status).toBe("符合");
   });
 

@@ -1,5 +1,11 @@
 import { NextRequest, NextResponse } from "next/server";
-import { classifyAIError, generateAIText, isAIConfigured } from "@/lib/ai";
+import {
+  classifyAIError,
+  generateAIText,
+  generateAITextWith,
+  isAIConfigured,
+  resolveBYOKOverride,
+} from "@/lib/ai";
 
 type ToolKind = "timeline" | "email" | "audit" | "essay";
 
@@ -38,11 +44,12 @@ export async function POST(req: NextRequest) {
     const input = String(body?.input ?? "").trim();
     const profile = body?.profile ?? {};
     const targetProgram = String(body?.targetProgram ?? "").trim();
+    const byok = resolveBYOKOverride(body?.byok);
 
     if (!PROMPTS[kind]) {
       return NextResponse.json({ error: "未知工具类型" }, { status: 400 });
     }
-    if (!isAIConfigured()) {
+    if (!byok && !isAIConfigured()) {
       return NextResponse.json({
         output:
           "当前部署未配置默认模型服务，请设置 AI_PROVIDER、AI_MODEL、AI_API_KEY（自定义接口再设置 AI_BASE_URL）后重启服务。当前草稿已保留。",
@@ -51,7 +58,7 @@ export async function POST(req: NextRequest) {
     }
 
     try {
-      const { text, provider, model } = await generateAIText({
+      const toolCommon = {
         system: PROMPTS[kind],
         prompt: JSON.stringify({
           target_program: targetProgram || "未指定",
@@ -60,14 +67,17 @@ export async function POST(req: NextRequest) {
         }),
         temperature: 0.25,
         timeoutMs: 25000,
-      });
+      };
+      const { text, provider, model } = byok
+        ? await generateAITextWith(byok, toolCommon)
+        : await generateAIText(toolCommon);
       return NextResponse.json({ output: text, provider, model });
     } catch (err) {
       console.warn("[/api/agent/tool]", err);
       const info = classifyAIError(err);
       return NextResponse.json(
         {
-          error: `申请工具生成失败：${info.label}。请稍后重试，当前草稿已保留。`,
+          error: `申请工具生成失败：${info.label}。${byok ? "个人模型调用失败不会自动改用其他模型，请到「设置 → AI 模型」核对配置。" : "请稍后重试，当前草稿已保留。"}`,
           code: info.code,
         },
         { status: 502 }

@@ -22,6 +22,11 @@ import {
 import { PersonaCard } from "./PersonaCard";
 import { coreCompleteness } from "@/lib/agent/state-machine";
 import {
+  aiBlockedMessage,
+  isAIBlockedRequest,
+  buildAIRequestBase,
+} from "@/lib/model-settings";
+import {
   AGENT_STORAGE_KEY,
   mergeAgentSlotsIntoProfile,
 } from "@/lib/profile-sync";
@@ -193,13 +198,27 @@ export function AgentStudio({ stats, atlasSchools }: Props) {
   };
 
   const runDiagnose = async (slots: Partial<Record<SlotKey, string>>) => {
+    const aiParams = buildAIRequestBase();
     setDiagLoading(true);
     openDrawer("results");
+    if (isAIBlockedRequest(aiParams)) {
+      setMessages((prev) => [
+        ...prev,
+        {
+          id: `msg-${Date.now()}-blocked`,
+          role: "agent",
+          text: aiBlockedMessage(aiParams.blocked),
+          createdAt: Date.now(),
+        },
+      ]);
+      setDiagLoading(false);
+      return;
+    }
     try {
       const res = await fetch("/api/agent/diagnose", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ slots }),
+        body: JSON.stringify({ slots, ...aiParams }),
       });
       if (res.ok) {
         const d: AgentDiagnosisPayload = await res.json();
@@ -246,6 +265,19 @@ export function AgentStudio({ stats, atlasSchools }: Props) {
     try {
       const nextTurn = action ? turnCount : turnCount + (text.trim() ? 1 : 0);
       setTurnCount(nextTurn);
+      const aiParams = buildAIRequestBase();
+      if (isAIBlockedRequest(aiParams)) {
+        setMessages((prev) => [
+          ...prev,
+          {
+            id: `a-${Date.now()}`,
+            role: "agent",
+            text: aiBlockedMessage(aiParams.blocked),
+            createdAt: Date.now(),
+          },
+        ]);
+        return;
+      }
       const res = await fetch("/api/agent/turn", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
@@ -255,9 +287,22 @@ export function AgentStudio({ stats, atlasSchools }: Props) {
           lastAskedSlot: activeQuestion?.slot,
           lastUserMessage: text.trim(),
           action,
+          ...aiParams,
         }),
       });
-      const data: AgentTurnResponse = await res.json();
+      const data: (AgentTurnResponse & { error?: string }) = await res.json();
+      if (!res.ok) {
+        setMessages((prev) => [
+          ...prev,
+          {
+            id: `a-${Date.now()}-err`,
+            role: "agent",
+            text: data.error ?? "本轮对话失败，请稍后重试。",
+            createdAt: Date.now(),
+          },
+        ]);
+        return;
+      }
       const nextSlots = { ...baseState.slots, ...data.updated_slots };
       const filledNow = Object.keys(nextSlots).length;
       const shouldRefreshCard =
@@ -336,9 +381,26 @@ export function AgentStudio({ stats, atlasSchools }: Props) {
         createdAt: Date.now(),
       },
     ]);
+    const aiParams = buildAIRequestBase();
+    if (isAIBlockedRequest(aiParams)) {
+      setMessages((prev) => [
+        ...prev,
+        {
+          id: `a-file-${Date.now()}-blocked`,
+          role: "agent",
+          text: aiBlockedMessage(aiParams.blocked),
+          createdAt: Date.now(),
+        },
+      ]);
+      return;
+    }
     try {
       const fd = new FormData();
       fd.append("file", file);
+      fd.set("useRemoteAI", String(aiParams.useRemoteAI));
+      if ("byok" in aiParams && aiParams.byok) {
+        fd.append("byok", JSON.stringify(aiParams.byok));
+      }
       const res = await fetch("/api/extract-profile", { method: "POST", body: fd });
       const data = await res.json();
       if (!res.ok) throw new Error(data.error || "解析失败");
@@ -423,6 +485,11 @@ export function AgentStudio({ stats, atlasSchools }: Props) {
     toolKindRef.current = kind;
     setToolKind(kind);
     openDrawer("tools");
+    const aiParams = buildAIRequestBase();
+    if (isAIBlockedRequest(aiParams)) {
+      setToolOutput(aiBlockedMessage(aiParams.blocked));
+      return;
+    }
     setToolBusy(true);
     setToolOutput("");
     try {
@@ -434,6 +501,7 @@ export function AgentStudio({ stats, atlasSchools }: Props) {
           input: promptOverride ?? toolDrafts[kind],
           targetProgram: toolTarget,
           profile: agentState.slots,
+          ...aiParams,
         }),
       });
       const data = await res.json();

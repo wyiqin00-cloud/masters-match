@@ -1,13 +1,13 @@
 {
-  "generatedAt": "2026-12-27",
+  "generatedAt": "2026-12-28",
   "schoolCount": 146,
   "programCount": 1051,
   "masterCount": 841,
   "doctoralCount": 210,
   "verifiedCount": 414,
   "ruleCount": 885,
-  "caseCount": 213,
-  "sourceCount": 3020,
+  "caseCount": 32,
+  "sourceCount": 3006,
   "byRegion": {
     "北美": 438,
     "欧洲": 250,
@@ -41,13 +41,13 @@
     "澳大利亚": 62
   },
   "byDiscipline": {
-    "会计与税务": 83,
-    "商业分析与量化": 102,
-    "金融与投资": 332,
+    "会计与税务": 82,
+    "商业分析与量化": 100,
+    "金融与投资": 330,
     "信息与科技管理": 3,
-    "管理与商业": 256,
-    "经济学": 221,
-    "交叉商科/其他": 54
+    "管理与商业": 261,
+    "经济学": 220,
+    "交叉商科/其他": 55
   },
   "byBranch": {
     "nor_am": 438,

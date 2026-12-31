@@ -15,6 +15,11 @@ import {
 } from "lucide-react";
 import { useApp } from "@/components/AppContext";
 import {
+  aiBlockedMessage,
+  isAIBlockedRequest,
+  buildAIRequestBase,
+} from "@/lib/model-settings";
+import {
   DEMO_RESUME_SAMPLE,
   countProfileFilled,
   createDemoLingnanProfile,
@@ -38,7 +43,7 @@ const PRESET_PREREQS = [
   "SQL",
 ];
 
-const REGION_OPTIONS = ["北美", "欧洲", "香港", "新加坡", "澳洲", "大陆"];
+import { PROFILE_REGIONS as REGION_OPTIONS, profileRegions } from "@/lib/regions";
 
 export default function ProfilePage() {
   const { profileReady } = useApp();
@@ -66,6 +71,11 @@ function ProfileEditor() {
 
   const handleExtractText = async () => {
     if (!resumeText.trim()) return;
+    const aiParams = buildAIRequestBase();
+    if (isAIBlockedRequest(aiParams)) {
+      setError(aiBlockedMessage(aiParams.blocked));
+      return;
+    }
     setExtracting(true);
     setError(null);
     setExtractNote(null);
@@ -73,11 +83,11 @@ function ProfileEditor() {
       const res = await fetch("/api/extract-profile", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ text: resumeText }),
+        body: JSON.stringify({ text: resumeText, ...aiParams }),
       });
       const data = await res.json();
       if (!res.ok) throw new Error(data.error || "解析失败");
-      setDraft(mergeProfileWithDefaults(data.profile));
+      setDraft({ ...mergeProfileWithDefaults(data.profile), nickname: draft.nickname ?? null });
       setRawPreview(data.rawPreview || resumeText);
       setExtractNote(
         `已完成结构化拆分（引擎：${data.provider}）。未提及的字段已留空标为「未知」，请你逐项核对纠错后再点击确认。`
@@ -91,19 +101,28 @@ function ProfileEditor() {
   };
 
   const handlePdfUpload = async (file: File) => {
+    const aiParams = buildAIRequestBase();
+    if (isAIBlockedRequest(aiParams)) {
+      setError(aiBlockedMessage(aiParams.blocked));
+      return;
+    }
     setExtracting(true);
     setError(null);
     setExtractNote(null);
     try {
       const fd = new FormData();
       fd.append("file", file);
+      fd.set("useRemoteAI", String(aiParams.useRemoteAI));
+      if ("byok" in aiParams && aiParams.byok) {
+        fd.append("byok", JSON.stringify(aiParams.byok));
+      }
       const res = await fetch("/api/extract-profile", {
         method: "POST",
         body: fd,
       });
       const data = await res.json();
       if (!res.ok) throw new Error(data.error || "PDF 解析失败");
-      setDraft(mergeProfileWithDefaults(data.profile));
+      setDraft({ ...mergeProfileWithDefaults(data.profile), nickname: draft.nickname ?? null });
       setRawPreview(data.rawPreview || "");
       setExtractNote(
         `已从 PDF 内存解析（引擎：${data.provider}）。${data.privacyNotice}`
@@ -116,6 +135,7 @@ function ProfileEditor() {
     }
   };
 
+  const regions = profileRegions(draft.preferences.targetRegions);
   const saveAndGo = (goDiscover: boolean) => {
     const toeflValues = [
       draft.eligibility.toeflReading,
@@ -136,6 +156,7 @@ function ProfileEditor() {
     setError(null);
     const confirmed: StudentProfile = {
       ...draft,
+      preferences: { ...draft.preferences, targetRegions: regions },
       confirmed: true,
       updatedAt: new Date().toISOString(),
       competitiveness: {
@@ -154,10 +175,11 @@ function ProfileEditor() {
 
   const loadDemo = () => {
     const demo = createDemoLingnanProfile();
-    setDraft(demo);
-    setProfile(demo);
+    setDraft({ ...demo, confirmed: false });
+    setRawPreview(null);
+    setSavedToast(false);
     setMode("manual");
-    setExtractNote("已载入岭南学院示例档案，你可以随时修改任意字段或重新上传简历。");
+    setExtractNote("正在预览岭南学院示例。只有点击保存才会替换本机档案。");
   };
 
   const updateElig = (patch: Partial<StudentProfile["eligibility"]>) =>
@@ -180,11 +202,11 @@ function ProfileEditor() {
   };
 
   const toggleRegion = (r: string) => {
-    const exists = draft.preferences.targetRegions.includes(r);
+    const exists = regions.includes(r);
     updatePref({
       targetRegions: exists
-        ? draft.preferences.targetRegions.filter((x) => x !== r)
-        : [...draft.preferences.targetRegions, r],
+        ? regions.filter((x) => x !== r)
+        : [...regions, r],
     });
   };
 
@@ -224,6 +246,26 @@ function ProfileEditor() {
             <span>清空</span>
           </button>
         </div>
+      </div>
+
+      {/* Nickname — optional, local-only salutation (#156) */}
+      <div className="py-4 flex flex-wrap items-center gap-x-3 gap-y-2 border-b border-rule/60">
+        <label htmlFor="profile-nickname" className="text-[13px] font-medium text-ink">
+          怎么称呼你？
+        </label>
+        <input
+          id="profile-nickname"
+          value={draft.nickname ?? ""}
+          onChange={(e) =>
+            setDraft((d) => ({ ...d, nickname: e.target.value.trim() || null }))
+          }
+          placeholder="选填 · 如：小林。仅保存在本机，用于下次访问时欢迎你"
+          maxLength={20}
+          className="h-9 px-3 w-80 max-w-full bg-paper border border-dashed border-rule-strong rounded-[3px] text-[13px] text-ink placeholder:text-ink-faint focus:outline-none focus:border-oxford transition-colors"
+        />
+        <span className="text-[11.5px] text-ink-faint">
+          不计入完整度，也不影响匹配结果；旧档案没有昵称可继续留空。
+        </span>
       </div>
 
       {/* Mode Switch */}
@@ -1002,7 +1044,7 @@ function ProfileEditor() {
                 <Field label="目标地区（可多选）">
                   <div className="flex flex-wrap gap-1.5 pt-1">
                     {REGION_OPTIONS.map((r) => {
-                      const active = draft.preferences.targetRegions.includes(r);
+                      const active = regions.includes(r);
                       return (
                         <button
                           key={r}

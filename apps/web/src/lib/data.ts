@@ -60,6 +60,7 @@ interface DataCache {
 }
 
 let cache: DataCache | null = null;
+let snapshotTime = 0;
 
 function readJson<T>(filename: string): T {
   const dir = path.join(process.cwd(), "src", "data", "canonical");
@@ -154,6 +155,12 @@ export function resolveDeadlineStatus(
 }
 
 export function getData(): DataCache {
+  // The generator writes stats last. Next dev does not track JSON read via fs.
+  if (process.env.NODE_ENV === "development") {
+    const stamp = fs.statSync(path.join(process.cwd(), "src/data/canonical/stats.json")).mtimeMs;
+    if (stamp !== snapshotTime) cache = null;
+    snapshotTime = stamp;
+  }
   if (cache) return cache;
   const schools = readJson<School[]>("schools.json");
   const schoolById = new Map(schools.map((s) => [s.id, s]));
@@ -170,7 +177,7 @@ export function getData(): DataCache {
   const casesByProgram = new Map<string, AlumniCase[]>();
   const casesBySchool = new Map<string, AlumniCase[]>();
   for (const c of cases) {
-    if (c.programId) {
+    if (c.programId && c.isProgramCase) {
       const arr = casesByProgram.get(c.programId) ?? [];
       arr.push(c);
       casesByProgram.set(c.programId, arr);
@@ -214,7 +221,7 @@ export function getData(): DataCache {
       testPolicy: p.admissions.testPolicy,
       ruleCount,
       caseCount: (casesByProgram.get(p.id) ?? []).length,
-      hasLingnan: Boolean(p.lingnan),
+      hasLingnan: p.lingnan?.supported === true,
       checkedAt: p.provenance.checkedAt,
       sourceUrl: p.provenance.sourceUrl,
       sourceIds: p.provenance.sourceIds,
@@ -252,10 +259,11 @@ export function getProgramDetail(id: string) {
   const school = data.schoolById.get(program.schoolId) ?? null;
   const rules = data.rulesByProgram[id] ?? [];
   const programCases = data.casesByProgram.get(id) ?? [];
-  const schoolCases =
-    programCases.length > 0
-      ? []
-      : (data.casesBySchool.get(program.schoolId) ?? []).slice(0, 6);
+  // Candidate links can point across institutions. Keep them out of case counts.
+  const schoolCases = data.cases.filter((c) =>
+    !c.isProgramCase && (c.candidateProgramId === id || c.programId === id ||
+      (!c.candidateProgramId && !c.programId && c.schoolId === program.schoolId))
+  );
 
   const sourceIdSet = new Set<string>(program.provenance.sourceIds);
   for (const r of rules) for (const sid of r.sourceIds) sourceIdSet.add(sid);
@@ -295,10 +303,18 @@ export interface ProgramQueryParams {
   offset?: number;
 }
 
+// Only resolve whole search tokens, so 西北大学 and 芝加哥大学 stay intact.
+const exactSchoolTerms = new Map([
+  ["北大", "北京大学"],
+  ["哥大", "哥伦比亚大学"],
+  ["哥伦比亚大学", "哥伦比亚大学"], // Also a substring of 不列颠哥伦比亚大学.
+]);
+
 export function queryPrograms(params: ProgramQueryParams) {
   const { listItems, programById } = getData();
   const q = (params.q ?? "").trim().toLowerCase();
 
+  const tokens = q.split(/\s+/).filter(Boolean);
   const filtered = listItems.filter((item) => {
     if (params.region && params.region !== "全部" && item.region !== params.region)
       return false;
@@ -334,17 +350,20 @@ export function queryPrograms(params: ProgramQueryParams) {
         item.discipline,
         item.country,
         ...(full?.aliases ?? []),
+        ...(full?.tracks ?? []),
       ]
         .join(" ")
         .toLowerCase();
       // Match all whitespace-separated tokens
-      const tokens = q.split(/\s+/).filter(Boolean);
-      if (!tokens.every((t) => hay.includes(t))) return false;
+      if (!tokens.every((token) => {
+        const school = exactSchoolTerms.get(token);
+        return school ? item.schoolNameZh === school : hay.includes(token);
+      })) return false;
     }
     return true;
   });
 
-  // Sort: most complete records first, then Lingnan links, rules, cases, focus level
+  // School partnerships are reference material only and never affect ranking.
   const focusScore: Record<string, number> = {
     重点关注: 3,
     有条件关注: 2,
@@ -352,7 +371,6 @@ export function queryPrograms(params: ProgramQueryParams) {
   };
   const rank = (i: ProgramListItem) =>
     i.completeness * 1000 +
-    (i.hasLingnan ? 400 : 0) +
     (i.caseCount > 0 ? 200 : 0) +
     (i.ruleCount > 0 ? 200 : 0) +
     (focusScore[i.focusLevel] ?? 0);

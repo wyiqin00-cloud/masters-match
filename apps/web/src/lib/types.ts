@@ -27,6 +27,11 @@ export interface TuitionInfo {
   note: string;
 }
 
+export interface StandardizedTestOption {
+  optionType: "exam" | "assessment" | "waiver";
+  label: string;
+}
+
 export interface ProgramAdmissions {
   gpaHard: string;
   gpaCompetitive: string;
@@ -38,6 +43,8 @@ export interface ProgramAdmissions {
   toeflMin: number | null;
   standardizedTests: string;
   testPolicy: string;
+  /** Optional structured alternative requirement paths (OR semantics); derived from standardizedTests when omitted */
+  testOptions?: StandardizedTestOption[];
   research: string;
   internship: string;
   recommendations: string;
@@ -56,6 +63,7 @@ export interface ProgramEvent {
 }
 
 export interface ProgramLingnan {
+  supported?: boolean;
   relationship: string;
   caseSummary: string;
   fitAnalysis: string;
@@ -146,6 +154,9 @@ export interface AtomicRule {
 }
 
 export interface AlumniCase {
+  candidateProgramId?: string;
+  isProgramCase?: boolean;
+  thirdParty?: boolean;
   id: string;
   schoolId: string;
   programId: string;
@@ -170,7 +181,8 @@ export interface SourceRecord {
   host: string;
   title: string;
   checkedAt: string;
-  evidenceClass: "official" | "case" | "third_party" | "insider";
+  uses?: string[];
+  evidenceClass: "unknown" | "official" | "case" | "third_party" | "insider";
 }
 
 export interface DatasetStats {
@@ -248,6 +260,9 @@ export interface InternshipItem {
 export interface StudentProfile {
   confirmed: boolean;
   updatedAt?: string;
+  // Optional display name, used only for salutation ("欢迎回来") on this device.
+  // Never feeds matching, tiering, or any rule-engine evaluation.
+  nickname?: string | null;
   // L1: 申请资格 (Eligibility)
   eligibility: {
     undergradSchool: string | null;
@@ -272,6 +287,7 @@ export interface StudentProfile {
     standardizedTest: "GMAT" | "GRE" | "未考" | null;
     gmatScore: number | null;
     greScore: number | null;
+    quantAssessmentCompleted?: boolean | null;
     greQuant: number | null;
     greVerbal: number | null;
     prerequisites: string[]; // e.g., ["微积分", "线性代数", "概率统计", "计量经济学", "Python"]

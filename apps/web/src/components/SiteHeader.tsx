@@ -27,6 +27,7 @@ export function SiteHeader() {
         <div className="flex items-center gap-4 shrink-0">
           <Link
             href="/atlas"
+            prefetch={false}
             className={cn(
               "text-[13px] whitespace-nowrap transition-colors",
               pathname === "/atlas"
@@ -46,6 +47,17 @@ export function SiteHeader() {
             )}
           >
             项目库
+          </Link>
+          <Link
+            href="/settings"
+            className={cn(
+              "text-[13px] whitespace-nowrap transition-colors",
+              pathname === "/settings"
+                ? "text-oxford font-semibold"
+                : "text-ink-muted hover:text-oxford"
+            )}
+          >
+            设置
           </Link>
           <button
             onClick={() => setPaletteOpen(true)}

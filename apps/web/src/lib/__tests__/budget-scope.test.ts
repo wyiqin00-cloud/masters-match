@@ -7,6 +7,7 @@ import { mergeSandboxIntoProfile } from "../profile-sync";
 import { DEFAULT_SANDBOX_STATE } from "../agent/sandbox-shared";
 import { evaluateSandbox } from "../agent/sandbox";
 import { estimateAnnualLivingWan, estimateTotalCostWan } from "../agent/sandbox-shared";
+import { classifyFeeStatus } from "../fee-status";
 import { findCityForSchool } from "../agent/cities";
 
 function budgetStatus(report: NonNullable<Awaited<ReturnType<typeof diagnoseProgram>>>) {
@@ -237,5 +238,99 @@ describe("budget scope across sandbox and diagnosis", () => {
     const report = await diagnoseProgram(id, profile, { useRemoteAI: false });
     expect(budgetStatus(report!)?.status).toBe("契合");
     expect(computeLocalHeuristic(program, profile, []).preferenceFit).toBe(1);
+  });
+  it("normalizes budget comparison amounts in classifyFeeStatus", () => {
+    expect(classifyFeeStatus({ display: "官方免学费", tuitionWan: null, kind: "master" }).budgetWan).toBe(0);
+    expect(classifyFeeStatus({ display: "学费待核验", tuitionWan: 1, kind: "master" }).budgetWan).toBeNull();
+    expect(classifyFeeStatus({ display: "约 ¥25.0 万", tuitionWan: 25, kind: "master" }).budgetWan).toBe(25);
+  });
+
+  it.each([
+    {
+      label: "minWan null with free display",
+      tuition: { minWan: null as number | null, maxWan: null as number | null, display: "官方免学费", note: "官方免学费" },
+      expectedSandboxMatched: 1,
+      expectedSandboxUnknown: 0,
+      expectedDetailStatus: "契合",
+      expectedPreferenceFit: 1 as number | null,
+    },
+    {
+      label: "minWan 1 with pending display",
+      tuition: { minWan: 1 as number | null, maxWan: 1 as number | null, display: "学费待核验", note: "学费待核验" },
+      expectedSandboxMatched: 0,
+      expectedSandboxUnknown: 1,
+      expectedDetailStatus: "项目待核",
+      expectedPreferenceFit: null as number | null,
+    },
+  ])("keeps $label consistent across sandbox, diagnosis and preferenceFit", async ({
+    tuition,
+    expectedSandboxMatched,
+    expectedSandboxUnknown,
+    expectedDetailStatus,
+    expectedPreferenceFit,
+  }) => {
+    const { programById, listItems } = getData();
+    const baseProgram = programById.get("masters.eu-93fcb823af89")!;
+    const baseItem = listItems.find((i) => i.id === baseProgram.id)!;
+    const customId = "test-synthetic-fee-normalization";
+    const syntheticProgram = {
+      ...baseProgram,
+      id: customId,
+      kind: "master" as const,
+      tuition: { ...baseProgram.tuition, ...tuition },
+    };
+    const syntheticItem = {
+      ...baseItem,
+      id: customId,
+      kind: "master" as const,
+      tuitionWan: tuition.minWan,
+      tuitionDisplay: tuition.display,
+      deadlineStatus: "申请中",
+    };
+    programById.set(customId, syntheticProgram);
+    listItems.push(syntheticItem);
+    const otherIds = listItems.filter((i) => i.id !== customId).map((i) => i.id);
+    try {
+      for (const includeLiving of [false, true]) {
+        const profile = createEmptyProfile();
+        profile.preferences.budgetMaxWan = 40;
+        profile.preferences.budgetIncludeLiving = includeLiving;
+
+        const sandbox = evaluateSandbox({
+          ...DEFAULT_SANDBOX_STATE,
+          discipline: "全部",
+          regionFilter: "全球",
+          rankingFloor: 999,
+          budgetWan: 40,
+          includeLiving,
+          rejectedIds: otherIds,
+        });
+        expect(sandbox.matchedCount).toBe(expectedSandboxMatched);
+        expect(sandbox.unknownFeeCount).toBe(expectedSandboxUnknown);
+        if (expectedSandboxUnknown > 0) {
+          expect(sandbox.unknownFeeSamples[0]?.estimatedTotalWan).toBeNull();
+        }
+
+        const report = await diagnoseProgram(customId, profile, { useRemoteAI: false });
+        expect(budgetStatus(report!)?.status).toBe(expectedDetailStatus);
+
+        const heuristic = computeLocalHeuristic(syntheticProgram, profile, []);
+        if (includeLiving && expectedPreferenceFit !== null) {
+          // Case 1 with living included: free tuition + living cost must fit within a generous budget too
+          const livingOnly = estimateTotalCostWan(0, estimateAnnualLivingWan(
+            findCityForSchool(syntheticProgram.schoolId, syntheticProgram.country),
+            syntheticProgram.country
+          ), syntheticProgram.durationMonths).totalWan!;
+          profile.preferences.budgetMaxWan = Math.ceil(livingOnly);
+          expect(computeLocalHeuristic(syntheticProgram, profile, []).preferenceFit).toBe(1);
+        } else {
+          expect(heuristic.preferenceFit).toBe(expectedPreferenceFit);
+        }
+      }
+    } finally {
+      programById.delete(customId);
+      const idx = listItems.findIndex((i) => i.id === customId);
+      if (idx >= 0) listItems.splice(idx, 1);
+    }
   });
 });
