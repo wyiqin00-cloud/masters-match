@@ -375,3 +375,36 @@ describe("eligibility boundary regressions", () => {
     expect(hardGate(program, exact, "english-gate").gate.status).toBe("符合");
   });
 });
+
+describe("domestic exam routes with unknown teaching language", () => {
+  const emptyEnglish = { english: "", ieltsMin: null };
+  it.each(["仅推免", "仅统考", "硕博连读统考", "硕博连读推免", "学硕统考大类",
+    "学硕推免转博培养", "仅推免硕博连读", "推免及统考（硕博连读6年）", "专硕推免"])(
+    "does not infer an IELTS requirement for %s", (route) => {
+      const program = { ...makeProgram(emptyEnglish), route, teachingLanguage: "待核" };
+      const result = evaluateRulesDeterministic(program, [], createEmptyProfile());
+      expect(result.hardRequirements.find(g => g.id === "english-gate")?.status).toBe("不适用");
+      expect(result.programMissing.join(" ")).not.toContain("官方英语成绩门槛");
+    }
+  );
+
+  it("keeps unknown routes and explicit exam thresholds under review", () => {
+    const profile = createEmptyProfile();
+    const program = { ...makeProgram(emptyEnglish), route: "待核", teachingLanguage: "待核" };
+    expect(hardGate(program, profile, "english-gate").gate.status).toBe("待核");
+    for (const evidence of [{ ieltsMin: 7 }, { toeflMin: 90 }, { ieltsSubMin: 6 }, { english: "英语要求待核" }]) {
+      const exam = { ...program, route: "仅统考", admissions: { ...program.admissions, ...evidence } };
+      expect(hardGate(exam, profile, "english-gate").gate.status).not.toBe("不适用");
+    }
+  });
+});
+
+it("checks every catalog exam route without a standalone English threshold", () => {
+  const profile = createEmptyProfile();
+  const programs = getData().programs.filter(p =>
+    /统考|推免/.test(p.route) && !p.admissions.english?.trim() &&
+    !p.admissions.ieltsMin && !p.admissions.toeflMin && !p.admissions.ieltsSubMin
+  );
+  expect(programs.length).toBeGreaterThan(0);
+  expect(programs.filter(p => hardGate(p, profile, "english-gate").gate.status !== "不适用").map(p => p.id)).toEqual([]);
+});

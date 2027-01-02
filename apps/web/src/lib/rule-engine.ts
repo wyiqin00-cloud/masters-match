@@ -508,8 +508,16 @@ export function evaluateRulesDeterministic(
   const toeflMin = program.admissions.toeflMin;
   const toeflNewScaleMin = parseToeflNewScaleMin(engText);
 
+  // Separate the admissions route from degree labels and training-track qualifiers.
+  const examRoute = program.route
+    .replace(/\s+/g, "")
+    .replace(/^(?:仅|专硕|学硕|硕士|博士|本科|硕博连读)/, "")
+    .replace(/(?:大类|转博培养|硕博连读|（硕博连读\d+年）)$/, "");
+  const domesticExam = ["统考", "推免", "统考及推免", "推免及统考"].includes(examRoute);
+
   if (
-    program.teachingLanguage.includes("中文") &&
+    (program.teachingLanguage.includes("中文") || (!engText?.trim() && domesticExam)) &&
+    !ieltsSubMin &&
     !ieltsMin &&
     !toeflMin &&
     !toeflNewScaleMin
@@ -518,7 +526,7 @@ export function evaluateRulesDeterministic(
       id: "english-gate",
       label: "语言要求",
       studentFact: ev.cet6Score ? `六级 ${ev.cet6Score}` : ev.ieltsOverall ? `雅思 ${ev.ieltsOverall}` : "未填写英语成绩",
-      projectBasis: engText ? engText.slice(0, 140) : "中文授课为主，具体英语线以院系推免/统考通知为准",
+      projectBasis: engText ? engText.slice(0, 140) : "未列出独立雅思或托福门槛，外语考核以当年招生通知为准",
       status: engText ? "待核" : "不适用",
       alternativeNote: null,
       evidenceKind: engText ? "官网" : "待核",
