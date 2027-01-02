@@ -508,9 +508,16 @@ export function evaluateRulesDeterministic(
   const toeflMin = program.admissions.toeflMin;
   const toeflNewScaleMin = parseToeflNewScaleMin(engText);
 
+  // Separate the admissions route from degree labels and training-track qualifiers.
+  const examRoute = program.route
+    .replace(/\s+/g, "")
+    .replace(/^(?:仅|专硕|学硕|硕士|博士|本科|硕博连读)/, "")
+    .replace(/(?:大类|转博培养|硕博连读|（硕博连读\d+年）)$/, "");
+  const domesticExam = ["统考", "推免", "统考及推免", "推免及统考"].includes(examRoute);
+
   if (
-    (program.teachingLanguage.includes("中文") ||
-      (!engText?.trim() && /^(?:专硕|学硕|硕士|博士|本科)?(?:统考|推免)(?:及统考|及推免)?$/.test(program.route))) &&
+    (program.teachingLanguage.includes("中文") || (!engText?.trim() && domesticExam)) &&
+    !ieltsSubMin &&
     !ieltsMin &&
     !toeflMin &&
     !toeflNewScaleMin
