@@ -1,6 +1,8 @@
 "use client";
 
-import { useState } from "react";
+import { AGENT_STORAGE_KEY, SANDBOX_STORAGE_KEY } from "@/lib/profile-sync";
+import { useRef, useState } from "react";
+import Link from "next/link";
 import { useRouter } from "next/navigation";
 import {
   Upload,
@@ -14,6 +16,11 @@ import {
   ShieldAlert,
 } from "lucide-react";
 import { useApp } from "@/components/AppContext";
+import { currentReceiverNotice } from "@/lib/resume-review";
+import {
+  extractProfileModeAware,
+  readResumeFileInBrowser,
+} from "@/lib/resume-client";
 import {
   aiBlockedMessage,
   isAIBlockedRequest,
@@ -53,10 +60,11 @@ export default function ProfilePage() {
 
 function ProfileEditor() {
   const router = useRouter();
-  const { profile, setProfile, resetProfile } = useApp();
+  const { profile, setProfile, resetProfile, account } = useApp();
   const [draft, setDraft] = useState<StudentProfile>(profile);
   const [mode, setMode] = useState<"resume" | "manual">("resume");
   const [resumeText, setResumeText] = useState("");
+  const generation = useRef(0);
   const [extracting, setExtracting] = useState(false);
   const [extractNote, setExtractNote] = useState<string | null>(null);
   const [rawPreview, setRawPreview] = useState<string | null>(null);
@@ -69,69 +77,59 @@ function ProfileEditor() {
 
   const { filled, total } = countProfileFilled(draft);
 
+  const [receiverNotice, setReceiverNotice] = useState(currentReceiverNotice);
+
   const handleExtractText = async () => {
     if (!resumeText.trim()) return;
-    const aiParams = buildAIRequestBase();
-    if (isAIBlockedRequest(aiParams)) {
-      setError(aiBlockedMessage(aiParams.blocked));
+    const destination = currentReceiverNotice();
+    if (destination !== receiverNotice) {
+      setReceiverNotice(destination);
+      setError("接收方或模型已变化，请核对说明后再次确认。");
       return;
     }
+    const attempt = ++generation.current;
     setExtracting(true);
     setError(null);
     setExtractNote(null);
     try {
-      const res = await fetch("/api/extract-profile", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ text: resumeText, ...aiParams }),
-      });
-      const data = await res.json();
-      if (!res.ok) throw new Error(data.error || "解析失败");
-      setDraft({ ...mergeProfileWithDefaults(data.profile), nickname: draft.nickname ?? null });
-      setRawPreview(data.rawPreview || resumeText);
+      // Mode-aware (#72): personal model → browser direct; rules → local
+      // regex; default → this site's backend. The text is exactly what the
+      // user sees and edited in the textarea above.
+      const result = await extractProfileModeAware(resumeText);
+      setDraft(mergeProfileWithDefaults(result.profile));
+      setRawPreview(resumeText);
       setExtractNote(
-        `已完成结构化拆分（引擎：${data.provider}）。未提及的字段已留空标为「未知」，请你逐项核对纠错后再点击确认。`
+        `已完成结构化拆分（引擎：${result.provider}）。未提及的字段已留空标为「未知」，请你逐项核对纠错后再点击确认。`
       );
       setMode("manual");
     } catch (err) {
+      if (attempt !== generation.current) return;
       setError(err instanceof Error ? err.message : "解析失败");
     } finally {
-      setExtracting(false);
+      if (attempt === generation.current) setExtracting(false);
     }
   };
 
   const handlePdfUpload = async (file: File) => {
-    const aiParams = buildAIRequestBase();
-    if (isAIBlockedRequest(aiParams)) {
-      setError(aiBlockedMessage(aiParams.blocked));
-      return;
-    }
-    setExtracting(true);
+    const attempt = ++generation.current;
     setError(null);
     setExtractNote(null);
     try {
-      const fd = new FormData();
-      fd.append("file", file);
-      fd.set("useRemoteAI", String(aiParams.useRemoteAI));
-      if ("byok" in aiParams && aiParams.byok) {
-        fd.append("byok", JSON.stringify(aiParams.byok));
+      // The file is read in this browser only (#72) — nothing is uploaded.
+      const { text, kind } = await readResumeFileInBrowser(file);
+      if (!text.trim() || text.trim().length < 20) {
+        throw new Error(
+          "未读取到足够的文字内容（扫描版 PDF 无法识别）。请直接粘贴文本，或改用文字版 PDF。"
+        );
       }
-      const res = await fetch("/api/extract-profile", {
-        method: "POST",
-        body: fd,
-      });
-      const data = await res.json();
-      if (!res.ok) throw new Error(data.error || "PDF 解析失败");
-      setDraft({ ...mergeProfileWithDefaults(data.profile), nickname: draft.nickname ?? null });
-      setRawPreview(data.rawPreview || "");
+      setReceiverNotice(currentReceiverNotice());
+      setResumeText(text);
       setExtractNote(
-        `已从 PDF 内存解析（引擎：${data.provider}）。${data.privacyNotice}`
+        `已在浏览器本地读取${kind === "pdf" ? "PDF 文字层" : "文件"}（原件未上传本站服务器）。请核对下方正文、删去不愿发送的内容，再点击「由 AI 按字段拆分」。`
       );
-      setMode("manual");
     } catch (err) {
-      setError(err instanceof Error ? err.message : "PDF 解析失败");
-    } finally {
-      setExtracting(false);
+      if (attempt !== generation.current) return;
+      setError(err instanceof Error ? err.message : "文件读取失败");
     }
   };
 
@@ -174,6 +172,8 @@ function ProfileEditor() {
   };
 
   const loadDemo = () => {
+    generation.current++;
+    setExtracting(false);
     const demo = createDemoLingnanProfile();
     setDraft({ ...demo, confirmed: false });
     setRawPreview(null);
@@ -235,6 +235,24 @@ function ProfileEditor() {
           </button>
           <button
             onClick={() => {
+              generation.current++;
+              setExtracting(false);
+              setError(null);
+              setResumeText("");
+              setSavedToast(false);
+              setNewPrereq("");
+              setNewResearch("");
+              setNewComp("");
+              setNewCareer("");
+              if (!account) {
+                try {
+                  localStorage.removeItem(AGENT_STORAGE_KEY);
+                  localStorage.removeItem(SANDBOX_STORAGE_KEY);
+                  for (const key of Object.keys(sessionStorage)) {
+                    if (key.startsWith("#shortlist-")) sessionStorage.removeItem(key);
+                  }
+                } catch { /* Storage may be disabled. Still clear in-memory data. */ }
+              }
               resetProfile();
               setDraft(createEmptyProfile());
               setRawPreview(null);
@@ -248,6 +266,12 @@ function ProfileEditor() {
         </div>
       </div>
 
+      <div className="my-4 flex flex-wrap items-center justify-between gap-2 text-sm">
+        <span>{account ? "账号模式 · 本次修改需手动同步，刷新后请重新登录" : "游客模式 · 仅保存在此浏览器"}</span>
+        <Link href="/account" className="underline underline-offset-4 text-oxford">
+          {account ? "同步档案或退出账号" : "登录找回档案"}
+        </Link>
+      </div>
       {/* Nickname — optional, local-only salutation (#156) */}
       <div className="py-4 flex flex-wrap items-center gap-x-3 gap-y-2 border-b border-rule/60">
         <label htmlFor="profile-nickname" className="text-[13px] font-medium text-ink">
@@ -346,7 +370,7 @@ function ProfileEditor() {
                 拖入或点击上传简历
               </h2>
               <p className="text-[12.5px] text-ink-muted mt-2 max-w-[280px] leading-relaxed">
-                支持文字版 PDF / TXT / MD（不超过 8MB）。原件仅在本次请求内存中由 DeepSeek 拆分为结构化字段，不写入服务器或仓库。
+                支持文字版 PDF / TXT / MD（不超过 8MB）。文件在浏览器本地读取，原件不上传本站服务器；正文经你核对删改后才会用于解析。
               </p>
               <span className="mt-5 px-4 py-1.5 text-[12px] border border-oxford text-oxford rounded-full">
                 选择本地文件
@@ -378,6 +402,9 @@ function ProfileEditor() {
             <div className="mt-4 flex flex-wrap items-center justify-between gap-3">
               <span className="text-[11.5px] text-ink-faint">
                 若无简历，也可直接切到「核对 / 手动编辑」从空白开始填写。
+              </span>
+              <span className="w-full text-[11.5px] text-ink-secondary order-first">
+                {receiverNotice}
               </span>
               <button
                 onClick={handleExtractText}
@@ -747,13 +774,15 @@ function ProfileEditor() {
                 </Field>
                 <Field label="满分制">
                   <select
-                    value={draft.competitiveness.gpaScale ?? 4.0}
+                    value={draft.competitiveness.gpaScale ?? ""}
                     onChange={(e) =>
-                      updateComp({ gpaScale: Number(e.target.value) })
+                      updateComp({ gpaScale: e.target.value ? Number(e.target.value) : null })
                     }
                     className={inputCls(true)}
                   >
+                    <option value="">满分制待补填</option>
                     <option value={4}>4.0 制</option>
+                    <option value={4.3}>4.3 制</option>
                     <option value={5}>5.0 制</option>
                     <option value={100}>百分制（100）</option>
                   </select>
@@ -1169,12 +1198,12 @@ function ProfileEditor() {
 
       {/* Sticky Confirmation Bar */}
       <div className="fixed bottom-0 left-0 right-0 z-30 bg-paper/90 backdrop-blur-xl border-t border-rule">
-        <div className="max-w-[1320px] mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-4">
+        <div className="max-w-[1320px] mx-auto px-4 sm:px-6 py-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] flex flex-col sm:flex-row items-center justify-between gap-2 sm:gap-4">
           <div className="text-[12.5px] text-ink-secondary flex items-center gap-2">
             {savedToast ? (
               <span className="text-status-pass font-medium flex items-center gap-1">
                 <CheckCircle2 className="w-4 h-4" />
-                档案已保存到本地浏览器
+                {account ? "档案已暂存，请到账号页同步" : "档案已保存到本地浏览器"}
               </span>
             ) : (
               <span>
@@ -1182,11 +1211,11 @@ function ProfileEditor() {
                 <strong className="font-mono text-oxford tabular-nums">
                   {filled}/{total}
                 </strong>{" "}
-                项关键字段 · 数据仅保存在本机浏览器
+                项关键字段 · {account ? "账号页可手动同步" : "数据仅保存在本机浏览器"}
               </span>
             )}
           </div>
-          <div className="flex items-center gap-2.5">
+          <div className="flex items-center justify-center gap-2.5 whitespace-nowrap">
             <button
               onClick={() => saveAndGo(false)}
               className="h-9 px-4 border border-rule-strong bg-paper-card text-ink rounded-[4px] text-[13px] hover:border-oxford transition-colors"
@@ -1195,9 +1224,9 @@ function ProfileEditor() {
             </button>
             <button
               onClick={() => saveAndGo(true)}
-              className="h-9 px-5 bg-oxford text-paper-light rounded-[4px] text-[13px] font-medium hover:bg-oxford-hover flex items-center gap-1.5 transition-colors"
+              className="min-h-10 px-3 sm:px-5 bg-oxford text-paper-light rounded-[4px] text-[13px] font-medium hover:bg-oxford-hover flex items-center gap-1.5 transition-colors"
             >
-              <span>确认档案，发现适合我的项目</span>
+              <span>保存并继续匹配</span>
               <ArrowRight className="w-3.5 h-3.5" />
             </button>
           </div>

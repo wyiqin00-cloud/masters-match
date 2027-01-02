@@ -61,6 +61,11 @@ interface DataCache {
 
 let cache: DataCache | null = null;
 let snapshotTime = 0;
+let cacheDay = "";
+
+function hongKongDay(now: Date): string {
+  return new Date(now.getTime() + 8 * 3600_000).toISOString().slice(0, 10);
+}
 
 function readJson<T>(filename: string): T {
   const dir = path.join(process.cwd(), "src", "data", "canonical");
@@ -129,11 +134,25 @@ function singleRouteWindowsClosed(text: string, nowMs: number): boolean {
   return true;
 }
 
+// HKU Business School lists noon without a zone. The site calendar only
+// controls the reminder date, never an inferred cutoff instant.
+function unverifiedFinanceRound(program: CanonicalProgram) {
+  return program.id === "ao.acd97dfe51b1" && program.nextRoundDate &&
+    program.events.some(e => e.date === program.nextRoundDate && e.zone === "未核");
+}
+
 export function resolveDeadlineStatus(
   program: CanonicalProgram,
   now: Date = new Date()
 ): string {
   const status = program.deadlineStatus;
+  if (program.finalDeadline || program.nextRoundDate) {
+    const today = hongKongDay(now);
+    if (program.finalDeadline && today > program.finalDeadline) return "已截止";
+    if (program.nextRoundDate && (today > program.nextRoundDate ||
+        (today === program.nextRoundDate && unverifiedFinanceRound(program)))) return "待核";
+    return status;
+  }
   if (status === "已截止" || status === "滚动招生") return status;
   const nowMs = now.getTime();
   const sections = program.routeRequirements;
@@ -161,11 +180,22 @@ export function getData(): DataCache {
     if (stamp !== snapshotTime) cache = null;
     snapshotTime = stamp;
   }
-  if (cache) return cache;
+  const now = new Date();
+  const today = hongKongDay(now);
+  if (cache && cacheDay === today) return cache;
+  cacheDay = today;
   const schools = readJson<School[]>("schools.json");
   const schoolById = new Map(schools.map((s) => [s.id, s]));
   const programs = readJson<CanonicalProgram[]>("programs.json").map((p) => {
-    const deadlineStatus = resolveDeadlineStatus(p);
+    const deadlineStatus = resolveDeadlineStatus(p, now);
+    if (p.nextRoundDate && unverifiedFinanceRound(p)) {
+      const hint = today === p.nextRoundDate ? "请核对本轮截止时刻"
+        : today > p.nextRoundDate ? "请核对下一轮安排" : "时区待核";
+      const events = p.events.map(e => e.date === p.nextRoundDate && e.zone === "未核"
+        ? { ...e, label: e.label + "（时区待核）" } : e);
+      return { ...p, deadlineStatus, events,
+        admissions: { ...p.admissions, deadlines: p.admissions.deadlines + "；" + hint } };
+    }
     return deadlineStatus === p.deadlineStatus ? p : { ...p, deadlineStatus };
   });
   const programById = new Map(programs.map((p) => [p.id, p]));

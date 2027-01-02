@@ -1,4 +1,4 @@
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import {
   getData,
   isShellProgram,
@@ -256,4 +256,37 @@ describe("deadlineStatus fallback for single-route admissions.deadlines (#146)",
       else process.env.TZ = originalTz;
     }
   });
+});
+
+it("applies the Hong Kong calendar boundary only to confirmed final deadlines", () => {
+  const hk = getData().programs.filter(p => p.region === "香港");
+  const city = hk.find(p => p.name === "MSc in FinTech and Digital Assets")!;
+  const hku = hk.find(p => p.name === "Master of Finance")!;
+  expect(resolveDeadlineStatus({ ...city, deadlineStatus: "滚动招生" }, new Date("2026-12-31T15:59:59Z"))).toBe("滚动招生");
+  expect(resolveDeadlineStatus(city, new Date("2026-12-31T16:00:00Z"))).toBe("已截止");
+  expect(resolveDeadlineStatus(hku, new Date("2027-02-27T00:00:00+08:00"))).toBe("待核");
+  expect(hk.every(p => p.admissions.deadlines.includes("学制与申请见来源"))).toBe(true);
+});
+
+it("asks for HKU MFin round confirmation all day without inferring a noon cutoff", () => {
+  vi.useFakeTimers();
+  try {
+    for (const [time, status, hint] of [
+      ["02-25T23:59", "当届有效", "时区待核"],
+      ["02-26T00:00", "待核", "请核对本轮截止时刻"],
+      ["02-26T11:59", "待核", "请核对本轮截止时刻"],
+      ["02-26T12:00", "待核", "请核对本轮截止时刻"],
+      ["02-26T12:01", "待核", "请核对本轮截止时刻"],
+      ["02-26T23:59", "待核", "请核对本轮截止时刻"],
+      ["02-27T00:00", "待核", "请核对下一轮安排"],
+    ]) {
+      vi.setSystemTime(new Date(`2027-${time}:00+08:00`));
+      const program = getData().programById.get("ao.acd97dfe51b1")!;
+      expect(program.deadlineStatus).toBe(status);
+      expect(program.admissions.deadlines).toContain(hint);
+      expect(program.events[0]).toMatchObject({ time: "12:00", zone: "未核", label: expect.stringContaining("时区待核") });
+    }
+  } finally {
+    vi.useRealTimers();
+  }
 });

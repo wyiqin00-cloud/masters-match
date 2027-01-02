@@ -27,6 +27,27 @@ class ApacWebTests(unittest.TestCase):
                     module.main()
                     cls.pages.append(json.loads((Path(tmp) / "programs.json").read_text()))
 
+    def test_hong_kong_duration_and_application_windows(self):
+        for rows in self.pages:
+            hk = {(r["schoolNameZh"], r["name"]): r for r in rows if r["schoolNameZh"] in
+                  {"香港大学", "香港中文大学", "香港科技大学", "香港城市大学", "香港理工大学"}}
+            self.assertEqual(len(hk), 59, str(list(hk)[:3]))
+            self.assertEqual(sum(r["durationMonths"] is not None for r in hk.values()), 58)
+            poly = hk["香港理工大学", "MSc in Accountancy"]
+            self.assertEqual(poly["durationMonths"], 18)
+            self.assertIn("非本地", poly["admissions"]["deadlines"])
+            self.assertEqual([e["date"] for e in poly["events"]], ["2026-10-20", "2027-02-25"])
+            hku = hk["香港大学", "Master of Finance"]
+            self.assertEqual(hku["durationMonths"], 24)
+            self.assertNotIn("finalDeadline", hku)
+            self.assertIn("非最终轮", hku["admissions"]["deadlines"])
+            econ = hk["香港中文大学", "MSc in Economics"]
+            self.assertEqual(econ["finalDeadline"], "2027-02-22")
+            self.assertEqual(len(econ["events"]), 3)
+            self.assertNotIn("07-31", hk["香港中文大学", "MSc in Finance"]["admissions"]["deadlines"])
+            self.assertEqual(hk["香港科技大学", "MSc in International Management"]["deadlineStatus"], "待核")
+            self.assertNotIn("finalDeadline", hk["香港中文大学", "MSc in Leadership for Experience Economy"])
+
     def test_preview_cannot_replace_published_ids(self):
         self.assertEqual(build_from_unified.OUT_DIR, ROOT / "build/unified-preview")
         self.assertNotEqual(build_canonical.OUT_DIR, build_from_unified.OUT_DIR)

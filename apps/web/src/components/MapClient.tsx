@@ -96,6 +96,62 @@ export function MapClient({
     setPage({ key: queryKey, offset: next });
     document.getElementById("program-ledger")?.focus();
   };
+
+  const [preview, setPreview] = useState<string | null>(null);
+  const [returnId, setReturnId] = useState<string | null>(null);
+  const restoredQuery = useRef<string | null>(null);
+  const saveOrigin = (id: string) => {
+    const hash = "#map-row-" + encodeURIComponent(id);
+    try {
+      sessionStorage.setItem(hash, JSON.stringify({
+        region, discipline, kind, schoolId, q, verifiedOnly, testWaivedOnly,
+        hasCasesOnly, lingnanOnly, pool, offset, scroll: window.scrollY,
+      }));
+    } catch { /* Navigation is still available without storage. */ }
+    history.replaceState(history.state, "", hash);
+  };
+  useEffect(() => {
+    if (!location.hash.startsWith("#map-row-")) return;
+    try {
+      const saved = JSON.parse(sessionStorage.getItem(location.hash) ?? "null");
+      if (!saved || !["full", "shell"].includes(saved.pool)
+        || !["全部", "master", "doctoral"].includes(saved.kind)
+        || ![saved.region, saved.discipline, saved.schoolId, saved.q].every(v => typeof v === "string")
+        || ![saved.verifiedOnly, saved.testWaivedOnly, saved.hasCasesOnly, saved.lingnanOnly]
+          .every(v => typeof v === "boolean")) return;
+      restoredQuery.current = window.location.search;
+      shellFallbackSchool.current = null;
+      setReturnId(decodeURIComponent(location.hash.slice("#map-row-".length)));
+      setRegion(saved.region);
+      setDiscipline(saved.discipline);
+      setKind(saved.kind);
+      setSchoolId(saved.schoolId);
+      setQ(saved.q);
+      setVerifiedOnly(saved.verifiedOnly);
+      setTestWaivedOnly(saved.testWaivedOnly);
+      setHasCasesOnly(saved.hasCasesOnly);
+      setLingnanOnly(saved.lingnanOnly);
+      setPool(saved.pool);
+      const key = JSON.stringify([saved.q, saved.region, saved.discipline, saved.kind, saved.schoolId,
+        saved.verifiedOnly, saved.testWaivedOnly, saved.hasCasesOnly, saved.lingnanOnly, saved.pool]);
+      setPage({ key, offset: Number.isSafeInteger(saved.offset) && saved.offset > 0 ? saved.offset : 0 });
+    } catch { /* Fall back to the URL filters. */ }
+  }, []);
+  useEffect(() => {
+    if (!returnId || loading) return;
+    const item = items.find((candidate) => candidate.id === returnId);
+    if (!item) return;
+    setSelected(item);
+    const trigger = document.getElementById("map-row-" + encodeURIComponent(item.id));
+    trigger?.focus({ preventScroll: true });
+    try {
+      const saved = JSON.parse(sessionStorage.getItem(location.hash) ?? "{}");
+      if (Number.isFinite(saved.scroll)) window.scrollTo({ top: saved.scroll, behavior: "instant" });
+    } catch { /* Restore by row when the saved position is unavailable. */ }
+    trigger?.scrollIntoView({ block: "nearest", behavior: "instant" });
+    setReturnId(null);
+  }, [returnId, items, loading]);
+
   const visibleSchools = schools.filter(
     (s) => region === "全部" || s.region === region
   );
@@ -109,11 +165,16 @@ export function MapClient({
 
   // Sync URL query params when navigating between schools from WorldAtlas or links
   useEffect(() => {
+    // The detail link only returns a row hash. A second effect must not reset
+    // the restored school or shell pool to the empty query on the same mount.
+    if (restoredQuery.current === window.location.search && location.hash.startsWith("#map-row-")) return;
+    restoredQuery.current = null;
     setRegion(searchParams.get("region") ?? "全部");
     enterSchool(searchParams.get("schoolId") ?? "");
   }, [searchParams]);
 
   useEffect(() => {
+    setPreview(null);
     if (page.key !== queryKey) setPage({ key: queryKey, offset: 0 });
     setLoadError(false);
     setLoading(true);
@@ -204,7 +265,6 @@ export function MapClient({
     return (
       <div
         key={item.id}
-        onClick={() => setSelected(item)}
         className={cn(
           "px-4 py-3.5 rounded-[20px] cursor-pointer transition-all relative group border",
           isSel
@@ -230,7 +290,24 @@ export function MapClient({
               )}
             </div>
             <h3 className="font-display text-[17.5px] text-ink leading-snug mt-0.5 group-hover:text-oxford transition-colors">
-              {item.name}
+              <button
+                type="button"
+                aria-label={`速览 ${item.schoolNameZh || item.schoolNameEn} ${item.name}`}
+                aria-pressed={isSel}
+                id={"map-row-" + encodeURIComponent(item.id)}
+                onClick={() => {
+                  setSelected(item);
+                  if (window.matchMedia("(max-width: 1023px)").matches) {
+                    setPreview(item.id);
+                    requestAnimationFrame(() => {
+                      document.getElementById("preview-" + item.id)?.scrollIntoView({ block: "nearest" });
+                    });
+                  }
+                }}
+                className="text-left after:absolute after:inset-0 after:rounded-[20px] focus-visible:outline-none focus-visible:after:ring-2 focus-visible:after:ring-oxford focus-visible:after:ring-offset-2"
+              >
+                {item.name}
+              </button>
               {item.nameZh && item.nameZh !== item.name && (
                 <span className="text-[13px] text-ink-muted ml-2 font-normal">
                   {item.nameZh}
@@ -279,12 +356,14 @@ export function MapClient({
               {item.durationMonths ? `${item.durationMonths}个月` : item.durationText.slice(0, 8)}
             </div>
             <button
+              aria-label={`${inCompare ? "取消对比" : "加入对比"} ${item.schoolNameZh || item.schoolNameEn} ${item.name}`}
+              aria-pressed={inCompare}
               onClick={(e) => {
                 e.stopPropagation();
                 toggleCompare(item.id);
               }}
               className={cn(
-                "mt-0.5 px-2.5 py-0.5 rounded-full text-[10.5px] border transition-colors flex items-center gap-1",
+                "relative z-10 mt-0.5 px-2.5 py-0.5 rounded-full text-[10.5px] border transition-colors flex items-center gap-1",
                 inCompare
                   ? "bg-oxford text-paper-light border-oxford"
                   : "border-rule text-ink-muted hover:border-oxford hover:text-oxford"
@@ -295,6 +374,24 @@ export function MapClient({
             </button>
           </div>
         </div>
+        {preview === item.id && (
+          <div id={"preview-" + item.id} role="region" aria-label="项目速览"
+            className="lg:hidden relative z-10 mt-3 pt-3 border-t border-rule space-y-2 text-sm text-ink-secondary">
+            <div className="flex justify-between items-center">
+              <strong>项目速览 · {item.deadlineStatus}</strong>
+              <button type="button" className="p-2 text-oxford" onClick={() => {
+                setPreview(null);
+                document.getElementById("map-row-" + encodeURIComponent(item.id))?.focus();
+              }}>收起速览</button>
+            </div>
+            <p>{item.durationText || "学制待核"} · {item.tuitionDisplay || "学费待核"}</p>
+            <p>{item.englishSummary || "语言要求待核"}</p>
+            <Link href={`/programs/${encodeURIComponent(item.id)}?from=map`} onNavigate={() => saveOrigin(item.id)}
+              className="inline-flex items-center rounded-full px-4 h-10 bg-oxford text-paper-light">
+              完整档案 <ArrowUpRight className="w-4 h-4" />
+            </Link>
+          </div>
+        )}
       </div>
     );
   };
@@ -585,7 +682,7 @@ export function MapClient({
         </div>
 
         {/* Right Sticky Quick-Look */}
-        <div className="lg:col-span-5 lg:sticky lg:top-[84px] mt-8 lg:mt-0">
+        <div className="hidden lg:block lg:col-span-5 lg:sticky lg:top-[84px] mt-8 lg:mt-0">
           {selected ? (
             <div className="vellum-card overflow-hidden">
               <div className="px-6 py-5 bg-paper-light border-b border-rule">
@@ -672,7 +769,8 @@ export function MapClient({
               {/* Action Dock */}
               <div className="px-6 py-4 bg-paper-light border-t border-rule flex flex-col gap-2.5">
                 <Link
-                  href={`/programs/${encodeURIComponent(selected.id)}#diagnosis`}
+                  onNavigate={() => saveOrigin(selected.id)}
+                  href={`/programs/${encodeURIComponent(selected.id)}?from=map#diagnosis`}
                   className="w-full h-10 bg-oxford text-paper-light rounded-full flex items-center justify-center gap-2 text-[13.5px] font-medium hover:bg-oxford-hover transition-colors"
                 >
                   <Sparkles className="w-3.5 h-3.5" />
@@ -682,7 +780,8 @@ export function MapClient({
                 </Link>
                 <div className="grid grid-cols-2 gap-2">
                   <Link
-                    href={`/programs/${encodeURIComponent(selected.id)}`}
+                    onNavigate={() => saveOrigin(selected.id)}
+                    href={`/programs/${encodeURIComponent(selected.id)}?from=map`}
                     className="h-9 bg-paper-card border border-rule rounded-full flex items-center justify-center gap-1.5 text-[12.5px] text-ink hover:border-oxford hover:text-oxford transition-colors"
                   >
                     <BookOpen className="w-3.5 h-3.5" />

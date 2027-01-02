@@ -2,6 +2,11 @@
 @tailwind components;
 @tailwind utilities;
 
+:root {
+  --font-sans: "Plus Jakarta Sans Variable", sans-serif;
+  --font-rounded: "Nunito Variable", sans-serif;
+}
+
 /* Live switchable free Chinese font presets (Default: 霞鹜文楷 for warm postcard charm!) */
 html[data-font-preset="wenkai"] {
   --font-cn-ui: "LXGW WenKai Screen", "MiSans VF", "Nunito", "PingFang SC", sans-serif;

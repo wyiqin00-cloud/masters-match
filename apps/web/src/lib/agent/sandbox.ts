@@ -1,4 +1,5 @@
 import { matchesRegions } from "../regions";
+import { classifyProgramTier } from "../tiering";
 import { getData } from "../data";
 import { classifyFeeStatus } from "../fee-status";
 import { createEmptyProfile } from "../client-profile";
@@ -27,46 +28,25 @@ import type {
 
 export * from "./sandbox-shared";
 
-const ELITE_RE =
-  /oxford|cambridge|lse|london-school-of-economics|imperial|mit|massachusetts-institute|harvard|stanford|princeton|yale|columbia|chicago|upenn|pennsylvania|hec-paris|eth-zurich|london-business-school|pku|s01|s02|s27|s26/i;
-const STRONG_RE =
-  /university-of-warwick|university-of-edinburgh|erasmus|bocconi|essec|escp|nyu|cornell|duke|michigan|carnegie-mellon|uc-berkeley|ucla|northwestern|johns-hopkins|hku|cuhk|hkust/i;
 
 function computeTier(
   item: ProgramListItem,
-  qsNum: number | null,
+  _qsNum: number | null,
   state: SandboxState
 ): "冲刺" | "匹配" | "保底" {
-  let selectivity = 1;
-  if (ELITE_RE.test(item.schoolId) || (qsNum !== null && qsNum <= 35)) {
-    selectivity = 3;
-  } else if (
-    STRONG_RE.test(item.schoolId) ||
-    (qsNum !== null && qsNum <= 100) ||
-    item.testPolicy === "必需"
-  ) {
-    selectivity = 2;
-  }
-
-  // Adjust relative to student's baseline tier (honest heuristic, NOT acceptance probability!)
-  const strongSchool = state.school === "中山大学" || state.school === "985" || state.school === "海本";
-  const strongBg = strongSchool && (state.gpaBand === "85-90" || state.gpaBand === "90+");
-  const weakerGpa = state.gpaBand === "<80";
-  const topGpa = state.gpaBand === "90+";
-
-  if (selectivity === 3) {
-    if (topGpa && strongBg && state.language === "7.0+" && item.testPolicy !== "必需") {
-      return "匹配";
-    }
-    return "冲刺";
-  }
-  if (selectivity === 2) {
-    if (weakerGpa || (!strongSchool && state.gpaBand === "80-85")) return "冲刺";
-    if (topGpa && strongBg && state.hasInternship) return "保底";
-    return "匹配";
-  }
-  if (weakerGpa) return "匹配";
-  return "保底";
+  const strongSchool =
+    state.school === "中山大学" || state.school === "985" || state.school === "海本";
+  return classifyProgramTier({
+    schoolId: item.schoolId,
+    qsRank: item.qsRank,
+    testPolicy: item.testPolicy,
+    student: {
+      strongSchool,
+      gpaBand: state.gpaBand === "未知" ? "unknown" : state.gpaBand,
+      strongLanguage: state.language === "7.0+",
+      hasInternship: state.hasInternship,
+    },
+  }).tier;
 }
 
 export function languageCheck(item: ProgramListItem, state: SandboxState) {
@@ -166,7 +146,7 @@ function toCard(
     durationMonths: item.durationMonths,
     tuitionDisplay: fee.displayText,
     tuitionWan,
-    tuitionUnknown: fee.kind === "pending" || fee.kind === "not_published",
+    tuitionUnknown: (state.budgetWan < 999 && tuitionWan === null) || fee.kind === "pending" || fee.kind === "not_published",
     feeStatus: fee.kind,
     feeBadgeLabel: fee.badgeLabel,
     estimatedTotalWan,
@@ -293,7 +273,7 @@ export function evaluateSandbox(
   const baseEligible = listItems.filter((item) => {
     if (rejectedSet.has(item.id) || rejectedSchoolSet.has(item.schoolId)) return false;
     if (state.careerGoal === "phd") {
-      if (item.kind !== "doctoral") return false;
+      if (item.kind !== "doctoral" && !/\bmres\b|research master|研究型硕士/i.test([item.name, item.nameZh, item.route].join(" "))) return false;
     } else if (item.kind !== "master") {
       return false;
     }
@@ -430,7 +410,7 @@ export function evaluateSandbox(
         })),
     });
   }
-  if (!state.hasInternship && state.discipline !== "经济学" && state.careerGoal !== "phd") {
+  if (state.hasInternship === false && state.discipline !== "经济学" && state.careerGoal !== "phd") {
     hardGaps.push({
       id: "intern",
       label: "缺核心实习",
@@ -460,7 +440,9 @@ export function evaluateSandbox(
   // Instant sharp 1-sentence insight (real trade-off, zero fluff)
   let insight = "";
   const effectiveShown = strictMatched.length > 0 ? strictMatched : unknownFeePool;
-  if (strictMatched.length === 0 && unknownFeePool.length > 0) {
+  if (state.language === "中文项目" && !effectiveShown.length) {
+    insight = "当前条件下没有已核实中文授课的项目。授课语言待核的项目未计入，请放宽语言筛选并查看项目官网。";
+  } else if (strictMatched.length === 0 && unknownFeePool.length > 0) {
     insight = `当前条件下「费用已核验」的项目归零了，但还有 ${unknownFeePool.length} 个费用待核项目保留着——可以把预算滑宽一档对比看看。`;
   } else if (overBudgetCount > 0 && state.budgetWan <= 45) {
     insight = `预算压在 ${state.budgetWan} 万${state.includeLiving ? "（含生活费）" : "（仅学费）"}挡掉了 ${overBudgetCount} 个已知费用项目${londonCutCount > 0 ? `（含 ${londonCutCount} 个伦敦项目）` : ""}；放宽到 60 万可以救回一批头部选项。`;
@@ -494,7 +476,27 @@ export function evaluateSandbox(
 
   budgetExits.sort((a, b) => a.overByWan - b.overByWan);
 
+  const itemById = new Map(listItems.map((it) => [it.id, it]));
+  const citedPrograms: NonNullable<SandboxEvaluation["citedPrograms"]> = [];
+  const seenCitedSchools = new Set<string>();
+  for (const c of strictMatched) {
+    if (seenCitedSchools.has(c.schoolId)) continue;
+    seenCitedSchools.add(c.schoolId);
+    const rawItem = itemById.get(c.id);
+    citedPrograms.push({
+      id: c.id,
+      schoolName: c.schoolName,
+      name: c.name,
+      tuitionDisplay: c.tuitionDisplay,
+      qsRank: c.qsRank,
+      verificationStatus: c.verificationStatus,
+      sourceUrl: rawItem?.sourceUrl || undefined,
+    });
+    if (citedPrograms.length >= 3) break;
+  }
+
   return {
+    citedPrograms,
     totalBase,
     matchedCount: strictMatched.length,
     closedCount,

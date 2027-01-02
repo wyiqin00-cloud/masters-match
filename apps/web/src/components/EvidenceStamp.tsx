@@ -34,8 +34,9 @@ export function EvidenceStamp({
 }: EvidenceStampProps) {
   const { openEvidence } = useApp();
 
-  const handleClick = (e: React.MouseEvent) => {
+  const handleClick = (e: React.MouseEvent<HTMLButtonElement>) => {
     e.stopPropagation();
+    e.currentTarget.focus({ preventScroll: true });
     const resolved = sourceIds
       .map((id) => sourcesMap[id])
       .filter((x): x is SourceRecord => Boolean(x));

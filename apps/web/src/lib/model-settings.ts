@@ -154,7 +154,7 @@ export function aiBlockedMessage(reason: AIBlockedReason): string {
  * - personal, blocked→ useRemoteAI:false + blocked reason so the caller can
  *   surface a prompt instead of silently downgrading to a different model.
  */
-export function buildAIRequestBase(): AIRequestParams {
+export function buildAIRequestBase(path: "site" | "browser-direct" = "site"): AIRequestParams {
   const settings = readPersisted();
   if (settings.mode === "rules") return { useRemoteAI: false };
   if (settings.mode === "default") return { useRemoteAI: true };
@@ -162,7 +162,7 @@ export function buildAIRequestBase(): AIRequestParams {
   // personal mode
   const key = getModelKey();
   if (!key) return { useRemoteAI: false, blocked: "key" };
-  if (!hasRelayConsent(settings)) return { useRemoteAI: false, blocked: "consent" };
+  if (path === "site" && !hasRelayConsent(settings)) return { useRemoteAI: false, blocked: "consent" };
   const baseUrl = normalizeBYOKBaseUrl(settings.baseUrl);
   if (!baseUrl || !settings.model) return { useRemoteAI: false, blocked: "key" };
   return {

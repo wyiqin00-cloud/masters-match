@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
-import { Plus_Jakarta_Sans, Nunito } from "next/font/google";
+import "@fontsource-variable/nunito";
+import "@fontsource-variable/plus-jakarta-sans";
 import "./globals.css";
 import { AppProvider } from "@/components/AppContext";
 import { SiteHeader } from "@/components/SiteHeader";
@@ -9,20 +10,6 @@ import { CompareDrawer } from "@/components/CompareDrawer";
 import { FontSwitcher } from "@/components/FontSwitcher";
 import { OpeningCurtain } from "@/components/OpeningCurtain";
 import { SITE } from "@/lib/config";
-
-const jakarta = Plus_Jakarta_Sans({
-  subsets: ["latin"],
-  weight: ["400", "500", "600", "700"],
-  variable: "--font-sans",
-  display: "swap",
-});
-
-const nunito = Nunito({
-  subsets: ["latin"],
-  weight: ["500", "600", "700", "800"],
-  variable: "--font-rounded",
-  display: "swap",
-});
 
 export const metadata: Metadata = {
   title: `${SITE.nameZh} · ${SITE.nameEn} — ${SITE.taglineZh}`,
@@ -38,7 +25,6 @@ export default function RootLayout({
     <html
       lang="zh-CN"
       data-font-preset="wenkai"
-      className={`${jakarta.variable} ${nunito.variable}`}
     >
       <head>
         {/* Default Chinese webfont only; alternative presets load on demand in FontSwitcher */}

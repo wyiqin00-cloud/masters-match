@@ -9,6 +9,8 @@ def teaching_language(field: str, description: str) -> str:
     """Only project-wide statements count, not test waivers or individual tracks."""
     if field and field.strip():
         parts = {s.strip() for s in re.split(r"[；;]", field) if s.strip()}
+        if re.search("中文|汉语", field) and re.search("英语|英文", field):
+            return "待核"
         if len(parts) == 1:
             return parts.pop()
         aliases = {"英语": "英语", "英文": "英语", "中文": "中文", "汉语": "中文"}

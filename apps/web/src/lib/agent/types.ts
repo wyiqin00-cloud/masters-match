@@ -109,15 +109,27 @@ export interface PersonaSnapshot {
     city: number | null; // 0 (小镇) .. 100 (都市)
     pace: number | null; // 0 (早规划) .. 100 (当届冲)
   };
+  unknownFeeCount?: number;
+  overBudgetCount?: number;
   poolCount: number; // Real DB matched count shrinking each turn!
   totalPool: number; // 1051
   topCities: string[];
   stamped: boolean; // true once >= 3 turns or results ready
 }
 
+export interface CitedProgramRef {
+  id: string;
+  schoolName: string;
+  name: string;
+  tuitionDisplay: string;
+  verificationStatus: string;
+  sourceUrl?: string;
+}
+
 export interface AgentTurnResponse {
   ack: string;
   insight?: string; // One real, non-obvious "指点迷津" judgment / pitfall / trade-off
+  cited_programs?: CitedProgramRef[]; // Real DB programs backing the insight/pool
   questions: AgentTurnQuestion[];
   updated_slots: Partial<Record<SlotKey, string>>;
   skipped_slots: SlotKey[];
@@ -130,8 +142,10 @@ export interface AgentTurnResponse {
   stage: AgentStage;
   provider: "deepseek" | "openai-compatible" | "state-machine";
   model?: string | null;
+  fallback_reason?: "no_key" | "llm_error" | "skip_local";
   persona: PersonaSnapshot;
   summary_note?: string;
+  citedProgramIds?: string[];
 }
 
 export interface ChatMessage {
@@ -139,10 +153,12 @@ export interface ChatMessage {
   role: "agent" | "user";
   text: string;
   insight?: string;
+  citedPrograms?: CitedProgramRef[];
   questions?: AgentTurnQuestion[];
   hint?: string;
   createdAt: number;
-  kind?: "normal" | "results_banner" | "tool_result";
+  kind?: "normal" | "results_banner" | "tool_result" | "resume_followup" | "error";
+  retryText?: string;
 }
 
 export interface CityLifestyle {
@@ -218,6 +234,7 @@ export interface AgentDiagnosisPayload {
   matchingCountries: string[];
   provider: "deepseek" | "openai-compatible" | "deterministic";
   model?: string | null;
+  fallback_reason?: "no_key" | "llm_error" | "skip_local";
   /** Present when a personal (BYOK) model call failed; the rule-based result stays. */
   byokError?: string;
 }

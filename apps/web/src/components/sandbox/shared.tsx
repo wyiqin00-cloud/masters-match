@@ -1,5 +1,5 @@
-import { PROFILE_REGIONS } from "@/lib/regions";
 "use client";
+import { PROFILE_REGIONS } from "@/lib/regions";
 
 import React from "react";
 import type {
